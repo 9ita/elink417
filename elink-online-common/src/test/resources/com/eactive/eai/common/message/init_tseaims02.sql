@@ -1,0 +1,107 @@
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('ECISIIS00000002S1',1, 1, ''), 
+	('ECISSIS00000002S1',1, 1, ''), 
+	('EDASCIS00000001S1',1, 1, ''), 
+	('EDASCIS00000002S1',1, 1, ''), 
+	('EDASCIS00000003S1',1, 1, ''), 
+	('EDASCIS00000009S1',1, 1, ''), 
+	('EDASCIS00000014S1',1, 1, ''), 
+	('EDASCIS00000015S1',1, 1, ''), 
+	('EDASCIS00000016S1',1, 1, ''), 
+	('EDASCIS00000017S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname)VALUES 
+	('EDASCIS00000018S1',1, 1, ''), 
+	('EDASCIS00000019S1',1, 1, ''), 
+	('EDASCIS00000020S1',1, 1, ''), 
+	('EDASCIS00020013S1',1, 1, ''), 
+	('EDASCIS00020014S1',1, 1, ''), 
+	('EDASCIS00020015S1',1, 1, ''), 
+	('EDASCIS00020017S1',1, 1, ''), 
+	('EDASCIS00020018S1',1, 1, ''), 
+	('EDASDAS00000013S1',1, 1, ''), 
+	('EDASIDS00000002S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDASIDS00000003S1',1, 1, ''), 
+	('EDASIIS00000002S1',1, 1, ''), 
+	('EDASSAB00000002S1',1, 1, ''), 
+	('EDASSAB00000003S1',1, 1, ''), 
+	('EDASSAB00000004S1',1, 1, ''), 
+	('EDASSAB00000005S1',1, 1, ''), 
+	('EDASSAB00000006S1',1, 1, ''), 
+	('EDASSAB00000007S1',1, 1, ''), 
+	('EDASSAB00000008S1',1, 1, ''), 
+	('EDASSAB00000009S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDASSAB00000010S1',1, 1, ''), 
+	('EDASSAB00000011S1',1, 1, ''), 
+	('EDASSAB00000030S1',1, 1, ''), 
+	('EDASSAB00000031S1',1, 1, ''), 
+	('EDASSAB00000032S1',1, 1, ''), 
+	('EDASSAB00000071S1',1, 1, ''), 
+	('EDASSAB00000072S1',1, 1, ''), 
+	('EDASSDS00000002S1',1, 1, ''), 
+	('EDASSIS00000002S1',1, 1, ''), 
+	('EDDMDAS00000002S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDDMDAS00000003S1',1, 1, ''), 
+	('EDDMDAS00000004S1',1, 1, ''), 
+	('EDDMDAS00000005S1',1, 1, ''), 
+	('EDDMDAS00000006S1',1, 1, ''), 
+	('EDDMDAS00000007S1',1, 1, ''), 
+	('EDDMDAS00000008S1',1, 1, ''), 
+	('EDDMIAS00000002S1',1, 1, ''), 
+	('EDDMIAS00000003S1',1, 1, ''), 
+	('EDDMIAS00000004S1',1, 1, ''), 
+	('EDDMIAS00000005S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDDMIAS00000006S1',1, 1, ''), 
+	('EDDMIAS00000007S1',1, 1, ''), 
+	('EDDMIAS00000008S1',1, 1, ''), 
+	('EDDMIAS00000009S1',1, 1, ''), 
+	('EDDMIAS00000010S1',1, 1, ''), 
+	('EDDMIAS00000011S1',1, 1, ''), 
+	('EDDMIAS00000012S1',1, 1, ''), 
+	('EDDMIAS00000013S1',1, 1, ''), 
+	('EDDMIAS00000014S1',1, 1, ''), 
+	('EDDMIAS00000015S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDDMIAS00000016S1',1, 1, ''), 
+	('EDDMIAS00000017S1',1, 1, ''), 
+	('EDDMIAS00000018S1',1, 1, ''), 
+	('EDDMIAS00000019S1',1, 1, ''), 
+	('EDDMIAS00000020S1',1, 1, ''), 
+	('EDDMIAS00000021S1',1, 1, ''), 
+	('EDDMIAS00000022S1',1, 1, ''), 
+	('EDDMIAS00000023S1',1, 1, ''), 
+	('EDDMIAS00000024S1',1, 1, ''), 
+	('EDDMIAS00000025S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EDDMIAS00000026S1',1, 1, ''), 
+	('EDDMIAS00000027S1',1, 1, ''), 
+	('EDDMIAS00000028S1',1, 1, ''), 
+	('EDDMIAS00000029S1',1, 1, ''), 
+	('EDDMIAS00000030S1',1, 1, ''), 
+	('EDDMIAS00000031S1',1, 1, ''), 
+	('EDDMIAS00000032S1',1, 1, ''), 
+	('EDDMIAS00000033S1',1, 1, ''), 
+	('EIDSIIS00000002S1',1, 1, ''), 
+	('EIDSSIS00000002S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('EIISIDS00000002S1',1, 1, ''), 
+	('EIISSDS00000002S1',1, 1, ''), 
+	('EMHSDAS00000001S1',1, 1, ''), 
+	('EMHSMHS00000001S1',1, 1, ''), 
+	('ESDSIIS00000002S1',1, 1, ''), 
+	('ESDSSIS00000002S1',1, 1, ''), 
+	('ESISIDS00000002S1',1, 1, ''), 
+	('ESISSDS00000002S1',1, 1, ''), 
+	('TST00000009S1',1, 1, ''), 
+	('TST0071302S1',1, 1, '');
+INSERT INTO tseaims02 (eaisvcname, svcprcssno, refmsgidno, refmsgidname) VALUES 
+	('TST0071802S1',1, 1, ''), 
+	('TST0071901S1',1, 1, ''), 
+	('TST0200100S1',1, 1, ''), 
+	('신규S1',1, 1, ''), 
+	('EDASSAB00000030S1',2, 1, ''), 
+	('BASICTEST001S1',1, 1, ''), 
+	('BASICTEST002S1',1, 1, '');

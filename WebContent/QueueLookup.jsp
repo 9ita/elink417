@@ -1,0 +1,41 @@
+<%@page import="javax.jms.*"%>
+<%@page import="javax.jms.TextMessage"%>
+<%@page import="javax.jms.MessageProducer"%>
+<%@page import="javax.jms.Session"%>
+<%@page import="javax.jms.Connection"%>
+<%@page import="javax.jms.Queue"%>
+<%@page import="javax.jms.QueueConnectionFactory"%>
+<%@page import="javax.naming.Context"%>
+<%@page import="java.util.Hashtable"%>
+<%@page import="javax.naming.InitialContext"%>
+<%@ page language="java" contentType="text/html; charset=utf-8"
+        pageEncoding="utf-8"%>
+
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html>
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+        <%
+                InitialContext context = null;
+                Session sess = null;
+
+                try {
+                        context = new InitialContext();
+
+                        QueueConnectionFactory cf = (QueueConnectionFactory) context.lookup("com.kbstar.eai.common.FlowRouterConnectionFactory");
+                        Queue queue = (Queue) context.lookup("com.kbstar.eai.common.FlowRouterHostQueue");
+
+                        out.println(queue);
+
+                } catch (Exception e) {
+                        //e.printStackTrace(System.out);
+                } finally {
+                }
+        %>
+</body>
+</html>

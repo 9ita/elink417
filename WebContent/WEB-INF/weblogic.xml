@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<weblogic-web-app xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns="http://www.bea.com/ns/weblogic/90" xsi:schemaLocation="http://java.sun.com/xml/ns/j2ee http://java.sun.com/xml/ns/j2ee/web-app_2_4.xsd http://www.bea.com/ns/weblogic/90 http://www.bea.com/ns/weblogic/90/weblogic-web-app.xsd">
+  <context-root>/</context-root>
+  <session-descriptor>
+    <timeout-secs>1800</timeout-secs>
+	<cookie-name>JSESSIONID_ONL</cookie-name>
+  	<persistent-store-type>replicated_if_clustered</persistent-store-type>
+  </session-descriptor>
+  <container-descriptor>
+    <prefer-application-packages>
+      <package-name>org.slf4j.*</package-name>
+      <package-name>ch.qos.logback.*</package-name>
+      <package-name>org.apache.ignite.*</package-name>
+    </prefer-application-packages>
+    <prefer-application-resources>
+      <resource-name>org/slf4j/impl/StaticLoggerBinder.class</resource-name>
+    </prefer-application-resources>
+  </container-descriptor>
+</weblogic-web-app>

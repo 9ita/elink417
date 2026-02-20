@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="euc-kr"?>
+
+<help>
+	<PageTitle id="LUGroupRegistPage"> LU 그룹 정보를 등록하는 화면입니다. LU 그룹에 속한 LU 어플리케이션 ID 및 로그 정보가 함께 수정됩니다.</PageTitle>
+	<PageTitle id="LUGroupListPage"> LU 그룹 정보를 조회, 삭제하는 화면입니다.  서버, 어댑터 그룹, LU 그룹 타이틀을 클릭하면 선택한 컬럼으로 Sorting 됩니다. 
+	조회된 리스트의 체크박스를 선택하면 LU 그룹이 삭제됩니다.</PageTitle>
+	<PageTitle id="LUGroupUpdatePage"> LU 그룹 정보를 수정하는 화면 입니다. LU 그룹에 속한 LU Apply ID 및 로그 정보가 함께 수정됩니다.</PageTitle>
+	<label id="lno">조회 순번</label>
+	<label id="lnodeName">SNA LU0 어댑터가 구동하는 서버 이름</label>
+	<label id="ladapterGroup">EAI에서 지정한 어댑터 그룹 이름</label>
+	<label id="lluGroup">어댑터 그룹에 속한 LU 그룹 이름. LU 그룹별로 SNA LU0 어댑터 프로세스가 생성된다</label>
+	<label id="lport">SNA LU0 어댑터 접속 TCP 포트 번호</label>
+	<label id="lwcaSessNum">WCA와 맺을 TCP 세션 수</label>
+	<label id="ltimeout">트랜잭션 타임아웃 (단위:초)</label>
+	<label id="ltranMode">LU 그룹에 속한 송수신 모드 (‘S’ - 송신, ‘R’ - 수신)</label>
+	<label id="ldummyOffset">DUMMY 메시지 위치 (기본값 : 4096) 지정하지 않을 경우, 0으로 설정</label>
+	<label id="lsndRUSize">호스트 송신 버퍼 크기</label>
+	<label id="lrecvRUSize">호스트 수신 버퍼 크기</label>
+	<label id="lbusyVal">BUSY 레벨에 대한 정보 판단을 위한 가용율 기준 값(백분율)</label>
+	<label id="lbackupCvs">WCA 백업 전환 모드, 자동일 경우에 백업 전환 장애율에 의해서 자동으로 백업으로 설정된 SNA LU0 어댑터로 전환한다.</label>
+	<label id="lbackupVal">WCA 백업 전환 자동 전환시 기준이 되는 LU 그룹내 LU 세션 장애율</label>
+	<label id="lbackupNode">WCA 백업 전환시 접속할 서버 IP나 호스트명</label>
+	<label id="lbackupPort">WCA 백업 전환시 접속할 SNA LU0 어댑터 접속 TCP 포트 번호</label>
+	<label id="llogYN">LU별 로깅 여부 설정</label>
+	<label id="llogLevel">LU별 로그 레벨 (DEBUG, INFO, WARN)</label>
+	<label id="llogSize">LU별 로그 파일 최대 크기 (단위:MB) 파일위치 : /fslog/KBESBApp/SNAAdapter/snalog</label>
+	<label id="lRegisterDate">등록일</label>
+	<label id="lRegisterTime">등록시간</label>
+	<label id="lUpdateDate">수정일</label>
+	<label id="lUpdateTime">수정시간</label>
+	<label id="lapplyId">LU 세션을 연결하기 위해 사용하는 호스트측 어플리케이션 ID값. LU 그룹에 속한 모든 LU 어플리케이션 ID값이 변경된다.</label>
+</help>

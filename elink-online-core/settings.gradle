@@ -1,0 +1,5 @@
+rootProject.name = 'elink-online-core'
+
+include 'elink-online-core-jpa'
+
+project (':elink-online-core-jpa').projectDir = new File(settingsDir, "../elink-online-core-jpa")

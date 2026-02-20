@@ -1,0 +1,11 @@
+rootProject.name = 'elink-online-emsclient'
+
+include 'elink-online-core-jpa'
+include 'elink-online-core'
+include 'elink-online-transformer'
+include 'elink-online-common'
+
+project (':elink-online-core-jpa').projectDir = new File(settingsDir, "../elink-online-core-jpa")
+project (':elink-online-core').projectDir = new File(settingsDir, "../elink-online-core")
+project (':elink-online-transformer').projectDir = new File(settingsDir, "../elink-online-transformer")
+project (':elink-online-common').projectDir = new File(settingsDir, "../elink-online-common")

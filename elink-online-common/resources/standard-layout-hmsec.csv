@@ -1,0 +1,35 @@
+#-----------------------------------------------------------------------------
+# comment start with #
+# level; // 0 : root  ~ n
+# type; // 0: Message, 1: Field, 2:Group 3, Grid, 4 : Field Array, 9 : BIZ DATA
+# size // 0 : variable, > 0 fixed
+# fieldType; // 0: ELEMENT, 1: ATTRIBUTE,
+# length;
+# dataType; // 1: String, 2: Number,11: ZZ String, 12: LL Number
+#-----------------------------------------------------------------------------
+# name                  ,level ,type  ,size ,fieldType ,length ,dataType ,,refPath, refValue,value
+#-----------------------------------------------------------------------------
+# name                  ,level ,type  ,size ,fieldType ,length  ,dataType ,refPath, refValue, value
+STD_HMSECHEADER,0     ,1     ,1    ,1         ,0       ,1        ,       ,         ,,HMSEC표준헤더
+tr_code,1,2,1,1,8,1,,,,Service TR Code
+work_tp,1,2,1,1,1,1,,,Q,작업구분 Q:Query S:Save etc
+rec_cnt,1,2,1,1,6,1,,,,처리요청건수
+error_no,1,2,1,1,6,1,,,,ErrorNumber
+error_tp,1,2,1,1,1,1,,,N,Error구분(입력에서는'N'이아닐경우input패킷을암호화함)
+retv_tp,1,2,1,1,1,1,,,0,"연속거래구분(0:일반,1:연속)"
+error_msg,1,2,1,1,130,1,,,,ErrorMessage
+cont_key,1,2,1,1,50,1,,,,연속거래키
+user_id,1,2,1,1,12,1,,,,UserID
+conn_tp,1,2,1,1,2,1,,,,매체구분
+user_trm,1,2,1,1,8,1,,,,단말번호
+ip_addr,1,2,1,1,15,1,,,,공인IPAddress
+mac_addr,1,2,1,1,15,1,,,,사설IPAddress
+cert_tp,1,2,1,1,1,1,,,0,"공인인증키구분(0.미포함,1.포함)"
+recv_tm,1,2,1,1,12,1,,,,수신시간HH:MM:SS:NNN
+send_tm,1,2,1,1,12,1,,,,송신시간HH:MM:SS:NNN
+tr_no,1,2,1,1,4,1,,,,화면번호
+dept_cd,1,2,1,1,3,1,,,,부서코드
+busn_prbr,1,2,1,1,3,1,,,,업무처리점
+etc,1,2,1,1,24,1,,,,etc
+filler,1,2,1,1,136,1,,,,Filler
+bizData                 ,1     ,9     ,0    ,1         ,0       ,1        ,       ,         ,,업무데이터

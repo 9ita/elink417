@@ -1,0 +1,318 @@
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'eclipse-wtp'
+	id 'idea'
+	id 'com.diffplug.eclipse.apt' version '3.41.1'
+}
+
+group 'com.eactive'
+version '4.5.1-SNAPSHOT'
+
+def springVersion = "6.2.15"			// JDK17 최적화(5.3.39 --> 6.2.15), 2026.02.19
+def quartzVersion = "2.5.2"				// Jakarta 최적화(2.4.0 --> 2.5.2), 2026.02.19
+def undertowVersion = "2.3.20.Final"	// Jakarta EE 9 최적화(1.4.28.Final --> 2.3.20.Final), 2026.02.19
+def queryDslVersion = "6.12"			// Hibernate 6.6 최적화(5.6.1 --> 6.12), 2026.02.19
+def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 최적화(5.6.15.Final --> 6.6.42.Final), 2026.02.19
+
+def generatedJavaDir = "$buildDir/generated/java"
+def generatedTestJavaDir = "$buildDir/generated-test/java"
+def nexusUrl = "https://nexus.eactive.synology.me:8090"
+
+repositories {
+	maven { url "${nexusUrl}/repository/maven-public/" }
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)	// JDK 버전 변경(8 --> 17), 2026.02.19
+	}
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = [
+				'src/main/java',
+				generatedJavaDir
+			]
+		}
+		resources {
+			srcDirs = ['src/main/resources']
+		}
+	}
+	test {
+		java {
+			srcDirs = [
+				'src/test/java',
+				generatedTestJavaDir
+			]
+		}
+		resources {
+			srcDirs = ['src/test/resources']
+		}
+	}
+}
+
+tasks.withType(JavaCompile) {
+	options.encoding = 'UTF-8'
+	options.compilerArgs += [
+		'-Amapstruct.verbose=false'
+	]
+	aptOptions {
+		processorArgs = [ 'querydsl.generatedAnnotationClass' : 'com.querydsl.core.annotations.Generated' ]
+	}
+}
+
+compileJava {
+	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedJavaDir)
+}
+
+compileTestJava {
+	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedTestJavaDir)
+}
+
+
+dependencies {
+	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jpa", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:2.0.0"
+	
+//	implementation project(':elink-online-core')
+//	implementation project(':elink-online-transformer')
+	api project(':elink-online-transformer')
+
+	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
+	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+
+	api 'javax.resource:javax.resource-api:1.7'		// JTmaxNJGMessageHandler 임시방편, 2026.02.19
+
+	api 'org.apache.activemq:activemq-spring:6.2.0'	// springframework 6.2 최적화 버전 (5.16.7 --> 6.2.0), 2026.02.19
+	api "commons-net:commons-net:3.11.1"			// activemq-console 이전 버전의 디펜던시에서 신규버전에서는 제외됨, 10/23 추가조치로 추가
+	api "commons-lang:commons-lang:2.6"				// activemq-console 이전 버전의 디펜던시에서 신규버전에서는 제외됨, 10/23 추가조치로 추가
+
+	api 'backport-util-concurrent:backport-util-concurrent:3.0'
+
+	api 'com.zaxxer:HikariCP:3.4.5'
+	api 'com.github.vladimir-bukhtoyarov:bucket4j-jcache:6.0.2'
+	api 'io.github.resilience4j:resilience4j-core:1.7.1'
+	api 'io.github.resilience4j:resilience4j-circuitbreaker:1.7.1'
+	api 'io.github.resilience4j:resilience4j-micrometer:1.7.1'
+	api 'io.micrometer:micrometer-core:1.5.17'
+	api 'io.micrometer:micrometer-registry-prometheus:1.5.17'
+
+//	api "com.eactive:mina-core-1.0.10-custom:1.0:custom@jar"
+	api ("org.apache.mina:mina-filter-ssl:1.0.10") {
+		exclude module: 'mina-core'
+	}
+
+	// spring framework 6.0 이후 RMI 기능 삭제에 따른 의존성 추가, 2026.02.19
+	api 'org.springframework:spring-remoting:2.0.8'
+
+	api group: 'org.apache.commons', name: 'commons-fileupload2-jakarta-servlet5', version: '2.0.0-M4'
+
+	api ("org.snmp4j:snmp4j:1.9.1f") {
+		exclude group: 'log4j'
+	}
+	api group: 'com.lmax', name: 'disruptor', version: '3.4.4'
+	api group: 'commons-httpclient', name: 'commons-httpclient', version: '3.1'
+//	api group: 'log4j', name: 'log4j', version: '1.2.17'
+
+	api 'com.jayway.jsonpath:json-path:2.8.0'
+	api 'com.nimbusds:nimbus-jose-jwt:9.40'
+
+	api "io.undertow:undertow-servlet:${undertowVersion}"
+	api ('org.java-websocket:Java-WebSocket:1.5.6') {
+		exclude group: 'org.slf4j', module: 'slf4j-api'
+	}
+	api 'javax.cache:cache-api:1.1.1'
+
+	// 오픈소스 취약점 대응(신규추가)
+	api 'org.jboss.xnio:xnio-api:3.6.2.Final'
+	api 'org.jboss.xnio:xnio-nio:3.6.2.Final'
+
+	api 'org.apache.ignite:ignite-slf4j:2.16.0'
+	api 'org.apache.ignite:ignite-kubernetes:2.16.0'
+
+	// 오픈소스 취약점 대응(okio-jvm:3.0.0 -> 3.4.0, protobuf-java:3.22.0 -> 3.25.6)
+	api 'com.squareup.okio:okio-jvm:3.4.0'
+	api 'com.google.protobuf:protobuf-java:3.25.6'
+	implementation ('io.kubernetes:client-java:18.0.1') {
+		exclude group: 'org.slf4j', module: 'slf4j-api'
+		exclude group: 'org.slf4j', module: 'logback-classic'
+	}
+
+//	api 'com.eactive:xc3:1.0'
+//	api 'com.eactive:xc2:1.0'
+//	api 'com.eactive:INICrypto:v4.1.22'
+//	api 'com.eactive:INISAFECore:v2.2.28'
+//	api 'com.eactive:INISAFENet:v7.2.51_NS'
+//	api 'com.eactive:INISAFEPKI:v1.1.33'
+
+//	api 'com.eactive:Egloan_aes:1.0'
+//	api 'com.eactive:ExafeiE2E:1.0'
+//	api 'com.eactive:tcseed:1.0'
+//	api "com.eactive:backport-util-concurrent:1.0"
+
+	// 오픈소스 취약점 대응
+	api "org.quartz-scheduler:quartz:${quartzVersion}"
+
+	api group: 'commons-cli', name: 'commons-cli', version: '1.1'
+	api "org.springframework:spring-web:${springVersion}"
+	api "org.springframework:spring-jms:${springVersion}"
+
+	// 5.8.16 --> 6.5.7 jdk 17 사용에 따른 security version 변경, 2026.02.19
+	api 'org.springframework.security:spring-security-config:6.5.7'
+	api 'org.springframework.security:spring-security-core:6.5.7'
+	api 'org.springframework.security:spring-security-web:6.5.7'
+	api 'org.springframework.security:spring-security-oauth2-authorization-server:1.5.6'	// 0.4.5 --> 1.5.6, 2026.02.19
+	api 'org.springframework.security:spring-security-oauth2-jose:6.5.7'
+	api 'org.springframework.security:spring-security-oauth2-resource-server:6.5.7'
+
+	api 'org.yaml:snakeyaml:1.30'
+	implementation 'org.codehaus.groovy:groovy:3.0.18'
+
+	api 'org.slf4j:jul-to-slf4j:1.7.35'
+	api 'org.slf4j:jcl-over-slf4j:1.7.35'
+	api 'org.slf4j:log4j-over-slf4j:1.7.35'
+	api 'org.slf4j:slf4j-api:1.7.35'
+
+//	compileOnly "tmax:webt:7.0.2.0-r11661-forJEUS8.0"
+//	compileOnly "tmax:webtasync:2.0.3.1-r11801-forJEUS8.1"
+//	compileOnly "tmax:jeus:1.0"
+
+	api 'org.apache.httpcomponents.client5:httpclient5:5.4.4'
+
+	compileOnly group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '5.0.0'
+	compileOnly group: 'jakarta.servlet.jsp', name: 'jakarta.servlet.jsp-api', version: '3.0.0'
+	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
+	compileOnly 'jakarta.jms:jakarta.jms-api:3.0.0'
+
+	compileOnly group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
+
+	// 오픈소스 취약점 대응
+	testRuntimeOnly 'com.h2database:h2:2.2.220'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
+	testImplementation 'junit:junit:4.4'
+}
+
+test {
+	useJUnitPlatform()
+}
+
+publishing {
+	repositories {
+		maven {
+			name = 'eactiveRepository'
+			def releasesRepoUrl = "${nexusUrl}/repository/maven-releases/"
+			def snapshotsRepoUrl = "${nexusUrl}/repository/maven-snapshots/"
+			url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+			credentials(PasswordCredentials)
+		}
+	}
+
+	publications {
+		mavenJava(MavenPublication) {
+			from components.java
+			pom {
+				description = "eLink common module"
+				licenses {
+					license {
+						name = "Commercial License"
+						url = "http://eactive.co.kr"
+					}
+				}
+			}
+		}
+	}
+}
+
+task sourcesJar(type: Jar, dependsOn: classes) {
+	archiveClassifier = 'sources'
+	from sourceSets.main.allSource
+}
+
+artifacts {
+	archives sourcesJar
+}
+
+configurations.all {
+	exclude group: 'org.apache.geronimo.specs', module: 'geronimo-jta_1.0.1B_spec'
+	exclude group: 'xml-apis', module: 'xml-apis'
+//	exclude group: 'javax.transaction', module: 'javax.transaction-api'
+	resolutionStrategy {
+		// 동적 버전 탐색을 10분 캐시
+		cacheDynamicVersionsFor 10, 'minutes'
+		// 변하는 모듈(Changing Module)을 캐시하지 않음
+		cacheChangingModulesFor 0, 'seconds'
+	}	
+}
+
+jar {
+	exclude 'org/apache/mina/**'
+}
+
+task settingEclipseEncoding {
+	if (project.file('.settings').exists()) {
+		File f = file('.settings/org.eclipse.core.resources.prefs')
+		f.write('eclipse.preferences.version=1\n')
+		f.append('encoding/<project>=utf-8')
+	}
+}
+
+task initDirs() {
+	if (!project.file(generatedJavaDir).exists()) {
+		file(generatedJavaDir).mkdirs()
+	}
+
+	if (!project.file(generatedTestJavaDir).exists()) {
+		file(generatedTestJavaDir).mkdirs()
+	}
+}
+
+eclipse {
+	synchronizationTasks settingEclipseEncoding, initDirs
+	jdt {
+		apt {
+			genSrcDir = file(generatedJavaDir)
+			genTestSrcDir = file(generatedTestJavaDir)
+		}
+	}
+	project {
+		if (!natures.contains('org.eclipse.buildship.core.gradleprojectnature')) {
+			natures.add('org.eclipse.buildship.core.gradleprojectnature')
+			buildCommand 'org.eclipse.buildship.core.gradleprojectbuilder'
+		}
+	}
+}
+
+tasks.named('eclipse').configure {
+	finalizedBy 'compileJava','compileTestJava'
+}
+
+task mina {
+	doLast {
+		def baseDir = file('build/classes/java/main/org/apache/mina')
+		def jarFile = file('libs/elink-min-acore-1.0.jar')
+
+		if (!baseDir.exists()) {
+			println "Directory ${baseDir} does not exist."
+			return
+		}
+
+		fileTree(baseDir).include('**/*.class').each { file ->
+			def parentDir = baseDir.parentFile.parentFile.parentFile
+			def relativePath = file.absolutePath.replace(parentDir.absolutePath + File.separator, "")
+			def command = "jar uvf ${jarFile} -C ${parentDir.absolutePath} ${relativePath}"
+			println "Executing command: ${command}"
+			def process = command.execute()
+			process.waitFor()
+			if (process.exitValue() != 0) {
+				println "Error updating jar: ${process.err.text}"
+			}
+		}
+
+		println "Jar file updated successfully"
+	}
+}

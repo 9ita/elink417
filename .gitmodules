@@ -1,0 +1,15 @@
+[submodule "elink-online-core"]
+	path = elink-online-core
+	url = ../elink-online-core.git
+[submodule "elink-online-transformer"]
+	path = elink-online-transformer
+	url = ../elink-online-transformer.git
+[submodule "elink-online-common"]
+	path = elink-online-common
+	url = ../elink-online-common.git
+[submodule "elink-online-emsclient"]
+	path = elink-online-emsclient
+	url = ../elink-online-emsclient.git
+[submodule "elink-online-core-jpa"]
+	path = elink-online-core-jpa
+	url = ../elink-online-core-jpa.git

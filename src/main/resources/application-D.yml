@@ -1,0 +1,16 @@
+resilience4j:
+  circuitbreaker:
+    instances:
+      lms:
+        ringBufferSizeInClosedState: 100
+        ringBufferSizeInHalfOpenState: 10
+        waitDurationInOpenState: 10s
+        failureRateThreshold: 50
+lms:
+  kafka:
+    bootstrap-servers: 
+    properties:
+      security.protocol: SASL_SSL
+      sasl.mechanism: SCRAM-SHA-512
+      sasl.jaas.config: org.apache.kafka.common.security.scram.ScramLoginModule required username="" password="";
+

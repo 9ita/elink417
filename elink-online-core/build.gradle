@@ -1,0 +1,189 @@
+plugins {
+	id 'java-library'
+	id 'maven-publish'
+	id 'eclipse-wtp'
+	id 'idea'
+	id 'com.diffplug.eclipse.apt' version '3.41.1'
+}
+
+group 'com.eactive'
+version '4.5.1-SNAPSHOT'
+
+def springVersion = "6.2.15"			// JDK17 최적화(5.3.39 --> 6.2.15), 2026.02.19
+def queryDslVersion = "6.12"			// Hibernate 6.6 최적화(5.6.1 --> 6.12), 2026.02.19
+def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 최적화(5.6.15.Final --> 6.6.42.Final), 2026.02.19
+
+def generatedJavaDir = "$buildDir/generated/java"
+def generatedTestJavaDir = "$buildDir/generated-test/java"
+def nexusUrl = "https://nexus.eactive.synology.me:8090"
+
+repositories {
+	maven { url "${nexusUrl}/repository/maven-public/" }
+}
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(17)	// JDK 버전 변경(8 --> 17), 2026.02.19
+	}
+}
+
+sourceSets {
+	main {
+		java {
+			srcDirs = [
+				'src/main/java',
+				generatedJavaDir
+			]
+		}
+		resources {
+			srcDirs = ['src/main/resources']
+		}
+	}
+	test {
+		java {
+			srcDirs = [
+				'src/test/java',
+				generatedTestJavaDir
+			]
+		}
+		resources {
+			srcDirs = ['src/test/resources']
+		}
+	}
+}
+
+tasks.withType(JavaCompile) {
+	options.encoding = 'UTF-8'
+	options.compilerArgs += [
+		'-Amapstruct.verbose=false'
+	]
+	aptOptions {
+		processorArgs = [ 'querydsl.generatedAnnotationClass' : 'com.querydsl.core.annotations.Generated' ]
+	}
+}
+
+compileJava {
+	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedJavaDir)
+}
+
+compileTestJava {
+	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedTestJavaDir)
+}
+
+dependencies {
+	// project > properties > Java Compiler > Annoation Processing
+	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jpa", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:2.0.0"
+
+	api project(':elink-online-core-jpa')
+
+	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+
+	api group: 'org.apache.commons', name: 'commons-lang3', version: '3.9'
+	api group: 'commons-io', name: 'commons-io', version: '2.11.0'
+	// 오픈소스 취약점 대응(1.11.0 추가)
+	api group: 'commons-beanutils', name: 'commons-beanutils', version: '1.11.0'
+	// 오픈소스 취약점 대응(3.6.6 -> 5.18.0)
+	api "com.rabbitmq:amqp-client:5.18.0"
+
+	// 오픈소스 취약점 대응(1.2.10 -> 1.2.13)
+	api 'ch.qos.logback:logback-classic:1.2.13'
+	api 'ch.qos.logback:logback-core:1.2.13'
+	api 'co.elastic.logging:logback-ecs-encoder:1.5.0'
+//	api 'com.eactive:json-simple-1.1.1-custom:1.2'
+
+	// 오픈소스 취약점 대응(5.3.27 --> 5.3.39)
+//	api "org.springframework:spring-context-support:${springVersion}"
+	
+	api 'jakarta.interceptor:jakarta.interceptor-api:2.1.0'
+
+	compileOnly group: 'com.ibm.db2', name: 'jcc', version: '11.5.7.0'
+
+//	implementation group: 'com.fasterxml.jackson.core', name: 'jackson-core', version: '2.13.1'
+//	implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.13.1'
+//	implementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
+
+	// 오픈소스 취약점 대응(2.1.214 -> 2.2.220)
+	testRuntimeOnly 'com.h2database:h2:2.2.220'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
+}
+
+test {
+	useJUnitPlatform()
+}
+
+publishing {
+	repositories {
+		maven {
+			name = 'eactiveRepository'
+			def releasesRepoUrl = "${nexusUrl}/repository/maven-releases/"
+			def snapshotsRepoUrl = "${nexusUrl}/repository/maven-snapshots/"
+			url = version.endsWith('SNAPSHOT') ? snapshotsRepoUrl : releasesRepoUrl
+			credentials(PasswordCredentials)
+		}
+	}
+
+	publications {
+		mavenJava(MavenPublication) {
+			from components.java
+			pom {
+				description = "eLink Core module"
+				licenses {
+					license {
+						name = "Commercial License"
+						url = "http://eactive.co.kr"
+					}
+				}
+			}
+		}
+	}
+}
+
+task sourcesJar(type: Jar, dependsOn: classes) {
+	archiveClassifier = 'sources'
+	from sourceSets.main.allSource
+}
+
+artifacts {
+	archives sourcesJar
+}
+
+task settingEclipseEncoding {
+	if (project.file('.settings').exists()) {
+		File f = file('.settings/org.eclipse.core.resources.prefs')
+		f.write('eclipse.preferences.version=1\n')
+		f.append('encoding/<project>=utf-8')
+	}
+}
+
+task initDirs() {
+	if (!project.file(generatedJavaDir).exists()) {
+		file(generatedJavaDir).mkdirs()
+	}
+
+	if (!project.file(generatedTestJavaDir).exists()) {
+		file(generatedTestJavaDir).mkdirs()
+	}
+}
+
+eclipse {
+	synchronizationTasks settingEclipseEncoding, initDirs
+	jdt {
+		apt {
+			genSrcDir = file(generatedJavaDir)
+			genTestSrcDir = file(generatedTestJavaDir)
+		}
+	}
+	project {
+		if (!natures.contains('org.eclipse.buildship.core.gradleprojectnature')) {
+			natures.add('org.eclipse.buildship.core.gradleprojectnature')
+			buildCommand 'org.eclipse.buildship.core.gradleprojectbuilder'
+		}
+	}
+}
+
+tasks.named('eclipse').configure {
+	finalizedBy 'compileJava','compileTestJava'
+}

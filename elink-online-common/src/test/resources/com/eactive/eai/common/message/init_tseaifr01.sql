@@ -1,0 +1,107 @@
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('ECISIIS00000002S1',1, 1, 0, '', '', ''), 
+	('ECISSIS00000002S1',1, 2, 0, '', '', ''), 
+	('EDASCIS00000001S1',1, 3, 0, '', '', ''), 
+	('EDASCIS00000002S1',1, 4, 0, '', '', ''), 
+	('EDASCIS00000003S1',1, 5, 0, '', '', ''), 
+	('EDASCIS00000009S1',1, 6, 0, '', '', ''), 
+	('EDASCIS00000014S1',1, 7, 0, '', '', ''), 
+	('EDASCIS00000015S1',1, 8, 0, '', '', ''), 
+	('EDASCIS00000016S1',1, 9, 0, '', '', ''), 
+	('EDASCIS00000017S1',1, 10, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDASCIS00000018S1',1, 11, 0, '', '', ''), 
+	('EDASCIS00000019S1',1, 12, 0, '', '', ''), 
+	('EDASCIS00000020S1',1, 13, 0, '', '', ''), 
+	('EDASCIS00020013S1',1, 14, 0, '', '', ''), 
+	('EDASCIS00020014S1',1, 15, 0, '', '', ''), 
+	('EDASCIS00020015S1',1, 16, 0, '', '', ''), 
+	('EDASCIS00020017S1',1, 17, 0, '', '', ''), 
+	('EDASCIS00020018S1',1, 18, 0, '', '', ''), 
+	('EDASDAS00000013S1',1, 19, 0, '', '', ''), 
+	('EDASIDS00000002S1',1, 20, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDASIDS00000003S1',1, 21, 0, '', '', ''), 
+	('EDASIIS00000002S1',1, 22, 0, '', '', ''), 
+	('EDASSAB00000002S1',1, 23, 0, '', '', ''), 
+	('EDASSAB00000003S1',1, 24, 0, '', '', ''), 
+	('EDASSAB00000004S1',1, 25, 0, '', '', ''), 
+	('EDASSAB00000005S1',1, 26, 0, '', '', ''), 
+	('EDASSAB00000006S1',1, 27, 0, '', '', ''), 
+	('EDASSAB00000007S1',1, 28, 0, '', '', ''), 
+	('EDASSAB00000008S1',1, 29, 0, '', '', ''), 
+	('EDASSAB00000009S1',1, 30, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDASSAB00000010S1',1, 31, 0, '', '', ''), 
+	('EDASSAB00000011S1',1, 32, 0, '', '', ''), 
+	('EDASSAB00000030S1',1, 33, 0, '', '', ''), 
+	('EDASSAB00000031S1',1, 34, 0, '', '', ''), 
+	('EDASSAB00000032S1',1, 35, 0, '', '', ''), 
+	('EDASSAB00000071S1',1, 36, 0, '', '', ''), 
+	('EDASSAB00000072S1',1, 37, 0, '', '', ''), 
+	('EDASSDS00000002S1',1, 38, 0, '', '', ''), 
+	('EDASSIS00000002S1',1, 39, 0, '', '', ''), 
+	('EDDMDAS00000002S1',1, 40, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDDMDAS00000003S1',1, 41, 0, '', '', ''), 
+	('EDDMDAS00000004S1',1, 42, 0, '', '', ''), 
+	('EDDMDAS00000005S1',1, 43, 0, '', '', ''), 
+	('EDDMDAS00000006S1',1, 44, 0, '', '', ''), 
+	('EDDMDAS00000007S1',1, 45, 0, '', '', ''), 
+	('EDDMDAS00000008S1',1, 46, 0, '', '', ''), 
+	('EDDMIAS00000002S1',1, 47, 0, '', '', ''), 
+	('EDDMIAS00000003S1',1, 48, 0, '', '', ''), 
+	('EDDMIAS00000004S1',1, 49, 0, '', '', ''), 
+	('EDDMIAS00000005S1',1, 50, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDDMIAS00000006S1',1, 51, 0, '', '', ''), 
+	('EDDMIAS00000007S1',1, 52, 0, '', '', ''), 
+	('EDDMIAS00000008S1',1, 53, 0, '', '', ''), 
+	('EDDMIAS00000009S1',1, 54, 0, '', '', ''), 
+	('EDDMIAS00000010S1',1, 55, 0, '', '', ''), 
+	('EDDMIAS00000011S1',1, 56, 0, '', '', ''), 
+	('EDDMIAS00000012S1',1, 57, 0, '', '', ''), 
+	('EDDMIAS00000013S1',1, 58, 0, '', '', ''), 
+	('EDDMIAS00000014S1',1, 59, 0, '', '', ''), 
+	('EDDMIAS00000015S1',1, 60, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDDMIAS00000016S1',1, 61, 0, '', '', ''), 
+	('EDDMIAS00000017S1',1, 62, 0, '', '', ''), 
+	('EDDMIAS00000018S1',1, 63, 0, '', '', ''), 
+	('EDDMIAS00000019S1',1, 64, 0, '', '', ''), 
+	('EDDMIAS00000020S1',1, 65, 0, '', '', ''), 
+	('EDDMIAS00000021S1',1, 66, 0, '', '', ''), 
+	('EDDMIAS00000022S1',1, 67, 0, '', '', ''), 
+	('EDDMIAS00000023S1',1, 68, 0, '', '', ''), 
+	('EDDMIAS00000024S1',1, 69, 0, '', '', ''), 
+	('EDDMIAS00000025S1',1, 70, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EDDMIAS00000026S1',1, 71, 0, '', '', ''), 
+	('EDDMIAS00000027S1',1, 72, 0, '', '', ''), 
+	('EDDMIAS00000028S1',1, 73, 0, '', '', ''), 
+	('EDDMIAS00000029S1',1, 74, 0, '', '', ''), 
+	('EDDMIAS00000030S1',1, 75, 0, '', '', ''), 
+	('EDDMIAS00000031S1',1, 76, 0, '', '', ''), 
+	('EDDMIAS00000032S1',1, 77, 0, '', '', ''), 
+	('EDDMIAS00000033S1',1, 78, 0, '', '', ''), 
+	('EIDSIIS00000002S1',1, 79, 0, '', '', ''), 
+	('EIDSSIS00000002S1',1, 80, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('EIISIDS00000002S1',1, 81, 0, '', '', ''), 
+	('EIISSDS00000002S1',1, 82, 0, '', '', ''), 
+	('EMHSDAS00000001S1',1, 83, 0, '', '', ''), 
+	('EMHSMHS00000001S1',1, 84, 0, '', '', ''), 
+	('ESDSIIS00000002S1',1, 85, 0, '', '', ''), 
+	('ESDSSIS00000002S1',1, 86, 0, '', '', ''), 
+	('ESISIDS00000002S1',1, 87, 0, '', '', ''), 
+	('ESISSDS00000002S1',1, 88, 0, '', '', ''), 
+	('TST00000009S1',1, 89, 0, '', '', ''), 
+	('TST0071302S1',1, 90, 0, '', '', '');
+INSERT INTO tseaifr01 (eaisvcname, svcprcssno, ruleserno, rsultprcssno, rulefldgroupname, rulefldname, cmprctnt) VALUES 
+	('TST0071802S1',1, 91, 0, '', '', ''), 
+	('TST0071901S1',1, 92, 0, '', '', ''), 
+	('TST0200100S1',1, 93, 0, '', '', ''), 
+	('신규S1',1, 94, 0, '', '', ''), 
+	('EDASSAB00000030S1',2, 95, 0, '', '', ''), 
+	('BASICTEST001S1',1, 96, 0, '', '', ''), 
+	('BASICTEST002S1',1, 97, 0, '', '', '');

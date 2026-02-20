@@ -1,0 +1,14 @@
+# Set root category priority to DEBUG and its appenders to stdout and R.
+log4j.rootCategory=DEBUG, stdout
+log4j.logger.com.eactive.eai.rms=DEBUG
+
+log4j.appender.stdout=kr.co.kpl.org.apache.log4j.ConsoleAppender
+log4j.appender.stdout.layout=kr.co.kpl.org.apache.log4j.PatternLayout
+log4j.appender.stdout.layout.ConversionPattern=[%d{dd MMM yyyy HH\:mm\:ss,SSS}] %5p (%F\:%L)  - %m%n
+
+log4j.appender.file=kr.co.kpl.org.apache.log4j.RollingFileAppender
+log4j.appender.file.File=/fslog/eai/${inst.Name}/ems_client-old.log
+log4j.appender.file.MaxFileSize=10MB
+log4j.appender.file.MaxBackupIndex=0
+log4j.appender.file.layout=kr.co.kpl.org.apache.log4j.PatternLayout
+log4j.appender.file.layout.ConversionPattern=[%d{dd MMM yyyy HH\:mm\:ss,SSS}] %5p (%F\:%L)  - %m%n

@@ -1,0 +1,5 @@
+INSERT INTO tseaifr04 (adptrbzwkgroupname, msgdstcd, iodstcd, groupinorno, fldprcssno, bzwkfldname, clsname, msgfldstartsituval, msgfldlen, nomalprcssctnt) VALUES('_EAI_IN_NET_SyS', 'ASC', 'I', 1, 1, '전문종별1', '', 8, 10, '');
+INSERT INTO tseaifr04 (adptrbzwkgroupname, msgdstcd, iodstcd, groupinorno, fldprcssno, bzwkfldname, clsname, msgfldstartsituval, msgfldlen, nomalprcssctnt) VALUES('_EAI_IN_NET_SyS', 'ASC', 'I', 1, 2, '전문종별2', '', 20, 10, '');
+--INSERT INTO tseaifr04 (adptrbzwkgroupname, msgdstcd, iodstcd, groupinorno, fldprcssno, bzwkfldname, clsname, msgfldstartsituval, msgfldlen, nomalprcssctnt) VALUES('_TST_IN_HTT_AsS', 'ASC', 'I', 1, 1, '전문종별', '', 8, 10, '');
+--INSERT INTO tseaifr04 (adptrbzwkgroupname, msgdstcd, iodstcd, groupinorno, fldprcssno, bzwkfldname, clsname, msgfldstartsituval, msgfldlen, nomalprcssctnt) VALUES('_TST_IN_HTT_SyS', 'ASC', 'I', 1, 1, '전문종별', '', 8, 10, '');
+INSERT INTO tseaifr04 (adptrbzwkgroupname, msgdstcd, iodstcd, groupinorno, fldprcssno, bzwkfldname, clsname, msgfldstartsituval, msgfldlen, nomalprcssctnt) VALUES('_TST_IN_NET_SyS', 'ASC', 'I', 1, 1, '전문종별', '', 8, 10, '');

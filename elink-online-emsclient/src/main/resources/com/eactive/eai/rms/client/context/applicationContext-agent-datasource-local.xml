@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE beans PUBLIC
+    "-//SPRING//DTD BEAN//EN"
+    "http://www.springframework.org/dtd/spring-beans.dtd" >
+
+<beans>
+  <bean
+    class="org.springframework.beans.factory.config.PropertyPlaceholderConfigurer">
+    <property name="properties">
+      <bean factory-bean="rmsProperties"
+        factory-method="getProperties">
+      </bean>
+    </property>
+  </bean>
+  
+  <bean id="txProxyAbstract" abstract="true"
+    class="org.springframework.transaction.interceptor.TransactionProxyFactoryBean">
+    <property name="transactionManager">
+      <ref bean="transactionManager" />
+    </property>
+    <property name="transactionAttributes">
+      <props>
+        <prop key="*">PROPAGATION_REQUIRED, readOnly</prop>
+      </props>
+    </property>
+  </bean>
+
+  <bean id="transactionManager"
+    class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+    <property name="dataSource" ref="dataSource"></property>
+  </bean>
+
+  <bean id="dataSource" class="org.apache.commons.dbcp.BasicDataSource"
+    destroy-method="close">
+    <property name="driverClassName" value="com.ibm.db2.jcc.DB2Driver" />
+    <property name="url" value="jdbc:db2://192.168.241.87:26500/DSEAIT01" />
+    <property name="username" value="sqb000" />
+    <property name="password" value="Ebss01!!" />
+  </bean>
+
+</beans>
+
