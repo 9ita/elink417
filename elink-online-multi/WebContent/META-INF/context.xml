@@ -27,8 +27,12 @@
          -->
 
   <!-- FEP -->
-  <Resource name="jdbc/nofapp" auth="Container" type="javax.sql.DataSource"
+  <!-- <Resource name="jdbc/nofapp" auth="Container" type="javax.sql.DataSource"
                maxTotal="20" maxIdle="10" maxWaitMillis="10000"
                username="fep" password="fepadmin" driverClassName="oracle.jdbc.driver.OracleDriver"
-               url="jdbc:oracle:thin:@localhost:1521:XE"/>
+               url="jdbc:oracle:thin:@localhost:1521:XE"/> -->
+  <Resource name="jndi/DFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
+				maxTotal="20" maxIdle="10" maxWaitMillis="10000"
+				username="fep" password="fepadmin" driverClassName="oracle.jdbc.OracleDriver"
+				url="jdbc:oracle:thin:@//localhost:1521/ORCLPDB1"/>
 </Context>

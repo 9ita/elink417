@@ -88,12 +88,13 @@ dependencies {
 
 	api 'org.springframework.data:spring-data-jpa:2.7.12'
 
-	api "org.hibernate:hibernate-core:${hibernateVersion}"
-	api "org.hibernate:hibernate-entitymanager:6.0.0.Alpha7"	// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
-	api "org.hibernate:hibernate-ehcache:6.0.0.Alpha7"			// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
+	api "org.hibernate.orm:hibernate-core:${hibernateVersion}"
+	api "org.hibernate.orm:hibernate-envers:${hibernateVersion}"
 	// 오픈소스 취약점 대응(제거) --> 7.0.0 이상이면 됨
 	api "org.hibernate:hibernate-validator:8.0.3.Final"			// 오픈소스 취약점 대응 (5.4.3.Final --> 8.0.3.Final), 2026.02.19
-	api "org.hibernate:hibernate-envers:${hibernateVersion}"
+//	api "org.hibernate:hibernate-entitymanager:6.0.0.Alpha7"	// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
+//	api "org.hibernate:hibernate-ehcache:6.0.0.Alpha7"			// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
+
 
 	api 'org.springframework.data:spring-data-envers:2.7.12'
 
