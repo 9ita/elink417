@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Format id="FMTST0210101EAI_RES" desc="MMI 테스트 요청" aplydt="" grdcd="KB0" mod_type="U">
+  <map from="FDEAI_TST0210101_RES1" to="FDEAI_TST0210101_RES2" >
+    <Fld id="FDEAI_TST0210101_RES2::trancode1" default="" colidx="" link="FDEAI_TST0210101_RES2::trancode1|FDEAI_TST0210101_RES1::trancode1|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::trancode2" default="" colidx="" link="FDEAI_TST0210101_RES2::trancode2|FDEAI_TST0210101_RES1::trancode2|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::tracekey1" default="" colidx="" link="FDEAI_TST0210101_RES2::tracekey1|FDEAI_TST0210101_RES1::tracekey1|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::tracekey2" default="" colidx="" link="FDEAI_TST0210101_RES2::tracekey2|FDEAI_TST0210101_RES1::tracekey2|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::bizkey1" default="" colidx="" link="FDEAI_TST0210101_RES2::bizkey1|FDEAI_TST0210101_RES1::bizkey1|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::bizkey2" default="" colidx="" link="FDEAI_TST0210101_RES2::bizkey2|FDEAI_TST0210101_RES1::bizkey2|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::grid1Count" default="" colidx="" link="FDEAI_TST0210101_RES2::grid1Count|FDEAI_TST0210101_RES1::grid1Count|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::grid1.data1" default="" colidx="" link="FDEAI_TST0210101_RES2::grid1[*].data1|FDEAI_TST0210101_RES1::grid1[*].data1|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDEAI_TST0210101_RES2::grid1.data2" default="" colidx="" link="FDEAI_TST0210101_RES2::grid1[*].data2|FDEAI_TST0210101_RES1::grid1[*].data2|FDTERMAR72C07S1_I^InData/custDstic;"/>
+  </map>
+</Format>

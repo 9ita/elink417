@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="UseDateControl">
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT count(1) "TOTALCOUNT"
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+	        ON he01.EAISVCNAME = fr10.name 
+	    <dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchName"> 
+				UPPER(EAISVCNAME) LIKE '%' || #searchName# || '%' 
+			</isNotEmpty>
+		</dynamic> 		
+	</statement>
+		
+ 	<statement id="selectList" resultClass="java.util.HashMap"> 
+ 		SELECT * 
+ 		FROM ( 
+ 				SELECT ROW_NUMBER() OVER(ORDER BY he01.EAISVCNAME) ROWNO , 
+ 				       he01.EAISVCNAME NAME, he01.EAISVCDESC "DESC", nvl(fr10.STARTDATE,'') STARTDATE, nvl(fr10.ENDDATE,'') ENDDATE, nvl(fr10.USEYN,0) USEYN
+				FROM $schemaId$.TSEAIHE01 he01  
+			      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+			        ON he01.EAISVCNAME = fr10.name 
+			    <dynamic prepend="WHERE">
+	 				<isNotEmpty prepend="AND" property="searchName"> 
+	 					UPPER(EAISVCNAME) LIKE '%' || #searchName# || '%' 
+	 				</isNotEmpty>
+ 				</dynamic> 
+ 			) ORGTABLE 
+		WHERE ROWNO BETWEEN #startNum# AND #endNum# 
+ 	</statement>	 
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		SELECT he01.EAISVCNAME NAME, he01.EAISVCDESC "DESC", nvl(fr10.STARTDATE,'') STARTDATE, nvl(fr10.ENDDATE,'99991231') ENDDATE, nvl(fr10.USEYN,0) USEYN
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+	        ON he01.EAISVCNAME = fr10.name 
+		WHERE EAISVCNAME =#name# 	
+	</statement>  
+	
+ 	<statement id="merge"  parameterClass="java.util.HashMap">
+		MERGE INTO $schemaId$.tseaifr10 A USING DUAL B ON (NAME=#name# AND TYPE='01' ) 
+			WHEN MATCHED THEN
+				UPDATE SET STARTDATE=#startDate#, ENDDATE=#endDate#, USEYN=#useYn#
+			WHEN NOT MATCHED THEN
+				INSERT (TYPE, NAME, STARTDATE, ENDDATE, USEYN) 
+				VALUES('01',#name#, #startDate#, #endDate#, #useYn#)
+ 	</statement>
+ 
+</sqlMap>

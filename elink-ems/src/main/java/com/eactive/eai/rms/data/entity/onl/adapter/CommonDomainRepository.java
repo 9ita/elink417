@@ -1,0 +1,7 @@
+package com.eactive.eai.rms.data.entity.onl.adapter;
+
+import com.eactive.eai.data.jpa.BaseRepository;
+
+public interface CommonDomainRepository extends BaseRepository<CommonDomain, String> {
+
+}

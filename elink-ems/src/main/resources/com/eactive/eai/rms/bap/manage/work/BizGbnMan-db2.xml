@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" 
+	"http://www.ibatis.com/dtd/sql-map-2.dtd">
+	
+<sqlMap namespace="BapBizGbn">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT
+	       ROWNO AS "ROWNO", 
+	       BjobBzwkDstcd  AS "BJOBBZWKDSTCD",  
+	       BjobBzwkName AS "BJOBBZWKNAME", 
+	       ThisMsgUseYn  AS "THISMSGUSEYN" ,  
+	       ThisMsgRegsntID AS "THISMSGREGSNTID",  
+	       ThisMsgRegiHMS  AS "THISMSGREGIHMS",  
+	       ThisMsgAmndrID AS "THISMSGAMNDRID",  
+	       ThisMsgAmndHMS AS "THISMSGAMNDHMS",
+           FWGB			  AS "FWGB"
+	  	FROM (
+		    SELECT
+		         ROW_NUMBER() OVER( ORDER BY BjobBzwkDstcd) ROWNO, 
+		         BjobBzwkDstcd  ,  
+		         BjobBzwkName   , 
+            	 ThisMsgUseYn   ,  
+            	 ThisMsgRegsntID,  
+            	 ThisMsgRegiHMS ,  
+            	 ThisMsgAmndrID ,  
+            	 ThisMsgAmndHMS	,
+            	 FWGB
+		      FROM $schemaId$.TSEAIBJ02
+		    <dynamic prepend="WHERE">
+			    <isNotEmpty prepend="AND" property="searchbjobBzwkDstcd">
+					UPPER(BjobBzwkDstcd) LIKE '%' || UPPER(#searchbjobBzwkDstcd#) || '%'
+				</isNotEmpty>
+			    <isNotEmpty prepend="AND" property="searchbjobBzwkName">
+					BjobBzwkName LIKE '%' || #searchbjobBzwkName# || '%'
+				</isNotEmpty> 
+			    <isNotEmpty prepend="AND" property="searchFwgb">
+					FWGB = #searchFwgb#
+				</isNotEmpty> 
+			</dynamic> 
+	       ) TMP
+	 	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+	
+	<statement id="update" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIBJ02 
+		SET
+			 BjobBzwkName = #bjobBzwkName#,
+			 ThisMsgUseYn = #thisMsgUseYn#,
+			 ThisMsgAmndrID = #userid#,
+			 ThisMsgAmndHMS = SUBSTR(HEX(CURRENT TIMESTAMP), 1, 17),
+			 FWGB	=	#fwGb#
+		WHERE BjobBzwkDstcd = #bjobBzwkDstcd#
+	</statement>
+	
+	<statement id="insert" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIBJ02 (
+			BjobBzwkDstcd, 
+			BjobBzwkName,  
+			ThisMsgUseYn, 
+			ThisMsgRegsntID,  
+			ThisMsgRegiHMS ,  
+			ThisMsgAmndrID ,  
+			ThisMsgAmndHMS ,
+			FWGB )
+		VALUES (
+			#bjobBzwkDstcd# ,
+			#bjobBzwkName# ,
+			#thisMsgUseYn# ,
+			#userid# ,
+			SUBSTR(HEX(CURRENT TIMESTAMP), 1, 17),
+			#userid# ,
+			SUBSTR(HEX(CURRENT TIMESTAMP), 1, 17) 
+		)
+	</statement>
+</sqlMap>

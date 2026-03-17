@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="RuleDeployJob">
+	<resultMap id="RuleDeployJobVoResult" class="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo">
+		<result column="JOBID" property="jobId" />
+		<result column="JOBTITLE" property="jobTitle" />
+		<result column="SERVICETYPE" property="serviceType" />
+		<result column="SCHEDULEDDATETIME" property="scheduledDateTime" />
+		<result column="LASTJOBTIME" property="lastJobTime" />
+		<result column="USERID" property="userId" />
+		<result column="USERIP" property="userIp" />
+		<result column="STATUS" property="status" />
+		<result column="FAILEDCNT" property="failedCnt" />
+		<result column="FAILEDMSG" property="failedMsg" />
+	</resultMap>
+	<resultMap id="RuleDeployJobItemVoResult" class="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobItemVo">
+		<result column="JOBID" property="jobId" />
+		<result column="FILENAME" property="fileName" />
+		<result column="BIZCODE" property="bizCode" />
+		<result column="RULETYPE" property="ruleType" />
+	</resultMap>
+	<statement id="insert"
+		parameterClass="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo">
+		INSERT INTO
+		$schemaId$.TSEAIDJ01 (JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, LASTJOBTIME, USERID, USERIP, STATUS, FAILEDCNT)
+	    VALUES (#jobId#, #jobTitle#, #serviceType#, #scheduledDateTime#, #lastJobTime#, #userId#, #userIp#, #status#, #failedCnt#)
+	</statement>
+	<statement id="update"
+		parameterClass="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo">
+		UPDATE $schemaId$.TSEAIDJ01
+		SET JOBTITLE=#jobTitle#, SCHEDULEDDATETIME=#scheduledDateTime#, 
+			LASTJOBTIME=#lastJobTime#, USERID=#userId#, USERIP=#userIp#, STATUS=#status#, FAILEDCNT=#failedCnt#,
+			FAILEDMSG=#failedMsg#
+		WHERE JOBID=#jobId#
+	</statement>
+	<statement id="delete" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIDJ01 WHERE JOBID=#jobId#
+	</statement>
+	<statement id="deleteJobItems" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIDJ02 WHERE JOBID=#jobId#
+	</statement>
+	<statement id="deleteHistory" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIDJ01 WHERE JOBID &lt; #jobId#
+	</statement>
+	<statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo">
+		SELECT JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, LASTJOBTIME, USERID, USERIP, STATUS, FAILEDCNT, FAILEDMSG
+		FROM $schemaId$.TSEAIDJ01
+		WHERE JOBID=#jobId#
+	</statement>
+	<statement id="insertItem"
+		parameterClass="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobItemVo">
+		INSERT INTO
+		$schemaId$.TSEAIDJ02 (JOBID, FILENAME, BIZCODE, RULETYPE)
+	    VALUES (#jobId#, #fileName#, #bizCode#, #ruleType#)
+	</statement>
+	<statement id="deleteItems" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIDJ02 WHERE JOBID=#jobId#
+	</statement>
+	<statement id="selectItems" parameterClass="java.util.HashMap" resultMap="RuleDeployJobItemVoResult">
+		SELECT JOBID, FILENAME, BIZCODE, RULETYPE
+		FROM $schemaId$.TSEAIDJ02
+		WHERE JOBID=#jobId#
+	</statement>
+	<statement id="deleteItemHistory" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIDJ02 WHERE JOBID &lt; #jobId#
+	</statement>
+	<statement id="selectJobDetail" resultClass="java.util.HashMap">
+	 	SELECT JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, LASTJOBTIME,
+	 		USERID, USERIP, STATUS, FAILEDCNT, FAILEDMSG
+	 	FROM $schemaId$.TSEAIDJ01
+		WHERE JOBID = #jobId#
+	</statement>
+	<statement id="selectListJobItems" resultClass="java.util.HashMap">
+	 	SELECT JOBID, FILENAME, BIZCODE, RULETYPE
+	 	FROM $schemaId$.TSEAIDJ02
+		WHERE JOBID = #jobId#
+	</statement>
+</sqlMap>

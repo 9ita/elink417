@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration scan="true" scanPeriod="10 seconds">
+ <!--
+	<property name="LOG_PATTERN"
+		value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%-5level] %logger{16} \(%F:%L\) - %msg%n" />
+ -->
+ 	<property name="LOG_PATTERN" value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%-5level] \\(%F:%L\\) %-20M -%msg%n" />
+	
+	<property name="LOG_HOME" value="/log/elink/rms/${inst.Name}"></property>
+	<property name="BACKUP_HOME" value="${LOG_HOME}/backup/"></property>
+
+	<appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+		    <charset>UTF-8</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="com.eactive.eai.rms.onl.server" level="DEBUG" />
+	<logger name="com.eactive.eai.rms.onl.dashboard" level="ERROR" />
+	<logger name="com.eactive.eai.rms.common.acl.user.BizDao" level="ERROR" />
+	<logger name="com.eactive.eai.util.TheKPaizUtil" level="DEBUG" />
+	
+	<logger name="org.springframework" level="INFO" />
+	<logger name="org.springframework.jdbc" level="INFO"></logger>
+	
+	
+	<logger name="ACCESS_LOGGER" level="DEBUG" />
+	<logger name="SMS_LOGGER" level="DEBUG" />
+	<logger name="DYNAMIC_LOGGER" level="DEBUG" />
+
+
+<!-- QUERY_APPENDER start -->
+	<logger name="java.sql" level="DEBUG" />
+	<logger name="com.ibatis" level="DEBUG"  />
+	<logger name="com.ibatis.common.jdbc.SimpleDataSource"	level="DEBUG" />
+	<logger name="com.ibatis.common.jdbc.ScriptRunner" level="DEBUG" />
+	<logger name="com.ibatis.common.jdbc.logging" level="DEBUG" />
+	<logger	name="com.ibatis.sqlmap.engine.impl.SqlMapClientDelegate" level="DEBUG" />
+	<logger name="java.sql.Connection" level="DEBUG" />
+	<logger name="java.sql.Statement" level="DEBUG" />
+	<logger name="java.sql.PreparedStatement" level="DEBUG" />
+	<logger name="java.sql.ResultSet" level="DEBUG" />
+	<logger name="com.eactive.eai.rms.common.base.SchemaIdConfiguredSqlMapTemplate" level="DEBUG" />
+	<logger name="com.ibatis.sqlmap.engine.builder.xml.XMLSqlSource.parseDynamicTags" level="DEBUG" />
+	<logger name="com.ibatis.common.xml.NodeletParser" level="DEBUG" />
+	<logger name="java.util.StringTokenizer.nextToken" level="DEBUG" />
+
+	<logger name="com.eactive.eai.rms.common.interceptor" level="TRACE" />
+	<logger name="com.eactive.eai.rms.common.logging" level="TRACE" />
+	<logger name="com.eactive.eai.rms" level="TRACE" />
+
+    <logger name="org.hibernate" level="ERROR" />
+	
+	<logger name="net.sf.ehcache" level="DEBUG"/>
+	<logger name="org.ehcache" level="DEBUG"/>
+	
+	
+	<logger name="org.hibernate.SQL" level="ERROR" >
+
+	</logger>
+	
+	<!-- 조회 결과 로깅 -->
+	<logger name="org.hibernate.type.descriptor.sql" level="ERROR" />
+	
+    <!-- 트랜잭션 및 이벤트 로깅 -->
+    <logger name="org.hibernate.event.internal" level="ERROR" />
+	
+	<!-- Cache에서 로딩 하는 정보 로깅 -->
+	<logger name="org.hibernate.loader.Loader" level="ERROR" />
+
+    <logger name="org.hibernate.engine" level="ERROR" />
+	
+	<!-- 파라메터는 쿼리 플랜과 함께 켜져야 조회 된다.  -->
+	<logger name="org.hibernate.engine.query.spi.HQLQueryPlan" level="ERROR" />
+	<logger name="org.hibernate.engine.spi.QueryParameters" level="ERROR" />
+	
+	<logger name="org.hibernate.cache" level="ERROR"/>
+
+	<logger name="org.hibernate.engine.transaction.internal" level="ERROR" />
+	<logger name="org.hibernate.engine.transaction.internal.TransactionImpl" level="ERROR" />
+	
+	<logger name="org.hibernate.internal" level="ERROR" />
+	<logger name="org.hibernate.internal.SessionImpl" level="ERROR" />
+	<logger name="org.hibernate.internal.SessionFactoryImpl" level="ERROR" />
+	
+	<logger name="com.eactive.eai.rms.jpa.config" level="ERROR" />
+	<logger name="com.eactive.eai.rms.jpa.config.TenantIdentifierResolver" level="ERROR" />
+	
+	<logger name="io.netty" level="ERROR" />
+	<logger name="com.eactive.eai.rms.onl.server.handler.AdapterHealthHandler" level="ERROR" />
+	<logger name="com.eactive.eai.rms.onl.server.handler.AdaptersStatusHandler" level="ERROR" />
+	<logger name="com.eactive.eai.rms.onl.common.service.AdaptersHealthCheckJob" level="ERROR" />
+	
+	<logger name="org.hibernate.internal" level="ERROR" />
+	
+<!-- QUERY_APPENDER end -->
+	<root level="INFO">
+		<appender-ref ref="STDOUT" />
+	</root>
+</configuration>

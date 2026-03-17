@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context sessionCookieName="RMS_JSESSIONID">
+	<Resource name="jndi/dsAPIGW" auth="Container"
+			  type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+			  maxWaitMillis="10000" username="apigw" password="apigw"
+			  driverClassName="org.postgresql.Driver"
+			  url="jdbc:postgresql://127.0.0.1:25432/apigw" />
+	<Resource name="jndi/dsEMS" auth="Container"
+			  type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+			  maxWaitMillis="10000" username="ems" password="emsadmin"
+			  driverClassName="org.postgresql.Driver"
+			  url="jdbc:postgresql://127.0.0.1:25432/ems" />
+</Context>

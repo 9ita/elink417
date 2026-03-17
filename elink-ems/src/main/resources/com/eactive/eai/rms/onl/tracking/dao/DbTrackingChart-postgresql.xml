@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="DbTrackingChart">
+	<!--  #### Transaction tracking in database  ###  -->
+
+	<statement id="getTransChartList" resultClass="com.eactive.eai.rms.onl.tracking.vo.DbTrackingChartVo">
+		SELECT HE01.EAISVCNAME AS "EAISVCNAME"
+			 , HE01.EAISVCDESC AS "EAISVCDESC"
+			 , HE01.SVCMOTIVUSEDSTCD AS "SVCMOTIVUSEDSTCD"
+			 , MS02.REFMSGIDNAME AS "REFMSGIDNAME"
+			 , FR03.BZWKFLDNAME AS "BZWKFLDNAME"
+			 , COALESCE(FR03.MSGFLDSTARTSITUVAL,0) AS "MSGFLDSTARTSITUVAL"
+			 , COALESCE(FR03.MSGFLDLEN,0) AS "MSGFLDLEN"
+			 , COALESCE(FR03.FLDPRCSSNO,0) AS "FLDPRCSSNO"
+			 , HS04.RECVTRANNAME AS "RECVTRANNAME"
+			 , HE01.GSTATSYSADPTRBZWKGROUPNAME AS "GSTATSYSADPTRNAME"
+			 , CASE WHEN HE01.SIMYN = 'Y' THEN CM03.PRPTY2VAL
+					ELSE HE02.PSVSYSADPTRBZWKGROUPNAME END AS "PSVSYSADPTRNAME"
+			 , CASE WHEN HE02.CHNGEONOT = 1 THEN TR02_REQ_S.CNVSNNAME
+					ELSE NULL END AS "REQCNVSNAME"
+			 , COALESCE(TR02_REQ_S.LOUTNAME,MS02.REFMSGIDNAME) AS "REQSRCCNVSNAME"
+			 , TR02_REQ_T.LOUTNAME AS "REQTGTCNVSNAME"
+			 , MS02_RES.REFMSGIDNAME AS "REFMSGIDNAME2"
+			 , CASE WHEN HE01.SVCMOTIVUSEDSTCD = 'ASYN' THEN TR02_REQ_S.CNVSNNAME
+					WHEN HE02.BASCRSPNSCHNGEONOT = 1 THEN TR02_RES_S.CNVSNNAME
+					ELSE NULL END AS "RESCNVSNAME"
+			 , CASE WHEN HE01.SVCMOTIVUSEDSTCD = 'ASYN' THEN TR02_REQ_S.LOUTNAME
+					ELSE COALESCE(TR02_RES_S.LOUTNAME,MS02_RES.REFMSGIDNAME) END AS "RESSRCCNVSNAME"
+			 , CASE WHEN HE01.SVCMOTIVUSEDSTCD = 'ASYN' THEN TR02_REQ_T.LOUTNAME
+					ELSE TR02_RES_T.LOUTNAME END AS "RESTGTCNVSNAME"
+			 , MS02_ERR.REFMSGIDNAME AS "REFMSGIDNAME3"
+			 , CASE WHEN HE02.ERRRSPNSCHNGEONOT = 1 THEN TR02_ERR_S.CNVSNNAME
+					ELSE NULL END AS "ERRCNVSNAME"
+			 , COALESCE(TR02_ERR_S.LOUTNAME,MS02_ERR.REFMSGIDNAME) AS "ERRSRCCNVSNAME"
+			 , TR02_ERR_T.LOUTNAME AS "ERRTGTCNVSNAME"
+		FROM $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+				 LEFT OUTER JOIN (
+			SELECT EAISVCNAME
+				 , max( ()CASE WHENCOLUMNNAME = 'COMMON_SRVCID' THEN COLUMNVALUE ELSE '' END)) AS RECVTRANNAME
+			FROM $schemaId$.TSEAIHS04$rollingSuffix$ hs04 , $schemaId$.tseaihs05$rollingSuffix$ hs05
+		where hs04.BZWKSVCKEYNAME =hs05.BZWKSVCKEYNAME
+		  AND hs04.BZWKSVCKEYNAME in (SELECT BZWKSVCKEYNAME FROM $schemaId$.TSEAIHS05$rollingSuffix$ WHERE  COLUMNNAME ='COMMON_IFID'  AND COLUMNVALUE  in ( #eaiTranName# )  )
+		group by hs04.BZWKSVCKEYNAME,EAISVCNAME
+			) HS04
+		ON HE01.EAISVCNAME = HS04.EAISVCNAME
+			LEFT OUTER JOIN $schemaId$.TSEAIMS02$rollingSuffix$ MS02
+			ON HE01.EAISVCNAME = MS02.EAISVCNAME  AND MS02.SVCPRCSSNO = 1 AND MS02.REFMSGIDNO = 1
+			LEFT OUTER JOIN $schemaId$.TSEAIMS02$rollingSuffix$ MS02_RES
+			ON HE01.EAISVCNAME = MS02_RES.EAISVCNAME  AND MS02_RES.SVCPRCSSNO = 1 AND MS02_RES.REFMSGIDNO = 2
+			LEFT OUTER JOIN $schemaId$.TSEAIMS02$rollingSuffix$ MS02_ERR
+			ON HE01.EAISVCNAME = MS02_ERR.EAISVCNAME  AND MS02_ERR.SVCPRCSSNO = 1 AND MS02_ERR.REFMSGIDNO = 3
+			LEFT OUTER JOIN $schemaId$.TSEAIFR03$rollingSuffix$ FR03
+			ON HE01.EAISVCNAME = FR03.EAISVCNAME AND FR03.ETRACTDSTCD = 'TR'
+			, $schemaId$.TSEAIHE02$rollingSuffix$ HE02
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_REQ_S
+			ON TR02_REQ_S.SOURCRSULTDSTCD ='SRC_LAYOUT' AND TR02_REQ_S.CNVSNNAME = HE02.CHNGMSGIDNAME AND HE02.CHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_REQ_T
+			ON TR02_REQ_T.SOURCRSULTDSTCD ='TGT_LAYOUT' AND TR02_REQ_T.CNVSNNAME = HE02.CHNGMSGIDNAME AND HE02.CHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_RES_S
+			ON TR02_RES_S.SOURCRSULTDSTCD ='SRC_LAYOUT' AND TR02_RES_S.CNVSNNAME = HE02.BASCRSPNSCHNGMSGIDNAME AND HE02.BASCRSPNSCHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_RES_T
+			ON TR02_RES_T.SOURCRSULTDSTCD ='TGT_LAYOUT' AND TR02_RES_T.CNVSNNAME = HE02.BASCRSPNSCHNGMSGIDNAME AND HE02.BASCRSPNSCHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_ERR_S
+			ON TR02_ERR_S.SOURCRSULTDSTCD ='SRC_LAYOUT' AND TR02_ERR_S.CNVSNNAME = HE02.ERRRSPNSCHNGMSGIDNAME AND HE02.ERRRSPNSCHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAITR02$rollingSuffix$ TR02_ERR_T
+			ON TR02_ERR_T.SOURCRSULTDSTCD ='TGT_LAYOUT' AND TR02_ERR_T.CNVSNNAME = HE02.ERRRSPNSCHNGMSGIDNAME AND HE02.ERRRSPNSCHNGEONOT = 1
+			LEFT OUTER JOIN $schemaId$.TSEAICM03 CM03 ON CM03.PRPTYGROUPNAME='SIM' AND CM03.PRPTYNAME='SIM.ADAPTER'
+		WHERE HE01.EAISVCNAME IN ( #eaiTranName# ||'S1' , #eaiTranName# ||'S2', #eaiTranName# ||'R1', #eaiTranName# ||'R2' )
+		  AND HE01.EAISVCNAME = HE02.EAISVCNAME
+		  AND HE02.SVCPRCSSNO = 1
+		ORDER BY 1, 3, 8
+	</statement>
+
+
+	<statement id="getEAITranList" resultClass="java.util.HashMap">
+		SELECT DISTINCT SUBSTR(HE01.EAISVCNAME, 1, LENGTH(HE01.EAISVCNAME)-2) "eaiTranName"
+		FROM $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+		WHERE HE01.EAIBZWKDSTCD IN (select EAIBZWKDSTCD from $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+		  AND HE01.EAISVCNAME LIKE #eaiTranName# || '%'
+		ORDER BY 1
+	</statement>
+
+	<statement id="selectSubList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+
+		SELECT ROWNO AS "ROWNO",
+		EAISvcName AS "EAISVCNAME",
+		EAIBzwkDstcd AS "EAIBZWKDSTCD",
+		EAITRANNAME AS "EAITRANNAME",
+		EAISvcDesc AS "EAISVCDESC",
+		io AS "IO",
+		SplizDmndDstcd AS "SPLIZDMNDDSTCD",
+		StndTelgmWtinExtnlDstcd AS "STNDTELGMWTINEXTNLDSTCD",
+		FromName AS "FROMNAME",
+		ToName AS "TONAME"
+		/* , DevUser AS "DEVUSER",
+		-- DevUserName AS "DEVUSERNAME",
+		-- BankUser AS "BANKUSER",
+		-- BankUserName AS "BANKUSERNAME",
+		-- CreateBy AS "CREATEBY",
+		-- UpdateBy AS "UPDATEBY",
+		-- CreateByName AS "CREATEBYNAME",
+		-- UpdateByName AS "UPDATEBYNAME" */
+		FROM (
+		SELECT ROW_NUMBER() OVER(ORDER BY HE01.EAISvcName) ROWNO
+		, HE01.EAISvcName
+		, HE01.EAIBzwkDstcd
+		, SUBSTR( HE01.EAISvcName, 1, LENGTH(HE01.EAISvcName)-2) EAITRANNAME
+		, HE01.EAISvcDesc
+		, CASE WHEN '$schemaId$' = 'EAI'
+		THEN CASE WHEN SUBSTR(HE01.EAISVCNAME, LENGTH(HE01.EAISVCNAME)-1, 2) IN ('S2','R2')
+		THEN 'O' ELSE 'I' END
+		ELSE CASE WHEN SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName)-1, 2) in ('S2','R1')
+		THEN 'O' ELSE 'I' END
+		END io
+		, SUBSTR(HE01.EAISVCNAME, LENGTH(HE01.EAISVCNAME)-1, 1) SplizDmndDstcd
+		, SUBSTR(HE01.EAISVCNAME, LENGTH(HE01.EAISVCNAME), 1) StndTelgmWtinExtnlDstcd
+		, SUBSTR( HE01.GstatSysAdptrBzwkGroupName,2,3) FromName
+		, SUBSTR( HE02.PsvSysAdptrBzwkGroupName,2,3) ToName
+		/* , HE01.DevUserId DevUser
+		-- , '' DevUserName
+		-- , HE01.BankUserId BankUser
+		-- , '' BankUserName
+		-- , HE01.CreateBy
+		-- , HE01.UpdateBy
+		-- , '' CreateByName
+		-- , '' UpdateByName */
+		FROM $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+		LEFT OUTER JOIN $schemaId$.TSEAIHE02$rollingSuffix$ HE02 ON HE01.EAISvcName = HE02.EAISvcName AND HE02.SvcPrcssNo = 1
+		WHERE HE01.EAIBzwkDstcd IN ( select eaibzwkdstcd from $schemaId$.tseairm06 where userid=#loginId#  )
+		<isNotEmpty prepend="AND" property="eaiSvcName">
+			HE01.EAISvcName LIKE '%' || #eaiSvcName# || '%'
+		</isNotEmpty>
+		) TB
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+
+	</statement>
+
+
+	<statement id="selectSubListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) AS "CNT"
+		FROM $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+		WHERE HE01.EAIBzwkDstcd IN ( select EAIBZWKDSTCD from $schemaId$.TSEAIRM06 where USERID=#loginId#  )
+		<isNotEmpty prepend="AND" property="eaiSvcName">
+			HE01.EAISvcName LIKE '%' || #eaiSvcName# || '%'
+		</isNotEmpty>
+	</statement>
+
+	<statement id="selectDetail-old"  parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT HE01.EAISvcName AS "EAISVCNAME"
+		, HE01.EAIBzwkDstcd AS "EAIBZWKDSTCD"
+		, SUBSTR(HE01.EAISvcName, 1, LENGTH(HE01.EAISvcName)-2) AS "EAITRANNAME"
+		, HE01.EAISvcDesc AS "EAISVCDESC"
+		, CASE WHEN '$schemaId$' = 'EAI'
+		THEN CASE WHEN SUBSTR(HE01.EAISVCNAME, LENGTH(HE01.EAISVCNAME)-1, 2) IN ('S2','R2')
+		THEN 'O' ELSE 'I' END
+		ELSE CASE WHEN SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName)-1, 2) in ('S2','R1')
+		THEN 'O' ELSE 'I' END
+		END AS "IO"
+		, SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName)-1, 1) AS "SPLIZDMNDDSTCD"
+		, SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName), 1) AS "StndTelgmWtinExtnlDstcd"
+		, CASE WHEN HE01.SvcMotivUseDstcd ='SYNC' and HE02.PsvIntfacDsticName ='SYNC' then 'SYNC'
+		WHEN HE01.SvcMotivUseDstcd ='ASYN' and HE02.PsvIntfacDsticName ='ASYN' then 'ASYN'
+		WHEN HE01.SvcMotivUseDstcd ='SYNC' and HE02.PsvIntfacDsticName ='ASYN' then 'SYNC_ASYN'
+		WHEN HE01.SvcMotivUseDstcd ='ASYN' and HE02.PsvIntfacDsticName ='SYNC' then 'ASYN_SYNC'
+		end  AS "SVCMOTIVUSEDSTCD"
+		, trim(RecvTranName) AS "SERVICEID"
+		, MS02_1.RefMsgIDName || CASE WHEN MS02_2.RefMsgIDName IS NOT NULL THEN ',' || MS02_2.RefMsgIDName END || CASE WHEN MS02_3.RefMsgIDName IS NOT NULL THEN ',' || MS02_3.RefMsgIDName
+		END AS "LAYOUTMAPPINGNAME"
+		, FR_1.BzwkFldName AS "BZWKFLDNAME1"
+		, COALESCE(FR_1.MsgFldStartSituVal,0) AS "MSGFLDSTARTSITUVAL1"
+		, COALESCE(FR_1.MsgFldLen,0) AS "msgFldLen1"
+		, FR_2.BzwkFldName AS "BZWKFLDNAME2"
+		, COALESCE(FR_2.MsgFldStartSituVal,0) AS "MSGFLDSTARTSITUVAL2"
+		, COALESCE(FR_2.MsgFldLen,0) AS "MSGFLDLEN2"
+		, HE01.GstatSysAdptrBzwkGroupName AS "FROMADAPTER"
+		, HE02.PsvSysAdptrBzwkGroupName AS "TOADAPTER"
+		, HE02_2.PsvSysAdptrBzwkGroupName AS "EXTADAPTER"
+		, TRIM(HE02.ChngMsgIdName) AS "CHNGMSGIDNAME1"
+		, TRIM(HE02.BASCRSPNSCHNGMSGIDNAME) AS "BASCRSPNSCHNGMSGIDNAME1"
+		, TRIM(HE02.ERRRSPNSCHNGMSGIDNAME) AS "ERRRSPNSCHNGMSGIDNAME1"
+		, HE02_2.ChngMsgIdName AS "CHNGMSGIDNAME2"
+		, HE01.SIMYN AS "SIMYN"
+		, HE01.DevUserId AS "DEVUSERID"
+		<!-- , '' DevUserName AS "DEVUSERNAME" -->
+		, HE01.BankUserId AS "BANKUSERID"
+		<!-- , '' BankUserName AS "BANKUSERNAME" -->
+		, HS04.bzwkSvcKeyName AS "BZWKSVCKEYNAME"
+		FROM  $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+		LEFT OUTER JOIN (
+		SELECT EAISVCNAME ,hs04.bzwkSvcKeyName
+		, max(case when COLUMNNAME = 'COMMON_SRVCID' then COLUMNVALUE else '' end) RecvTranName
+		FROM $schemaId$.TSEAIHS04$rollingSuffix$ hs04 , $schemaId$.tseaihs05$rollingSuffix$ hs05
+		where hs04.BZWKSVCKEYNAME =hs05.BZWKSVCKEYNAME
+		group by hs04.BZWKSVCKEYNAME,EAISVCNAME
+		) HS04
+		On HE01.EAISvcName = HS04.EAISvcName
+		LEFT OUTER JOIN $schemaId$.TSEAIHE02$rollingSuffix$ HE02   ON HE01.EAISvcName = HE02.EAISvcName AND HE02.SvcPrcssNo = 1
+		LEFT OUTER JOIN $schemaId$.TSEAIHE02$rollingSuffix$ HE02_2 ON HE01.EAISvcName = HE02_2.EAISvcName AND HE02_2.SvcPrcssNo = 2
+		LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=1 ) MS02_1 On HE01.EAISvcName = MS02_1.EAISvcName
+		LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=2 ) MS02_2 On HE01.EAISvcName = MS02_2.EAISvcName
+		LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=3 ) MS02_3 On HE01.EAISvcName = MS02_3.EAISvcName
+		LEFT OUTER JOIN (SELECT EAISvcName, BzwkFldName, MsgFldStartSituVal, MsgFldLen FROM $schemaId$.TSEAIFR03$rollingSuffix$ WHERE FldPrcssNo=1 ) FR_1 On HE01.EAISvcName = FR_1.EAISvcName
+		LEFT OUTER JOIN (SELECT EAISvcName, BzwkFldName, MsgFldStartSituVal, MsgFldLen FROM $schemaId$.TSEAIFR03$rollingSuffix$ WHERE FldPrcssNo=2 ) FR_2 On HE01.EAISvcName = FR_2.EAISvcName
+		WHERE HE01.EAISvcName = #eaiSvcName#
+	</statement>
+
+	<statement id="selectDetail"  parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+
+		SELECT HE01.EAISvcName AS "EAISVCNAME"
+			 , HE01.EAIBzwkDstcd AS "EAIBZWKDSTCD"
+			 , SUBSTR(HE01.EAISvcName, 1, LENGTH(HE01.EAISvcName)-2) AS "EAITRANNAME"
+			 , HE01.EAISvcDesc AS "EAISVCDESC"
+			 , HE01.ERREAISVCNAME
+			 , CASE WHEN HE01.EAISEVRDSTCD = '1'
+						THEN 'I'
+					ELSE CASE WHEN SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName)-1, 2) in ('S2','R1')
+								  THEN 'I' ELSE 'O' END
+			END io
+			 , SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName)-1, 1) AS "SPLIZDMNDDSTCD"
+			 , SUBSTR(HE01.EAISvcName, LENGTH(HE01.EAISvcName), 1) AS "StndTelgmWtinExtnlDstcd"
+			 , CASE WHEN HE01.SvcMotivUseDstcd ='SYNC' and HE02.PsvIntfacDsticName='SYNC' then 'SYNC'
+					WHEN HE01.SvcMotivUseDstcd ='ASYN' and HE02.PsvIntfacDsticName ='ASYN' then 'ASYN'
+					WHEN HE01.SvcMotivUseDstcd ='SYNC' and HE02.PsvIntfacDsticName ='ASYN' then 'SYNC_ASYN'
+					WHEN HE01.SvcMotivUseDstcd ='ASYN' and HE02.PsvIntfacDsticName ='SYNC' then 'ASYN_SYNC'
+			end AS "SVCMOTIVUSEDSTCD"
+			 , trim(RecvTranName) AS "SERVICEID"
+			 , MS02_1.RefMsgIDName ||
+			   CASE WHEN MS02_2.RefMsgIDName IS NOT NULL THEN ',' || MS02_2.RefMsgIDName ELSE '' END ||
+			   CASE WHEN MS02_3.RefMsgIDName IS NOT NULL THEN ',' || MS02_3.RefMsgIDName ELSE '' END AS "LAYOUTMAPPINGNAME"
+			 , FR_1.BzwkFldName AS "BZWKFLDNAME1"
+			 , FR_2.BzwkFldName AS "BZWKFLDNAME2"
+			 , HE01.GstatSysAdptrBzwkGroupName AS "FROMADAPTER"
+			 , HE02.PsvSysAdptrBzwkGroupName AS "TOADAPTER"
+			 , HE02_2.PsvSysAdptrBzwkGroupName AS "EXTADAPTER"
+			 , TRIM(HE02.ChngMsgIdName) AS "CHNGMSGIDNAME1"
+			 , TRIM(HE02.BASCRSPNSCHNGMSGIDNAME) AS "BASCRSPNSCHNGMSGIDNAME1"
+			 , TRIM(HE02.ERRRSPNSCHNGMSGIDNAME) AS "ERRRSPNSCHNGMSGIDNAME1"
+			 , HE02_2.ChngMsgIdName AS "CHNGMSGIDNAME2"
+			 , HE01.EAISEVRDSTCD AS "EAISEVRDSTCD"
+			 , HS04_2.BZWKSVCKEYNAME AS "BZWKSVCKEYNAME"
+			 , HE01.TRANTYPE AS "TRANTYPE"
+			 , HE01.USEYN AS "USEYN"
+		FROM $schemaId$.TSEAIHE01$rollingSuffix$ HE01
+				 LEFT OUTER JOIN (
+			SELECT EAISVCNAME
+				 , max(case when COLUMNNAME = 'COMMON_telgmRecvTranCd' then COLUMNVALUE
+							else '' end) RecvTranName
+			FROM $schemaId$.TSEAIHS04$rollingSuffix$ hs04 , $schemaId$.tseaihs05$rollingSuffix$ hs05
+			where hs04.BZWKSVCKEYNAME =hs05.BZWKSVCKEYNAME
+			group by EAISVCNAME
+		) HS04
+								 On HE01.EAISvcName = HS04.EAISvcName
+				 LEFT OUTER JOIN $schemaId$.TSEAIHS04$rollingSuffix$ HS04_2
+								 ON HE01.EAISVCNAME = HS04_2.EAISVCNAME
+				 LEFT OUTER JOIN $schemaId$.TSEAIHE02$rollingSuffix$ HE02
+								 ON HE01.EAISvcName = HE02.EAISvcName AND HE02.SvcPrcssNo = 1
+				 LEFT OUTER JOIN $schemaId$.TSEAIHE02$rollingSuffix$ HE02_2
+								 ON HE01.EAISvcName = HE02_2.EAISvcName AND HE02_2.SvcPrcssNo = 2
+				 LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=1 ) MS02_1
+								 On HE01.EAISvcName = MS02_1.EAISvcName
+				 LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=2 ) MS02_2
+								 On HE01.EAISvcName = MS02_2.EAISvcName
+				 LEFT OUTER JOIN (SELECT EAISvcName, RefMsgIDName FROM $schemaId$.TSEAIMS02$rollingSuffix$ WHERE RefMsgIDNo=3 ) MS02_3
+								 On HE01.EAISvcName = MS02_3.EAISvcName
+				 LEFT OUTER JOIN (SELECT EAISvcName, BzwkFldName FROM $schemaId$.TSEAIFR03$rollingSuffix$ WHERE FldPrcssNo=1 AND ETRACTDSTCD='TR' ) FR_1
+								 On HE01.EAISvcName = FR_1.EAISvcName
+				 LEFT OUTER JOIN (SELECT EAISvcName, BzwkFldName FROM $schemaId$.TSEAIFR03$rollingSuffix$ WHERE FldPrcssNo=2 AND ETRACTDSTCD='TR' ) FR_2
+								 On HE01.EAISvcName = FR_2.EAISvcName
+		WHERE HE01.EAISvcName = #eaiSvcName#
+	</statement>
+	<!--  transform  -->
+	<statement id="insertTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAITR01$rollingSuffix$ (
+			CNVSNNAME, CNVSNDESC, LASTAMNDHMS, CREATEBY, UPDATEBY
+		) VALUES (#cnvsnName#, #cnvsnDesc#, TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') , #loginId#, #loginId#)
+	</statement>
+	<statement id="updateTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAITR01$rollingSuffix$ SET CNVSNDESC = #cnvsnDesc#, LASTAMNDHMS =  TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') , UPDATEBY = #loginId#
+		WHERE  CNVSNNAME = #cnvsnName#
+	</statement>
+	<statement id="deleteTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAITR01$rollingSuffix$
+		WHERE  CNVSNNAME = #cnvsnName#
+	</statement>
+
+	<statement id="insertTransformSourceResult" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAITR02$rollingSuffix$ ( CNVSNNAME, LOUTNAME, SOURCRSULTDSTCD )
+		VALUES ( #cnvsnName#, #loutName#, #sourcRsultDstcd# )
+	</statement>
+	<statement id="deleteTransformSourceResult" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAITR02$rollingSuffix$
+		WHERE  CNVSNNAME = #cnvsnName#
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="sourcRsultDstcd">
+				SOURCRSULTDSTCD = #sourcRsultDstcd#
+			</isNotEmpty>
+		</dynamic>
+	</statement>
+	<statement id="insertTransformItem" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAITR03$rollingSuffix$ (
+			CNVSNNAME, CNVSNRSULTITEMPATHNAME, CNVSNCMDNAME, CNVSNITEMBASCVAL, CNVSNITEMSERNO
+		) VALUES (#cnvsnName#, #cnvsnRsultItemPathName#, #cnvsnCmdName#, #cnvsnItemBascVal#, CAST(#cnvsnItemSerno# AS NUMERIC))
+	</statement>
+	<statement id="deleteTransformItem" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAITR03$rollingSuffix$
+		WHERE  CNVSNNAME = #cnvsnName#
+	</statement>
+
+	<statement id="updateTransfromEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIHE02$rollingSuffix$
+		SET
+		<isEqual compareValue="REQ" property="cnvsnType">
+			CHNGEONOT = #chngEonot#,
+			CHNGMSGIDNAME = #cnvsnName#
+		</isEqual>
+		<isEqual compareValue="RES" property="cnvsnType">
+			BASCRSPNSCHNGEONOT = #chngEonot#,
+			BASCRSPNSCHNGMSGIDNAME = #cnvsnName#
+		</isEqual>
+		<isEqual compareValue="ERR" property="cnvsnType">
+			ERRRSPNSCHNGEONOT = #chngEonot#,
+			ERRRSPNSCHNGMSGIDNAME = #cnvsnName#
+		</isEqual>
+		WHERE  EAISVCNAME = #eaiSvcName#
+		AND    SVCPRCSSNO = 1
+	</statement>
+	<statement id="insertTR01" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAITR01$rollingSuffix$ (
+			CNVSNNAME, CNVSNDESC, LASTAMNDHMS, CREATEBY, UPDATEBY
+		) VALUES (#cnvsnName#, #cnvsnDesc#, TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS'), #loginId#, #loginId#)
+	</statement>
+	<statement id="selectSharedTrans" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			T.EAISVCNAME AS "EAISVCNAME", A.CNVSNNAME AS "CNVSNNAME", T.CNVSNTYPE AS "CNVSNTYPE"
+		FROM $schemaId$.TSEAITR01$rollingSuffix$ A  LEFT OUTER JOIN (
+			SELECT DISTINCT EAISVCNAME, CHNGMSGIDNAME, CNVSNTYPE FROM (
+																		  SELECT A.EAISVCNAME, B.CHNGMSGIDNAME, 'REQ' CNVSNTYPE  FROM $schemaId$.TSEAIHE01$rollingSuffix$ A, $schemaId$.TSEAIHE02$rollingSuffix$ B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+																		  UNION ALL
+																		  SELECT A.EAISVCNAME,  B.BASCRSPNSCHNGMSGIDNAME CHNGMSGIDNAME, 'RES' CNVSNTYPE  FROM $schemaId$.TSEAIHE01$rollingSuffix$ A, $schemaId$.TSEAIHE02$rollingSuffix$ B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+																		  UNION ALL
+																		  SELECT A.EAISVCNAME,  B.ERRRSPNSCHNGMSGIDNAME  CHNGMSGIDNAME, 'ERR' CNVSNTYPE  FROM $schemaId$.TSEAIHE01$rollingSuffix$ A, $schemaId$.TSEAIHE02$rollingSuffix$ B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+																	  ) TMP
+		) T
+																	ON  A.CNVSNNAME = T.CHNGMSGIDNAME
+		where  A.CNVSNNAME = #cnvsnName#
+	</statement>
+</sqlMap>

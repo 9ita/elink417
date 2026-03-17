@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="LuHost">
+
+	<!--   전체 목록수 얻기 -->
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+         SELECT COUNT(*)
+         FROM $schemaId$.TSEAIAD13
+	</statement>
+	
+	<!--  목록 조회  -->
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT  ROWNO AS "ROWNO"
+		      , SNAADPTRSEVRNAME   AS "SNAADPTRSEVRNAME"
+		      , SNAADPTRSEVRIPNAME AS "SNAADPTRSEVRIPNAME"
+		      , SNAADPTRSEVRCTNT 	AS "SNAADPTRSEVRCTNT" 	
+		FROM (
+			SELECT ROW_NUMBER() OVER (ORDER BY SNAADPTRSEVRNAME) AS "ROWNO"
+			       , SNAADPTRSEVRNAME   AS "SNAADPTRSEVRNAME"
+			       , SNAADPTRSEVRIPNAME AS "SNAADPTRSEVRIPNAME"
+			       , SNAADPTRSEVRCTNT 	AS "SNAADPTRSEVRCTNT" 	   
+			FROM $schemaId$.TSEAIAD13
+                   ORDER BY SNAADPTRSEVRNAME, SNAADPTRSEVRIPNAME ,SNAADPTRSEVRCTNT
+		)  ORGTABLE
+		WHERE "ROWNO" BETWEEN #startNum# AND #endNum#
+	</statement>	
+	
+	<statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT   $headersStr$ FROM (
+			SELECT 
+				 ROW_NUMBER() OVER (ORDER BY SNAADPTRSEVRNAME) AS "ROWNO"			
+		       , SNAADPTRSEVRNAME   AS "SNAADPTRSEVRNAME"
+		       , SNAADPTRSEVRIPNAME AS "SNAADPTRSEVRIPNAME"
+		       , SNAADPTRSEVRCTNT 	AS "SNAADPTRSEVRCTNT" 	   
+			FROM $schemaId$.TSEAIAD13
+           ORDER BY SNAADPTRSEVRNAME, SNAADPTRSEVRIPNAME ,SNAADPTRSEVRCTNT
+		)  ORGTABLE
+	</statement>
+	
+	
+ </sqlMap>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="IocmProc">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT
+			ROWNUM, 
+			EAIBZWKDSTCD,
+			MODFIMGTPCKAGNO,
+			CMDATE,
+			CHMNKNDDSTCD,
+			CHMNERRCD,
+			EAIAPLYYN
+			FROM ( 
+				SELECT ROW_NUMBER() OVER (ORDER BY MODFIMGTMODFIYMS,EAIBZWKDSTCD) ROWNUM, 
+				UPPER(EAIBZWKDSTCD) AS EAIBZWKDSTCD,
+				UPPER(MODFIMGTPCKAGNO) AS MODFIMGTPCKAGNO,
+				MODFIMGTMODFIYMS AS CMDATE,
+				COALESCE((SELECT CODENAME FROM $schemaId$.TSEAIRM28
+					WHERE CODEGROUP = 'IOCM_CHMNKNDDSTCD' AND CODE = CHMNKNDDSTCD),'비정상')AS CHMNKNDDSTCD,
+				COALESCE((SELECT CODENAME FROM $schemaId$.TSEAIRM28
+					WHERE CODEGROUP = 'IOCM_CHMNERRCD' AND CODE = CHMNERRCD), '비정상')AS CHMNERRCD,
+				EAIAPLYYN
+			FROM
+				$schemaId$.TSEAIRM29
+			WHERE
+				MODFIMGTMODFIYMS BETWEEN #searchStartYYYYMMDD#||'000000' AND #searchEndYYYYMMDD#||'235900'
+				<isNotEmpty prepend="AND" property="searchAppCode">
+					UPPER(EAIBZWKDSTCD) LIKE  '%'||UPPER(#searchAppCode#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCmPkgNo">
+					UPPER(MODFIMGTPCKAGNO) LIKE  '%'||UPPER(#searchUserName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchChmnErrCd">
+					CHMNERRCD = #searchUserName#
+				</isNotEmpty>
+		)ORGTBL
+		WHERE ROWNUM BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT  
+			COUNT(*) 
+        FROM
+			$schemaId$.TSEAIRM29
+		WHERE
+			MODFIMGTMODFIYMS BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+			<isNotEmpty prepend="AND" property="searchAppCode">
+				UPPER(EAIBZWKDSTCD) LIKE  '%'||UPPER(#searchAppCode#)||'%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchCmPkgNo">
+				UPPER(MODFIMGTPCKAGNO) LIKE  '%'||UPPER(#searchUserName#)||'%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchChmnErrCd">
+				CHMNERRCD = #searchChmnErrCd#
+			</isNotEmpty>
+	</statement>	
+	
+	<statement id="selectListToExcel" resultClass="java.util.HashMap">
+		SELECT
+			 $headersStr$
+		FROM
+			$schemaId$.TSEAIRM29
+		WHERE
+			MODFIMGTMODFIYMS BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+			<isNotEmpty prepend="AND" property="searchAppCode">
+				UPPER(EAIBZWKDSTCD) LIKE  '%'||UPPER(#searchAppCode#)||'%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchCmPkgNo">
+				UPPER(MODFIMGTPCKAGNO) LIKE  '%'||UPPER(#searchUserName#)||'%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchChmnErrCd">
+				CHMNERRCD = #searchUserName#
+			</isNotEmpty>
+		ORDER BY MODFIMGTMODFIYMS DESC
+	</statement>
+	
+</sqlMap>

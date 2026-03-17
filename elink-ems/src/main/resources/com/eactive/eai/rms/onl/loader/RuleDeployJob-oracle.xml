@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="RuleDeployJob">
+	<resultMap id="RuleDeployJobVoResult" class="com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo">
+		<result column="JOBID" property="jobId" />
+		<result column="JOBTITLE" property="jobTitle" />
+		<result column="SERVICETYPE" property="serviceType" />
+		<result column="SCHEDULEDDATETIME" property="scheduledDateTime" />
+		<result column="LASTJOBTIME" property="lastJobTime" />
+		<result column="USERID" property="userId" />
+		<result column="USERIP" property="userIp" />
+		<result column="STATUS" property="status" />
+		<result column="FAILEDCNT" property="failedCnt" />
+	</resultMap>
+	<statement id="selectJobAll" parameterClass="java.util.HashMap" resultMap="RuleDeployJobVoResult">
+		SELECT
+			JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, LASTJOBTIME, USERID, USERIP, STATUS, FAILEDCNT
+		FROM (	SELECT ROW_NUMBER() OVER(ORDER BY JOBID DESC) ROWNO,
+					JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, LASTJOBTIME, USERID, USERIP, STATUS, FAILEDCNT
+				FROM $schemaId$.TSEAIDJ01
+				WHERE 1=1
+				<isNotEmpty prepend="AND" property="jobId">
+					JOBID = #jobId#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="status">
+					STATUS = #status#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="scheduledDateTime">
+					SCHEDULEDDATETIME &lt;= #scheduledDateTime#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="jobTitle">
+					JOBTITLE LIKE '%'||#jobTitle#||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="serviceType">
+					SERVICETYPE = #serviceType#
+				</isNotEmpty>
+				ORDER BY JOBID DESC
+				) TMP1
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListCount"
+		parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) CNT
+		FROM $schemaId$.TSEAIDJ01
+		WHERE 1 = 1
+		<isNotEmpty prepend="AND" property="searchJobTitle">
+			UPPER(JOBTITLE) LIKE '%'||UPPER(#searchJobTitle#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchStatus">
+			STATUS = #searchStatus#
+		</isNotEmpty>
+	</statement>
+	<statement id="selectList"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT ROWNO, JOBID, JOBTITLE, SERVICETYPE, SCHEDULEDDATETIME, 
+			LASTJOBTIME, USERID, USERIP, STATUS, FAILEDCNT
+		FROM (
+				SELECT ROW_NUMBER() OVER (ORDER BY A.$sortName$ $sortOrder$) ROWNO, A.*
+				FROM $schemaId$.TSEAIDJ01 A 
+				WHERE 1 = 1
+				<isNotEmpty prepend="AND" property="searchJobTitle">
+					UPPER(JOBTITLE) LIKE '%'||UPPER(#searchJobTitle#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchStatus">
+					STATUS = #searchStatus#
+				</isNotEmpty>
+				<isNotEmpty prepend="" property="sortName">
+					ORDER BY $sortName$ $sortOrder$
+				</isNotEmpty>
+			) TMP
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+</sqlMap>

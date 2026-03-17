@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="History">
+  <statement id="getEaiMessageList" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD "bizCode", UPDATEBY "UpdateBy", 
+		       CONCAT( EAISVCNAME , '.txt') "programNm", 
+		       COALESCE(EAISVCDESC,'')  "programDesc"
+		  FROM $schemaId$.TSEAIHE01
+		WHERE UPDATEBY=#userId#
+  </statement>
+
+  <statement id="getLayoutList" resultClass="java.util.HashMap">
+		SELECT  SUBSTR(LOUTNAME,1,3) "bizCode", UPDATEBY "UpdateBy", 
+			      CONCAT( LOUTNAME , '.txt') "programNm", 
+			      COALESCE(LOUTDESC,'')  "programDesc"
+		  FROM $schemaId$.TSEAITR07
+		WHERE UPDATEBY=#userId#
+  </statement> 
+  <statement id="getTransformList" resultClass="java.util.HashMap">
+		SELECT  SUBSTR(REPLACE(CNVSNNAME,'TRANSFORM_',''),1,3) "bizCode", UPDATEBY "UpdateBy", 
+			      CONCAT( CNVSNNAME , '.txt') "programNm" , 
+			      COALESCE(CNVSNDESC,'')  "programDesc"
+		  FROM $schemaId$.TSEAITR01
+		WHERE UPDATEBY=#userId#
+  </statement> 
+  
+  
+    <statement id="getMessageListByInterface" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD "bizCode", AUTHOR "UpdateBy",
+		CONCAT( EAISVCNAME , '.txt') "programNm",
+		COALESCE(EAISVCDESC,'')  "programDesc"
+		FROM $schemaId$.TSEAIHE01
+		WHERE
+		EAISVCNAME like	#interfaceId#
+	</statement>
+
+	<statement id="getLayoutListByInterface" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD "bizCode", AUTHOR "UpdateBy",
+		CONCAT( LOUTNAME , '.txt') "programNm",
+		LOUTDESC  "programDesc" FROM $schemaId$.TSEAITR07 WHERE LOUTNAME IN (
+			SELECT LOUTNAME
+			FROM $schemaId$.TSEAITR02
+			WHERE CNVSNNAME IN (
+				SELECT CHNGMSGIDNAME FROM $schemaId$.TSEAIHE02 WHERE EAISVCNAME LIKE #interfaceId#
+				UNION ALL
+				SELECT BASCRSPNSCHNGMSGIDNAME FROM $schemaId$.TSEAIHE02 WHERE EAISVCNAME LIKE #interfaceId#
+			)
+		)
+	</statement>
+
+	<statement id="getTransformListByInterface" resultClass="java.util.HashMap">
+		SELECT  SUBSTR(REPLACE(CNVSNNAME,'TRANSFORM_',''),1,3) "bizCode", AUTHOR "UpdateBy",
+		CONCAT( CNVSNNAME , '.txt') "programNm" ,
+		COALESCE(CNVSNDESC,'')  "programDesc"
+		FROM $schemaId$.TSEAITR01
+		WHERE CNVSNNAME IN (
+			SELECT CHNGMSGIDNAME FROM $schemaId$.TSEAIHE02 WHERE EAISVCNAME LIKE #interfaceId#
+			UNION ALL
+			SELECT BASCRSPNSCHNGMSGIDNAME FROM $schemaId$.TSEAIHE02 WHERE EAISVCNAME LIKE #interfaceId#
+		)
+	</statement>
+	
+	<statement id="getLayoutListByLyoutNames" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD "bizCode", AUTHOR "UpdateBy",
+			CONCAT( LOUTNAME , '.txt') "programNm",
+			LOUTDESC  "programDesc" 
+		FROM $schemaId$.TSEAITR07 
+		WHERE 
+		<iterate prepend="LOUTNAME IN " property="loutNames" open="(" close=")" conjunction=",">
+			#loutNames[]#
+		</iterate>
+	</statement>
+	
+	<statement id="getTransformtListByCnvsnNames" resultClass="java.util.HashMap">
+		SELECT  SUBSTR(REPLACE(CNVSNNAME,'TRANSFORM_',''),1,3) "bizCode", AUTHOR "UpdateBy",
+			CONCAT( CNVSNNAME , '.txt') "programNm" ,
+			COALESCE(CNVSNDESC,'')  "programDesc"
+		FROM $schemaId$.TSEAITR01
+		WHERE 
+		<iterate prepend="CNVSNNAME IN " property="cnvsnNames" open="(" close=")" conjunction=",">
+			#cnvsnNames[]#
+		</iterate>
+	</statement>
+	
+	<statement id="getAdapterListByAdapterNames" resultClass="java.util.HashMap">
+		SELECT SUBSTR(EAIBZWKDSTCD, -3) AS "bizCode", '' AS "UpdateBy",
+			CONCAT(ADPTRBZWKGROUPNAME , '.txt') AS "programNm",
+			ADPTRBZWKGROUPDESC AS "programDesc"
+		FROM $schemaId$.TSEAIAD01
+		WHERE 
+		<iterate prepend="ADPTRBZWKGROUPNAME IN " property="adapterNames" open="(" close=")" conjunction=",">
+			#adapterNames[]#
+		</iterate>
+	</statement>
+</sqlMap>

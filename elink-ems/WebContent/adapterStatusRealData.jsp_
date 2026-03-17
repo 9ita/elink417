@@ -1,0 +1,509 @@
+<%@ page language="java" contentType="text/html; charset=EUC-KR"%>
+<%@ page import="java.io.*, 
+java.util.*,
+javax.xml.parsers.*,
+org.w3c.dom.*,
+javax.xml.xpath.*,
+java.sql.*,
+javax.sql.*,
+javax.naming.*,
+com.eactive.eai.agent.adapter.*,
+com.eactive.eai.agent.command.*,
+com.eactive.eai.agent.*,
+com.eactive.eai.rms.onl.common.util.*,
+com.eactive.eai.rms.onl.common.service.OnlAgentUtilServiceImpl,
+com.eactive.eai.agent.AgentUtil,
+org.apache.commons.httpclient.NameValuePair,
+com.eactive.eai.agent.eaimessage.*,
+org.apache.commons.logging.Log,
+org.apache.commons.logging.LogFactory
+"%>
+<%!
+
+/* 
+	"�ȯ��" ��� �������� ���� ���
+	
+	Text ����
+	adapterName|adapterDesc|instance|devStatus(db)|devstatus|send|rcv|qaStatus(db)|qaStatus|send|rcv
+	index: 0 adapterName
+	index: 1 adapterDesc
+	index: 2 instance
+	index: 3 dev status(db)
+	index: 4 dev status()
+	index: 5 send count
+	index: 6 rcv count
+	index: 7 qa status(db)
+	index: 8 qa status()
+	index: 9 send count(qa)
+	index: 10 rcv count(qa)
+
+
+ */
+private static final Logger logger = Logger.getLogger("adapterStatusRealData.jsp");
+
+//���� DB
+private String dev_url       = "jdbc:oracle:thin:@172.31.32.103:1526/DCHN";
+private String dev_driver    = "oracle.jdbc.OracleDriver";
+private String dev_user      = "fep";
+private String dev_pwd       = "fep123!";
+//���� DB
+private String test_url      = "jdbc:oracle:thin:@172.31.33.103:1526/QCHN";
+private String test_driver   = "oracle.jdbc.OracleDriver";
+private String test_user     = "fep";
+private String test_pwd      = "dusrP123!";
+
+//� DB
+private String real_url      = "jdbc:oracle:thin:@172.22.1.53:1526/PCHN";
+private String real_driver   = "oracle.jdbc.OracleDriver";
+private String real_user     = "fep";
+private String real_pwd      = "Ghktjd04p!";
+//���� ����ȭ ���� ,,, �޸� ����Ȳ ���� �ּ� (�˾� ���÷���)
+private String[] DEV_IP      = {"172.31.32.111:20111"};
+private String[] TEST_IP     = {"172.31.33.111:20111"};
+private String[] REAL_IP     = {"172.22.1.41:20111"};
+
+private String   NEW_LINE    = "\n";
+
+/*
+ *  select ���� ���� 
+ *
+ */
+public Vector<String[]> getSqlSelect(String sql,String serverType ) throws Exception {
+	Connection conn = null;
+	Statement stmt = null;
+	ResultSet rs = null;
+	String driver = null;
+	String url = null;
+	String id =null;
+	String pwd=null;
+	
+	if("dev".equals(serverType)){
+		driver 	= dev_driver;
+		url 	= dev_url;
+		id		= dev_user;
+		pwd		= dev_pwd;
+	}else if("test".equals(serverType)){
+		driver 	= test_driver;
+		url 	= test_url;
+		id		= test_user;
+		pwd		= test_pwd;
+	}else if("real".equals(serverType)){
+		driver 	= real_driver;
+		url 	= real_url;
+		id		= real_user;
+		pwd		= real_pwd;	
+	}	
+	int rownum = 0;
+	try	{
+		Class.forName(driver);
+		conn = DriverManager.getConnection(url, id, pwd);
+
+		stmt = conn.createStatement();
+  		stmt.execute(sql);
+  		rs = stmt.getResultSet();
+  		Vector<String[]> vt = new Vector<String[]>();
+  		int maxColumn = rs.getMetaData().getColumnCount();
+        while(rs.next()) {
+        	String[] row = new String[maxColumn];
+        	for (int i=0;i<maxColumn;i++){
+				row[i] = rs.getString(i+1);
+        	}    	
+        	vt.add(row);
+		}               
+		return vt;
+	}
+	catch(Exception e) {
+		logger.error(e.getMessage(),e);
+		throw e;
+	}
+	finally {
+		try {
+			if(rs != null)	 rs.close();
+			if(stmt != null) stmt.close();
+			if(conn != null) conn.close();
+		}
+		catch (SQLException sqle) {
+			logger.error("SQLException was thrown: " + sqle.getMessage());
+		}
+	}
+}
+
+public Vector getList(String serverType) throws Exception{
+	StringBuffer sb = new StringBuffer();
+	sb.append(" select ad01.AdptrBzwkGroupName ,ad01.AdptrBzwkGroupDesc, ad01.AdptrUseYn, max(ad02.EAISevrInstncName) as EAISevrInstncName ").append(NEW_LINE);
+	sb.append(" from tseaiad01 ad01, tseaiad02 ad02                                                                                                            ").append(NEW_LINE);
+	sb.append(" where ad01.AdptrBzwkGroupName = ad02.AdptrBzwkGroupName and not(ad02.EAISevrInstncName ='ALL') and not (ad01.AdptrBzwkGroupName ='SOCKET_MONITOR') ").append(NEW_LINE);
+	sb.append(" group by  ad01.AdptrBzwkGroupName ,ad01.AdptrBzwkGroupDesc, ad01.AdptrUseYn order by ad01.AdptrBzwkGroupName                   ").append(NEW_LINE);
+	
+	return getSqlSelect(sb.toString(),serverType);
+}
+public Vector getRealList(String serverType) throws Exception{
+	//String[] url = {"http://172.22.1.53:10910/monitoring/adapterStatusReal.jsp"};
+	String[] url = {"http://localhost:10220/monitoring/adapterStatusReal.jsp"};
+	NodeList nodes ;
+	Vector<String[]> vt = new Vector();
+   	try {
+        // CallAgentUtil�� ���� Xml�� �޴´�.
+        CallAgentUtil agent = new CallAgentUtil();
+        Document doc = agent.getAgentDataToDocument(url[0]);
+        if (doc == null) {
+            return null;
+        }
+	    // �ο� �μ�Ʈ
+	    nodes = doc.getElementsByTagName("Row");
+	    
+	    for (int i = 0; i < nodes.getLength(); i++) {
+       		NodeList nl = nodes.item(i).getChildNodes();
+			String[] itm = new String[4];
+       		int colIndex = -1;
+       		for (int j = 0; j < nl.getLength(); j++) {
+	            Node n = nl.item(j);
+
+	            if (n.getNodeType() == 3)
+	                continue;
+	
+	            colIndex++;
+	            
+				itm[colIndex] = n.getTextContent();     		
+
+          	}	
+			vt.add(itm);   
+
+   
+       }
+    } catch (Exception e) {
+        logger.error(e.toString());
+
+    }
+	return vt;
+
+}
+
+public Vector getToBeStatusUrl(String serverType) throws Exception {
+	StringBuffer sb = new StringBuffer();
+	sb.append("select EAISevrInstncName, 'http://' || EAISevrIP || ':' || SevrLsnPortName||'/agent/host/adapter_socket2_agent2.jsp?cmd=get+connection+summary&eaiSvrInstNm='||EAISevrInstncName url from TSEAISY02 where EAISevrInstncName <> 'ALL'  ").append(NEW_LINE);
+	return getSqlSelect(sb.toString(),serverType);
+}
+
+public HashMap getToBeStatus() throws Exception{
+	ArrayList al = new ArrayList();
+ 	// +� 6��
+ 	Vector v3 = getToBeStatusUrl("real");
+	for (int i=0;i<6;i++){
+		try{
+			al.add(((String[])v3.get(i))[1]);
+		}catch(ArrayIndexOutOfBoundsException e){
+			al.add(null);
+			logger.error("REAL_instance"+v3.get(i) +" is null");  //���� �ν��Ͻ��� ������� null�� �Ѱ��ٰ�
+		}	
+	}	
+	String[] data = new String[al.size()];
+	al.toArray(data);
+	
+	return flushXmlToClient(data);
+}
+
+
+public HashMap flushXmlToClient(String[] url)  {
+	NodeList nodes ;
+	HashMap hm = new HashMap();
+
+	for (int i = 0; i < url.length; i++) {
+    	try {
+	        // CallAgentUtil�� ���� Xml�� �޴´�.
+	        CallAgentUtil agent = new CallAgentUtil();
+	        Document doc = agent.getAgentDataToDocument(url[i]);
+	        if (doc == null) {
+	            continue;
+	        }
+		    // �ο� �μ�Ʈ
+		    nodes = doc.getElementsByTagName("Row");
+	        hm.put("inst"+i,addDataRows(nodes));
+	    } catch (Exception e) {
+	        logger.error(e.toString());
+	        continue;
+	    }
+	}
+	return hm;
+	
+}
+
+public HashMap flushXmlToClient(String[] url,NameValuePair[] postParameters)  {
+	NodeList nodes ;
+	HashMap hm = new HashMap();
+	for (int i = 0; i < url.length; i++) {
+    	try {
+	        // CallAgentUtil�� ���� Xml�� �޴´�.
+	        CallAgentUtil agent = new CallAgentUtil();
+	        Document doc = agent.getAgentDataToDocument(url[i],postParameters);
+	        if (doc == null) {
+	            continue;
+	        }
+	        // �ο� �μ�Ʈ
+	        nodes = doc.getElementsByTagName("row");
+	        hm.put("inst"+i,addDataRows2(nodes));
+	    } catch (Exception e) {
+	        e.printStackTrace();
+	        continue;
+	    }
+	}
+	return hm;
+	
+}
+public HashMap addDataRows(NodeList nodes) {
+/*
+- <Row>
+  <Data>fepOnlSvr11</Data> 
+  <Data>_EDU_IO_NET_AsS</Data> 
+  <Data>_EDU_IO_NET_AsS{I11}</Data> 
+  <Data>1</Data>                    <== max connect
+  <Data>1</Data>                    <== connection ����
+  <Data>0</Data>                    <== send �Ǽ�
+  <Data>1</Data>                    <== recv �Ǽ�
+  <Data>10</Data>                   <== error �Ǽ�
+  <Data>true</Data>                 <== status
+  </Row>
+
+*/
+    HashMap hm = new HashMap();
+    for (int i = 0; i < nodes.getLength(); i++) {
+        NodeList nl = nodes.item(i).getChildNodes();
+        int colIndex = -1;
+        String[] data = new String[10];
+        for (int j = 0; j < nl.getLength(); j++) {
+            Node n = nl.item(j);
+
+            if (n.getNodeType() == 3)
+                continue;
+
+            colIndex++;
+            
+			data[colIndex] = n.getTextContent();          
+        }
+        String[] oldData = (String[])hm.get(data[1]);
+        if (oldData != null) {
+        	data[2] = oldData[2] + "," + data[2]  ;
+        	data[3] = oldData[3]  ;
+        	data[4] = Integer.toString(Integer.parseInt(oldData[4]) +  Integer.parseInt(data[4]))  ;
+        	data[5] = Integer.toString(Integer.parseInt(oldData[5]) +  Integer.parseInt(data[5]))  ;
+        	data[6] = Integer.toString(Integer.parseInt(oldData[6]) +  Integer.parseInt(data[6]))  ;
+        	data[7] = Integer.toString(Integer.parseInt(oldData[7]) +  Integer.parseInt(data[7]))  ;
+        	data[8] = Integer.toString(Integer.parseInt(oldData[8]) +  Integer.parseInt(data[8]))  ;
+        	data[9] = Boolean.parseBoolean(oldData[9]) || Boolean.parseBoolean(data[9]) ? "true" : "false";
+        }
+        
+        hm.put(data[1],data);
+        
+    }
+    return hm;
+}
+public HashMap addDataRows2(NodeList nodes) {
+	/*
+  <?xml version="1.0" encoding="euc-kr" ?> 
+- <result>
+  <row>tcpsmboh</row> 
+  <row>tcpctboh</row> 
+  <row>tcpktsoh</row> 
+  <row>tcpweb1h</row> 
+  </result>
+
+	*/
+	    HashMap hm = new HashMap();
+	    for (int i = 0; i < nodes.getLength(); i++) {
+	        String data = nodes.item(i).getTextContent();
+	        hm.put(data.trim(),data.trim());
+	    }
+	    return hm;
+	}
+public String displayStatus(HashMap hm, String adapterName,int index){
+	if (hm == null){
+		return "X";
+	}
+	Object adapters = hm.get(adapterName);
+	if (adapters == null){
+		return "X";
+	}
+	String[] data = (String[])adapters;
+	String status = "";
+	if (data != null){
+	    status =data[index];
+	}
+	if (index ==9){
+		if ("".equals(status)){
+			status="X";
+		}else if ("false".equals(status)){
+			status="X";
+		}else if ("true".equals(status)){
+			status="O";
+		}
+	}
+	
+	return status;
+	
+}
+public String checkStatus(HashMap hm, String adapterName){
+	if (hm == null){
+		return "0";
+	}
+	
+	Object adapters = hm.get(adapterName);
+	if (adapters == null){
+		return "0";
+	}
+	String[] data = (String[])adapters;
+	String status = "";
+	if (data != null){
+	    status =data[9];
+	}
+
+	if ("".equals(status)){
+		status="0";
+	}else if ("false".equals(status)){
+		status="0";
+	}else if ("true".equals(status)){
+		status="1";
+	}
+
+	
+	return status;
+	
+}
+
+public HashMap MergeDataByInsAndServerType(HashMap paramMap){
+	// inst0, inst1 : dev
+	// inst2, inst3 : qa
+	// int4 ~ inst9 : real
+	
+	//HashMap hm01 =(HashMap)hm.get("inst0");
+	//HashMap hm02 =(HashMap)hm.get("inst1");
+	
+	//HashMap hm03 =(HashMap)hm.get("inst2");
+	//HashMap hm04 =(HashMap)hm.get("inst3");
+	//---------dev, qa �� instance 1��? merge ��� �ƴ� 
+	
+/*
+- <Row>
+  <Data>fepOnlSvr11</Data> 
+  <Data>_EDU_IO_NET_AsS</Data> 
+  <Data>_EDU_IO_NET_AsS{I11}</Data> 
+  <Data>1</Data>                    <== max connect
+  <Data>1</Data>                    <== connection ����
+  <Data>0</Data>                    <== send �Ǽ�
+  <Data>1</Data>                    <== recv �Ǽ�
+  <Data>10</Data>                   <== error �Ǽ�
+  <Data>true</Data>                 <== status
+  </Row>
+
+*/	
+	ArrayList al = new ArrayList();
+	
+	al.add(paramMap.get("inst0"));
+	al.add(paramMap.get("inst1"));
+	al.add(paramMap.get("inst2"));
+	al.add(paramMap.get("inst3"));
+	al.add(paramMap.get("inst4"));
+	al.add(paramMap.get("inst5"));
+	
+	HashMap<String,Object> real = new HashMap();
+	for(int i =0; i <al.size(); i++){
+		HashMap<String,String[]> hm = (HashMap)al.get(i);
+		if(hm == null) continue;
+		for(String key : hm.keySet()){
+			String[] data	 = (String[])real.get(key);
+			String[] oldData = (String[])hm.get(key);
+			if(data == null){
+				real.put(key,oldData);
+				continue;
+			}	
+			if(oldData != null){
+	        	data[2] = oldData[2] + "," + data[2]  ;
+	        	data[3] = oldData[3]  ;
+	        	data[4] = Integer.toString(Integer.parseInt(oldData[4]) +  Integer.parseInt(data[4]))  ;
+	        	data[5] = Integer.toString(Integer.parseInt(oldData[5]) +  Integer.parseInt(data[5]))  ;
+	        	data[6] = Integer.toString(Integer.parseInt(oldData[6]) +  Integer.parseInt(data[6]))  ;
+	        	data[7] = Integer.toString(Integer.parseInt(oldData[7]) +  Integer.parseInt(data[7]))  ;
+	        	data[8] = Integer.toString(Integer.parseInt(oldData[8]) +  Integer.parseInt(data[8]))  ;
+	        	data[9] = Boolean.parseBoolean(oldData[9]) || Boolean.parseBoolean(data[9]) ? "true" : "false";		
+        	}	
+		}
+		
+	
+	}
+	
+	return real;
+ 	//��͸����� �ϳ��� ����
+
+ 	
+}
+
+%>
+
+
+<%
+	response.setHeader("Pragma", "No-cache");
+	response.setHeader("Cache-Control", "no-cache");
+	response.setHeader("Expires", "0");
+%>
+
+<%
+	request.setCharacterEncoding("euc-kr");
+	String filter = request.getParameter("filter");
+	String serverType = request.getParameter("serverType");
+	String controlType = request.getParameter("controlType");
+	String adapterName = request.getParameter("adapterName");
+	String userType=request.getParameter("userType");
+	String devYN = request.getParameter("devYN");
+	String testYN = request.getParameter("testYN");
+	String devStatus = request.getParameter("devStatus");
+	String testStatus = request.getParameter("testStatus");
+
+	//String displayType=request.getParameter("displayType");
+	String displayType="all";
+	if (filter == null) filter = "";
+	if (serverType == null) serverType = "";
+	if (controlType == null) controlType = "";
+	if (adapterName == null) adapterName = "";
+	if (userType == null) userType = "";			
+	if (displayType == null) displayType = "";	
+
+
+	
+	HashMap hm = getToBeStatus();	//From Memory
+	HashMap realHm = MergeDataByInsAndServerType(hm);
+	if(hm.get("inst0") == null)
+		logger.debug("���� ����ȭ����_11 is closed");
+	if(hm.get("inst1") == null)
+		logger.debug("���� ����ȭ����_12 is closed");
+	if(hm.get("inst2") == null)
+		logger.debug("���� ����ȭ����_11 is closed");
+	if(hm.get("inst3") == null)
+		logger.debug("���� ����ȭ����_12 is closed");					
+
+	Vector<String[]> list = getList("real");//���� From Db
+	StringBuffer sb =new StringBuffer();
+	HashMap dev = new HashMap();
+	String ls = System.getProperty("line.separator");
+	
+	int i=0;
+	for( String[] row : list){
+		String realStatus = "1".equals(row[2])?"On":"Off";														
+		String realConStatus = displayStatus(realHm,row[0],9);	
+		String realSnd = displayStatus(realHm,row[0],6);			
+		String realRcv = displayStatus(realHm,row[0],7);
+		
+		
+		sb = sb.append(row[0]).append("|");		//index: 0 adapterName
+		sb.append(row[1]).append("|");			//index: 1 adapterDesc
+		sb.append(row[3]).append("|");			//index: 2 instance
+		sb.append(realStatus).append("|");		//index: 3 dev status(db)
+		sb.append(realConStatus).append("|");	//index: 4 dev status()
+		sb.append(realSnd).append("|");			//index: 5 send count
+		sb.append(realRcv).append(ls);			//index: 6 rcv count
+
+	}					
+
+%>
+
+<%=sb.toString()%>
+
+

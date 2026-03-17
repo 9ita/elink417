@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TransactionStatistic">
+  
+  <statement id="selectTpsByService" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    SELECT 
+		A.BASEYMD , A.PRCSSNOITM
+	FROM 
+		(SELECT BASEYMD, TPSNOITM AS PRCSSNOITM
+			  FROM $schemaId$.TSEAIRM15
+				WHERE BASEYMD  LIKE #preMonth#||'%') A,
+		(SELECT  MAX(TPSNOITM) AS PRCSSNOITM
+			  FROM $schemaId$.TSEAIRM15
+				WHERE BASEYMD  LIKE #preMonth#||'%'
+		) B
+		WHERE A.PRCSSNOITM = B.PRCSSNOITM
+	UNION ALL
+	SELECT 
+		A.BASEYMD , A.PRCSSNOITM
+	FROM 
+		(SELECT BASEYMD, TPSNOITM AS PRCSSNOITM
+			  FROM $schemaId$.TSEAIRM15
+				WHERE BASEYMD  LIKE #curMonth#||'%') A,
+		(SELECT  MAX(TPSNOITM) AS PRCSSNOITM
+			  FROM $schemaId$.TSEAIRM15
+				WHERE BASEYMD  LIKE #curMonth#||'%'
+		) B
+	WHERE A.PRCSSNOITM = B.PRCSSNOITM
+  </statement>
+  
+  <statement id="selectPeakByService" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     SELECT BASEYMD ,PRCSSNOITM 
+	 FROM (
+	  SELECT  BASEYMD ,PRCSSNOITM 
+	  	FROM $schemaId$.TSEAIRM15
+	  WHERE BASEYMD LIKE #preMonth#||'%'
+	  UNION ALL
+	  SELECT  BASEYMD ,PRCSSNOITM 
+	 	 FROM $schemaId$.TSEAIRM15
+	  WHERE BASEYMD LIKE #curMonth#||'%'
+	 ) ORDER BY BASEYMD
+  </statement>
+  
+  <statement id="selectTPSAll" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  SELECT  BASEYMD ,TPSNOITM 
+	 	 FROM $schemaId$.TSEAIRM15
+	  WHERE BASEYMD LIKE #curMonth#||'%'
+	  ORDER BY BASEYMD
+  </statement>
+</sqlMap>

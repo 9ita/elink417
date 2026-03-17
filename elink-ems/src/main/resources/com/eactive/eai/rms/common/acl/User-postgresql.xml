@@ -1,0 +1,441 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="User">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			 ROWNO                 AS "ROWNO"
+			,USERID               AS "USERID"
+			,USERNAME             AS "USERNAME"
+			,ROLEIDNFINAME  		  AS "ROLEIDNFINAME"  
+			,ROLENAME             AS "ROLENAME"
+			,PAFIARINFOBRNCD      AS "PAFIARINFOBRNCD" 
+			,CPHNNO               AS "CPHNNO"
+			,OFCTELNO             AS "OFCTELNO" 
+			,EMAD                 AS "EMAD"
+			,JOBCLCD              AS "JOBCLCD"
+			,JOBTLNAME            AS "JOBTLNAME"
+			,LASTAMNDYMS          AS "LASTAMNDYMS"
+			,DVSNNAME             AS "DVSNNAME"
+			,INTNLOUTSRCDSTICNAME AS "INTNLOUTSRCDSTICNAME" 
+			,EAIGROUPCODSTCD      AS "EAIGROUPCODSTCD"
+			,SPOTPRXYNAME         AS "SPOTPRXYNAME" 
+			,SPOTPRXYEMPID        AS "SPOTPRXYEMPID"
+			,TEAMNAME             AS "TEAMNAME"
+		FROM (
+				SELECT  
+						ROW_NUMBER() OVER (ORDER BY RM02.USERID) ROWNO
+						,RM02.USERID                 ,RM02.USERNAME           
+						,RM02.ROLEIDNFINAME  		 ,'' AS ROLENAME 
+                        ,RM02.PAFIARINFOBRNCD        ,RM02.CPHNNO      
+                        ,RM02.OFCTELNO               ,RM02.EMAD       
+                        ,RM02.JOBCLCD                ,RM02.JOBTLNAME 
+                        ,RM02.LASTAMNDYMS            ,RM02.DVSNNAME   
+                        ,RM02.INTNLOUTSRCDSTICNAME   ,RM02.EAIGROUPCODSTCD
+                        ,RM02.SPOTPRXYNAME           ,RM02.SPOTPRXYEMPID 
+                        ,RM02.TEAMNAME
+                FROM 
+                	$schemaId$.TSEAIRM02 RM02
+				<dynamic prepend="WHERE">						 
+					<isNotEmpty prepend="AND" property="searchUserId">
+						UPPER(USERID) LIKE  '%'||UPPER(#searchUserId#)||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchUserName">
+						UPPER(USERNAME) LIKE  '%'||UPPER(#searchUserName#)||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchRoleName">
+						USERID IN (SELECT DISTINCT USERID FROM $schemaId$.TSEAIRM04 WHERE ROLEID LIKE '%'||#searchRoleName#||'%' )
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchDepart">
+						UPPER(DVSNNAME) LIKE  '%'||UPPER(#searchDepart#)||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchTeamName">
+						UPPER(TEAMNAME) LIKE  '%'||UPPER(#searchTeamName#)||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchPosition">
+						UPPER(JOBTLNAME) LIKE  '%'||UPPER(#searchPosition#)||'%'
+					</isNotEmpty>
+				</dynamic>
+			) SUB
+			WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT  
+			COUNT(*) 
+        FROM 
+        	$schemaId$.TSEAIRM02 RM02
+			<dynamic prepend="WHERE">						 
+				<isNotEmpty prepend="AND" property="searchUserId">
+					UPPER(USERID) LIKE  '%'||UPPER(#searchUserId#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchUserName">
+					UPPER(USERNAME) LIKE  '%'||UPPER(#searchUserName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchRoleName">
+					USERID IN (SELECT DISTINCT USERID FROM $schemaId$.TSEAIRM04 WHERE ROLEID LIKE '%'||#searchRoleName#||'%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDepart">
+					UPPER(DVSNNAME) LIKE  '%'||UPPER(#searchDepart#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchTeamName">
+					UPPER(TEAMNAME) LIKE  '%'||UPPER(#searchTeamName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPosition">
+					UPPER(JOBTLNAME) LIKE  '%'||UPPER(#searchPosition#)||'%'
+				</isNotEmpty>
+			</dynamic>
+	</statement>
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+	 	SELECT 
+			 T02.USERID					 AS "USERID"
+			,T02.USERNAME				 AS "USERNAME"
+			,T02.ROLEIDNFINAME			 AS "ROLEIDNFINAME"
+			,T02.PAFIARINFOBRNCD		 AS "PAFIARINFOBRNCD"
+			,T02.CPHNNO					 AS "CPHNNO"
+			,T02.OFCTELNO	             AS "OFCTELNO"
+			,T02.EMAD		             AS "EMAD"
+			,T02.JOBCLCD	             AS "JOBCLCD"
+			,T02.JOBTLNAME	           	 AS "JOBTLNAME"
+			,T02.LASTAMNDYMS	         AS "LASTAMNDYMS"
+			,T02.DVSNNAME	             AS "DVSNNAME"
+			,T02.INTNLOUTSRCDSTICNAME	 AS "INTNLOUTSRCDSTICNAME"
+			,T02.EAIGROUPCODSTCD	 	 AS "EAIGROUPCODSTCD"
+			,T02.SPOTPRXYNAME	         AS "SPOTPRXYNAME"
+			,T02.SPOTPRXYEMPID	 		 AS "SPOTPRXYEMPID"
+			,T02.TEAMNAME				 AS "TEAMNAME"
+			,T02.SECONDMENTBRNCD		 AS "SECONDMENTBRNCD"
+			,T02.SECONDMENTSTDT  		 AS "SECONDMENTSTDT"
+			,T02.SECONDMENTENDT			 AS "SECONDMENTENDT"	
+		FROM $schemaId$.TSEAIRM02 T02 
+		WHERE USERID = #userId#
+	</statement>  
+	
+	<statement id="selectRole" resultClass="java.util.HashMap">
+	 	SELECT ROLEID AS "ROLEID"
+				 , ROLENAME AS "ROLENAME"				 
+		      FROM $schemaId$.TSEAIRM05
+		   WHERE UseYn ='Y'	
+	</statement>  
+		
+	<insert id="insert" parameterClass="java.util.HashMap">
+		INSERT INTO $schemaId$.TSEAIRM02(
+			 USERID
+			,USERNAME
+			,ROLEIDNFINAME
+			,PAFIARINFOBRNCD
+			,CPHNNO
+			,OFCTELNO
+			,EMAD
+			,JOBCLCD
+			,JOBTLNAME
+			,LASTAMNDYMS
+			,DVSNNAME
+			,TEAMNAME
+			,INTNLOUTSRCDSTICNAME
+			,EAIGROUPCODSTCD
+			,SPOTPRXYNAME
+			,SPOTPRXYEMPID
+			,PASSWORD			    
+		)
+    	VALUES ( 
+      		 #userId#					      
+			,#userName#							
+			,#roleidnfiname#				  
+			,#pafiarinfobrncd#	
+			,#cphnno#								
+			,#ofctelno#	            
+			,#emad#		              
+			,#jobclcd#	              
+			,#jobtlname#	            
+			,TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')          
+			,#dvsnname#	
+			,#teamName#	             
+			,#intnloutsrcdsticname#	
+			,#eaigroupcodstcd#
+			,#spotprxyname#	        
+			,#spotprxyempid#
+			,#password#	     
+    	 )
+	</insert>	
+		
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	UPDATE $schemaId$.TSEAIRM02 
+	 	    SET USERNAME				  = #userName#				
+			,ROLEIDNFINAME            = #roleidnfiname#		
+			,PAFIARINFOBRNCD		  = #pafiarinfobrncd#	                          
+			,CPHNNO                   = #cphnno#								                             
+			,OFCTELNO                 = #ofctelno#	                                         
+			,EMAD                     = #emad#		                                           
+			,JOBCLCD                  = #jobclcd#	                                         
+			,JOBTLNAME                = #jobtlname#	                                       
+			,LASTAMNDYMS              = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')          
+			,DVSNNAME                 = #dvsnname#	                                         
+			,TEAMNAME                 = #teamName#	                                         
+			,INTNLOUTSRCDSTICNAME     = #intnloutsrcdsticname#	                             
+			,EAIGROUPCODSTCD          = #eaigroupcodstcd#	                                 
+			,SPOTPRXYNAME             = #spotprxyname#	                                     
+			,SPOTPRXYEMPID            = #spotprxyempid#	                      
+	   WHERE USERID        = #userId#
+	</statement>
+	
+	<statement id="updatePassword" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	UPDATE $schemaId$.TSEAIRM02 
+	 	   SET PASSWORD      = #password#
+	        , LOGINFAILCOUNT = 0
+	        , UPDATEBY     = #loginId#
+	        , UPDATEON     = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')
+	   WHERE USERID        = #userId#
+	</statement>
+	
+	<statement id="selectUserRoleList" resultClass="java.util.HashMap">
+			SELECT R05.ROLEID AS "ROLEID"
+				 , R05.ROLENAME AS "ROLENAME"
+				 , R05.ROLEDESC AS "ROLEDESC"
+				 , CASE WHEN R04.ROLEID IS NULL THEN 'false' ELSE 'true' END AS "CHK"
+		      FROM $schemaId$.TSEAIRM05 R05
+		      LEFT OUTER JOIN $schemaId$.TSEAIRM04 R04 ON 
+		       ( R05.ROLEID = R04.ROLEID	AND R04.USERID = #userId# )
+		   WHERE R05.UseYn ='Y'		   
+	</statement>	
+	<statement id="insertUserRole" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	INSERT INTO $schemaId$.TSEAIRM04(USERID, ROLEID) 
+		VALUES	(#userId#, #roleId#)	
+	</statement>		
+	
+	<statement id="selectRoleCnt" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	SELECT COUNT(USERID) FROM $schemaId$.TSEAIRM04 
+	 	WHERE 	USERID = #USERID# 
+	</statement>	
+	
+	<statement id="deleteUserRole" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	DELETE 	FROM $schemaId$.TSEAIRM04 
+	 	WHERE 	USERID = #userId# 
+	</statement>	
+
+	<statement id="selectUserCnt" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	SELECT COUNT(USERID) FROM $schemaId$.TSEAIRM02 
+	 	WHERE 	USERID = #USERID# 
+	</statement>
+	
+	<insert id="insertHrms" parameterClass="java.util.HashMap">
+		INSERT INTO $schemaId$.TSEAIRM02(
+			 USERID					 
+			,USERNAME							
+			,ROLEIDNFINAME				 
+			,PAFIARINFOBRNCD			 
+			,CPHNNO								
+			,OFCTELNO	           
+			,EMAD		             
+			,JOBCLCD	             
+			,JOBTLNAME	           
+			,LASTAMNDYMS	         
+			,DVSNNAME	           
+			,INTNLOUTSRCDSTICNAME	
+			,EAIGROUPCODSTCD	     
+			,SPOTPRXYNAME	       
+			,SPOTPRXYEMPID
+			,TEAMNAME	
+			,SECONDMENTBRNCD
+			,SECONDMENTSTDT  
+			,SECONDMENTENDT	  
+		    )
+    	VALUES ( 
+             #USERID#					      
+			,#USERNAME#							
+			,#ROLEIDNFINAME#				  
+			,#PAFIARINFOBRNCD#			  
+			,#CPHNNO#								
+			,#OFCTELNO#	            
+			,#EMAD#		              
+			,#JOBCLCD#	              
+			,#JOBTLNAME#	            
+			,TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')         
+			,#DVSNNAME#	            
+			,#INTNLOUTSRCDSTICNAME#	
+			,#EAIGROUPCODSTCD#	      
+			,#SPOTPRXYNAME#	        
+			,#SPOTPRXYEMPID#	
+			,#TEAMNAME#        
+			,#SECONDMENTBRNCD#
+			,#SECONDMENTSTDT# 
+			,#SECONDMENTENDT#	
+           )
+	</insert>	
+		
+	<statement id="updateHrms" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	UPDATE $schemaId$.TSEAIRM02 
+	 	   SET USERNAME				= #USERNAME#				
+			,PAFIARINFOBRNCD 		= #PAFIARINFOBRNCD#			                              
+			,CPHNNO					= #CPHNNO#								                              
+			,OFCTELNO	         	= #OFCTELNO#	                                          
+			,EMAD		        	= #EMAD#		                                            
+			,JOBCLCD	         	= #JOBCLCD#	                                          
+			,JOBTLNAME	         	= #JOBTLNAME#	                                        
+			,LASTAMNDYMS			= TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')            
+	 		,DVSNNAME	            = #DVSNNAME#	                                          
+			,INTNLOUTSRCDSTICNAME	= #INTNLOUTSRCDSTICNAME#	                              
+			,EAIGROUPCODSTCD	    = #EAIGROUPCODSTCD#	                                  
+			,SPOTPRXYNAME	        = #SPOTPRXYNAME#	                                      
+			,SPOTPRXYEMPID	  		= #SPOTPRXYEMPID# 
+			,TEAMNAME				= #TEAMNAME# 
+			,SECONDMENTBRNCD		= #SECONDMENTBRNCD#
+			,SECONDMENTSTDT 		= #SECONDMENTSTDT#
+			,SECONDMENTENDT			= #SECONDMENTENDT#                
+	   WHERE USERID        = #USERID#
+	</statement>
+	
+	<statement id="mergeRM02" parameterClass="java.util.HashMap">
+		WITH UPSERT AS (
+		SELECT  CAST(#USERID#          AS character varying( 20 ) ) AS USERID 
+			,CAST(#USERNAME#        AS character varying( 80 ) ) AS USERNAME
+			,CAST(#ROLEIDNFINAME#   AS character varying( 40 ) ) AS ROLEIDNFINAME
+			,CAST(#PAFIARINFOBRNCD# AS character varying( 6  ) ) AS PAFIARINFOBRNCD 
+			,CAST(#CPHNNO#          AS character varying( 40 ) ) AS CPHNNO  
+			,CAST(#OFCTELNO#        AS character varying( 40 ) ) AS OFCTELNO	
+			,CAST(#EMAD#            AS character varying( 100) ) AS EMAD 
+			,CAST(#JOBCLCD#         AS character varying( 3  ) ) AS JOBCLCD 
+			,CAST(#JOBTLNAME#       AS character varying( 200) ) AS JOBTLNAME	
+			,CAST(TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')	 AS character varying( 14) ) ASTAMNDYMS
+			,CAST(#DVSNNAME#        AS character varying( 80) ) AS DVSNNAME 
+			,CAST(#INTNLOUTSRCDSTICNAME#  AS character varying( 128) ) AS INTNLOUTSRCDSTICNAME	
+			,CAST(#EAIGROUPCODSTCD# AS character varying( 3) ) AS EAIGROUPCODSTCD 
+			,CAST(#SPOTPRXYNAME#    AS character varying( 80) ) AS SPOTPRXYNAME
+			,CAST(#SPOTPRXYEMPID#  AS character varying( 7) ) AS SPOTPRXYEMPID
+		),
+		UPDATE_OPTION AS (
+			UPDATE $schemaId$.TSEAIRM02 A SET 
+				 USERNAME			  =	 UPSERT.USERNAME    
+				,PAFIARINFOBRNCD	  =  UPSERT.PAFIARINFOBRNCD				
+				,CPHNNO				  =  UPSERT.CPHNNO								
+				,OFCTELNO			  =  UPSERT.OFCTELNO							
+				,EMAD				  =  UPSERT.EMAD									
+				,JOBCLCD			  =  UPSERT.JOBCLCD								
+				,JOBTLNAME			  =  UPSERT.JOBTLNAME	
+       			,LASTAMNDYMS 		  =  UPSERT.LASTAMNDYMS
+				,DVSNNAME			  =  UPSERT.DVSNNAME							
+				,INTNLOUTSRCDSTICNAME =  UPSERT.INTNLOUTSRCDSTICNAME	
+				,EAIGROUPCODSTCD	  =  UPSERT.EAIGROUPCODSTCD				
+				,SPOTPRXYNAME		  =  UPSERT.SPOTPRXYNAME					
+				,SPOTPRXYEMPID		  =  UPSERT.SPOTPRXYEMPID
+			WHERE A.USERID = UPSERT.USERID
+		)
+		INSERT INTO $schemaId$.TSEAIRM02
+			SELECT 
+				USERID ,USERNAME ,ROLEIDNFINAME, PAFIARINFOBRNCD	,CPHNNO ,OFCTELNO	,EMAD	
+				,JOBCLCD	,JOBTLNAME, LASTAMNDYMS ,DVSNNAME ,INTNLOUTSRCDSTICNAME ,EAIGROUPCODSTCD
+				,SPOTPRXYNAME ,SPOTPRXYEMPID 
+			WHERE NOT EXISTS (
+				SELECT 1 FROM $schemaId$.TSEAIRM02 A WHERE A.USERID = UPSERT.USERID
+			) 
+	</statement>
+	
+	<statement id="selectUserInfo" resultClass="java.util.HashMap">
+		SELECT  
+		  USERID    AS "USERID"          
+		 ,DVSNNAME  AS "DVSNNAME"
+		 ,TEAMNAME  AS "TEAMNAME"     
+		 ,OFCTELNO  AS "OFCTELNO"            
+	   FROM $schemaId$.TSEAIRM02
+	   WHERE USERID IN (#userId#)
+	</statement>
+	
+	<statement id="selectAdminRoleUser" resultClass="java.util.HashMap">
+	 	SELECT
+	 		RM02.USERID AS "USERID"
+	 	   ,RM04.ROLEID AS "ROLEID"
+	    FROM $schemaId$.TSEAIRM02 RM02 ,$schemaId$.TSEAIRM04 RM04
+	   WHERE RM02.USERID = RM04.USERID
+	    AND RM04.ROLEID = #roleId#
+	</statement>  
+	
+	<statement id="selectBossList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+  		SELECT USERID AS "CODE", USERNAME AS "NAME"
+			FROM $schemaId$.TSEAIRM02 
+		WHERE JOBTLNAME = '팀장' 
+		<isEmpty prepend="AND" property="secondMentBrnCd">
+			DVSNNAME = (SELECT DVSNNAME FROM $schemaId$.TSEAIRM02 WHERE USERID= #userId# ) 
+		</isEmpty>
+		<isNotEmpty prepend="AND" property="secondMentBrnCd">
+			PAFIARINFOBRNCD = #secondMentBrnCd#
+		</isNotEmpty>
+ 	</statement>
+ 	
+	<statement id="selectAgentList" resultClass="java.util.HashMap">
+  		SELECT SPOTPRXYEMPID AS "BOSSNUM", SPOTPRXYNAME AS "BOSSNAME"
+		FROM $schemaId$.TSEAIRM02 
+		WHERE USERID= #userId#
+ 	</statement>
+ 	
+ 	<statement id="updateChangeRole" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIRM04
+			SET ROLEID = 'dept_developer'
+		WHERE USERID = #userId# AND ROLEID IN ('newbie','newboss')
+ 	</statement>
+ 	
+ 	<statement id="selectUserRoleCnt" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	SELECT COUNT(USERID) FROM $schemaId$.TSEAIRM04 
+	 	WHERE 	USERID = #userId# AND ROLEID = #chkRole#
+	</statement>
+	
+	<statement id="updateUserRole" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIRM04
+			SET ROLEID = #roleId#
+	    WHERE USERID = #userId# AND ROLEID = #chkRole#
+	</statement>
+	
+	<statement id="selectUsersByIdList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT * FROM $schemaId$.TSEAIRM02 RM02
+		<dynamic prepend="WHERE RM02.USERID IN" open="(" close=")">
+			<iterate property="userIdList" conjunction=", ">
+                     #userIdList[]#
+			</iterate>
+		</dynamic>
+	</statement>
+	
+	<statement id="selectUserServiceTypeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			USERID AS "USERID",
+			USESERVICETYPE AS "USESERVICETYPE"
+		FROM 
+			$schemaId$.TSEAIRM07
+		WHERE
+			USERID = #userId#
+	</statement>
+
+	<statement id="insertUserServiceType" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		INSERT INTO
+			$schemaId$.TSEAIRM07
+		(USERID,
+		USESERVICETYPE)
+		VALUES
+		(#userId#,
+		#useServiceName#)
+	</statement>
+	
+	<statement id="deleteUserServiceType" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		DELETE
+			$schemaId$.TSEAIRM07
+		WHERE
+			USERID = #userId#
+		AND	USESERVICETYPE = #deleteServiceName#
+	</statement>
+	
+	<statement id="insertUserServiceTypeAll" parameterClass="java.util.HashMap">
+		WITH UPSERT AS (
+			SELECT 
+				CAST(#userId#  AS character varying( 100)) as USERID
+			   ,CAST(#caseQuery#  AS character varying(1000)) as USESERVICETYPE
+		),
+		UPDATE_OPTION AS (
+			UPDATE $schemaId$.TSEAIRM07 A SET USESERVICETYPE = UPSERT.USESERVICETYPE FROM UPSERT 
+			WHERE A.USERID = UPSERT.USERID AND A.PRPTYNAME = UPSERT.PRPTYNAME
+		)
+		INSERT INTO $schemaId$.TSEAIRM07
+			SELECT UPSERT.USERID, UPSERT.USESERVICETYPE FROM UPSERT 
+			WHERE NOT EXISTS (
+				SELECT 1 FROM $schemaId$.TSEAIRM07 A WHERE A.USERID = UPSERT.USERID AND A.USESERVICETYPE = UPSERT.USESERVICETYPE
+			) 	
+	</statement>
+</sqlMap>

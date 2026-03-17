@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="EpbMetaSync">
+
+	<!-- TSEAICM01 -->
+
+	<statement id="selectApplCdList" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		SELECT	TRIM(APPLCD)	codeValidValue,
+				BZWKDSTICNAME	codeValidName,
+				BZWKDSTICDESC	codeDesc,
+				TO_CHAR(LAST_MOD_DTM, 'yyyyMMddHH24miss')	lastModDtm
+		FROM	$schemaId$.TSEAICM01
+		WHERE	INPUTDSTCD = #inputDstCd#
+	</statement>
+	
+	<statement id="selectApplLastUpdateDate" parameterClass="java.util.HashMap" resultClass="java.sql.Timestamp">
+		SELECT	MAX(LAST_MOD_DTM)
+		FROM	$schemaId$.TSEAICM01
+		WHERE	INPUTDSTCD = #inputDstCd#	
+	</statement>
+	
+	<statement id="insertApplCodeInfo" parameterClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		INSERT INTO	
+				$schemaId$.TSEAICM01
+				(
+				EAIBZWKDSTCD,
+				APPLCD,
+				BZWKDSTICNAME,
+				BZWKDSTICDESC,
+				DISCARDDATE,
+				INPUTDSTCD,
+				LAST_MOD_DTM
+				)
+		VALUES	(
+				TRIM(#eaiBzwkDstcd#),
+				#codeValidValue#,
+				#codeValidName#,
+				#codeDesc#,
+				'99991231',
+				#inputDstcd#,
+				#lastModDtm#
+				) 
+	</statement>
+	
+	<statement id="updateApplCodeInfo" parameterClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		UPDATE	$schemaId$.TSEAICM01
+		SET		BZWKDSTICNAME = #codeValidName#,
+				BZWKDSTICDESC = #codeDesc#,
+				LAST_MOD_DTM = #lastModDtm#
+		WHERE	TRIM(APPLCD) = TRIM(#codeValidValue#)
+	</statement>
+	
+	<statement id="mergeAuthToAdmin">
+		MERGE INTO 	$schemaId$.TSEAIRM06 RM06
+		USING		$schemaId$.TSEAICM01 CM01
+		ON			(RM06.USERID = 'admin' AND TRIM(CM01.EAIBZWKDSTCD) = TRIM(RM06.EAIBZWKDSTCD))
+			WHEN NOT MATCHED THEN
+				INSERT (USERID, EAIBZWKDSTCD, SAVETYPE)	VALUES ('admin', TRIM(CM01.EAIBZWKDSTCD), 'R')
+	</statement>
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	<!-- TSEAIRM28 -->
+	
+	<statement id="selectInstCdList" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		SELECT	TRIM(CODE)	codeValidValue,
+				CODENAME	codeValidName,
+				UPDATEON	lastModDtm
+		FROM	$schemaId$.TSEAIRM28
+		WHERE	CODEGROUP = #inputDstCd#
+	</statement>
+	
+	<statement id="selectInstLastUpdateDate" parameterClass="java.util.HashMap" resultClass="java.sql.Timestamp">
+		SELECT	TO_DATE(MAX(UPDATEON), 'yyyyMMddHH24miss')
+		FROM	$schemaId$.TSEAIRM28
+		WHERE	CODEGROUP = #inputDstCd#
+	</statement>
+	
+	<statement id="insertInstCodeInfo" parameterClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		INSERT INTO 
+				$schemaId$.TSEAIRM28 RM28
+				(
+				CODEGROUP, 
+				CODE, 
+				CODENAME, 
+				SEQ, 
+				USEYN, 
+				CREATEBY, 
+				UPDATEBY, 
+				CREATEON, 
+				UPDATEON
+				)
+		VALUES	(
+				#inputDstcd#, 
+				#codeValidValue#, 
+				#codeValidName#, 
+				(SELECT MAX(SUB.SEQ) + 1 FROM $schemaId$.TSEAIRM28 SUB WHERE CODEGROUP = #inputDstcd#), 
+				'Y', 
+				'admin', 
+				'admin', 
+				TO_CHAR(#lastModDtm#, 'yyyyMMddHH24miss'), 
+				TO_CHAR(#lastModDtm#, 'yyyyMMddHH24miss')
+				)
+	</statement>
+	
+	<statement id="updateInstCodeInfo" parameterClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		UPDATE 	$schemaId$.TSEAIRM28
+		SET 	CODENAME=#codeValidName#, 
+				UPDATEBY='admin', 
+				UPDATEON=TO_CHAR(#lastModDtm#, 'yyyyMMddHH24miss')
+		WHERE 	CODEGROUP=#inputDstcd# 
+		AND 	CODE=#codeValidValue#
+	</statement>
+	
+</sqlMap>

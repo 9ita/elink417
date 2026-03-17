@@ -1,0 +1,298 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" 
+   "http://www.ibatis.com/dtd/sql-map-2.dtd">
+   
+<sqlMap namespace="BapInterfaceProc">
+   <statement id="selectListCountBatch" resultClass="java.lang.Integer">
+      SELECT
+         COUNT(*) AS "TotalCount"
+      FROM
+         $schemaId$.TSEAIBJ01 INF
+      WHERE 1=1
+        <dynamic>
+           <isNotEmpty prepend="AND" property="searchInterfaceId" >
+              upper(INF.INFID) LIKE '%' || upper(#searchInterfaceId#) || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchInterfaceName" > 
+              INF.BJOBMSGDSTICNAME LIKE '%' || #searchInterfaceName# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchAppCd" >
+              upper(INF.UAPPLCD) LIKE '%' || upper(#searchAppCd#) || '%'
+           </isNotEmpty>
+        </dynamic>
+   </statement>
+   
+   <statement id="selectListBatch" resultClass="java.util.HashMap">
+      SELECT 
+         INFRESULT.ROWNUMBER          AS "ROWNO"
+         , INFRESULT.INFID             AS "INFID"
+         , INFRESULT.BJOBMSGDSTICNAME    AS "BJOBMSGDSTICNAME"
+         , INFRESULT.BJOBBZWKDSTCD       AS "BJOBBZWKDSTCD"
+         , INFRESULT.SNDSTNM          AS "SNDSTNM"
+         , INFRESULT.SYSCD             AS "SYSCD"
+         , INFRESULT.UAPPLCD          AS "UAPPLCD"
+         , INFRESULT.OUTBIZCD          AS "OUTBIZCD"
+         , INFRESULT.THISMSGAMNDRID       AS "THISMSGAMNDRID"
+         , INFRESULT.THISMSGAMNDHMS       AS "THISMSGAMNDHMS"
+      FROM 
+      (
+         SELECT
+            ROW_NUMBER() OVER(ORDER BY INF.INFID) ROWNUMBER 
+            , INF.INFID
+            , INF.BJOBMSGDSTICNAME
+            , INF.BJOBBZWKDSTCD
+            , CASE WHEN INF.EAIFILESENDUSEYN = '1' AND INF.EAIFILERECVUSEYN = '1' THEN 'T'
+                   WHEN INF.EAIFILESENDUSEYN = '1' THEN 'S'
+                   WHEN INF.EAIFILERECVUSEYN = '1' THEN 'R'
+              END SNDDST         
+            , CASE WHEN INF.EAIFILESENDUSEYN = '1' AND INF.EAIFILERECVUSEYN = '1' THEN '송/수신'
+                   WHEN INF.EAIFILESENDUSEYN = '1' THEN '송신'
+                   WHEN INF.EAIFILERECVUSEYN = '1' THEN '수신'
+              END SNDSTNM
+            , INF.SYSCD
+            , INF.UAPPLCD
+            , INF.OUTBIZCD
+            , INF.THISMSGAMNDRID
+            , INF.THISMSGAMNDHMS
+         FROM
+            $schemaId$.TSEAIBJ01 INF
+         WHERE 1=1
+           <dynamic>
+              <isNotEmpty prepend="AND" property="searchInterfaceId" >
+                 upper(INF.INFID) LIKE '%' || upper(#searchInterfaceId#) || '%'
+              </isNotEmpty>
+              <isNotEmpty prepend="AND" property="searchInterfaceName" > 
+                 INF.BJOBMSGDSTICNAME LIKE '%' || #searchInterfaceName# || '%'
+              </isNotEmpty>
+              <isNotEmpty prepend="AND" property="searchAppCd" >
+                 upper(INF.UAPPLCD) LIKE '%' || upper(#searchAppCd#) || '%'
+              </isNotEmpty>
+           </dynamic>
+      ) INFRESULT
+      WHERE 1=1
+        AND ROWNUMBER BETWEEN #startNum# AND #endNum#
+   </statement>
+   
+   <statement id="selectAuthAppCode" resultClass="java.util.HashMap">
+      SELECT 
+         trim(BZWKDSTCD)      AS "BZWKDSTCD"
+         , BZWKDSTICNAME AS "BZWKDSTICNAME"
+         , CODENAME      AS "CODENAME"
+      FROM 
+      (
+            SELECT 
+               ''         AS BZWKDSTCD
+               , '전체'       AS BZWKDSTICNAME
+               , '전체'      AS CODENAME
+            union
+            SELECT 
+               CM01.APPLCD
+               , CM01.BZWKDSTICNAME 
+               , CM01.APPLCD || '[' || CM01.BZWKDSTICNAME || ']'   
+            FROM
+               $schemaId$.TSEAIRM06 RM06
+               , $schemaId$.TSEAICM01 CM01
+            WHERE 1=1
+              AND RM06.USERID = #userId#
+              AND RM06.EAIBZWKDSTCD = CM01.EAIBZWKDSTCD
+      ) AS INF
+      ORDER BY 
+         BZWKDSTCD
+   </statement>    
+
+   <statement id="selectDetailBatch" resultClass="java.util.HashMap">
+      select 
+         bjobmsgdstcd       as "BJOBMSGDSTCD"
+         , uapplcd          as "UAPPLCD"
+         , outbizcd         as "OUTBIZCD"
+         , bjobmsgdsticname    as "BJOBMSGDSTICNAME"
+         , eaifilesenduseyn    as "EAIFILESENDUSEYN"
+         , eaifilerecvuseyn    as "EAIFILERECVUSEYN"
+         , case when eaifilesenduseyn = '1' and eaifilerecvuseyn = '1' then '송/수신'
+                when eaifilesenduseyn = '1' then '송신'
+                when eaifilerecvuseyn = '1' then '수신'
+           end             as "SENDRECVDIV"
+         , thismsgchrgids    as "THISMSGCHRGIDS"
+         , syscd             as "SYSCD"
+         , bjobtrandstcdname as "BJOBTRANDSTCDNAME"
+         , bjobtelgmrecsize  as "BJOBTELGMRECSIZE"
+         , srcfilepath       as "SRCFILEPATH"
+         , thismsgamndhms    as "THISMSGAMNDHMS"
+      from 
+         $schemaId$.tseaibj01
+      where 1=1
+        and bjobmsgdstcd = #infId#
+   </statement>
+
+   <statement id="deleteBJ01" resultClass="java.lang.Integer">
+      DELETE FROM $schemaId$.TSEAIBJ01
+        WHERE  BjobMsgDstcd = #infId#
+   </statement>
+   
+   <statement id="insertBJ01" resultClass="java.lang.Integer">
+      INSERT INTO $schemaId$.TSEAIBJ01 (
+          BjobMsgDstcd            ,
+          BjobMsgDsticName        ,
+          BjobBzwkDstcd           ,
+          BjobTranDstcdName       ,
+            BjobTelgmHdrSize        ,
+            BjobTelgmTrailSize      ,
+            EAIFileSendUseYn        ,
+            EAIFileRecvUseYn        ,
+            RecvNotiUseYn           ,
+            ThisMsgUseYn            ,
+            ThisMsgRegsntID         ,
+            ThisMsgRegiHMS          ,
+            ThisMsgAmndrID          ,
+            ThisMsgAmndHMS          ,
+            MsgPrcssPrity           ,
+            BjobTelgmRecSize        ,
+            SYSCD                   ,
+            UapplCd                 ,
+            SndrcvFileName          ,
+            RCVFILEPATTERN          ,
+            ThisMsgChrgIDs          ,
+            GroupCoCd               ,
+            RmtNodeName            ,
+            SndScriptName         ,
+            LogCretnYn            ,
+            SNDRCVFILEPATH         ,
+         FILETRANSSCHE         ,
+         INFID               ,
+         OUTBIZCD            ,
+         FILETRANSALAM         ,
+         FILETRANSCOND         ,
+         OSIDINSTITELNO         ,
+         OSIDINSTIBZWKRSEMPNAME   ,
+         OSIDINSTICODE         ,
+         BZWKRSEMPTELNO         ,
+         BZWKRSEMPNAME         ,
+         SRCFILEPATH            ,
+         ENCYN)
+      VALUES (
+         #infId#                    ,
+         #infDesc#                   ,
+         #bzwkDstCd#                ,
+         #fileCode#                  ,
+         #recSize#::NUMERIC          ,
+         #recSize#::NUMERIC          ,
+         #fileSendUseYN#               ,
+         #fileRecvUseYN#               ,
+         ' '                         ,
+         '1'                       ,
+         #authorId#                 ,
+         to_char(current_timestamp    , 'YYYYMMDDHH24MISSMS'),
+         #authorId#                  ,
+         to_char(current_timestamp    , 'YYYYMMDDHH24MISSMS'),
+         '999'                      ,
+         #recSize#::NUMERIC          ,
+         #srcBzSystemCd#             ,
+         #appCd#                      ,
+         ' '                        ,
+         ' '                        ,
+         #authorId#                  ,
+         #appCd#                    ,
+         ' '                         ,
+         ' '                         ,         
+         ' '                         ,
+         ' '                         ,
+         ' '                         ,
+         #infId#                    ,
+         #outBizCd#                 ,
+         ' '                         ,
+         ' '                         ,
+         ' '                         ,
+         ' '                         ,
+         ' '                         ,
+         ' '                         ,                                                      
+         ' '                         ,
+         #srcFilePath#               ,
+         'N'
+      )
+   </statement>
+
+    <!-- <statement id="generatePKBJ01" resultClass="java.lang.String">
+      select
+         coalesce(max(SUBSTR(bjobmsgdstcd, 1,7)) || '_' || lpad((max(substring(bjobmsgdstcd, 9, 5))::numeric + 1 )::VARCHAR, 5, '0'), #tmpInfId# || '_00001' ) bjobmsgdstcd
+      from
+         $schemaId$.tseaibj01
+      where 1=1
+        and substring(bjobmsgdstcd, 1,7) = #tmpInfId#    
+    </statement> -->
+    
+    <statement id="generateSequence" resultClass="java.lang.Integer">
+      with upsert as (
+         update $schemaId$.tseaieq01
+            set
+               seqval = (select seqval from $schemaId$.tseaieq01 where seqkey = #tmpInfId#)::NUMERIC + 1
+          where 1=1
+             and seqkey = #tmpInfId#   
+           returning *
+      )
+      insert into $schemaId$.tseaieq01 (
+         seqkey
+         , seqval
+      ) 
+      select
+         #tmpInfId#   
+         , '1'
+      where not exists (select * from upsert)
+    </statement>
+    
+    <statement id="selectSequence" resultClass="java.lang.String">
+      select 
+         #beforeInfId# || '_' || lpad(seqval, 5, '0') 
+      from 
+         $schemaId$.tseaieq01
+      where 1=1
+        and seqkey = #tmpInfId#
+    </statement>
+    
+    <statement id="updateBJ01" resultClass="java.lang.Integer">
+      UPDATE $schemaId$.TSEAIBJ01
+      SET BJOBMSGDSTICNAME  = #infDesc#
+           ,BJOBBZWKDSTCD     = #bzwkDstCd#
+           ,BJOBTRANDSTCDNAME = #fileCode#
+           ,BJOBTELGMHDRSIZE  = #recSize#::NUMERIC
+           ,BJOBTELGMRECSIZE  = #recSize#::NUMERIC
+           ,BJOBTELGMTRAILSIZE = #recSize#::NUMERIC
+            ,MSGPRCSSPRITY     = '999'
+           ,UAPPLCD           = #appCd#
+           ,SNDRCVFILENAME    = ' '
+           ,RCVFILEPATTERN    = ' '
+           ,SNDRCVFILEPATH    = ' '
+           ,THISMSGCHRGIDS    = #authorId#
+           ,RECVNOTIUSEYN     = ' '
+           ,LOGCRETNYN        = ' '
+           ,FILETRANSSCHE     = ' '
+           ,THISMSGUSEYN      = '1'
+           ,THISMSGREGSNTID   = #authorId#
+           ,THISMSGREGIHMS    = to_char(current_timestamp    , 'YYYYMMDDHH24MISSMS')
+           ,INFID = #bjobMsgDstcd#
+           ,SRCFILEPATH = #srcFilePath#    
+           ,OUTBIZCD = #outBizCd#
+      WHERE TRIM(BjobMsgDstcd) = TRIM(#bjobMsgDstcd#)
+   </statement>
+   
+   <statement id="selectCountBJ01" resultClass="java.lang.Integer">
+      SELECT    COUNT(*) AS "TotalCount"
+      FROM $schemaId$.TSEAIBJ01 A
+        WHERE  TRIM(A.BJOBMSGDSTCD) = TRIM(#infId#)
+   </statement>
+   
+   <statement id="selectBzwkDstCd" resultClass="java.lang.String">
+      select
+         bjobbzwkdstcd
+      from
+         (
+         select
+            bjobbzwkdstcd
+         from
+            $schemaId$.tseaibj05
+         where
+            trim(osidinstidstcd) = trim(#outBizCd#) 
+         ) bj01
+      limit 1
+   </statement>
+   
+</sqlMap>

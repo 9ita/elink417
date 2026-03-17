@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMapConfig PUBLIC "-//ibatis.apache.org//DTD SQL Map Config 2.0//EN" 
+"http://ibatis.apache.org/dtd/sql-map-config-2.dtd">
+
+
+<sqlMapConfig>
+  <settings
+    cacheModelsEnabled="true"
+    enhancementEnabled="true"
+    lazyLoadingEnabled="true"
+    maxRequests="512"
+    maxSessions="128"
+    maxTransactions="32"
+    useStatementNamespaces="true" />
+
+  
+<!-- 배치 -->
+   <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/CodeMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/CodeMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LifecycleMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LifecycleMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/PropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/PropertyMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/ServerMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/ServerMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LogDeleteMan.xml" />
+    
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/admin/rule/LayoutSync-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/adapter/Adapter.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/adapter/Adapter-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/inter/Interface.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/inter/Interface-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/interfaceFile/InterfaceFile.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/interfaceFile/InterfaceFile-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/schedule/Schedule.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/schedule/Schedule-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/CountMonitor-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/MessageMonitor-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/InterfaceMonitor-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/ErrorMonitor-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/ExLogMonitor-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/cron/CronMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/cron/CronMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/statistics/BatMessageDaily.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/statistics/BatMessageMonthly.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/statistics/BatMessageYearly.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/extransinfo/ExTransInfo.xml" />             
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/extransinfo/ExTransInfo-db2.xml" />
+    
+   <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/BizDistMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/BizDistMan-db2.xml" />    
+    
+</sqlMapConfig>

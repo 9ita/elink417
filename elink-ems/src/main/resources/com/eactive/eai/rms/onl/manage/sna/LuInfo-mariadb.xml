@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="LuInfo">
+
+	<!--   전체 목록수 얻기 -->
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        SELECT COUNT(*)
+         FROM $schemaId$.TSEAIAD06
+	      <dynamic prepend="WHERE">
+		     <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+				ADPTRGSTATSEVRNAME = #searchAdptrGstatSevrName#
+			 </isNotEmpty>
+			 <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+				ADPTRGROUPNAME= #searchAdptrGroupName#
+			 </isNotEmpty> 
+			 
+		     <isNotEmpty prepend="" property="searchLuGroupName">
+				<isNotEmpty prepend="AND" property="searchAdptrGroupName">
+					LUGROUPNAME = #searchAdptrGroupName#||'_'||#searchLuGroupName#
+				</isNotEmpty>
+				<isEmpty prepend="AND" property="searchAdptrGroupName">
+					LUGROUPNAME LIKE CONCAT( '%' , #searchLuGroupName# , '%')
+				</isEmpty>
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPuName">
+				PUNAME LIKE CONCAT( '%' , #searchPuName# , '%')
+			</isNotEmpty>  
+			<isNotEmpty prepend="AND" property="searchLuName">
+				LUNAME LIKE CONCAT( '%' , #searchLuName# , '%')
+			</isNotEmpty>      
+		 </dynamic>
+	</statement>
+	
+	<!--  목록 조회  -->
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+			SELECT
+	             ROWNO AS "ROWNO"   
+	            ,ADPTRGSTATSEVRNAME  AS "ADPTRGSTATSEVRNAME"
+	            ,ADPTRGROUPNAME     AS "ADPTRGROUPNAME"
+	            ,LUGROUPNAME        AS "LUGROUPNAME"
+	            ,LUGROUPNAMEVIEW AS "LUGROUPNAMEVIEW"
+	            ,PUNAME             AS "PUNAME"
+	            ,LUNAME             AS "LUNAME"
+	            ,SNDRCVDSTCD        AS "SNDRCVDSTCD"
+	            ,BKUPLUYN           AS "BKUPLUYN"
+	            ,UAPPLIDNAME        AS "UAPPLIDNAME"
+	            ,LOGUSEYN           AS "LOGUSEYN"
+	            ,LOGLVELNAME        AS "LOGLVELNAME"
+	            ,MAXLOGFILEVAL      AS "MAXLOGFILEVAL"
+	            ,LUINFOREGIHMS      AS "LUINFOREGIHMS"
+	            ,LUAMNDHMS          AS "LUAMNDHMS"
+	            ,RMTLUYN            AS "RMTLUYN"	   
+	    FROM (
+				SELECT @NO := @NO + 1 AS ROWNO,
+				    ,ADPTRGSTATSEVRNAME  AS "ADPTRGSTATSEVRNAME"
+					,ADPTRGROUPNAME     AS "ADPTRGROUPNAME"
+					,LUGROUPNAME        AS "LUGROUPNAME"
+					,REPLACE(LUGROUPNAME, ADPTRGROUPNAME || '_', '') AS "LUGROUPNAMEVIEW"
+					,PUNAME             AS "PUNAME"
+					,LUNAME             AS "LUNAME"
+					,SNDRCVDSTCD        AS "SNDRCVDSTCD"
+					,BKUPLUYN           AS "BKUPLUYN"
+					,UAPPLIDNAME        AS "UAPPLIDNAME"
+					,LOGUSEYN           AS "LOGUSEYN"
+					,LOGLVELNAME        AS "LOGLVELNAME"
+					,MAXLOGFILEVAL      AS "MAXLOGFILEVAL"
+					,LUINFOREGIHMS      AS "LUINFOREGIHMS"
+					,LUAMNDHMS          AS "LUAMNDHMS"
+					,RMTLUYN            AS "RMTLUYN"
+				FROM $schemaId$.TSEAIAD06,  (SELECT @NO := 0) R
+          <dynamic prepend="WHERE">
+		     <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+				ADPTRGSTATSEVRNAME = #searchAdptrGstatSevrName#
+			 </isNotEmpty>
+			 <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+				ADPTRGROUPNAME= #searchAdptrGroupName#
+			 </isNotEmpty> 
+			 
+		     <isNotEmpty prepend="" property="luGroupName">
+				<isNotEmpty prepend="AND" property="searchAdptrGroupName">
+					LUGROUPNAME = #searchAdptrGroupName#||'_'||#searchLuGroupName#
+				</isNotEmpty>
+				<isEmpty prepend="AND" property="searchLuGroupName">
+					LUGROUPNAME LIKE CONCAT( '%' , #searchLuGroupName# , '%')
+				</isEmpty>
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPuName">
+				PUNAME LIKE CONCAT( '%' , #searchPuName# , '%')
+			</isNotEmpty>  
+			<isNotEmpty prepend="AND" property="searchLuName">
+				LUNAME LIKE CONCAT( '%' , #searchLuName# , '%')
+			</isNotEmpty>  
+		 </dynamic>
+                 ORDER BY ADPTRGSTATSEVRNAME,ADPTRGROUPNAME ,LUGROUPNAME
+			)  ORGTABLE
+			WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT   $headersStr$ FROM (
+			SELECT ROW_NUMBER() OVER (ORDER BY ADPTRGSTATSEVRNAME ,ADPTRGROUPNAME ,LUGROUPNAME) AS "ROWNO"
+			        ,ADPTRGSTATSEVRNAME  AS "ADPTRGSTATSEVRNAME"
+					,ADPTRGROUPNAME     AS "ADPTRGROUPNAME"
+					,LUGROUPNAME        AS "LUGROUPNAME"
+					,REPLACE(LUGROUPNAME, ADPTRGROUPNAME || '_', '') AS "LUGROUPNAMEVIEW"
+					,PUNAME             AS "PUNAME"
+					,LUNAME             AS "LUNAME"
+					,SNDRCVDSTCD        AS "SNDRCVDSTNM"
+					,BKUPLUYN           AS "BKUPLUYN"
+					,UAPPLIDNAME        AS "UAPPLIDNAME"
+			FROM $schemaId$.TSEAIAD06
+			 <dynamic prepend="WHERE">
+			     <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+					ADPTRGSTATSEVRNAME = #searchAdptrGstatSevrName#
+				 </isNotEmpty>
+				 <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+					ADPTRGROUPNAME= #searchAdptrGroupName#
+				 </isNotEmpty> 
+			     <isNotEmpty prepend="" property="luGroupName">
+					 <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+						LUGROUPNAME = #searchAdptrGroupName#||'_'||#searchLuGroupName#
+					 </isNotEmpty>
+					 <isEmpty prepend="AND" property="searchLuGroupName">
+						LUGROUPNAME LIKE CONCAT( '%' , #searchLuGroupName# , '%')
+					</isEmpty>
+				 </isNotEmpty>
+				 <isNotEmpty prepend="AND" property="searchPuName">
+					PUNAME LIKE CONCAT( '%' , #searchPuName# , '%')
+				 </isNotEmpty>  
+				 <isNotEmpty prepend="AND" property="searchLuName">
+					LUNAME LIKE CONCAT( '%' , #searchLuName# , '%')
+				</isNotEmpty>  
+			 </dynamic>
+		)  ORGTABLE
+	</statement>
+		
+ </sqlMap>

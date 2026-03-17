@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="StatisticsManagement">
+ 
+   <statement id="selectStatisticsManagementCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+         SELECT COUNT(*)
+        FROM $schemaId$.TSEAIST01
+        WHERE STATCJOBYMD BETWEEN #searchStart# || '00' AND #searchEnd# || '99'
+		<isNotEmpty prepend="AND" property="searchJobTypeCd">
+			   STATCJOBCYCLDSTCD = #searchJobTypeCd#
+		</isNotEmpty>
+  </statement>
+  
+  <statement id="selectStatisticsManagement" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+  	SELECT 
+			ROWNUM AS "ROWNUM"  
+			, STATCJOBYMD AS "STATCJOBYMD"
+			, STATCJOBCYCLDSTCD AS "STATCJOBCYCLDSTCD" 
+			, STATCJOBCYCLDSTNM AS "STATCJOBCYCLDSTNM" 
+			, STATCJOBSTARTHMS AS "STATCJOBSTARTHMS"
+	        , STATCJOBENDHMS AS "STATCJOBENDHMS"
+	        , STATCJOBHMS AS "STATCJOBHMS"
+	        , SUCSSYN AS "SUCSSYN"
+	        , SUCSSYNNM AS "SUCSSYNNM"
+			, ERRMSG AS "ERRMSG"
+		FROM (
+	         	SELECT 
+	         		ROW_NUMBER() OVER (ORDER BY STATCJOBYMD DESC) ROWNUM 
+	         	  , STATCJOBYMD AS "STATCJOBYMD"
+	         	  , STATCJOBCYCLDSTCD AS "STATCJOBCYCLDSTCD"
+	         	  , CASE  WHEN STATCJOBCYCLDSTCD = 'M' THEN '월별작업' WHEN STATCJOBCYCLDSTCD = 'D' THEN '일별작업'  ELSE '신로그작업' END AS "STATCJOBCYCLDSTNM"
+	         	  , STATCJOBSTARTHMS AS "STATCJOBSTARTHMS"
+	         	  , STATCJOBENDHMS AS "STATCJOBENDHMS"
+	       	  	  , CASE  WHEN STATCJOBENDHMS != ''  THEN 
+	       	  			CAST( TIMESTAMPDIFF(2, TO_DATE(STATCJOBENDHMS, 'YYYYMMDDHH24MISSFF') - TO_DATE(STATCJOBSTARTHMS, 'YYYYMMDDHH24MISSFF'))  AS VARCHAR)
+	       	  			ELSE 'RUNNING' END AS "STATCJOBHMS"
+	         	  , SUCSSYN AS "SUCSSYN"
+	         	  , CASE WHEN SUCSSYN = '1' THEN '성공' ELSE '실패' END AS "SUCSSYNNM"
+	         	  , ERRMSG AS "ERRMSG"
+	        FROM $schemaId$.TSEAIST01
+	        WHERE STATCJOBYMD BETWEEN #searchStart# AND #searchEnd# 
+			<isNotEmpty prepend="AND" property="searchJobTypeCd">
+				   STATCJOBCYCLDSTCD = #searchJobTypeCd#
+			</isNotEmpty>
+       	) ORGTABLE
+		WHERE ROWNUM BETWEEN #startNum# AND #endNum#
+  </statement>
+  
+   <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     SELECT STATCJOBYMD AS "STATCJOBYMD"
+         	  , STATCJOBCYCLDSTCD AS "STATCJOBCYCLDSTCD"
+         	  , CASE  WHEN STATCJOBCYCLDSTCD = 'M' THEN '월별작업' WHEN STATCJOBCYCLDSTCD = 'D' THEN '일별작업'  ELSE '신로그작업' END AS "STATCJOBCYCLDSTNM"
+         	  , CASE  WHEN STATCJOBENDHMS != ''  THEN 
+       	  			CAST( TIMESTAMPDIFF(2, TO_DATE(STATCJOBENDHMS, 'YYYYMMDDHH24MISSFF') - TO_DATE(STATCJOBSTARTHMS, 'YYYYMMDDHH24MISSFF'))  AS VARCHAR)
+       	  			ELSE 'RUNNING' END AS "STATCJOBHMS"
+         	  , STATCJOBSTARTHMS AS "STATCJOBSTARTHMS"
+         	  , STATCJOBENDHMS AS "STATCJOBENDHMS"
+         	  , SUCSSYN AS "SUCSSYN"
+         	  , CASE WHEN SUCSSYN = '1' THEN '성공' ELSE '실패' END AS "SUCSSYNNM"
+         	  , ERRMSG AS "ERRMSG"
+        FROM $schemaId$.TSEAIST01
+        WHERE STATCJOBYMD = #statcjobymd# 
+        AND STATCJOBCYCLDSTCD = #statcjobcycldstcd#
+   </statement>
+	
+	<statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    	SELECT 
+			$headersStr$
+		FROM (
+			SELECT 
+	         		ROW_NUMBER() OVER (ORDER BY STATCJOBYMD DESC) ROWNUM 
+	         	  , STATCJOBYMD AS "STATCJOBYMD"
+	         	  , STATCJOBCYCLDSTCD AS "STATCJOBCYCLDSTCD"
+	         	  , CASE  WHEN STATCJOBCYCLDSTCD = 'M' THEN '월별작업' WHEN STATCJOBCYCLDSTCD = 'D' THEN '일별작업'  ELSE '신로그작업' END AS "STATCJOBCYCLDSTNM"
+	         	  , STATCJOBSTARTHMS AS "STATCJOBSTARTHMS"
+	         	  , STATCJOBENDHMS AS "STATCJOBENDHMS"
+	       	  	  , CASE  WHEN STATCJOBENDHMS != ''  THEN 
+	       	  			CAST( TIMESTAMPDIFF(2, TO_DATE(STATCJOBENDHMS, 'YYYYMMDDHH24MISSFF') - TO_DATE(STATCJOBSTARTHMS, 'YYYYMMDDHH24MISSFF'))/ 1000  AS VARCHAR)
+	       	  			ELSE 'RUNNING' END AS "STATCJOBHMS"
+	         	  , SUCSSYN AS "SUCSSYN"
+	         	  , CASE WHEN SUCSSYN = '1' THEN '성공' ELSE '실패' END AS "SUCSSYNNM"
+	         	  , ERRMSG AS "ERRMSG"
+	        FROM $schemaId$.TSEAIST01
+	        WHERE STATCJOBYMD BETWEEN #searchStart#  AND #searchEnd# 
+			<isNotEmpty prepend="AND" property="searchJobTypeCd">
+				   STATCJOBCYCLDSTCD = #searchJobTypeCd#
+			</isNotEmpty>
+		
+		)  ORGTABLE
+	</statement>
+	
+	
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	UPDATE 	$schemaId$.TSEAIST01 
+	 	SET ERRMSG = #errmsg#
+	 	  WHERE STATCJOBYMD = #statcjobymd# 
+        AND STATCJOBCYCLDSTCD = #statcjobcycldstcd#
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	 	DELETE	FROM $schemaId$.TSEAIST01 
+	 	  WHERE STATCJOBYMD = #statcjobymd# 
+        AND STATCJOBCYCLDSTCD = #statcjobcycldstcd#
+	</statement>
+  
+</sqlMap>

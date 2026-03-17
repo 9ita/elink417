@@ -1,0 +1,78 @@
+package com.eactive.eai.rms.bat.statistics.monthly;
+
+import java.util.HashMap;
+import java.util.Map;
+
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.eactive.eai.rms.common.spring.BaseController;
+import com.eactive.eai.rms.common.util.CamelCaseUtil;
+import com.google.gson.Gson;
+
+@Controller
+public class BatMessageMonthlyController extends BaseController  {
+	
+    @Autowired
+    @Qualifier("batMessageMonthlyService")
+    private BatMessageMonthlyService service ;
+    
+	@RequestMapping(value= "/bat/statistics/batMessageMonthlyMan.view")
+	private String viewList(HttpServletRequest request, @RequestParam(value = "cmd", required = false ) String cmd ) throws Exception {
+		if (cmd == null || "LIST".equals(cmd.toUpperCase())){
+			cmd = "";
+		}else {
+			cmd = CamelCaseUtil.converCamelCase(cmd);
+		}
+		String path = request.getServletPath();
+		return path.split("[.]")[0]+cmd;
+	}      
+
+	@RequestMapping(value= "/bat/statistics/batMessageMonthlyMan.json",params = "cmd=LIST")
+	public ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response,@RequestParam HashMap<String,Object> paramMap) throws Exception {
+		
+		HashMap<String, Object> map = service.selectByIntfId(paramMap);
+		
+		Map<String, Object> resultMap = new HashMap<String, Object>();
+
+		resultMap.put("rows"		, map.get("list"));
+		resultMap.put("totalSum"	, map.get("totalSum"));
+		
+		ModelAndView modelAndView = new ModelAndView("jsonView",resultMap);
+		
+		return modelAndView;
+	}
+	
+	@SuppressWarnings("unchecked")
+	@RequestMapping(value= "/bat/statistics/batMessageMonthlyMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
+    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+		HashMap<String,Object> resultMap = new HashMap<String,Object>();
+		
+    	Gson gson = new Gson();
+		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
+		
+		String[] headers = gson.fromJson(header, String[].class);
+		String[] headerTitles = gson.fromJson(headerTitle, String[].class);
+		
+		HashMap<String, Object>[] lmerge = null; 
+		if (merge !=null){
+			lmerge = gson.fromJson(merge, HashMap[].class);
+		}
+    	
+    	resultMap.put("headers", headers);
+    	resultMap.put("headerTitles", headerTitles);
+    	resultMap.put("datas", list);
+    	resultMap.put("fileName", fileName);
+    	resultMap.put("merge", lmerge);
+		ModelAndView modelAndView = new ModelAndView("excelView",resultMap);	
+        
+        return modelAndView;
+    }
+}

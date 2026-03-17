@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="AuthServer">
+	<statement id="selectClientListCount"
+		parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) CNT
+		FROM $schemaId$.TSEAIAU01
+		WHERE 1 = 1
+		<isNotEmpty prepend="AND" property="searchClientName">
+			UPPER(CLIENTNAME) LIKE '%'||UPPER(#searchClientName#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchClientId">
+			UPPER(CLIENTID) LIKE '%'||UPPER(#searchClientId#)||'%'
+		</isNotEmpty>
+	</statement>
+	<statement id="selectClientList"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT ROWNO, CLIENTNAME, CLIENTID, CLIENTSECRET, SCOPE, 
+			GRANTTYPES, REDIRECTURI, AUTHORITIES, RESOURCEIDS, 
+			ACCESSTOKENVALIDITYSECONDS, REFRESHTOKENVALIDITYSECONDS, 
+			AUTOAPPROVE, ALLOWEDIPS, SECURITYKEY, MODIFIEDBY, MODIFIEDON
+		FROM (
+				SELECT ROW_NUMBER() OVER (ORDER BY A.$sortName$ $sortOrder$) ROWNO, A.*
+				FROM $schemaId$.TSEAIAU01 A 
+				WHERE 1 = 1
+				<isNotEmpty prepend="AND" property="searchClientName">
+					UPPER(CLIENTNAME) LIKE '%'||UPPER(#searchClientName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchClientId">
+					UPPER(CLIENTID) LIKE '%'||UPPER(#searchClientId#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="" property="sortName">
+					ORDER BY $sortName$ $sortOrder$
+				</isNotEmpty>
+			) TMP
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectScopeListCount"
+		parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) CNT
+		FROM $schemaId$.TSEAIAU03
+		WHERE 1 = 1
+		<isNotEmpty prepend="AND" property="searchScopeName">
+			UPPER(SCOPENAME) LIKE '%'||UPPER(#searchScopeName#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchScopeId">
+			UPPER(SCOPEID) LIKE '%'||UPPER(#searchScopeId#)||'%'
+		</isNotEmpty>
+	</statement>
+	<statement id="selectScopeList"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT ROWNO, SCOPENAME, SCOPEID, DESCRIPTION
+		FROM (
+				SELECT ROW_NUMBER() OVER (ORDER BY A.$sortName$ $sortOrder$) ROWNO, A.*
+				FROM $schemaId$.TSEAIAU03 A 
+				WHERE 1 = 1
+				<isNotEmpty prepend="AND" property="searchScopeName">
+					UPPER(SCOPENAME) LIKE '%'||UPPER(#searchScopeName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchScopeId">
+					UPPER(SCOPEID) LIKE '%'||UPPER(#searchScopeId#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="" property="sortName">
+					ORDER BY $sortName$ $sortOrder$
+				</isNotEmpty>
+			) TMP
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectApiScopeRelationsListCount"
+		parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) CNT
+		FROM $schemaId$.TSEAIHE01 h
+			INNER JOIN $schemaId$.TSEAIHS04 s ON h.EAISVCNAME = s.EAISVCNAME
+			INNER JOIN $schemaId$.TSEAIAU04 r ON s.BZWKSVCKEYNAME = r.BZWKSVCKEYNAME
+			INNER JOIN $schemaId$.TSEAIAU03 a ON r.SCOPEID = a.SCOPEID
+		WHERE 1 = 1
+		<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+			UPPER(h.EAISVCDESC) LIKE '%'||UPPER(#searchEaiSvcDesc#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchBzwkSvcKeyName">
+			UPPER(s.BZWKSVCKEYNAME) LIKE '%'||UPPER(#searchBzwkSvcKeyName#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchScopeName">
+			UPPER(a.SCOPENAME) LIKE '%'||UPPER(#searchScopeName#)||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchScopeId">
+			UPPER(a.SCOPEID) LIKE '%'||UPPER(#searchScopeId#)||'%'
+		</isNotEmpty>
+	</statement>
+	<statement id="selectApiScopeRelationsList"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT ROWNO, EAISVCDESC, BZWKSVCKEYNAME, SCOPEID, SCOPENAME
+		FROM (
+				SELECT ROW_NUMBER() OVER (ORDER BY r.$sortName$ $sortOrder$) ROWNO,
+					h.EAISVCDESC, r.BZWKSVCKEYNAME, r.SCOPEID, a.SCOPENAME
+				FROM $schemaId$.TSEAIHE01 h
+					INNER JOIN $schemaId$.TSEAIHS04 s ON h.EAISVCNAME = s.EAISVCNAME
+					INNER JOIN $schemaId$.TSEAIAU04 r ON s.BZWKSVCKEYNAME = r.BZWKSVCKEYNAME
+					INNER JOIN $schemaId$.TSEAIAU03 a ON r.SCOPEID = a.SCOPEID
+				WHERE 1 = 1
+				<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+					UPPER(h.EAISVCDESC) LIKE '%'||UPPER(#searchEaiSvcDesc#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBzwkSvcKeyName">
+					UPPER(s.BZWKSVCKEYNAME) LIKE '%'||UPPER(#searchBzwkSvcKeyName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchScopeName">
+					UPPER(a.SCOPENAME) LIKE '%'||UPPER(#searchScopeName#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchScopeId">
+					UPPER(a.SCOPEID) LIKE '%'||UPPER(#searchScopeId#)||'%'
+				</isNotEmpty>
+				<isNotEmpty prepend="" property="sortName">
+					ORDER BY $sortName$ $sortOrder$
+				</isNotEmpty>
+			) TMP
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+</sqlMap>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" 
+	"http://www.ibatis.com/dtd/sql-map-2.dtd">
+	
+<sqlMap namespace="BapMessageProc">
+	<statement id="selectList" resultClass="java.util.HashMap">
+        SELECT BjobMsgDstcd AS "BJOBMSGDSTCD" ,
+               BjobBzwkDstcd  AS "BJOBBZWKDSTCD" ,
+               BjobBzwkName  AS "BJOBBZWKNAME" ,
+               BjobMsgDsticName  AS "BJOBMSGDSTICNAME" ,
+               BjobTranDstcdName AS "BJOBTRANDSTCDNAME" ,
+               EAIFileSendUseYn AS "EAIFILESENDUSEYN" ,
+               EAIFileRecvUseYn  AS "EAIFILERECVUSEYN" ,
+               ThisMsgUseYn AS "THISMSGUSEYN" ,
+               UapplCd  AS "UAPPLCD" ,
+               GroupCoCd AS "GROUPCOCD" ,
+               BjobTelgmRecSize AS "BJOBTELGMRECSIZE" ,
+               SndrcvFileName AS "SNDRCVFILENAME" ,
+               ThisMsgChrgIDs AS "THISMSGCHRGIDS" ,
+               ROWNO AS "ROWNO",
+               FWGB AS "FWGB"
+        FROM ( SELECT ROW_NUMBER() OVER(ORDER BY BjobTranDstcdName, BjobMsgDstcd) ROWNO,
+                      A.BjobMsgDstcd,
+                      A.BjobBzwkDstcd,
+                      B.BjobBzwkName,
+                      A.BjobMsgDsticName,
+                      A.BjobTranDstcdName,
+                      A.BjobTelgmRecSize,
+                      A.EAIFileSendUseYn,
+                      A.EAIFileRecvUseYn,
+                      A.SndrcvFileName,
+                      A.ThisMsgUseYn,
+                      A.ThisMsgChrgIDs,	
+                      A.UapplCd,	
+                      A.GroupCoCd	,
+                   	  B.FWGB
+               FROM   $schemaId$.TSEAIBJ01 A, $schemaId$.TSEAIBJ02 B
+               WHERE  A.BjobBzwkDstcd = B.BjobBzwkDstcd
+               AND    B.BjobBzwkName Like #likeBjobBzwkName#
+               AND    A.BjobMsgDsticName Like #likeBjobMsgDsticName#
+               AND    A.BjobTranDstcdName Like #likeBjobTranDstcdName#
+               AND    A.UapplCd Like #likeUapplCd#
+               AND    A.ThisMsgChrgIDs LIKE #likeThisMsgChrgIDs#
+			<isNotEmpty prepend="AND" property="groupCoCd" >
+                      A.GroupCoCd = #searchGroupCoCd#
+			</isNotEmpty>
+   			<isNotEmpty prepend="AND" property="searchFwGb" >
+           		B.FWGB = #searchFwGb#
+           	</isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchThisMsgUseYn" >
+       			A.THISMSGUSEYN = #searchThisMsgUseYn#
+       		</isNotEmpty>
+	         ) TMP
+	 	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+    <statement id="generatePK" resultClass="java.lang.String">
+        SELECT COALESCE (MAX(SUBSTR(BjobMsgDstcd, 1,5)) || SUBSTR(TO_CHAR(TO_NUMBER(MAX(SUBSTR(BjobMsgDstcd, 8)))+100001 ),2), #bjobBzwkDstcd# || '00001' )
+        FROM   $schemaId$.TSEAIBJ01
+        WHERE BjobBzwkDstcd = #bjobBzwkDstcd#
+    </statement>
+
+    <statement id="checkCount" resultClass="java.lang.Integer">
+        SELECT COUNT(BjobMsgDstcd)
+        FROM   $schemaId$.TSEAIBJ01
+        WHERE BjobMsgDstcd = #bjobMsgDstcd#
+        OR   ( BjobBzwkDstcd = #bjobBzwkDstcd# AND BjobTranDstcdName = #bjobTranDstcdName# )
+    </statement>
+    
+	<statement id="getBzwkDstcd" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+         SELECT BjobBzwkDstcd AS "BJOBBZWKDSTCD", BjobBzwkName AS "BJOBBZWKNAME"
+         FROM $schemaId$.TSEAIBJ02
+         ORDER BY BjobBzwkDstcd
+	</statement>
+	
+	<statement id="getProps" resultClass="java.util.HashMap">
+        SELECT COALESCE(A.PrptyName, B.PrptyName) AS "PRPTYNAME",
+               A.PrptyDesc AS "PRPTYDESC",
+               B.Prpty2Val AS "PRPTY2VAL"
+        FROM ( SELECT PrptyName,
+                      PrptyDesc
+               FROM $schemaId$.TSEAIBP06
+               WHERE  BjobBzwkDstcd = #bjobBzwkDstcd#
+               AND    PrptyTypDstcd = 'F' ) A
+             FULL OUTER JOIN
+             ( SELECT PrptyName,
+                      Prpty2Val
+               FROM   $schemaId$.TSEAIBP02
+               WHERE  PrptyGroupName = #propGroupName# ) B
+             ON A.PrptyName = B.PrptyName
+             ORDER BY A.PrptyName
+	</statement>	
+		
+
+	<statement id="userCount" resultClass="java.lang.Integer">
+        SELECT COUNT(*) AS "TotalCount"
+        FROM   $schemaId$.TSEAIRM02
+		<dynamic prepend="WHERE">
+		    <isNotEmpty prepend="AND" property="pafiarInfoEmpid" >
+                 PafiarInfoEmpid LIKE #pafiarInfoEmpid# || '%' 
+		    </isNotEmpty>
+		    <isNotEmpty prepend="AND" property="userName" >
+                 UserName LIKE #userName# || '%'
+		    </isNotEmpty>
+		</dynamic> 
+	</statement>	
+
+	<statement id="getUserList" resultClass="java.util.HashMap">
+        SELECT PafiarInfoEmpid AS "PAFIARINFOEMPID",
+               UserName AS "USERNAME"
+        FROM   ( SELECT ROW_NUMBER() OVER(ORDER BY PafiarInfoEmpid) ROWNO,
+                        PafiarInfoEmpid,
+                        UserName
+                 FROM   $schemaId$.TSEAIRM02
+		<dynamic prepend="WHERE">
+		    <isNotEmpty prepend="AND" property="pafiarInfoEmpid" >
+                 PafiarInfoEmpid LIKE #pafiarInfoEmpid# || '%' 
+		    </isNotEmpty>
+		    <isNotEmpty prepend="AND" property="userName" >
+                 UserName LIKE #userName# || '%'
+		    </isNotEmpty>
+		</dynamic> 
+	           ) TMP
+	 	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="getUserList2" resultClass="java.util.HashMap">
+        SELECT PafiarInfoEmpid AS "PAFIARINFOEMPID",
+               UserName AS "USERNAME"
+        FROM   $schemaId$.TSEAIRM02
+        WHERE  PafiarInfoEmpid IN (
+                                <iterate property="chrgIDs" conjunction=", ">
+                                    #chrgIDs[]#
+                                </iterate>
+                                    )
+	</statement>	
+
+	<statement id="getUserList3" resultClass="java.util.HashMap">
+        SELECT PafiarInfoEmpid AS "PAFIARINFOEMPID" ,
+               UserName AS "USERNAME"
+        FROM   $schemaId$.TSEAIRM02
+   </statement>
+
+    <statement id="insert" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAIBJ01 (
+        BjobMsgDstcd              ,
+        BjobMsgDsticName          ,
+        BjobBzwkDstcd             ,
+        BjobTranDstcdName         ,
+        BjobTelgmHdrSize          ,
+        BjobTelgmTrailSize        ,
+        EAIFileSendUseYn          ,
+        EAIFileRecvUseYn          ,
+        RecvNotiUseYn             ,
+        ThisMsgUseYn              ,
+        ThisMsgRegsntID           ,
+        ThisMsgRegiHMS            ,
+        ThisMsgAmndrID            ,
+        ThisMsgAmndHMS            ,
+        MsgPrcssPrity             ,
+        BjobTelgmRecSize          ,
+        SysCd                     ,
+        SysCd2                     ,
+        UapplCd                   ,
+        SndrcvFileName            ,
+        ThisMsgChrgIDs            ,
+        GroupCoCd                 ,
+        intfID                    )
+        VALUES (
+        #bjobMsgDstcd#              ,
+        #bjobMsgDsticName#          ,
+        #bjobBzwkDstcd#             ,
+        #bjobTranDstcdName#         ,
+        #bjobTelgmHdrSize#::NUMERIC          ,
+        #bjobTelgmTrailSize#::NUMERIC        ,
+        #fileSendUseYn#             ,
+        #fileRecvUseYn#             ,
+        #recvNotiUseYn#             ,
+        #thisMsgUseYn#              ,
+        #userid#           ,
+        TO_CHAR(NOW(), 'YYYYMMDDHH24MISSFF3'),
+        #userid#            ,
+        TO_CHAR(NOW(), 'YYYYMMDDHH24MISSFF3'),
+        #msgPrcssPrity#::NUMERIC             ,
+        #bjobTelgmRecSize#::NUMERIC          ,
+        COALESCE(#sysCd#, ' ' )          ,
+        COALESCE(#sysCd2#, ' ' )         ,
+        COALESCE(#uapplCd#, '   ' )      ,
+        #sndrcvFileName#            ,
+        #thisMsgChrgIDs#            ,
+        ' '                         ,
+        #intfID#                    )
+    </statement>
+
+    <statement id="update" resultClass="java.lang.Integer">
+        UPDATE $schemaId$.TSEAIBJ01
+        SET BjobMsgDsticName          =  #bjobMsgDsticName#          ,
+        BjobBzwkDstcd             =  #bjobBzwkDstcd#             ,
+        BjobTranDstcdName         =  #bjobTranDstcdName#         ,
+        BjobTelgmHdrSize          =  #bjobTelgmHdrSize#::NUMERIC          ,
+        BjobTelgmTrailSize        =  #bjobTelgmTrailSize#::NUMERIC        ,
+        EAIFileSendUseYn          =  #fileSendUseYn#             ,
+        EAIFileRecvUseYn          =  #fileRecvUseYn#             ,
+        RecvNotiUseYn             =  #recvNotiUseYn#             ,
+        ThisMsgUseYn              =  #thisMsgUseYn#              ,
+        ThisMsgAmndrID            =  #userid#            ,
+        ThisMsgAmndHMS            =  TO_CHAR(NOW(), 'YYYYMMDDHH24MISSFF3'),
+        MsgPrcssPrity             =  #msgPrcssPrity#::NUMERIC             ,
+        BjobTelgmRecSize          =  #bjobTelgmRecSize#::NUMERIC          ,
+        SysCd                     =  COALESCE(#sysCd#, ' ' )          ,
+        SysCd2                    =  COALESCE(#sysCd2#, ' ' )        ,
+        UapplCd                =  #uapplCd#                 ,
+        SndrcvFileName            =  #sndrcvFileName#            ,
+        ThisMsgChrgIDs            =  #thisMsgChrgIDs#            ,
+        GroupCoCd                 =  COALESCE(#groupCoCd#,  ' ' )     ,
+        intfID                    =  #intfID#
+        WHERE BjobMsgDstcd = #bjobMsgDstcd#
+
+    </statement>
+
+</sqlMap>

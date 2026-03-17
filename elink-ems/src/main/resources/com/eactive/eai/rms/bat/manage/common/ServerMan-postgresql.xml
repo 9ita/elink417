@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatServer">
+
+    <statement id="selectList" resultClass="java.util.HashMap">
+        SELECT 
+			ROWNO             AS "ROWNO" ,
+			EAISEVRINSTNCNAME AS "EAISEVRINSTNCNAME" ,
+			EAISEVRIP         AS "EAISEVRIP" ,
+			SEVRLSNPORTNAME   AS "SEVRLSNPORTNAME" ,
+			FLOVRSEVRNAME     AS "FLOVRSEVRNAME" ,
+			HOSTNAME          AS "HOSTNAME"
+        FROM (
+                SELECT  ROW_NUMBER() OVER(ORDER BY EAISEVRINSTNCNAME) ROWNO,
+                        EAISEVRINSTNCNAME,
+                        EAISEVRIP,
+                        SEVRLSNPORTNAME,
+                        FLOVRSEVRNAME,
+                        HOSTNAME
+                FROM $schemaId$.TSEAIEP03
+            ) ORGTABLE
+        WHERE ROWNO BETWEEN #startNum# AND #endNum#
+    </statement>
+
+    <statement id="getEaiServerIpPort" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT EAISEVRINSTNCNAME AS "EAISVRINSTNM",
+               EAISEVRIP AS "EAISVRIP",
+               SEVRLSNPORTNAME AS "EAISVRLSNPORT",
+               FLOVRSEVRNAME AS "FAILOVERSVRNM",
+               HOSTNAME AS "HOSTNAME"
+        FROM $schemaId$.TSEAIEP03
+    </statement>
+
+    <statement id="deleteNotMatchedEP03" parameterClass="java.util.HashMap">
+        with server_list (eaisevrinstncname, eaisevrip, sevrlsnportname, flovrsevrname, hostname) as (
+        values
+        <iterate property="serverList" open="" close="" prepend="" conjunction=",">
+            (#serverList[].eaiSevrInstncName#, #serverList[].eaiSevrIp#, #serverList[].sevrLsnPortName#, #serverList[].flovrSevrName#, #serverList[].hostName#)
+        </iterate>
+        )
+        delete from $schemaId$.tseaiep03 where (eaisevrinstncname, eaisevrip, sevrlsnportname) not in (select eaisevrinstncname, eaisevrip, sevrlsnportname from server_list)
+    </statement>
+
+    <statement id="upsertServerListEP03" parameterClass="java.util.HashMap">
+        with server_list (eaisevrinstncname, eaisevrip, sevrlsnportname, flovrsevrname, hostname) as (
+        values
+        <iterate property="serverList" open="" close="" prepend="" conjunction=",">
+            (#serverList[].eaiSevrInstncName#, #serverList[].eaiSevrIp#, #serverList[].sevrLsnPortName#, #serverList[].flovrSevrName#, #serverList[].hostName#)
+        </iterate>
+        )
+        insert into $schemaId$.tseaiep03 (eaisevrinstncname, eaisevrip, sevrlsnportname, flovrsevrname, hostname) select eaisevrinstncname, eaisevrip, sevrlsnportname, flovrsevrname, hostname from server_list
+        on conflict (eaisevrinstncname, eaisevrip, sevrlsnportname)
+        do update set flovrsevrname = EXCLUDED.flovrsevrname, hostname = EXCLUDED.hostname
+    </statement>
+
+</sqlMap>

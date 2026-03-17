@@ -1,0 +1,28 @@
+ROOT      ,0     ,0     ,1    ,0         ,0       ,0        ,       ,         ,,표준헤더
+msg_len                 ,1     ,1     ,1    ,0         ,6       ,11       ,       ,         ,199,전문길이
+global_id               ,1     ,1     ,1    ,0         ,29      ,0        ,       ,         ,GIDNO00000000001111,Global아이디
+service_id              ,1     ,1     ,1    ,0         ,10      ,0        ,       ,         ,ELINKSVC01,거래코드
+service_cmt             ,1     ,1     ,1    ,0         ,100     ,0        ,       ,         ,ELINK TEST Service,거래코드설명
+service_tn              ,1     ,1     ,1    ,0         ,1       ,0        ,       ,         ,1,거래구분
+Session_id              ,1     ,1     ,1    ,0         ,100     ,0        ,       ,         ,SESSIONID001,Session아이디
+encrypt_yn              ,1     ,1     ,1    ,0         ,2       ,0        ,       ,         ,NO,전문암호화여부
+http_url                ,1     ,1     ,1    ,0         ,100     ,0        ,       ,         ,,HTTPURL정보
+screen_id               ,1     ,1     ,1    ,0         ,13      ,0        ,       ,         ,SCREEN0000001,화면ID
+scr_no                  ,1     ,1     ,1    ,0         ,30      ,0        ,       ,         ,000000000100000000020000000003,화면번호
+scr_dsc                 ,1     ,1     ,1    ,0         ,100     ,0        ,       ,         ,,화면명
+usr_id                  ,1     ,1     ,1    ,0         ,10      ,0        ,       ,         ,USER000001,사용자ID
+ip_addr                 ,1     ,1     ,1    ,0         ,47      ,0        ,       ,         ,,IPAddress
+ip_mac                  ,1     ,1     ,1    ,0         ,12      ,0        ,       ,         ,,ClientMAC Address
+com_code                ,1     ,1     ,1    ,0         ,4       ,0        ,       ,         ,EACT,그룹사코드
+head_code               ,1     ,1     ,1    ,0         ,7       ,0        ,       ,         ,EACT001,본부코드
+dept_cd                 ,1     ,1     ,1    ,0         ,7       ,0        ,       ,         ,ELINK01,부서코드
+conn_tp                 ,1     ,1     ,1    ,0         ,2       ,0        ,       ,         ,CH,요청채널구분
+Inter_chn               ,1     ,1     ,1    ,0         ,2       ,0        ,       ,         ,EA,시스템구분
+recv_tm                 ,1     ,1     ,1    ,0         ,17      ,0        ,       ,         ,20220928000000000,전문수신시간
+send_tm                 ,1     ,1     ,1    ,0         ,17      ,0        ,       ,         ,,전문송신시간
+return_gubun            ,1     ,1     ,1    ,0         ,1       ,0        ,       ,         ,S,전문응답구분
+return_value            ,1     ,1     ,1    ,0         ,1       ,0        ,       ,         ,,처리결과
+msg_id                  ,1     ,1     ,1    ,0         ,7       ,0        ,       ,         ,,오류코드
+msg_nm                  ,1     ,1     ,1    ,0         ,250     ,0        ,       ,         ,,오류메시지
+filler                  ,1     ,1     ,1    ,0         ,125     ,0        ,       ,         ,,Filler
+bizData                 ,1     ,9     ,0    ,0         ,0       ,0        ,       ,         ,,업무데이터

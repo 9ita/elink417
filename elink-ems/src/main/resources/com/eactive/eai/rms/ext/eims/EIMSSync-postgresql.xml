@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE sqlMap      
+    PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN"      
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="EIMSSync">
+  
+
+	 <!-- EAI메세지 -->
+  <statement id="mergeHE01" parameterClass="java.util.HashMap">
+	WITH UPSERT AS (
+	SELECT
+		CAST(#eaiSvcName#                 as character varying(30 )) AS EAISvcName                 , 
+		CAST(#eaiBzwkDstcd#               as character varying(4  )) AS EAIBzwkDstcd               ,
+		CAST(#svcHMSEonot#                as character        (1  )) AS SvcHMSEonot                ,
+		CAST(#svcMotivUseDstcd#           as character        (4  )) AS SvcMotivUseDstcd           ,
+		CAST(#svcPrcesDsticName#          as character varying(10 )) AS SvcPrcesDsticName          ,
+		CAST(#flowCtrlRoutName#           as character varying(50 )) AS FlowCtrlRoutName           ,
+		CAST(#intgraDsticName#            as character varying(6  )) AS IntgraDsticName            ,
+		CAST(#svcBfClmnLogYn#             as character        (1  )) AS SvcBfClmnLogYn             ,
+		CAST(#gstatSysAdptrBzwkGroupName# as character varying(50 )) AS GstatSysAdptrBzwkGroupName ,
+		CAST(#sevrLogLvelNo#              AS NUMERIC)                AS SevrLogLvelNo              ,
+		CAST(#svcLogLvelNo#               AS NUMERIC)                AS SvcLogLvelNo               ,
+		CAST(#eaiSvcDesc#                 as character varying(400)) AS EAISvcDesc                 ,
+		CAST(#eaiSevrDstcd#               as character varying(1  )) AS EAISevrDstcd               ,
+		CAST(#eaiGroupCoCd#               as character varying(3  )) AS EAIGroupCoCd               ,
+		CAST(#tranType#                   as character varying(1  )) AS TranType                   ,
+		CAST(#eaiLastAmndYMS#             as character varying(17 )) AS EaiLastAmndYMS             ,    
+		CAST(#modfiMgtStusDstcd#          as character varying(1  )) AS ModfiMgtStusDstcd          ,
+		CAST(#useYn#                      as character varying(1  )) AS useYn                      ,
+		CAST(#verInfo#                    as character varying(5  )) AS verInfo                    ,
+		CAST(#extBizCd#                   as character varying(5  )) AS ExtBizCd                   ,
+		CAST(#txId#                       as character varying(20 )) AS Txid                       ,
+		CAST(#refKey#                     as character varying(40 )) AS RefKey                     ,
+		CAST(#author#                     as character varying(20 )) AS AUTHOR                     ,
+		CAST(#internalExternalDvcd#       as character        (1  )) AS INTERNALEXTERNALDVCD          
+	),
+	UPDATE_OPTION AS (
+	UPDATE $schemaId$.TSEAIHE01 A SET 
+             EAIBzwkDstcd               = COALESCE(UPSERT.EAIBzwkDstcd,              ' '),
+             SvcMotivUseDstcd           = COALESCE(UPSERT.SvcMotivUseDstcd,          ' '),
+             FlowCtrlRoutName           = COALESCE(UPSERT.FlowCtrlRoutName,          ' '),             
+             GstatSysAdptrBzwkGroupName = COALESCE(UPSERT.GstatSysAdptrBzwkGroupName,' '),
+             EAISvcDesc                 = COALESCE(UPSERT.EAISvcDesc,                ' '),
+             EAISevrDstcd               = COALESCE(UPSERT.EAISevrDstcd,              ' '),
+			 EaiLastAmndYMS             = COALESCE(UPSERT.EaiLastAmndYMS,            ' '),
+			 useYn                      = COALESCE(UPSERT.useYn,                     ' '),
+			 verInfo                    = COALESCE(UPSERT.verInfo,                   ' '),
+			 ExtBizCd                   = COALESCE(UPSERT.ExtBizCd,                  ' '),
+			 Txid                       = COALESCE(UPSERT.Txid,                      ' '),
+			 RefKey                     = COALESCE(UPSERT.RefKey,                    ' '),
+			 AUTHOR                     = COALESCE(UPSERT.AUTHOR,                    ' '),
+			 INTERNALEXTERNALDVCD       = COALESCE(UPSERT.INTERNALEXTERNALDVCD,      ' ')
+	FROM UPSERT 
+	WHERE A.EAISvcName = UPSERT.EAISvcName	
+	)
+	INSERT INTO $schemaId$.TSEAIHE01 (EAISvcName        , EAIBzwkDstcd    , SvcHMSEonot    , SvcMotivUseDstcd           , SvcPrcesDsticName , 
+                    FlowCtrlRoutName  , IntgraDsticName , SvcBfClmnLogYn , GstatSysAdptrBzwkGroupName , SevrLogLvelNo     , 
+                    SvcLogLvelNo      , EAISvcDesc      , EAISevrDstcd   , EAIGroupCoCd               , TranType          ,
+                    EaiLastAmndYMS    , ModfiMgtStusDstcd,useYn          , verInfo                    , ExtBizCd          ,
+                    Txid              , RefKey          , AUTHOR         , INTERNALEXTERNALDVCD
+                    )
+		SELECT EAISvcName        , EAIBzwkDstcd    , SvcHMSEonot    , SvcMotivUseDstcd           , SvcPrcesDsticName , 
+                    FlowCtrlRoutName  , IntgraDsticName , SvcBfClmnLogYn , GstatSysAdptrBzwkGroupName , SevrLogLvelNo     , 
+                    SvcLogLvelNo      , EAISvcDesc      , EAISevrDstcd   , EAIGroupCoCd               , TranType          ,
+                    EaiLastAmndYMS    , ModfiMgtStusDstcd,useYn          , verInfo                    , ExtBizCd          ,
+                    Txid              , RefKey          , AUTHOR         , INTERNALEXTERNALDVCD
+        FROM UPSERT 
+	WHERE NOT EXISTS (
+	SELECT 1 FROM $schemaId$.TSEAIHE01 A WHERE A.EAISvcName = UPSERT.EAISvcName
+	)
+
+			                     
+  </statement>
+    <statement id="mergeHE02" parameterClass="java.util.HashMap">  
+	WITH UPSERT AS (
+	SELECT
+		CAST(#eaiSvcName#               as character varying(30 )) AS EAISvcName              ,
+		CAST(#svcPrcssNo#               AS NUMERIC               ) AS SvcPrcssNo              ,
+		CAST(#psvIntfacDsticName#       as character varying(4  )) AS PsvIntfacDsticName      ,
+		CAST(#psvSysBzwkDstcd#          as character varying(4  )) AS PsvSysBzwkDstcd         ,
+		CAST(#psvSysIDName#             as character varying(12 )) AS PsvSysIDName            ,
+		CAST(#psvSysSvcDsticName#       as character varying(20 )) AS PsvSysSvcDsticName      ,
+		CAST(#psvSysAdptrBzwkGroupName# as character varying(50 )) AS PsvSysAdptrBzwkGroupName,
+		CAST(#flovrYn#                  as character        (1  )) AS FlovrYn                 ,
+		CAST(#chngEonot#                as character        (1  )) AS ChngEonot               ,
+		CAST(#chngMsgIDName#            as character varying(50 )) AS ChngMsgIDName           ,
+		CAST(#bascRspnsMsgCmprCtnt#     as character varying(20 )) AS BascRspnsMsgCmprCtnt    ,
+		CAST(#bascRspnsChngEonot#       as character varying(1  )) AS BascRspnsChngEonot      ,
+		CAST(#bascRspnsChngMsgIDName#   as character varying(50 )) AS BascRspnsChngMsgIDName  ,
+		CAST(#errRspnsMsgCmprCtnt#      as character varying(20 )) AS ErrRspnsMsgCmprCtnt     ,
+		CAST(#errRspnsChngEonot#        as character varying(1  )) AS ErrRspnsChngEonot       ,
+		CAST(#errRspnsChngMsgIDName#    as character varying(50 )) AS ErrRspnsChngMsgIDName   ,
+		CAST(#nextSvcPrcssNo#           AS NUMERIC               ) AS NextSvcPrcssNo          ,
+		CAST(#outbndRoutName#           as character varying(50 )) AS OutbndRoutName          ,
+		CAST(#toutVal#                  as numeric               ) AS ToutVal                 ,
+		CAST(#cmpenSvcPrcssDsticName#   as character varying(20 )) AS CmpenSvcPrcssDsticName  ,
+		CAST(#supplDelYn#               as character        (1  )) AS SupplDelYn              ,
+		CAST(#hdrCtrlDstcd#             as character        (2  )) AS HdrCtrlDstcd            ,
+		CAST(#hdrRefClsName#            as character varying(100)) AS HdrRefClsName           ,
+		CAST(#restOption#               as character varying(1000)) AS restOption             ,
+		CAST(#timeoutCode#              as character varying(100)) AS timeoutCode           
+	),
+	UPDATE_OPTION AS (
+	UPDATE $schemaId$.TSEAIHE02 A SET 
+         PsvIntfacDsticName       = COALESCE(UPSERT.PsvIntfacDsticName       ,' '),
+		 PsvSysBzwkDstcd          = COALESCE(UPSERT.PsvSysBzwkDstcd          ,' '),
+		 PsvSysAdptrBzwkGroupName = COALESCE(UPSERT.PsvSysAdptrBzwkGroupName ,' '),
+		 OutbndRoutName           = COALESCE(UPSERT.OutbndRoutName           ,' '),
+		 ChngEonot                = COALESCE(UPSERT.ChngEonot                ,' '),
+		 ChngMsgIDName            = COALESCE(UPSERT.ChngMsgIDName            ,' '),
+		 BascRspnsChngEonot       = COALESCE(UPSERT.BascRspnsChngEonot       ,' '),
+		 BascRspnsChngMsgIDName   = COALESCE(UPSERT.BascRspnsChngMsgIDName   ,' '),
+		 ErrRspnsChngEonot        = COALESCE(UPSERT.ErrRspnsChngEonot        ,' '),
+		 ErrRspnsChngMsgIDName    = COALESCE(UPSERT.ErrRspnsChngMsgIDName    ,' '),
+		 restOption               = COALESCE(UPSERT.restOption               ,' '),
+		 timeoutCode              = COALESCE(UPSERT.timeoutCode              ,' '),
+		 ToutVal                  = COALESCE(UPSERT.ToutVal                  ,30)
+	FROM UPSERT 
+	WHERE A.EAISvcName = UPSERT.EAISvcName
+	 AND A.SvcPrcssNo = UPSERT.SvcPrcssNo	
+	)
+	INSERT INTO $schemaId$.TSEAIHE02 (EAISvcName,            SvcPrcssNo,               PsvIntfacDsticName,     PsvSysBzwkDstcd,     PsvSysIDName, 
+                    PsvSysSvcDsticName,    PsvSysAdptrBzwkGroupName, FlovrYn,                ChngEonot,           ChngMsgIDName, 
+                    BascRspnsMsgCmprCtnt,  BascRspnsChngEonot,       BascRspnsChngMsgIDName, ErrRspnsMsgCmprCtnt, ErrRspnsChngEonot, 
+                    ErrRspnsChngMsgIDName, NextSvcPrcssNo,           OutbndRoutName,         ToutVal,             CmpenSvcPrcssDsticName, 
+                    SupplDelYn,            HdrCtrlDstcd,             HdrRefClsName,          restOption,          timeoutCode)
+		SELECT EAISvcName,            SvcPrcssNo,               PsvIntfacDsticName,     PsvSysBzwkDstcd,     PsvSysIDName, 
+                    PsvSysSvcDsticName,    PsvSysAdptrBzwkGroupName, FlovrYn,                ChngEonot,           ChngMsgIDName, 
+                    BascRspnsMsgCmprCtnt,  BascRspnsChngEonot,       BascRspnsChngMsgIDName, ErrRspnsMsgCmprCtnt, ErrRspnsChngEonot, 
+                    ErrRspnsChngMsgIDName, NextSvcPrcssNo,           OutbndRoutName,         ToutVal,             CmpenSvcPrcssDsticName, 
+                    SupplDelYn,            HdrCtrlDstcd,             HdrRefClsName,          restOption,          timeoutCode
+        FROM UPSERT 
+	WHERE NOT EXISTS (
+	SELECT 1 FROM $schemaId$.TSEAIHE02 A WHERE A.EAISvcName = UPSERT.EAISvcName
+                 AND A.SvcPrcssNo = UPSERT.SvcPrcssNo
+	)									 
+  </statement>   
+  <statement id="selectTransformListForEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.lang.String">  
+		select CHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.tseaihe02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and CHNGEONOT = '1' 
+		   and length(trim(CHNGMSGIDNAME)) > 0
+		union all
+		select BASCRSPNSCHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.tseaihe02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and BASCRSPNSCHNGEONOT = '1' 
+		   and length(trim(BASCRSPNSCHNGMSGIDNAME)) > 0
+		union all
+		select ERRRSPNSCHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.TSEAIHE02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and ERRRSPNSCHNGEONOT = '1' 
+		   and length(trim(ERRRSPNSCHNGMSGIDNAME)) > 0
+		   and not(ERRRSPNSCHNGMSGIDNAME like 'TRANSFORM_EAI%')
+									 
+  </statement>
+</sqlMap>
+  

@@ -1,0 +1,228 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="DashboardError">
+  
+  <statement id="getLogList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">    
+		SELECT B.INTGRALOGGUID AS "GUID" , /* 전행통합로그 헤더부 삭제되었으므로 GUID로 대체 */ /* B.INTGRALOGGUID, */ 
+		       A.EAISVCNAME "EAISvcName", C.BZWKDSTICNAME "BzwkDsticName", A.EAIERRCD "EAIErrCd",
+					 A.EAIERRCTNT "EAIErrCtnt", A.LGINGSYSID "LgingSysID", A.MSGDPSTYMS "MsgDpstYMS" , A.EAISEVRINSTNCNAME "EaiSevrInstncName",
+					 C.TRACKASISKEY1NAME "TrackAsisKey1Name", C.TRACKASISKEY2NAME "TrackAsisKey2Name", C.RSEMPNAME "RsempName", C.RSPBLPSNCNTPCTNT "RspblPsnCntpCtnt",
+					 B.GSTATSYSADPTRBZWKGROUPNAME "GstatSysAdptrBzwkGroupName", B.PSVSYSADPTRBZWKGROUPNAME "PsvSysAdptrBzwkGroupName"
+		  <!-- FROM ( SELECT @NO := @NO + 1  OVER (ORDER BY  L1.MSGDPSTYMS DESC) ROWNO, -->
+          FROM ( SELECT @NO := @NO + 1 AS ROWNO,
+									L1.EAIBZWKDSTCD, L1.EAISVCNAME, L1.EAISVCSERNO, L1.LOGPRCSSSERNO,
+									L1.EAIERRCD, L1.EAIERRCTNT, L1.LGINGSYSID, L1.MSGDPSTYMS  , L1.EAISEVRINSTNCNAME
+							 FROM $schemaId$.$logTablename$ L1,
+		                ( SELECT EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO , EAISEVRINSTNCNAME ,
+		                         MIN(LOGPRCSSSERNO) AS LOGPRCSSSERNO 
+		                    FROM $schemaId$.$logTablename$
+										 	 WHERE MSGDPSTYMS BETWEEN CONCAT( #logDate# , '0000' , '00000' ) AND CONCAT( #logDate# , #logTime# , '99999' )
+										  	 AND RSPNSERRCDNAME LIKE 'REC%'
+										  	 <isNotEmpty prepend="AND" property="nodeIndex">
+										  	 EAISEVRINSTNCNAME LIKE CONCAT( '%', #nodeIndex# )
+										  	 </isNotEmpty>
+										  	 <isEqual compareValue="TIMEOUT" prepend="AND" property="errorType">
+										  	 EAIERRCD IN ($timeOutList$)
+										  	 </isEqual>
+										  	 <isEqual compareValue="CONNECTION" prepend="AND" property="errorType">
+										  	 EAIERRCD NOT IN ($timeOutList$) AND  EAIERRCD NOT IN ($bizError$)
+										  	 </isEqual> 
+										  	 <isEqual compareValue="ERROR" prepend="AND" property="errorType">
+										  	 EAIERRCD IN ($bizError$)
+										  	 </isEqual>
+										  	 <isEqual compareValue="1" prepend="AND" property="commDiv">
+										  	 SUBSTR(EAISVCNAME,LENGTH(EAISVCNAME) -2, 3) IN ('S01','R02')
+										  	 </isEqual>
+										  	 <isEqual compareValue="2" prepend="AND" property="commDiv">
+										  	 SUBSTR(EAISVCNAME,LENGTH(EAISVCNAME) -2, 3) IN ('S02','R01')
+										  	 </isEqual>
+		                  GROUP BY EAIBZWKDSTCD,MSGDPSTYMS,EAISVCSERNO ,EAISEVRINSTNCNAME
+		                ) L0, (SELECT @NO := 0) R
+						  WHERE L0.EAIBZWKDSTCD = L1.EAIBZWKDSTCD
+						  AND   L0.MSGDPSTYMS = L1.MSGDPSTYMS
+						  AND   L0.EAISVCSERNO = L1.EAISVCSERNO
+						  AND   L0.LOGPRCSSSERNO = L1.LOGPRCSSSERNO
+						  ORDER BY  L1.MSGDPSTYMS DESC
+		       ) A, 
+		       $schemaId$.$logTablename2$ B ,
+		       $schemaId$.TSEAICM01 C		        
+		 WHERE A.ROWNO &lt;= #rowno#
+			 AND A.MSGDPSTYMS = B.MSGDPSTYMS
+			 AND A.EAISVCSERNO = B.EAISVCSERNO
+			 AND A.LOGPRCSSSERNO = B.LOGPRCSSSERNO		
+		   AND C.EAIBZWKDSTCD = B.EAIBZWKDSTCD
+			 AND B.MSGDPSTYMS BETWEEN CONCAT( #logDate# , '0000' , '00000' ) AND CONCAT( #logDate# , #logTime# , '99999' )
+			 ORDER BY ROWNO 
+  </statement>
+  
+  <statement id="getLogListBranchTest" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT B.PGUID AS "GUID", /* 전행통합로그 헤더부 삭제되었으므로 GUID로 대체 */ /* B.INTGRALOGGUID, */ 
+               A.EAISVCNAME "EAISvcName", C.BZWKDSTICNAME "BzwkDsticName", A.EAIERRCD "EAIErrCd",
+                     A.EAIERRCTNT "EAIErrCtnt", A.LGINGSYSID "LgingSysID", A.MSGDPSTYMS "MsgDpstYMS" , A.EAISEVRINSTNCNAME "EaiSevrInstncName",
+                     C.TRACKASISKEY1NAME "TrackAsisKey1Name", C.TRACKASISKEY2NAME "TrackAsisKey2Name", C.RSEMPNAME "RsempName", C.RSPBLPSNCNTPCTNT "RspblPsnCntpCtnt",
+					 B.GSTATSYSADPTRBZWKGROUPNAME "GstatSysAdptrBzwkGroupName", B.PSVSYSADPTRBZWKGROUPNAME "PsvSysAdptrBzwkGroupName"					 
+		  <!-- FROM ( SELECT @NO := @NO + 1  OVER (ORDER BY  L1.MSGDPSTYMS DESC) ROWNO, -->                
+          FROM ( SELECT @NO := @NO + 1 AS ROWNO, 
+										L1.EAIBZWKDSTCD, L1.EAISVCNAME, L1.EAISVCSERNO, L1.LOGPRCSSSERNO,  
+										L1.EAIERRCD,                        
+										L1.EAIERRCTNT, L1.LGINGSYSID, L1.MSGDPSTYMS , L1.EAISEVRINSTNCNAME  
+							 FROM $schemaId$.$logTablename$ L1,  
+		                ( SELECT L1.EAIBZWKDSTCD, L1.MSGDPSTYMS, L1.EAISVCSERNO,  EAISEVRINSTNCNAME ,
+		                         MIN(LOGPRCSSSERNO) AS LOGPRCSSSERNO 
+		                    FROM $schemaId$.$logTablename$ L1,
+		                         $schemaId$.TSEAIHE01 H1   
+										 	 WHERE MSGDPSTYMS BETWEEN CONCAT( #logDate# , '0000' , '00000' ) AND CONCAT( #logDate# , #logTime# , '99999' )'  
+		                     AND L1.RSPNSERRCDNAME LIKE 'REC%' 
+										  	 <isNotEmpty prepend="AND" property="nodeIndex">
+										  	 L1.EAISEVRINSTNCNAME LIKE CONCAT( '%', #nodeIndex# )
+										  	 </isNotEmpty>
+										  	 <isEqual compareValue="TIMEOUT" prepend="AND" property="errorType">
+										  	 L1.EAIERRCD IN ($timeOutList$)
+										  	 </isEqual>
+										  	 <isEqual compareValue="CONNECTION" prepend="AND" property="errorType">
+										  	 L1.EAIERRCD NOT IN ($timeOutList$) AND  L1.EAIERRCD NOT IN ($bizError$)
+										  	 </isEqual>  
+										  	 <isEqual compareValue="ERROR" prepend="AND" property="errorType">
+										  	 L1.EAIERRCD IN ($bizError$)
+										  	 </isEqual>
+													AND L1.EAISVCNAME = H1.EAISVCNAME 
+										  	 <isEqual compareValue="1" prepend="AND" property="commDiv">
+										  	 SUBSTR(L1.EAISVCNAME,LENGTH(L1.EAISVCNAME) -2, 3) IN ('S01','R02')
+										  	 </isEqual>
+										  	 <isEqual compareValue="2" prepend="AND" property="commDiv">
+										  	 SUBSTR(L1.EAISVCNAME,LENGTH(L1.EAISVCNAME) -2, 3)  IN ('S02','R01')
+										  	 </isEqual>
+											  GROUP BY L1.EAIBZWKDSTCD, L1.MSGDPSTYMS, L1.EAISVCSERNO ,EAISEVRINSTNCNAME
+									  ) L0, (SELECT @NO := 0) R 
+							WHERE L0.EAIBZWKDSTCD = L1.EAIBZWKDSTCD 
+							AND   L0.MSGDPSTYMS = L1.MSGDPSTYMS 
+							AND   L0.EAISVCSERNO = L1.EAISVCSERNO 
+							AND   L0.LOGPRCSSSERNO = L1.LOGPRCSSSERNO
+							ORDER BY  L1.MSGDPSTYMS DESC 
+		       ) A,
+		       $schemaId$.$logTablename2$ B   ,
+		       $schemaId$.TSEAICM01 C		       
+		 WHERE A.ROWNO &lt;= $rowno$
+			 AND A.EAIBZWKDSTCD = B.EAIBZWKDSTCD
+			 AND A.MSGDPSTYMS = B.MSGDPSTYMS 
+			 AND A.EAISVCSERNO = B.EAISVCSERNO 
+			 AND A.LOGPRCSSSERNO = B.LOGPRCSSSERNO 
+			 AND B.EAIBZWKDSTCD = C.EAIBZWKDSTCD
+			 AND B.MSGDPSTYMS BETWEEN CONCAT( #logDate# , '0000' , '00000' ) AND CONCAT( #logDate# , #logTime# , '99999' )
+			 ORDER BY ROWNO
+  </statement>
+  
+  <statement id="getMobileMonitorLogList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  SELECT 
+		 B.INTGRALOGGUID AS GUID, 
+		 A.EAISVCNAME AS EAISVCNAME,                     
+		 A.BZWKDSTICNAME AS BZWKDSTICNAME, 
+		 A.EAIERRCD AS EAIERRCD,                        
+		 A.EAIERRCTNT AS EAIERRCTNT, 
+		 A.LGINGSYSID AS LGINGSYSID, 
+		 A.MSGDPSTYMS AS MSGDPSTYMS,          
+		 A.LOGPRCSSSERNO AS LOGPRCSSSERNO, 
+		 A.GSTATSYSADPTRBZWKGROUPNAME AS GSTATSYSADPTRBZWKGROUPNAME, 
+		 A.PSVSYSADPTRBZWKGROUPNAME AS PSVSYSADPTRBZWKGROUPNAME,    
+		 SUBSTR(A.EAISVCSERNO,3,2) AS DOM , 
+		 A.EAIBZWKDSTCD AS EAIBZWKDSTCD, 
+		 C.EAISVCDESC AS EAISVCDESC, 
+		 A.EAIGROUPCODSTCD AS EAIGROUPCODSTCD      
+	 FROM (
+		 SELECT 
+			 @NO := @NO + 1 ROWNO,    
+			 L1.EAIBZWKDSTCD, L1.EAISVCNAME, L1.EAISVCSERNO, L1.LOGPRCSSSERNO, 
+			 C1.BZWKDSTICNAME, L1.EAIERRCD,                            
+			 L1.EAIERRCTNT, L1.LGINGSYSID, L1.MSGDPSTYMS,          
+			 L1.GSTATSYSADPTRBZWKGROUPNAME, L1.PSVSYSADPTRBZWKGROUPNAME, L1.EAIGROUPCODSTCD    
+		 FROM                                                             
+			 $schemaId$.$logTablename$ L1,                                
+			 $schemaId$.TSEAICM01 C1,                           
+		( SELECT EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO, MIN(LOGPRCSSSERNO) AS LOGPRCSSSERNO 
+			 FROM                                                                           
+			 $schemaId$.$logTablename$                                               
+		 WHERE MSGDPSTYMS BETWEEN CONCAT( #logDate# , '0000' ) AND CONCAT( #logDate2# , '9999999' )  
+		 AND RSPNSERRCDNAME LIKE 'REC%'  
+		 <isEqual compareValue="TIMEOUT" prepend="AND" property="errorType">
+	  		 EAIERRCD IN ($timeOutList$)
+	  	 </isEqual>
+	  	 <isEqual compareValue="CONNECTION" prepend="AND" property="errorType">
+	  		 EAIERRCD NOT IN ($timeOutList$) AND  EAIERRCD NOT IN ($bizError$)
+	  	 </isEqual>  
+	  	 <isEqual compareValue="BIZ" prepend="AND" property="errorType">
+	  		 EAIERRCD IN ($bizError$)
+	  	 </isEqual>        
+	  	 <isEqual compareValue="1" prepend="AND" property="commDiv">
+	  		 SUBSTR(EAISVCNAME,LENGTH(EAISVCNAME) -2, 3) IN ('S01','R02')
+	  	 </isEqual>
+	  	 <isEqual compareValue="2" prepend="AND" property="commDiv">
+	  		 SUBSTR(EAISVCNAME,LENGTH(EAISVCNAME) -2, 3) IN ('S02','R01')
+	  	 </isEqual>                                
+		 GROUP BY EAIBZWKDSTCD,MSGDPSTYMS,EAISVCSERNO ) L0, (SELECT @NO := 0) R 
+		  WHERE L0.EAIBZWKDSTCD = L1.EAIBZWKDSTCD 
+		  AND   L0.MSGDPSTYMS = L1.MSGDPSTYMS 
+		  AND   L0.EAISVCSERNO = L1.EAISVCSERNO 
+		  AND   L0.LOGPRCSSSERNO = L1.LOGPRCSSSERNO 
+		 AND L1.EAIBZWKDSTCD = C1.EAIBZWKDSTCD
+		 ORDER BY  L1.MSGDPSTYMS DESC                                  
+		) AS A, $schemaId$.$logTablename2$ AS B, $schemaId$.TSEAIHE01 AS C  
+	 WHERE A.ROWNO &lt;= $rowno$
+	 AND A.EAIBZWKDSTCD = B.EAIBZWKDSTCD 
+	 AND A.MSGDPSTYMS = B.MSGDPSTYMS 
+	 AND A.EAISVCSERNO = B.EAISVCSERNO 
+	 AND A.LOGPRCSSSERNO = B.LOGPRCSSSERNO 
+	 AND A.EAISVCNAME = C.EAISVCNAME
+  </statement>
+  
+   <statement id="getMobileMonitorLogListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	  SELECT 
+		COUNT(*)  AS "COUNT"
+	 	FROM (
+			 SELECT @NO := @NO + 1 ROWNO,    
+				 L1.EAIBZWKDSTCD, L1.EAISVCNAME, L1.EAISVCSERNO, L1.LOGPRCSSSERNO, 
+				 C1.BZWKDSTICNAME, L1.EAIERRCD,                            
+				 L1.EAIERRCTNT, L1.LGINGSYSID, L1.MSGDPSTYMS,          
+				 L1.GSTATSYSADPTRBZWKGROUPNAME, L1.PSVSYSADPTRBZWKGROUPNAME, L1.EAIGROUPCODSTCD    
+			 FROM                                                             
+		 $schemaId$.$logTablename$ L1,                                
+		 $schemaId$.TSEAICM01 C1,                           
+		( SELECT EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO, MIN(LOGPRCSSSERNO) AS LOGPRCSSSERNO 
+		 	FROM $schemaId$.$logTablename$                                                                            
+		 WHERE MSGDPSTYMS BETWEEN CONCAT( #logTime# , '0000' ) AND CONCAT( #nowTime# , '9999' ) 
+		 AND RSPNSERRCDNAME LIKE 'REC%'                                          
+		 GROUP BY EAIBZWKDSTCD,MSGDPSTYMS,EAISVCSERNO ) L0, (SELECT @NO := 0) R 
+		  WHERE L0.EAIBZWKDSTCD = L1.EAIBZWKDSTCD 
+		  AND   L0.MSGDPSTYMS = L1.MSGDPSTYMS 
+		  AND   L0.EAISVCSERNO = L1.EAISVCSERNO 
+		  AND   L0.LOGPRCSSSERNO = L1.LOGPRCSSSERNO 
+		 AND L1.EAIBZWKDSTCD = C1.EAIBZWKDSTCD
+		 ORDER BY  L1.MSGDPSTYMS DESC                                  
+		) AS A, $schemaId$.$logTablename2$ AS B, $schemaId$.TSEAIHE01 AS C 
+	 WHERE  A.EAIBZWKDSTCD = B.EAIBZWKDSTCD 
+	 AND A.MSGDPSTYMS = B.MSGDPSTYMS 
+	 AND A.EAISVCSERNO = B.EAISVCSERNO 
+	 AND A.LOGPRCSSSERNO = B.LOGPRCSSSERNO 
+	 AND A.EAISVCNAME = C.EAISVCNAME
+  </statement>
+  
+  <statement id="getDetailInfomation" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+   	SELECT A.EAIBZWKDSTCD ,                                                                                    
+		 	CASE WHEN A.LOGPRCSSSERNO = '900' THEN '세션(업무) 에러'                                                  
+		 	ELSE '기관 무(지연)응답' END ERRORCTNT,                                                                   
+		 	B.ADPTRBZWKGROUPDESC,					                                                                
+		    B.OSIDINSTIBZWKRSEMPNAME, 
+		    B.OSIDINSTITELNO,                                                         
+		    LEFT(A.EAISVCNAME , 3) CODE,																			 
+		    A.BZWKDATACTNT , A.EAISVCNAME, C.EAISVCDESC, A.MSGDPSTYMS, A.EAIERRCTNT, A.EAISEVRINSTNCNAME , C.EAIGROUPCOCD             		 
+		 FROM $schemaId$.$logTablename$  A , $schemaId$.TSEAIAD01 B , $schemaId$.TSEAIHE01 C                      
+		 WHERE A.EAIBzwkDstcd = #apCd#	
+		 AND  MSGDPSTYMS BETWEEN #startDt# AND #endDt#  
+		 AND  PGUID LIKE CONCAT( #eaiGuid# , '%' )                                                          
+		 AND  A.PSVSYSADPTRBZWKGROUPNAME = B.ADPTRBZWKGROUPNAME                                                       
+		 AND  A.EAISVCNAME = C.EAISVCNAME                                                       
+		 ORDER BY LOGPRCSSSERNO                                                                              
+		 limit 1 
+  </statement>
+  
+  
+</sqlMap>

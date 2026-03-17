@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TranErrorSmsLog">
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+	 SELECT 
+		COUNT(*) AS "CNT"
+	 FROM $schemaId$.TSEAIRM34
+	 WHERE ERRORLOGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+	</statement>
+
+   <statement id="selectList" resultClass="java.util.HashMap">
+    SELECT 
+		ROWNO AS "ROWNO", 
+		SENDMSGYMD,
+		ERRORLOGYMD,
+		EAISEVRDSTCD,
+		SENDMSG
+		FROM (
+			SELECT 
+			 @NO := @NO + 1 AS ROWNO
+			,SENDMSGYMD
+			,ERRORLOGYMD
+			,EAISEVRDSTCD
+			,SENDMSG FROM $schemaId$.TSEAIRM34 , (SELECT @NO := 0) R
+		WHERE SENDMSGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+		ORDER BY SENDMSGYMD DESC		
+		)ORGTABLE
+	  WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListToExcel" resultClass="java.util.HashMap">
+	 SELECT 
+		$headersStr$
+	 FROM $schemaId$.TSEAIRM34
+	 WHERE SENDMSGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+	 </statement>
+    
+    
+    <statement id="selectRecvTranListCount" resultClass="java.lang.Integer">
+	   SELECT 
+		COUNT(*) AS "CNT"
+	 FROM $schemaId$.TSEAIRM33
+	 WHERE SENDMSGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+		 <isNotEmpty prepend="AND" property="searchErrorRecvTranCd">
+			UPPER(ERRORRECVTRANCD) LIKE CONCAT('%', UPPER(#searchErrorRecvTranCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchErrorCd">
+			UPPER(ERRORCD) LIKE CONCAT('%', UPPER(#searchErrorCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchBizCode">
+			UPPER(BIZCODE) LIKE CONCAT('%', UPPER(#searchBizCode#) , '%')
+		 </isNotEmpty>
+	 </statement>
+    
+    <statement id="selectRecvTranList" resultClass="java.util.HashMap">
+	 SELECT 
+		ROWNO AS "ROWNO" , 
+		SENDMSGYMD,
+		ERRORLOGYMD,
+		ERRORRECVTRANCD,
+		ERRORCD,
+		BIZCODE,
+		SENDMSG
+	FROM (
+		SELECT 
+			@NO := @NO + 1 AS ROWNO
+			,SENDMSGYMD
+			,ERRORLOGYMD
+			,ERRORRECVTRANCD
+			,ERRORCD
+			,BIZCODE
+			,SENDMSG
+		FROM $schemaId$.TSEAIRM33 , (SELECT @NO := 0) R
+		WHERE SENDMSGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+		 <isNotEmpty prepend="AND" property="searchErrorRecvTranCd">
+			UPPER(ERRORRECVTRANCD) LIKE CONCAT('%', UPPER(#searchErrorRecvTranCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchErrorCd">
+			UPPER(ERRORCD) LIKE CONCAT('%', UPPER(#searchErrorCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchBizCode">
+			UPPER(BIZCODE) LIKE CONCAT('%', UPPER(#searchBizCode#) , '%')
+		 </isNotEmpty>
+		ORDER BY SENDMSGYMD DESC
+	) T
+	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListToExcel2" resultClass="java.util.HashMap">
+	 SELECT 
+		$headersStr$
+	 FROM $schemaId$.TSEAIRM33
+	 WHERE SENDMSGYMD BETWEEN #searchStartDate# AND #searchEndDate#
+		  <isNotEmpty prepend="AND" property="searchErrorRecvTranCd">
+			UPPER(ERRORRECVTRANCD) LIKE CONCAT('%', UPPER(#searchErrorRecvTranCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchErrorCd">
+			UPPER(ERRORCD) LIKE CONCAT('%', UPPER(#searchErrorCd#) , '%')
+		 </isNotEmpty>
+		 <isNotEmpty prepend="AND" property="searchBizCode">
+			UPPER(BIZCODE) LIKE CONCAT('%', UPPER(#searchBizCode#) , '%')
+		 </isNotEmpty>
+	 </statement>
+    
+</sqlMap>

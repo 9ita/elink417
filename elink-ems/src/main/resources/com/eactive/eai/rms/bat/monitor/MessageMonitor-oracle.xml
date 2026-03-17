@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatMessageMonitor">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM ( SELECT ROW_NUMBER() OVER(ORDER BY A.MsgRegDate DESC) ROWNO,  
+		              A.WorkGrpCd,
+		              A.IntfId,
+		              B.IntfName,
+		              A.SndStartDate,
+		              A.IntfIdEndDate,
+		              A.BatchType,
+		              A.BjobDmndMsgID,
+		              B.Level4,
+		              NVL(A.ErrYn,'N') AS ErrYn,
+		              NVL(A.CheckRowCnt,0) AS CheckRowCnt,
+		              A.ScheKind,
+		              A.SndLineCnt,
+		              A.RcvLineCnt,
+		              C.FileTrsmtSizeCtnt,
+		              A.EAISEVRINSTNCNAME	           
+	           FROM   $schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+	                  $schemaId$.TSEAIEA04 B
+	           WHERE  A.IntfId=B.IntfId
+	           AND    A.msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+	           AND	  A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+	           <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+                      SUBSTR(A.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd# 
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchBatchType">
+         			  A.batchType = #searchBatchType#
+               </isNotEmpty>
+         	   <isNotEmpty prepend="AND" property="searchErrorVal">
+         	          NVL(A.errYn,'N') = #searchErrorVal#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchInterfaceNm">
+                      UPPER(B.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%')
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchInterfaceID">
+                      UPPER(B.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%')
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchScheKind">
+                      A.SCHEKIND = #searchScheKind# 
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+                      A.EAISEVRINSTNCNAME = #searchEaiSevrInstncName# 
+               </isNotEmpty>
+               <isEqual prepend="AND" property="searchMoreThanZero" compareValue="1">
+               		  (A.SndLineCnt > 0 OR TO_NUMBER(REPLACE(NVL(C.FileTrsmtSizeCtnt, 0), ',', '')) > 0 OR NVL(A.ErrYn,'N') = '1')
+               </isEqual>
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 
+			COUNT(*)
+		FROM
+			$schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+			$schemaId$.TSEAIEA04 B
+		WHERE	
+			A.IntfId=B.IntfId
+		AND A.msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+		AND	A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+		<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+			SUBSTR(A.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd# 
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchBatchType">
+			A.batchType = #searchBatchType#
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchErrorVal">
+			NVL(A.errYn,'N') = #searchErrorVal#
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchInterfaceNm">
+            UPPER(B.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceID">
+            UPPER(B.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%')
+        </isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchScheKind">
+			A.SCHEKIND = #searchScheKind# 
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+			A.EAISEVRINSTNCNAME = #searchEaiSevrInstncName# 
+        </isNotEmpty>
+		<isEqual prepend="AND" property="searchMoreThanZero" compareValue="1">
+			(A.SndLineCnt > 0 OR TO_NUMBER(REPLACE(NVL(C.FileTrsmtSizeCtnt, 0), ',', '')) > 0 OR NVL(A.ErrYn,'N') = '1')
+		</isEqual>
+	</statement>	
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		SELECT A.WorkGrpCd,
+		       B.Level4,
+		       A.BjobDmndMsgID,
+		       A.BatchType,
+		       A.MsgRegDate,
+		       A.SndStartDate,
+		       A.SndEndDate,
+		       A.RcvStartDate,
+		       A.RcvEndDate,
+		       A.IntfId,
+		       B.IntfName,
+		       A.SndLineCnt,
+		       A.RcvLineCnt,
+		       NVL(A.ErrYn,'N') AS ErrYn,
+               NVL(A.ScheKind,'E') AS ScheKind,
+               A.CheckRowCnt,
+               A.CheckBaseDate,
+               A.CheckParam,
+               C.FileTrsmtSizeCtnt,
+               A.EAIOBSTDPRCSSCTNT,
+               A.EAISEVRINSTNCNAME
+        FROM   $schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+               $schemaId$.TSEAIEA04 B
+        WHERE  A.BjobDmndMsgID=#bjobDmndMsgID#
+        AND    A.intfId=B.intfId
+	</statement>
+
+	<statement id="dbAdapterLogList" resultClass="java.util.HashMap">
+	    SELECT TransStatusCd,
+	           SndRcvKind,
+	           AdptrCd,
+	           IntfIdSeq,
+	           DbTrsmtStartHMS,
+	           DbTrsmtEndHMS,
+	           OrgCnt,
+	           InsertCnt,
+	           ErrMsgCd
+        FROM   $schemaId$.TSEAIES04
+        WHERE  BjobDmndMsgID = #bjobDmndMsgID#
+        ORDER BY SndRcvKind,IntfIdSeq
+	</statement> 
+	 
+	<statement id="fileAdapterLogList" resultClass="java.util.HashMap">
+	    SELECT TransStatusCd,
+	           SndRcvKind,
+	           AdptrCd,
+	           IntfIdSeq,
+	           FileTrsmtStartHMS,
+	           FileTrsmtEndHMS,
+	           RmtTrsmtFullName,
+	           EaiTrsmtFullName,
+	           FileTrsmtSizeCtnt,
+	           ErrMsgCd
+       FROM    $schemaId$.TSEAIES03
+       WHERE   BjobDmndMsgID = #bjobDmndMsgID#
+       ORDER BY SndRcvKind, IntfIdSeq
+	</statement> 
+	 
+</sqlMap>

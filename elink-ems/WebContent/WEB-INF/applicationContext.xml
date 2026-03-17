@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:p="http://www.springframework.org/schema/p"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:jee="http://www.springframework.org/schema/jee"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:mvc="http://www.springframework.org/schema/mvc"
+	xsi:schemaLocation="http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+			http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+			http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+			http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.2.xsd
+			http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.2.xsd
+			http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-3.2.xsd">
+			
+    <!-- 2026.03.13 Spring 6 호환성: import placeholder는 local properties보다 먼저 해석되므로 기본값을 함께 둔다. -->
+    <context:property-placeholder location="/WEB-INF/*.properties" />
+	<bean id="messageSource"  class="org.springframework.context.support.ResourceBundleMessageSource">
+        <property name="basenames" value="message/Site_LocaleMessage,message/LocaleMessage" />
+        <property name="defaultEncoding" value="UTF-8" />
+    </bean>
+    <bean id="localeResolver" class="org.springframework.web.servlet.i18n.CookieLocaleResolver">
+        <property name="defaultLocale" value="ko" />
+        <property name="cookieName"   value="emsCookie"></property>
+        <property name="cookieMaxAge" value="1000000"></property>
+    </bean>
+    
+    <bean id="localeMessage" class="com.eactive.eai.rms.common.spring.LocaleMessage">
+		<constructor-arg ref="messageSource" />
+	</bean>
+	
+<!-- 	JSP Use : <spring:message code="login.userId" />  -->
+<!-- 	<bean id="messageSource" -->
+<!-- 		class="org.springframework.context.support.ReloadableResourceBundleMessageSource"> -->
+<!-- 		<property name="basename" value="classpath:message/LocaleMessage" /> -->
+<!-- 		<property name="defaultEncoding" value="UTF-8" /> -->
+<!-- 	</bean> -->
+	
+  	<bean id="customizingAppInitializer"
+		  class="com.eactive.eai.custom.CustomizingAppInitializer"/>
+  	
+  	<bean id="appInitializer" class="com.eactive.eai.rms.common.startup.AppInitializer">
+		<property name="instName" value="${inst.Name}"/>
+		<property name="tableOwner" value="${eai.tableowner}"/>
+		<property name="systemMode" value="${eai.systemmode}"/>
+		<property name="themeColor" value="${theme.color}"/>
+		<!-- 2026.03.13 Tomcat 부팅 호환성: -D 누락 시에도 LOCAL 기본값으로 기동되게 한다. -->
+		<property name="eaiDatasourceType" value="${eai.datasource.type:LOCAL}"/>
+		<property name="drMode" value="${eai.drmode}"/>
+	</bean>
+	<bean id="applicationContextProvider"
+		  class="com.eactive.eai.common.util.ApplicationContextProvider"/>
+
+  <!-- 2026.03.13 Spring 6 호환성: import 시점에는 env.properties가 아직 적용되지 않을 수 있어 기본값을 명시한다. -->
+  <import resource="applicationContext-datasource-${eai.datasource.type:LOCAL}.xml"/>
+  <import resource="applicationContext-jdbc-${eai.datasource.type:LOCAL}.xml"/>
+  <import resource="applicationContext-udpip.xml"/>
+  <import resource="applicationContext-schedule-dynamic.xml"/>
+  <import resource="applicationContext-jpa.xml"/>
+  <import resource="applicationContext-redis.xml"/>
+  <!-- import resource="applicationContext-schedule.xml"/-->
+
+	<!-- DelegatingPasswordEncoder 설정 -->
+	<bean id="passwordEncoder"
+		class="org.springframework.security.crypto.password.DelegatingPasswordEncoder"
+		primary="true">
+		<constructor-arg name="idForEncode" value="seed" />
+		<constructor-arg name="idToPasswordEncoder">
+			<map>
+				<entry key="bcrypt" value-ref="bcryptPasswordEncoder" />
+				<entry key="seed" value-ref="seedPasswordEncoder" />
+			</map>
+		</constructor-arg>
+		<property name="defaultPasswordEncoderForMatches" ref="seedPasswordEncoder"></property>
+	</bean>
+
+	<bean id="bcryptPasswordEncoder"
+		class="org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder" />
+
+	<bean id="seedPasswordEncoder"
+		class="com.eactive.eai.rms.common.login.SeedPasswordEncoder" />
+
+
+   <!-- 
+	<bean id="httpsCallService"
+		class="com.eactive.eai.rms.common.util.callservice.HttpsCallService"
+		primary="true"></bean>
+   -->
+   
+  <aop:aspectj-autoproxy/>
+  <!-- 2026.03.13 캐시 비활성화: @Cacheable 등 Spring Cache 어노테이션은 현재 사용하지 않는다. -->
+  <context:spring-configured />
+  <context:annotation-config />
+</beans>

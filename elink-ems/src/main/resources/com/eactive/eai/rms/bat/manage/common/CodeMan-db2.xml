@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatCode">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT ROWNO AS "ROWNO", 
+						MSGID AS "MSGID", 
+						MSGCTNT as "MSGCTNT" 
+		FROM (
+                SELECT  ROW_NUMBER() OVER(ORDER BY MSGID) ROWNO, 
+						MSGID, MSGCTNT 
+						FROM $schemaId$.TSEAIEA11
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchMsg">
+					UPPER(MSGID) LIKE '%' || #searchMsg# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDesc">
+					UPPER(MsgCtnt) LIKE '%' || #searchDesc# || '%'				
+				</isNotEmpty>
+			</dynamic>						
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TOTALCOUNT"
+			FROM $schemaId$.TSEAIEA11
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchMsg">
+				UPPER(MSGID) LIKE '%' || #searchMsg# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchDesc">
+				UPPER(MsgCtnt) LIKE '%' || #searchDesc# || '%'				
+			</isNotEmpty>
+		</dynamic>				
+	</statement>	
+
+</sqlMap>

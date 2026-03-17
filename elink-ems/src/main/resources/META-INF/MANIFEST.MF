@@ -1,0 +1,6 @@
+Manifest-Version: 1.0
+Built-By: RMS Team
+Implementation-Title: Realtime Management System
+Implementation-Version: 3.5
+Implementation-Date: 2019-01
+Main-Class: com.eactive.eai.rms.Version

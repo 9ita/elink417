@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="company">
+  
+  <insert id="insert" parameterClass="java.util.HashMap">
+		INSERT INTO $schemaId$.TSEAIIF03 ( 
+		     GROUPCOCD
+		    ,COMPANYCODE
+		    ,APPCODE
+		    ,BZWKDSTCODE
+		    ,BZWKNAME
+		    ,COMPANYNAME
+		    ,CONNETINSTICODE
+		    ,CONNETINSTICODENAME
+		    ,ONLINEYN
+		    ,COMPANYITCONTACTNAME
+		    ,COMPANYITCONTACTTELNO
+		    ,BZWKCONTACTNAME
+		    ,BZWKCONTACTPERSON
+		    ,ITCONTACTPOINTNAME
+		    ,ITCONTACTPOINTPERSON1
+		    ,ITCONTACTPOINTPERSON2
+		)values (
+		     #groupCoCd#
+		    ,#companyCode#
+		    ,#appCode#
+		    ,#bzwkDstcode#
+		    ,#bzwkName#
+		    ,#companyName#
+		    ,#conNetInstiCode#
+		    ,#conNetInstiCodeName#
+		    ,#onlineYn#
+		    ,#companyItContactName#
+		    ,#companyItContactTelNo#
+		    ,#bzwkContactName#
+		    ,#bzwkContactPerson#
+		    ,#itContactPointName#
+		    ,#itContactPointPerson1#
+		    ,#itContactPointPerson2#
+		)
+  </insert>
+
+  <update id="update" parameterClass="java.util.HashMap">
+		UPDATE $schemaId$.TSEAIIF03 SET 
+                 COMPANYNAME 			= #companyName#
+			    ,CONNETINSTICODE		= #conNetInstiCode#
+			    ,CONNETINSTICODENAME 	= #conNetInstiCodeName#
+			    ,ONLINEYN 				= #onlineYn#
+			    ,COMPANYITCONTACTNAME 	= #companyItContactName#
+			    ,COMPANYITCONTACTTELNO 	= #companyItContactTelNo#
+			    ,BZWKDSTCODE 			= #bzwkDstcode#
+			    ,BZWKNAME				= #bzwkName#
+			    ,BZWKCONTACTNAME		= #bzwkContactName#
+			    ,BZWKCONTACTPERSON 		= #bzwkContactPerson#
+			    ,ITCONTACTPOINTNAME 	= #itContactPointName#
+			    ,ITCONTACTPOINTPERSON1 	= #itContactPointPerson1#
+			    ,ITCONTACTPOINTPERSON2 	= #itContactPointPerson2#
+		 WHERE  GROUPCOCD = #groupCoCd# AND
+			    COMPANYCODE = #companyCode# AND
+			    APPCODE = #appCode# 
+  </update>
+  
+  <delete id="delete" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIIF03 
+		 WHERE  GROUPCOCD = #groupCoCd# AND
+			    COMPANYCODE = #companyCode# AND
+			    APPCODE = #appCode# AND
+			    BZWKDSTCODE = #bzwkDstcode#
+  </delete>
+  
+</sqlMap>

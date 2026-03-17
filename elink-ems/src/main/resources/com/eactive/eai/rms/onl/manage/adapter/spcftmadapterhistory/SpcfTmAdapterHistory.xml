@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="SpcfTmAdapterHistory">
+
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE 	FROM $schemaId$.TSEAIAD18 WHERE ADPTRBZWKGROUPNAME = #ADPTRBZWKGROUPNAME#
+	</statement>
+	
+	<statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME", 
+			SUBSTR(ADPTREVENTHMS,1,4) ||'-'|| SUBSTR(ADPTREVENTHMS,5,2)||'-'||SUBSTR(ADPTREVENTHMS,7,2)||' '||SUBSTR(ADPTREVENTHMS,9,2)||':'||SUBSTR(ADPTREVENTHMS,11,2)||':'||SUBSTR(ADPTREVENTHMS,13,2)  AS "ADPTREVENTHMS",
+			ADPTRSTARTSTOP AS "ADPTRSTARTSTOP" ,
+			ADPTRMNGDSTCD AS "ADPTRMNGDSTCD" ,
+			ADPTRSTARTHMS AS "ADPTRSTARTHMS" ,
+			ADPTRSTOPHMS AS "ADPTRSTOPHMS" ,
+			ADPTREVTSTATUS AS "ADPTREVTSTATUS" ,
+			ADPTREVTERRCTNT AS "ADPTREVTERRCTNT" ,
+			LASTAMNUSERID AS "LASTAMNUSERID"
+		FROM $schemaId$.TSEAIAD18
+		WHERE ADPTRBZWKGROUPNAME = #adptrBzwkGroupName#
+			AND ADPTREVENTHMS = #adptrEventHms#
+	</statement>
+	
+	<statement id="insert" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIAD18 
+			(
+			 ADPTRBZWKGROUPNAME
+			, ADPTREVENTHMS
+			, ADPTRSTARTSTOP
+			, ADPTRMNGDSTCD
+			, ADPTRSTARTHMS
+			, ADPTRSTOPHMS
+			, ADPTREVTSTATUS
+			, LASTAMNUSERID
+			<isNotEmpty prepend="," property="adptrEvtErrCtnt">
+			 ADPTREVTERRCTNT
+			</isNotEmpty>
+			)
+		SELECT ADPTRBZWKGROUPNAME
+			, substr(DATE_FORMAT(LOCALTIMESTAMP, '%Y%m%d%H%i%s%f'), 1, 17) 
+			, #adptrStartStop# 
+			, ADPTRMNGDSTCD
+			, ADPTRSTARTHMS
+			, ADPTRSTOPHMS
+			, #adptrEvtStatus#
+			, LASTAMNUSERID 
+			<isNotEmpty prepend="," property="adptrEvtErrCtnt">
+			  #adptrEvtErrCtnt#
+			</isNotEmpty>
+		FROM $schemaId$.TSEAIAD17 
+			WHERE ADPTRBZWKGROUPNAME = #adptrBzwkGroupName#
+	</statement>
+	
+  </sqlMap>

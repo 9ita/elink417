@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="CompanyMonthly">
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT 
+		ROWNO AS "ROWNO"
+            , MONTHLY AS "MONTHLY"		
+           ,EAIBZWKDSTCD     AS "EAIBZWKDSTCD" 
+            ,BZWKDSTICNAME    AS "BZWKDSTICNAME" 
+			,APPDSTCD			AS "APPDSTCD"
+			,APPNAME	AS "APPNAME"
+			,COMPANYCODE		AS "COMPANYCODE"
+            ,COMPANYNAME		AS "COMPANYNAME"
+			,ADPTRINSTICODE	AS "ADPTRINSTICODE"
+			,TYPECODE AS  "TYPECODE"
+            ,TOTALCNT			AS "TOTALCNT"
+			,SUCCESSCNT		AS "SUCCESSCNT"
+			,ERRORCNT			AS "ERRORCNT"
+			,TOTALLEN			AS "TOTALLEN"
+			,SUCCESSLEN		AS "SUCCESSLEN"
+			,ERRORLEN			AS "ERRORLEN"
+		 FROM (
+       		SELECT
+       		 ROW_NUMBER() OVER ( ORDER BY A.MONTHLY,A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+            ,SUBSTR(A.MONTHLY,1,4)||'-' || SUBSTR(A.MONTHLY,5,2) || ' 월' AS MONTHLY		
+           ,A.EAIBZWKDSTCD 
+            ,E.BZWKDSTICNAME
+			,A.APPDSTCD
+			,D.BZWKDSTICNAME as APPNAME
+			,A.COMPANYCODE
+            ,C.COMPANYNAME
+			,A.ADPTRINSTICODE
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS TYPECODE
+            ,A.TOTALCNT
+			,A.SUCCESSCNT
+			,A.ERRORCNT
+			,A.TOTALLEN
+			,A.SUCCESSLEN
+			,A.ERRORLEN
+       	 FROM (
+	         SELECT 
+	         	SUBSTR(STATCYMD,1,6) AS MONTHLY
+	            ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+	            ,SUM(TOTALCNT)   AS TOTALCNT
+	            ,SUM(SUCCESSCNT)  AS SUCCESSCNT
+	            ,SUM(ERRORCNT)  AS ERRORCNT
+	            ,SUM(TOTALLEN)  AS TOTALLEN
+	            ,SUM(SUCCESSLEN)    AS SUCCESSLEN
+	            ,SUM(ERRORLEN)  AS ERRORLEN
+			 FROM     
+	         $schemaId$.TSEAIST06
+	      	 GROUP BY 
+	        	SUBSTR(STATCYMD,1,6), APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+            LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+            LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+		WHERE
+			MONTHLY BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM# 
+		<isNotEmpty prepend="and" property="searchAppDstcd">
+		      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchAppName">
+		      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+		      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchCompanyCode">
+		      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchCompanyName">
+		      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+		      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchTypeCode">
+		      UPPER( A.TYPECODE) = #searchTypeCode# 
+		</isNotEmpty>	
+		) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+  <statement id="selectListCount"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT
+       		COUNT(*)
+       	 FROM (
+	         SELECT 
+             
+	         	SUBSTR(STATCYMD,1,6) AS MONTHLY
+	            ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+	            ,SUM(TOTALCNT)   AS "TOTALCNT"
+	            ,SUM(SUCCESSCNT)  AS "SUCCESSCNT"
+	            ,SUM(ERRORCNT)  AS "ERRORCNT"
+	            ,SUM(TOTALLEN)  AS "TOTALLEN"
+	            ,SUM(SUCCESSLEN)    AS "SUCCESSLEN"
+	            ,SUM(ERRORLEN)  AS "ERRORLEN"
+			 FROM     
+	         $schemaId$.TSEAIST06
+	      	 GROUP BY 
+	        	SUBSTR(STATCYMD,1,6), APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+			LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+        WHERE MONTHLY BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM# 
+			<isNotEmpty prepend="and" property="searchAppDstcd">
+			      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchAppName">
+			      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+			      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchCompanyCode">
+			      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchCompanyName">
+			      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+			      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="and" property="searchTypeCode">
+			      UPPER( A.TYPECODE) = #searchTypeCode# 
+			</isNotEmpty>				
+  </statement>
+   <statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT $headersStr$ FROM (
+         SELECT
+       		 ROW_NUMBER() OVER ( ORDER BY A.MONTHLY,A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+            ,SUBSTR(A.MONTHLY,1,4)||'-' || SUBSTR(A.MONTHLY,5,2) || ' 월' AS MONTHLY
+           ,A.EAIBZWKDSTCD     AS EAIBZWKDSTCD
+            ,E.BZWKDSTICNAME    AS BZWKDSTICNAME
+			,A.APPDSTCD			AS APPDSTCD
+			,D.BZWKDSTICNAME	AS APPNAME
+			,A.COMPANYCODE		AS COMPANYCODE
+            ,C.COMPANYNAME		AS COMPANYNAME
+			,A.ADPTRINSTICODE	AS ADPTRINSTICODE
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS TYPECODE
+            ,CAST (A.TOTALCNT	AS VARCHAR )	AS TOTALCNT
+			,CAST (A.SUCCESSCNT	AS VARCHAR )	AS SUCCESSCNT
+			,CAST (A.ERRORCNT	AS VARCHAR )	AS ERRORCNT
+			,CAST (A.TOTALLEN	AS VARCHAR )	AS TOTALLEN
+			,CAST (A.SUCCESSLEN	AS VARCHAR )	AS SUCCESSLEN
+			,CAST (A.ERRORLEN	AS VARCHAR )	AS ERRORLEN
+			,''									AS ADPTRINSTINAME		
+       	 FROM (
+	         SELECT 
+	         	SUBSTR(STATCYMD,1,6) AS MONTHLY
+	            ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+	            ,SUM(TOTALCNT)   AS TOTALCNT
+	            ,SUM(SUCCESSCNT)  AS SUCCESSCNT
+	            ,SUM(ERRORCNT)  AS ERRORCNT
+	            ,SUM(TOTALLEN)  AS TOTALLEN
+	            ,SUM(SUCCESSLEN)    AS SUCCESSLEN
+	            ,SUM(ERRORLEN)  AS ERRORLEN
+			 FROM     
+	         $schemaId$.TSEAIST06
+	      	 GROUP BY 
+	        	SUBSTR(STATCYMD,1,6), APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+            LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+            LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+		WHERE
+			MONTHLY BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM# 
+		<isNotEmpty prepend="and" property="searchAppDstcd">
+		      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchAppName">
+		      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+		      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchCompanyCode">
+		      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchCompanyName">
+		      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+		      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+		</isNotEmpty>
+		<isNotEmpty prepend="and" property="searchTypeCode">
+		      UPPER( A.TYPECODE) = #searchTypeCode# 
+		</isNotEmpty>	
+		) ORGTABLE
+  </statement>
+  <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+          SELECT 
+                 A.*
+                ,C.COMPANYNAME AS "COMPANYNAME"
+                ,D.BZWKDSTICDESC AS "APPNAME"
+               
+           FROM( 
+             SELECT 
+	         	SUBSTR(STATCYMD,1,6) AS "MONTHLY"
+	            ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+	            ,SUM(TOTALCNT)   AS "TOTALCNT"
+	            ,SUM(SUCCESSCNT)  AS "SUCCESSCNT"
+	            ,SUM(ERRORCNT)  AS "ERRORCNT"
+	            ,SUM(TOTALLEN)  AS "TOTALLEN"
+	            ,SUM(SUCCESSLEN)    AS "SUCCESSLEN"
+	            ,SUM(ERRORLEN)  AS "ERRORLEN"
+			 FROM     
+	         $schemaId$.TSEAIST06 
+             GROUP BY SUBSTR(STATCYMD,1,6), APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+             )A
+            LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+            LEFT JOIN (SELECT DISTINCT APPLCD, BZWKDSTICDESC FROM  $schemaId$.TSEAICM01 ) D ON A.APPDSTCD=D.APPLCD
+            WHERE A.COMPANYCODE 	= #companyCode#
+           	AND	  A.MONTHLY			= #month#
+			AND   A.APPDSTCD 		= #appDstcd#
+			AND	  A.EAIBZWKDSTCD	= #eaiBzwkDstcd#
+			AND   A.ADPTRINSTICODE 	= #adptrInstiCode#
+			AND   A.TYPECODE		= #typeCode#
+  </statement>
+</sqlMap>

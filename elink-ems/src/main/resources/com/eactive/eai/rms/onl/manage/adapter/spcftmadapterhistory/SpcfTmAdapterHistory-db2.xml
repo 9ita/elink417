@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="SpcfTmAdapterHistory">
+
+  <statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			ROWNO AS "ROWNO" , 
+			ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME", 
+			ADPTREVENTHMS  AS "ADPTREVENTHMS",
+			ADPTREVENTHMS  AS "ADPTREVENTHMS_VIEW",
+			CASE ADPTRSTARTSTOP WHEN 'START' THEN '기동' ELSE '종료' END AS "ADPTRSTARTSTOP" ,
+      		CASE ADPTRMNGDSTCD WHEN '1' THEN 'Daily' ELSE '기동/종료' END AS "ADPTRMNGDSTCD" ,
+			ADPTRSTARTHMS AS "ADPTRSTARTHMS" ,
+			ADPTRSTOPHMS AS "ADPTRSTOPHMS" ,
+			ADPTREVTSTATUS AS "ADPTREVTSTATUS" ,
+			ADPTREVTERRCTNT AS "ADPTREVTERRCTNT" ,
+			LASTAMNUSERID AS "LASTAMNUSERID"
+			
+		FROM (
+				<!-- SELECT     ROW_NUMBER() OVER (ORDER BY PRPTYGROUPNAME) ROWNUM, -->  
+                SELECT  ROW_NUMBER() OVER (ORDER BY ADPTREVENTHMS DESC) AS ROWNO, 
+						ADPTRBZWKGROUPNAME, ADPTREVENTHMS ,  ADPTRSTARTSTOP , ADPTRMNGDSTCD ,ADPTRSTARTHMS, ADPTRSTOPHMS ,ADPTREVTSTATUS ,
+						ADPTREVTERRCTNT ,LASTAMNUSERID
+						FROM  $schemaId$.TSEAIAD18
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE '%' || UPPER(#searchAdptrBzwkGroupName#) || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD = #searchAdptrMngDstCd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrStartHms">
+					ADPTREVENTHMS BETWEEN #searchAdptrStartHms# AND #searchAdptrStopHms#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrEvtStatus">
+					ADPTREVTSTATUS  = #searchAdptrEvtStatus#
+				</isNotEmpty>
+			</dynamic>						
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+		
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(ADPTRBZWKGROUPNAME) AS "TOTALCOUNT"
+			FROM  $schemaId$.TSEAIAD18
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE '%' || UPPER(#searchAdptrBzwkGroupName#) || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD = #searchAdptrMngDstCd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrStartHms">
+					ADPTREVENTHMS BETWEEN #searchAdptrStartHms# AND #searchAdptrStopHms#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrEvtStatus">
+					ADPTREVTSTATUS  = #searchAdptrEvtStatus#
+				</isNotEmpty>
+			</dynamic>			
+	</statement>
+	<statement id="selectListToExcel" resultClass="java.util.HashMap">	
+		SELECT 
+			$headersStr$
+		FROM (
+                SELECT   
+						ADPTRBZWKGROUPNAME, ADPTREVENTHMS AS "ADPTREVENTHMS_VIEW",  
+						CASE ADPTRSTARTSTOP WHEN 'START' THEN '기동' ELSE '종료' END AS "ADPTRSTARTSTOP" ,
+      					CASE ADPTRMNGDSTCD WHEN '1' THEN 'Daily' ELSE '기동/종료' END AS "ADPTRMNGDSTCD" ,
+      		 			ADPTRSTARTHMS, ADPTRSTOPHMS ,ADPTREVTSTATUS ,
+						ADPTREVTERRCTNT ,LASTAMNUSERID
+						FROM  $schemaId$.TSEAIAD18
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE '%' || UPPER(#searchAdptrBzwkGroupName#) || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD = #searchAdptrMngDstCd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrStartHms">
+					ADPTREVENTHMS BETWEEN #searchAdptrStartHms# AND #searchAdptrStopHms#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrEvtStatus">
+					ADPTREVTSTATUS  = #searchAdptrEvtStatus#
+				</isNotEmpty>
+			</dynamic>					
+			ORDER BY ADPTREVENTHMS DESC	
+			) ORGTABLE
+	</statement>	
+	
+  </sqlMap>

@@ -1,0 +1,796 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="EIMSBat">
+
+	<statement id="selectIntfidCheck" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT 
+			COUNT(*) AS cnt
+		FROM 
+			$schemaId$.TSEAIEA04 A
+		WHERE
+			TRIM(A.intfId) = #intfId#
+	</statement>  
+
+    
+    <insert id="insertIntfidRegister" parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatInterfaceVo" >
+		INSERT INTO $schemaId$.TSEAIEA04( intfId
+										 ,intfName
+										 ,intfDesc
+										 ,workGrpcd
+										 ,sndadPtrCd
+										 ,sndadPtrCdSeq
+										 ,batchType
+										 ,regDate
+										 ,regUserId
+										 ,modDate
+										 ,modUserId
+										 ,intfStartDate
+										 ,intfEndDate
+										 ,delYn
+										 ,eventCallVal
+										 ,reStartYn
+										 ,level4
+			                           )
+			                    VALUES ( #intfid#
+			    						,#intfname#
+			    						,#intfdesc#
+			    						,#workgrpcd#
+			    						,NVL(#sndadptrcd#,'')
+			    						,CAST(NVL(#sndadptrcdseq#,0) AS integer)
+			    						,#batchtype#
+			    						,TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+			    						,#reguserid#
+			    						,TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+			    						,#moduserid#
+			    						,TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+			    						,'99991231235959'
+			    						,#delyn#
+			    						,#eventcallval#
+			    						,#restartyn#
+			    						,#level4#
+									   )		
+	
+    </insert>
+	<delete id="deleteIntfRegister" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIEA04 WHERE
+			 TRIM(INTFID) = #intfId#
+	</delete>
+	<update id="updateSndAdptToIntf"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatInterfaceVo" >
+		UPDATE
+			$schemaId$.TSEAIEA04
+		SET
+			sndAdptrCd = NVL(#sndadptrcd#,''),
+			sndAdptrCdSeq = NVL(#sndadptrcdseq#,'1')
+		WHERE TRIM(intfId) = #intfid#		
+    </update>
+    
+	<update id="updateIntfidRegister"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatInterfaceVo" >
+		UPDATE
+			$schemaId$.TSEAIEA04
+		SET
+			intfName = #intfname#,
+			intfDesc = #intfdesc#,
+			
+			level4 = #level4#,
+			sndAdptrCd = NVL(#sndadptrcd#,''),
+			sndAdptrCdSeq = CAST(NVL(#sndadptrcdseq#,0) AS integer),
+			
+			modDate = TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSFF3') ,
+			modUserId = #moduserid#,
+			delYn = #delyn#,
+			eventCallVal = #eventcallval#
+		WHERE TRIM(intfId) = #intfid#		
+    </update>
+    
+    
+    
+	<statement id="selectAdptrCheck" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			ROWNO AS "ROWNO" ,
+			BZWKDSTICNAME AS "BZWKDSTICNAME" ,
+			workGrpCd AS "WORKGRPCD" ,
+			workGrpCdStr AS "WORKGRPCDSTR" ,
+			adptrCd AS "ADPTRCD" ,
+			adptrBzwkName AS "ADPTRBZWKNAME" ,
+			adptrDesc AS "ADPTRDESC" ,
+			adptrKind AS "ADPTRKIND" ,
+			adptrKindStr AS "ADPTRKINDSTR" ,
+			sndRcvKind AS "SNDRCVKIND" ,
+			sndRcvKindStr AS "SNDRCVKINDSTR" ,
+			adptrUsage AS "ADPTRUSAGE",
+			delYn AS "DELYN" ,
+			svrIp AS "SVRIP" ,
+			svrId AS "SVRID" ,
+			svrPort AS "SVRPORT" ,
+			(SELECT batchType FROM $schemaId$.TSEAIEA04 z WHERE intfId = T.intfId) AS "BATCHTYPE" ,
+			intfId AS "INTFID",
+			adptrCdSeq AS "ADPTRCDSEQ",
+			batchType AS "BATCHTYPE"
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY intfId, adptrUsage) AS ROWNO,
+				BZWKDSTICNAME,
+				workGrpCd,
+				workGrpCdStr,
+				adptrCd,
+				adptrBzwkName,
+				adptrDesc,
+				adptrKind,
+				adptrKindStr,
+				sndRcvKind,
+				adptrUsage,
+				delYn,
+				sndRcvKindStr,
+				svrIp,
+				svrId,
+				svrPort,
+				intfId,
+                adptrCdSeq,
+                batchType				
+			FROM
+				(
+				SELECT
+					BZWKDSTICNAME,
+					workGrpCd,
+					workGrpCdStr,
+					adptrCd,
+					adptrBzwkName,
+					adptrDesc,
+					adptrKind,
+					adptrKindStr,
+					sndRcvKind,
+					adptrUsage,
+					delYn,
+					sndRcvKindStr,
+					svrIp,
+					svrId,
+					svrPort,
+					intfId,
+					adptrCdSeq,
+					batchType
+				FROM
+					(
+					SELECT
+						B.BZWKDSTICNAME AS BZWKDSTICNAME,
+						A.workGrpCd AS workGrpCd,
+						'(' || A.workGrpCd || ')' || B.BZWKDSTICNAME AS workGrpCdStr,
+						A.adptrCd AS adptrCd,
+						A.adptrBzwkName AS adptrBzwkName,
+						A.adptrDesc AS adptrDesc,
+						A.adptrKind AS adptrKind,
+						'DB' AS adptrKindStr,
+						C.DBEVENTWHERE AS adptrUsage,
+						A.sndRcvKind AS sndRcvKind,
+						A.delYn AS delYn,
+						CASE
+							WHEN A.sndRcvKind = '1' THEN '송신측'
+							ELSE '수신측'
+						END AS sndRcvKindStr,
+						C.DBMSIP AS svrIp,
+						C.IVALUE AS svrId,
+						C.DBMSPORT AS svrPort,
+						C.INTFID AS intfId,
+						C.ADPTRCDSEQ as adptrCdSeq,	
+						'DD' AS batchType					
+					FROM
+						$schemaId$.TSEAIEA02 A,
+						$schemaId$.TSEAICM01 B,
+						$schemaId$.TSEAIEA03 C
+					WHERE A.workGrpCd = TRIM(B.EAIBZWKDSTCD)
+					  AND A.ADPTRCD = C.ADPTRCD
+					  AND C.ADPTRCDSEQ = 1
+				UNION
+					SELECT
+						B.BZWKDSTICNAME AS BZWKDSTICNAME,
+						A.workGrpCd AS workGrpCd,
+						'(' || A.workGrpCd || ')' || B.BZWKDSTICNAME AS workGrpCdStr,
+						A.adptrCd AS adptrCd,
+						A.adptrBzwkName AS adptrBzwkName,
+						A.adptrDesc AS adptrDesc,
+						A.adptrKind AS adptrKind,
+						'FILE' AS adptrKindStr,
+						A.sndRcvKind AS adptrUsage,
+						A.sndRcvKind AS sndRcvKind,
+						A.delYn AS delYn,
+						CASE
+							WHEN A.sndRcvKind = '1' THEN '송신측'
+							ELSE '수신측'
+						END AS sndRcvKindStr,
+						E.FTPHOSTNAME AS svrIp,
+						E.RMTSEVRFTPUID AS svrId,
+						E.RMTSEVRFTPPORTNONAME AS svrPort,
+						E.INTFID AS intfId,
+						E.ADPTRCDSEQ as adptrCdSeq,
+						'FF' AS batchType
+					FROM $schemaId$.TSEAIEA02 A,
+						 $schemaId$.TSEAICM01 B,
+						 $schemaId$.TSEAIEA05 E
+					WHERE A.workGrpCd = TRIM(B.EAIBZWKDSTCD)
+				   	  AND A.ADPTRCD = E.ADPTRCD
+					  AND E.ADPTRCDSEQ = 1 ) U
+				WHERE 1 = 1
+			   	  AND U.delYn = '1'
+				  AND U.WORKGRPCD = #workGrpCd#
+				  AND U.INTFID = #intfId#
+				  <isNotEmpty prepend="AND" property="sndRcvKind">
+				  	sndRcvKind = #sndRcvKind#
+				  </isNotEmpty> 
+			) TMP 
+		) T
+		WHERE
+			ROWNO BETWEEN 1 AND 1
+
+	</statement>  
+	
+	<statement id="selectListAdptrCheck" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+			SELECT
+				adptrCd,
+				intfId,
+				adptrCdSeq,
+				SNDRCVKIND,
+				workGrpCd,
+				JNDIDATASOURCE,
+				DBEVENTWHERE,
+				batchType
+			FROM 
+				(	SELECT A.adptrCd AS adptrCd,
+					C.INTFID AS intfId,
+					C.ADPTRCDSEQ as adptrCdSeq,
+					A.SNDRCVKIND,
+					A.workGrpCd AS workGrpCd,
+					A.JNDIDATASOURCE,
+					C.DBEVENTWHERE,
+					'DD' AS batchType
+					FROM $schemaId$.TSEAIEA02 A,
+						$schemaId$.TSEAIEA03 C,
+						$schemaId$.TSEAICM01 B
+					WHERE A.ADPTRCD = C.ADPTRCD 
+						AND A.workGrpCd = TRIM(B.EAIBZWKDSTCD)
+						AND C.INTFID IS NOT NULL
+				UNION
+					SELECT  A.adptrCd AS adptrCd,
+					D.INTFID AS intfId,
+					D.ADPTRCDSEQ as adptrCdSeq,
+					A.SNDRCVKIND,
+					A.workGrpCd AS workGrpCd,
+					'' JNDIDATASOURCE,
+					'' DBEVENTWHERE, 
+					'FF' AS batchType
+					FROM $schemaId$.TSEAIEA02 A,
+						$schemaId$.TSEAIEA05 D,
+						$schemaId$.TSEAICM01 B
+					WHERE A.ADPTRCD = D.ADPTRCD 
+						AND A.workGrpCd = TRIM(B.EAIBZWKDSTCD)
+						AND D.INTFID IS NOT NULL
+				) T
+				WHERE 1 = 1
+					AND T.INTFID = #intfId#					
+				  <isNotEmpty prepend="AND" property="workGrpCd">
+				  	T.WORKGRPCD = #workGrpCd#
+				  </isNotEmpty> 
+				  <isNotEmpty prepend="AND" property="sndRcvKind">
+				  	T.sndRcvKind = #sndRcvKind#
+				  </isNotEmpty> 
+				  <isNotEmpty prepend="AND" property="dbeventwhere">
+				  	T.DBEVENTWHERE = #dbeventwhere#
+				  </isNotEmpty> 
+			
+	</statement>  
+    
+	<statement id="selectCreateAdptrCd" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT #adaptrHead#  AS "adptrCd"
+		  FROM $schemaId$.TSEAIEA02
+		WHERE  adptrCd LIKE #adaptrHead# || '%' AND workgrpCd= #workGrpCd#
+	</statement>  
+    
+
+	<insert id="insertAdaptr02Register"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatAdapterVo" >
+        INSERT INTO $schemaId$.TSEAIEA02( WORKGRPCD
+	                                     ,ADPTRBZWKNAME
+	                                     ,ADPTRCD
+	                                     ,ADPTRDESC
+	                                     ,SNDRCVKIND
+	                                     ,ADPTRKIND
+	                                     ,DELYN 
+	                                     ,JNDIDATASOURCE)
+                                 VALUES ( #workgrpcd#
+                                         ,#adptrbzwkname#
+                                         ,#adptrcd#
+                                         ,#adptrdesc#
+                                         ,#sndrcvkind#
+                                         ,#adptrkind#
+                                         ,#delyn# 
+                                         ,#jndidatasource#
+                                         )
+    </insert>
+    
+	<delete id="deleteAdapter02" parameterClass="java.util.HashMap" >
+	DELETE FROM $schemaId$.TSEAIEA02
+		   WHERE ADPTRCD = #adptrcd# AND
+		   		 SNDRCVKIND = #sndrcvkind#
+	</delete>
+	
+	<statement id="mergeAdaptr03Register"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.DbAdapterVo" >
+		MERGE INTO $shemaId$.TSEAIEA03 EA03
+		USING 
+			(SELECT 
+				#adptrcd# AS "ADPTRCD",
+				#adptrcdseq# AS "INTFIDSEQ",
+				#sqlname# AS "SQLNAME",
+				LTRIM(RTRIM(#intfid#)) AS "INTFID",
+				#sqlnamedesc# AS "SQLNAMEDESC",
+				NVL(#dbsql#, 'SELECT 1 FROM dual') AS "DBSQL",
+				#dbeventwhere# AS "DBEVENTWHERE",
+				CAST(#txcommitunitcnt# AS INTEGER) AS "TXCOMMITUNITCNT",
+				CAST(#selectunitcnt# AS INTEGER)  AS "SELECTUNITCNT",
+				#delyn# AS "DELYN",
+				#layoutkey# AS "LAYOUTKEY",
+				#divfieldorder# AS "DIVFIELDORDER",
+				#workgrpCd# AS "WORKGRPCD"
+			FROM 
+				DUAL
+			) SRC
+		ON (EA03.INTFID = SRC.INTFID AND EA03.INTFIDSEQ = SRC.INTFIDSEQ)
+		WHEN MATCHED THEN
+			UPDATE SET
+					 EA03.ADPTRCD = SRC.ADPTRCD, 
+					 EA03.SQLNAME = SRC.SQLNAME,
+					 EA03.SQLNAMEDESC = SRC.SQLNAMEDESC, 
+					 EA03.DBSQL = SRC.DBSQL, 
+					 EA03.DBEVENTWHERE = SRC.DBEVENTWHERE, 
+					 EA03.DIVFIELDORDER = SRC.DIVFIELDORDER
+		WHEN NOT MATCHED THEN
+			INSERT ( 
+					 EA03.ADPTRCD, 
+					 EA03.INTFIDSEQ, 
+					 EA03.SQLNAME,
+					 EA03.INTFID, 
+					 EA03.SQLNAMEDESC, 
+					 EA03.DBSQL, 
+					 EA03.DBEVENTWHERE, 
+					 EA03.TXCOMMITUNITCNT, 
+					 EA03.SELECTUNITCNT, 
+					 EA03.DELYN, 										 
+					 EA03.LAYOUTKEY, 
+					 EA03.DIVFIELDORDER, 
+					 EA03.WORKGRPCD
+					)
+             VALUES ( SRC.ADPTRCD, 
+                      SRC.INTFIDSEQ,
+                      SRC.SQLNAME,
+                      SRC.INTFID,
+                      SRC.SQLNAMEDESC,
+                      SRC.DBSQL,
+                      SRC.DBEVENTWHERE,
+                      SRC.TXCOMMITUNITCNT,
+                      SRC.SELECTUNITCNT,
+                      '1',
+                      SRC.LAYOUTKEY,
+                      SRC.DIVFIELDORDER,
+                      SRC.WORKGRPCD
+                      )
+    </statement>
+    
+    <insert id="insertAdaptr03Register" parameterClass="com.eactive.eai.rms.bat.web.eims.vo.DbAdapterVo" >
+    	INSERT INTO $schemaId$.TSEAIEA03 ( 
+					 ADPTRCD, 
+					 INTFIDSEQ, 
+					 SQLNAME,
+					 INTFID, 
+					 SQLNAMEDESC, 
+					 DBSQL, 
+					 DBEVENTWHERE, 
+					 TXCOMMITUNITCNT, 
+					 SELECTUNITCNT, 
+					 DELYN, 										 
+					 LAYOUTKEY, 
+					 DIVFIELDORDER, 
+					 WORKGRPCD
+					 )
+             VALUES ( #adptrcd# 
+                      ,#adptrcdseq# 
+                      ,#sqlname# 
+                      ,LTRIM(RTRIM(#intfid#)) 
+                      ,#sqlnamedesc# 
+                      ,NVL(#dbsql:java.lang.String#, 'SELECT 1 FROM dual') 
+                      ,#dbeventwhere# 
+                      ,CAST(#txcommitunitcnt# AS INTEGER) 
+                      ,CAST(#selectunitcnt# AS INTEGER) 
+                      ,#delyn#
+                      ,#layoutkey#
+                      ,#divfieldorder#
+                      ,#workgrpCd#
+                      )
+    </insert>
+
+	<update id="updateAdaptr03Register"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.DbAdapterVo" >
+		UPDATE $schemaId$.TSEAIEA03
+		SET  SQLNAME = #sqlname#
+			,SQLNAMEDESC = #sqlnamedesc#
+			,DBSQL = NVL(#dbsql:java.lang.String#, 'SELECT 1 FROM dual')
+		    ,DELYN = #delyn#
+		 WHERE intfId = #intfid#
+		   AND INTFIDSEQ    = #adptrcdseq#
+    </update>
+    
+    <delete id="deleteAdaptr03Register"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.DbAdapterVo" >
+		DELETE FROM $schemaId$.TSEAIEA03
+			   WHERE adptrCd    = #adptrcd#
+		   			 AND adptrCdSeq = #adptrcdseq# 	
+		   			 AND workgrpCd = #workgrpCd#
+    </delete>
+    <delete id="deleteAdapter03ByIntfId" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIEA03 WHERE INTFID = TRIM(#intfId#) 
+	</delete>
+    <delete id="deleteAdapter05ByIntfId" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIEA05 WHERE INTFID = TRIM(#intfId#) 
+	</delete>
+	
+    <statement id="mergeSubFileAdaptr"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.FileAdapterVo">
+    	MERGE INTO $schemaId$.TSEAIEA05 EA05
+    	USING 
+    		(
+    		SELECT
+	    		#adptrcd# AS "ADPTRCD", 
+				#adptrcdseq# AS "INTFIDSEQ", 
+				LTRIM(RTRIM(#intfid#)) AS "INTFID", 
+				#ftpname# AS "FTPNAME",
+				#ftpnamedesc# AS "FTPNAMEDESC",
+				#ftparchivedir# AS "FTPARCHIVEDIR",
+				#ftpstorefilepattern# AS "FTPSTOREFILEPATTERN",										 
+				#nextoption# AS "NEXTOPTION",
+				#checkname# AS "CHECKNAME",
+				#ftpcheckdir# AS "FTPCHECKDIR",
+				#ftpbackupdir# AS "FTPBACKUPDIR",
+				#layoutkey# AS "LAYOUTKEY",
+				#workgrpCd# AS "WORKGRPCD"
+			FROM
+				DUAL
+    		) SRC
+    	ON (EA05.INTFID = SRC.INTFID AND EA05.INTFIDSEQ = SRC.INTFIDSEQ)
+		WHEN MATCHED THEN
+			UPDATE SET
+					ADPTRCD = SRC.ADPTRCD, 
+					FTPNAME = SRC.FTPNAME, 
+					FTPNAMEDESC = SRC.FTPNAMEDESC, 
+					FTPARCHIVEDIR = SRC.FTPARCHIVEDIR, 
+					FTPSTOREFILEPATTERN = SRC.FTPSTOREFILEPATTERN, 
+					NEXTOPTION = SRC.NEXTOPTION, 
+					CHECKNAME = SRC.CHECKNAME, 
+					FTPCHECKDIR = SRC.FTPCHECKDIR, 
+					FTPBACKUPDIR = SRC.FTPBACKUPDIR, 
+					LAYOUTKEY = SRC.LAYOUTKEY 
+		WHEN NOT MATCHED THEN    
+			INSERT ( 
+					ADPTRCD, 
+					INTFIDSEQ, 
+					INTFID, 
+					FTPNAME, 
+					FTPNAMEDESC, 
+					FTPARCHIVEDIR, 
+					FTPSTOREFILEPATTERN, 
+					NEXTOPTION, 
+					CHECKNAME, 
+					FTPCHECKDIR, 
+					FTPBACKUPDIR, 
+					LAYOUTKEY, 
+					WORKGRPCD, 
+					DELYN, 
+					CHECKYN
+                   )
+			VALUES (
+					SRC.ADPTRCD, 
+				    SRC.INTFIDSEQ, 
+				    SRC.INTFID, 
+				    SRC.FTPNAME,
+				    SRC.FTPNAMEDESC,
+				    SRC.FTPARCHIVEDIR,
+				    SRC.FTPSTOREFILEPATTERN,										 
+				    SRC.NEXTOPTION,
+				    SRC.CHECKNAME,
+				    SRC.FTPCHECKDIR,
+				    SRC.FTPBACKUPDIR,
+				    SRC.LAYOUTKEY,
+				    SRC.WORKGRPCD,
+				    '1',
+				    'Y'
+					)
+	</statement>
+	
+    <insert id="insertSubFileAdaptr"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.FileAdapterVo">
+		INSERT 	INTO $schemaId$.TSEAIEA05( 
+											ADPTRCD, 
+											INTFIDSEQ, 
+											INTFID, 
+											FTPNAME, 
+											FTPNAMEDESC, 
+											FTPARCHIVEDIR, 
+											FTPSTOREFILEPATTERN, 
+											NEXTOPTION, 
+											CHECKNAME, 
+											FTPCHECKDIR, 
+											FTPBACKUPDIR, 
+											LAYOUTKEY, 
+											WORKGRPCD, 
+											DELYN, 
+											CHECKYN
+				                         )   
+								VALUES	( #adptrcd#, 
+										  #adptrcdseq#, 
+										  LTRIM(RTRIM(#intfid#)), 
+										  #ftpname#,
+										  #ftpnamedesc#,
+										  #ftparchivedir#,
+										  #ftpstorefilepattern#,										 
+										  #nextoption#,
+										  #checkname#,
+										  #ftpcheckdir#,
+										  #ftpbackupdir#,
+										  #layoutkey#,
+										  #workgrpCd#,
+										  '1',
+										  'Y'
+										)
+	</insert>
+	
+	<update id="updateSubFileAdaptr"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.FileAdapterVo" >
+		UPDATE $schemaId$.TSEAIEA05 
+		   SET 
+			  ftpName               = #ftpname#
+			  ,ftpArchiveDir         = #ftparchivedir#			  
+			  ,ftpStoreFilePattern   = #ftpstorefilepattern#
+		   		  
+			  ,nextOption            = #nextoption#		  
+			  ,checkName             = #checkname#
+			  ,ftpCheckDir           = #ftpcheckdir#
+
+			  ,layoutKey             = #layoutkey#
+		WHERE TRIM(adptrCd)    = #adptrcd#
+		   AND workgrpCd = #workgrpCd#
+		  AND TRIM(INTFID) = #intfid#
+	</update>
+	
+	<delete id="deleteSubFileAdaptr"  parameterClass="com.eactive.eai.rms.bat.web.eims.vo.FileAdapterVo" >
+		DELETE FROM $schemaId$.TSEAIEA05 
+		       WHERE TRIM(adptrCd)    = #adptrcd#
+		  		 AND TRIM(adptrCdSeq) = CAST(#adptrcdseq#  AS NUMERIC)
+		  		 AND TRIM(INTFID) = #intfid#
+	</delete>
+		
+	<insert id="insertScheRegister" parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatScheduleVo">
+		INSERT 	INTO $schemaId$.TSEAIES07( BjobMsgScheID 
+				                          ,BatchType				
+				                          ,ThisMsgScheDesc	
+				                          ,SndrcvStartHMS
+				                          ,SndrcvEndHMS
+				                          ,DayCycleTime
+				                          ,ScheKind
+				                          ,ThisMsgUseYn
+				                          ,ThisMsgRegsntID
+				                          ,ThisMsgRegiHMS
+				                          ,ThisMsgAmndrID
+				                          ,ThisMsgAmndHMS
+				                         )
+		                          VALUES ( #bjobmsgscheid#
+		                                  ,#batchtype# 
+			 	                          ,#thismsgschedesc#
+				                          ,#sndrcvstarthms#
+			 	                          ,#sndrcvendhms#
+			 	                          ,#daycycletime#
+			 	                          ,#schekind#
+			 	                          ,#thismsguseyn#
+			 	                          ,#thismsgregsntid#
+			 	                          ,TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+			 	                          ,#thismsgamndrid#
+			 	                          ,TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+			 	                         )  
+	</insert>
+	<delete id="deleteScheRegister" parameterClass="java.util.HashMap">
+		DELETE $schemaId$.TSEAIES07 WHERE BJOBMSGSCHEID = (SELECT BJOBMSGSCHEID FROM $schemaId$.TSEAIES09 WHERE INTFID = #intfId#)
+	</delete>
+	
+	<update id="updateScheRegister" parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatScheduleVo" >
+		UPDATE $schemaId$.TSEAIES07 
+		   SET ThisMsgScheDesc = #thismsgschedesc#
+			  ,SndrcvStartHMS  = #sndrcvstarthms# 
+			  ,SndrcvEndHMS    = #sndrcvendhms#
+			  ,DayCycleTime    = #daycycletime#
+			  ,ThisMsgUseYn    = #thismsguseyn#
+			  ,ThisMsgAmndrID  = #thismsgamndrid#
+			  ,ThisMsgAmndHMS  = TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+		WHERE TRIM(BjobMsgScheID) = #bjobmsgscheid#
+	</update>
+
+	<insert id="insertScheSubInterface" parameterClass="com.eactive.eai.rms.bat.web.eims.vo.BatScheduleSubVo">
+		INSERT 	INTO $schemaId$.TSEAIES09( BjobMsgScheID
+					                      ,IntfId
+					                      ,RegId
+					                      ,RegDate
+				                         )
+		                          VALUES( #bjobmsgscheid#
+		                                 ,#intfid#
+		                                 ,#regid#
+		                                 ,TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+				                        )
+	</insert>
+	<delete id="deleteScheSubInterface" parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIES09 WHERE
+			 TRIM(INTFID) = #intfId#
+	</delete>
+	
+	<statement id="selectScheID" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT #bjobMsgScheID# || LPAD(TO_CHAR(NVL(MAX(TO_NUMBER(SUBSTR(BjobMsgScheID,14,3))),0)+1),3,'0') AS BjobMsgScheID
+          FROM $schemaId$.TSEAIES07		
+ 		 WHERE SUBSTR(BjobMsgScheID,1,13)= #bjobMsgScheID#
+	</statement>
+	 
+	<statement id="selectScheCheck" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+	    SELECT A.BJOBMSGSCHEID AS bjobMsgScheID 
+	     FROM $schemaId$.TSEAIES09 A
+	         ,$schemaId$.TSEAIES07 B
+ 	    WHERE TRIM(A.INTFID) = #intfId# 
+	      AND TRIM(A.BJOBMSGSCHEID) = B.BJOBMSGSCHEID
+	</statement>  
+	      
+	<statement id="selectSystemInfo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT ENVRDVSNCD
+		      ,ENVRDVSNNM
+		      ,SYSDVSNCD
+		      ,SYSDVSNNM
+		      ,USAGNM
+		      ,FTPTYPE
+		      ,DBTYPE
+		      ,CNTNIP
+		      ,CNTNDNS
+		      ,APPORT
+		      ,DBPORT
+		      ,DBSID
+		      ,CNTNID
+		      ,CNTNPW
+		      ,FIXPATH
+		      ,USEYN
+		      ,REGDATE
+		      ,REGUSERID
+		      ,MODDATE
+		      ,MODUSERID
+			  ,WORKGRPCD
+			  ,DBJNDI
+		 FROM  $schemaId$.TSEAIEJ02 
+		WHERE TRIM(ENVRDVSNCD) = TRIM(#envrdvsncd#)  
+		  AND TRIM(SYSDVSNCD)  = TRIM(#sysdvsncd#)
+		  AND TRIM(USAGNM)     = TRIM(#batchType#)		  
+		  AND TRIM(USEYN)      = '1'
+		  
+		  /*AND NVL(WORKGRPCD,TRIM(SYSDVSNCD)) = TRIM(workgrpcd)*/
+	</statement>	      
+	      
+	<statement id="selectWorkGrpcd" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT TRIM(A.APPLCD) AS sworkGrpCD
+          FROM $schemaId$.TSEAICM01 A		
+ 		 WHERE A.INPUTDSTCD = 'APP' AND TRIM(A.APPLCD) = #appCd#
+	</statement>
+	
+	<statement id="insertEimsRcvRegister" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIBJ09(
+									 SN        
+									,SYSCD     
+									,APPCD     
+									,INTFID    
+									,BATCHTYPE 
+									,RCPTNCN   
+									,REGDATE   
+									,REGUSERID 
+									)
+							VALUES (
+									 NVL((select max(A.SN)+1 from $schemaId$.TSEAIBJ09 A),0)         
+									,TRIM(#syscd#)     
+									,TRIM(#appcd#)     
+									,TRIM(#intfid#)    
+									,TRIM(#batchtype#) 
+									,#rcptncn:java.lang.String# 
+									,TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')   
+									,TRIM(#reguserid#) 
+		                            )						
+	</statement>     
+	
+	
+	<statement id="selectNextAdptCdSeqDB" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			MAX(A3.ADPTRCDSEQ)+1 NEXTADPTSEQ 
+			, A3.ADPTRCD
+			, MAX(A3.ADPTRCDSEQ) ADPTRCDSEQ
+			, A3.WORKGRPCD		
+		FROM	$schemaId$.TSEAIEA03 A3
+		WHERE 
+			A3.ADPTRCD = #adptrcd#
+			AND A3.WORKGRPCD = #workGrpcd#
+		GROUP BY (A3.ADPTRCD , A3.WORKGRPCD)
+	</statement>	
+	
+	<statement id="selectNextAdptCdSeqFile" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			  A5.ADPTRCD 
+			, MAX(A5.ADPTRCDSEQ) ADPTRCDSEQ
+			, MAX(A5.ADPTRCDSEQ)+1 NEXTADPTSEQ
+		FROM 
+			$schemaId$.TSEAIEA05 A5
+		WHERE A5.ADPTRCD = #adptrcd# AND A5.WORKGRPCD = #workGrpcd#
+		GROUP BY (A5.ADPTRCD , A5.WORKGRPCD)			
+	</statement>	
+	
+	<statement id="selectUserAppCdCheck" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	    SELECT COUNT(EAIBzwkDstcd) FROM $schemaId$.TSEAIRM06 
+	    WHERE TRIM(userID) = #userId#  AND EAIBZWKDSTCD = #appCd# 		
+	</statement>
+	
+	<delete id="deleteAdapter02ByIntfIdUsing03" parameterClass="java.util.HashMap">
+		DELETE 
+			$schemaId$.TSEAIEA02 
+		WHERE 
+			ADPTRCD IN (SELECT ADPTRCD FROM $schemaId$.TSEAIEA03 WHERE INTFID = #intfId#) 
+		AND 
+			WORKGRPCD IN (SELECT WORKGRPCD FROM $schemaId$.TSEAIEA03 WHERE INTFID = #intfId#)
+	</delete>
+	
+	<delete id="deleteAdapter02ByIntfIdUsing05" parameterClass="java.util.HashMap">
+		DELETE 
+			$schemaId$.TSEAIEA02 
+		WHERE 
+			ADPTRCD IN (SELECT ADPTRCD FROM $schemaId$.TSEAIEA05 WHERE INTFID = #intfId#) 
+		AND 
+			WORKGRPCD IN (SELECT WORKGRPCD FROM $schemaId$.TSEAIEA05 WHERE INTFID = #intfId#)
+	</delete>
+	
+	<delete id="deleteScheduleES07" parameterClass="java.util.HashMap">
+		DELETE $schemaId$.TSEAIES07 WHERE BJOBMSGSCHEID = (SELECT BJOBMSGSCHEID FROM $schemaId$.TSEAIES09 WHERE INTFID = #intfId#)
+	</delete>
+	
+	<delete id="deleteScheduleES09" parameterClass="java.util.HashMap">
+		DELETE $schemaId$.TSEAIES09 where INTFID = #intfId#
+	</delete>
+	
+	<delete id="deleteInterface" parameterClass="java.util.HashMap">
+		DELETE $schemaId$.TSEAIEA04 where INTFID = #intfId#	
+	</delete>
+	
+	<update id="increaseScheduleIndex" parameterClass="java.util.HashMap">
+		MERGE INTO 	$schemaId$.TSEAIEA07 EA07
+		USING 		DUAL 
+		ON 			(APPLCD = #applCd#)
+		WHEN MATCHED THEN
+			UPDATE SET CURRENT_INDEX = (SELECT CURRENT_INDEX+1 FROM $schemaId$.TSEAIEA07 WHERE APPLCD = #applCd#) WHERE EA07.APPLCD = #applCd#
+		WHEN NOT MATCHED THEN
+			INSERT VALUES (#applCd#, 1)	
+	</update>
+	
+	<statement id="getScheduleIndex" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT CURRENT_INDEX FROM $schemaId$.TSEAIEA07 WHERE APPLCD = #applCd#
+	</statement>
+	
+	<statement id="isAdapterExist" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) FROM $schemaId$.TSEAIEA02 WHERE ADPTRCD = #adptrCd# 
+	</statement>
+	
+	<statement id="isInterfaceSubExist" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(*)
+		FROM
+			(
+			SELECT
+				INTFID,
+				INTFIDSEQ
+			FROM
+				$schemaId$.TSEAIEA03
+		UNION ALL
+			SELECT
+				INTFID,
+				INTFIDSEQ
+			FROM
+				$schemaId$.TSEAIEA05)
+		WHERE
+			INTFID = #intfId#
+			AND INTFIDSEQ = #intfIdSeq# 
+	</statement>
+	
+</sqlMap>

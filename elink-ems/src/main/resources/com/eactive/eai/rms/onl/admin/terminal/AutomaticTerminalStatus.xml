@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="AutomaticTerminalStatus">
+
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) TOTALCOUNT
+		FROM	$schemaId$.TSEAISM04 SM04
+		WHERE 	CREATE_TIME BETWEEN #startCreateTime# AND #endCreateTime#
+		<dynamic>
+		<isNotEmpty prepend="AND" property="terminalNo">
+				UPPER(TERMINAL_NO) LIKE UPPER('%'|| #terminalNo# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="rofcCd">
+				UPPER(ROFC_CD) LIKE UPPER('%'|| #rofcCd# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="brnName">
+				UPPER(BRN_NAME) LIKE UPPER('%'|| #brnName# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="brnCd">
+				UPPER(BRN_CD) LIKE UPPER('%'|| #brnCd# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="socInstance">
+				UPPER(SOC_INSTANCE) LIKE UPPER('%'|| #userName# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="socRemoteAddr">
+				UPPER(SOC_REMOTE_ADDR) LIKE UPPER('%'|| #socRemoteAddr# ||'%')
+		</isNotEmpty>
+		</dynamic>
+	</statement>
+	
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 	*
+		FROM 	(SELECT	ROW_NUMBER() OVER ( ORDER BY TERMINAL_NO,ORDERD.ROFC_CD,ORDERD.BRN_NAME, ORDERD.BRN_CD ) AS ROWNO,
+						TERMINAL_NO,
+						ROFC_CD,
+						BRN_NAME,
+						BRN_CD,
+						SOC_INSTANCE,
+						SOC_REMOTE_ADDR,
+						SOC_SESSION_STATUS,
+						TO_CHAR(TO_DATE(CREATE_TIME, 'yyyy-mm-ddhh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss') CREATE_TIME
+				FROM 	(SELECT TERMINAL_NO,
+								ROFC_CD,
+								BRN_NAME,
+								BRN_CD,
+								SOC_INSTANCE,
+								SOC_REMOTE_ADDR,
+								SOC_SESSION_STATUS,
+								CREATE_TIME
+						FROM	$schemaId$.TSEAISM04 SM04
+						WHERE 	CREATE_TIME BETWEEN #startCreateTime# AND #endCreateTime#
+						<dynamic>
+						<isNotEmpty prepend="AND" property="terminalNo">
+								UPPER(TERMINAL_NO) LIKE UPPER('%'|| #terminalNo# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="rofcCd">
+								UPPER(ROFC_CD) LIKE UPPER('%'|| #rofcCd# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="brnName">
+								UPPER(BRN_NAME) LIKE UPPER('%'|| #brnName# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="brnCd">
+								UPPER(BRN_CD) LIKE UPPER('%'|| #brnCd# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="socInstance">
+								UPPER(SOC_INSTANCE) LIKE UPPER('%'|| #userName# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="socRemoteAddr">
+								UPPER(SOC_REMOTE_ADDR) LIKE UPPER('%'|| #socRemoteAddr# ||'%')
+						</isNotEmpty>
+						</dynamic>
+						ORDER BY 
+								SM04.CREATE_TIME DESC
+						) ORDERD
+				) ROWNUMADDED
+		WHERE 	ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+</sqlMap>

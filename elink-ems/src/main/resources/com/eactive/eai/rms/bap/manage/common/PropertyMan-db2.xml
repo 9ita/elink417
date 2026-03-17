@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BapProperty">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT ROWNO AS "ROWNO", 
+						PrptyGroupName AS "PRPTYGROUPNAME", 
+						PrptyGroupDesc AS "PRPTYGROUPDESC"
+		FROM (
+                SELECT  ROW_NUMBER() OVER(ORDER BY BP01.PrptyGroupName)  ROWNO, 
+						BP01.PrptyGroupName , 
+						BP01.PrptyGroupDesc 
+						FROM $schemaId$.TSEAIBP01 BP01 LEFT OUTER JOIN $schemaId$.TSEAIBP02 BP02
+					ON BP01.PRPTYGROUPNAME = BP02.PRPTYGROUPNAME
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchPrptyGroupName">
+					UPPER(BP01.PrptyGroupName) LIKE UPPER('%' || #searchPrptyGroupName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrptyGroupDesc">
+					UPPER(BP01.PrptyGroupDesc) LIKE UPPER('%' || #searchPrptyGroupDesc# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrptyName">
+					UPPER(BP02.PRPTYNAME) LIKE UPPER('%' || #searchPrptyName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrpty2Val">
+					UPPER(BP02.PRPTY2VAL) LIKE UPPER('%' || #searchPrpty2Val# || '%')
+				</isNotEmpty>
+			</dynamic>			
+				GROUP BY BP01.PRPTYGROUPNAME, BP01.PRPTYGROUPDESC	
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TOTALCOUNT"
+		FROM (  SELECT BP01.PRPTYGROUPNAME
+			FROM $schemaId$.TSEAIBP01 BP01 LEFT OUTER JOIN $schemaId$.TSEAIBP02 BP02
+					ON BP01.PRPTYGROUPNAME = BP02.PRPTYGROUPNAME
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchPrptyGroupName">
+				UPPER(BP01.PrptyGroupName) LIKE UPPER('%' || #searchPrptyGroupName# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrptyGroupDesc">
+				UPPER(BP01.PrptyGroupDesc) LIKE UPPER('%' || #searchPrptyGroupDesc# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrptyName">
+				UPPER(BP02.PRPTYNAME) LIKE UPPER('%' || #searchPrptyName# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrpty2Val">
+				UPPER(BP02.PRPTY2VAL) LIKE UPPER('%' || #searchPrpty2Val# || '%')
+			</isNotEmpty>
+		</dynamic>			
+				GROUP BY BP01.PRPTYGROUPNAME, BP01.PRPTYGROUPDESC)	
+	</statement>
+	
+	<statement id="getProperties" resultClass="java.util.HashMap">
+         SELECT    
+            A.PRPTYGROUPNAME    AS "PRPTYGROUPNAME" ,
+            B.PRPTYNAME    		AS "PRPTYNAME" ,
+            B.PRPTY2VAL       	AS "PRPTY2VAL"
+         FROM
+            $schemaId$.TSEAIBP01 A, $schemaId$.TSEAIBP02 B
+         WHERE A.PRPTYGROUPNAME     = B.PRPTYGROUPNAME
+         AND   A.PRPTYGROUPNAME     = #prptyGroupName#
+         AND   B.PRPTYNAME		    = #prptyName#
+    </statement>
+</sqlMap>

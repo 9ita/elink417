@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatExLogMonitor">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			EVENT_ID,
+			DIRECTION,
+			NODE_ID,
+			DATE_TIME,
+			RECORD_ID,
+			COND_CODE,
+			MSG_ID,
+			MSG_SHORT_TXT,
+			PROC_NAME,
+			PROC_NUMBER,
+			SUBMIT_NODE,
+			SUBMITER,
+			PNODE,
+			SNODE,
+			SRC_FILE,
+			TARGET_FILE,
+			BYTES_SENT,
+			BYTES_WRITTEN,
+			LOCAL_MSG_ID,
+			START_TIME,
+			STOP_TIME,
+			EAI_REG_TIME	
+		FROM ( SELECT ROW_NUMBER() OVER(ORDER BY DATE_TIME, EVENT_ID ASC ) ROWNO,  
+			        EVENT_ID,
+					DIRECTION,
+					NODE_ID,
+					DATE_TIME,
+					RECORD_ID,
+					COND_CODE,
+					MSG_ID,
+					MSG_SHORT_TXT,
+					PROC_NAME,
+					PROC_NUMBER,
+					SUBMIT_NODE,
+					SUBMITER,
+					PNODE,
+					SNODE,
+					SRC_FILE,
+					TARGET_FILE,
+					BYTES_SENT,
+					BYTES_WRITTEN,
+					LOCAL_MSG_ID,
+					START_TIME,
+					STOP_TIME,
+					EAI_REG_TIME
+	           FROM   $schemaId$.TSEAIEG22
+	           WHERE  TO_CHAR(TO_DATE(DATE_TIME,'YYYY/MM/DD HH24:MI:SS.FF3'),'YYYYMMDDHH24MISSFF3') BETWEEN #searchStartTime# AND #searchEndTime#
+	           <isNotEmpty prepend="AND" property="searchEventId">
+                      EVENT_ID LIKE '%' || #searchEventId# || '%' 
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchDirection">
+         			  DIRECTION = #searchDirection#
+               </isNotEmpty>
+         	   <isNotEmpty prepend="AND" property="searchNodeId">
+         	          NODE_ID LIKE '%' || #searchNodeId# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchProcName">
+                      PROC_NAME LIKE '%' || #searchProcName# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchRcvNode">
+                      PNODE LIKE '%' || #searchRcvNode# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchSndNode">
+                      SNODE LIKE '%' || #searchSndNode# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchSndFile">
+                      SRC_FILE LIKE '%' || #searchSndFile# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchRcvFile">
+                      TARGET_FILE '%' || #searchRcvFile# || '%'
+               </isNotEmpty>                             
+	           ORDER BY ROWNO
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+		ORDER BY DATE_TIME, EVENT_ID ASC
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT COUNT(EVENT_ID) AS "TOTALCOUNT"
+        FROM   $schemaId$.TSEAIEG22
+        WHERE  TO_CHAR(TO_DATE(DATE_TIME,'YYYY/MM/DD HH24:MI:SS.FF3'),'YYYYMMDDHH24MISSFF3') BETWEEN #searchStartTime# AND #searchEndTime#
+        <isNotEmpty prepend="AND" property="searchEventId">
+                  EVENT_ID LIKE '%' || #searchEventId# || '%' 
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchDirection">
+     			  DIRECTION = #searchDirection#
+           </isNotEmpty>
+     	   <isNotEmpty prepend="AND" property="searchNodeId">
+     	          NODE_ID LIKE '%' || #searchNodeId# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchProcName">
+                  PROC_NAME LIKE '%' || #searchProcName# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchRcvNode">
+                  PNODE LIKE '%' || #searchRcvNode# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchSndNode">
+                  SNODE LIKE '%' || #searchSndNode# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchSndFile">
+                  SRC_FILE LIKE '%' || #searchSndFile# || '%'
+           </isNotEmpty>
+           <isNotEmpty prepend="AND" property="searchRcvFile">
+                  TARGET_FILE '%' || #searchRcvFile# || '%'
+           </isNotEmpty>                              
+	</statement>	
+	 
+</sqlMap>

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xmlns:jee="http://www.springframework.org/schema/jee"
+	xmlns:jpa="http://www.springframework.org/schema/data/jpa"
+	xmlns:mvc="http://www.springframework.org/schema/mvc"
+	xmlns:repository="http://www.springframework.org/schema/data/repository"
+	xmlns:tx="http://www.springframework.org/schema/tx"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+		http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd
+		http://www.springframework.org/schema/data/jpa http://www.springframework.org/schema/data/jpa/spring-jpa.xsd
+		http://www.springframework.org/schema/data/repository http://www.springframework.org/schema/data/repository/spring-repository.xsd
+		http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee.xsd
+		http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
+		http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+	<context:component-scan base-package="com.eactive.eai.rms">
+		<context:exclude-filter type="annotation" expression="org.springframework.stereotype.Controller" />
+		<!-- 2026.03.13 캐시 비활성화: cache 패키지 빈은 스캔 대상에서 제외한다. -->
+		<context:exclude-filter type="aspectj" expression="com.eactive.eai.rms.common.cache..*" />
+	</context:component-scan>
+	<context:component-scan base-package="com.eactive.eai.message" />
+	<context:component-scan base-package="com.eactive.eai.transformer" />
+	<context:component-scan base-package="com.eactive.eai.data" />
+	<context:component-scan base-package="com.eactive.eai.common.util" />
+	<context:component-scan base-package="com.eactive.eai.adapter.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.b2badaptermapping.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.b2bextractor.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.b2bservice.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.bizkey.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.c2rservice.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.errorcode.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.inflow.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.lifecycle.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.logger" />
+	<context:component-scan base-package="com.eactive.eai.common.message.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.messagekey.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.property" />
+	<context:component-scan base-package="com.eactive.eai.common.property.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.pushinfo.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.restrict.logger" />
+	<context:component-scan base-package="com.eactive.eai.common.routing.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.server.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.sessioninfo.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.stdmessage.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.submessage.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.sysdomain.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.unifbwk.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.usedate.loader" />
+	<context:component-scan base-package="com.eactive.eai.flowcontrol.jms.loader" />
+	<context:component-scan base-package="com.eactive.eai.inbound.error.loader" />
+	<context:component-scan base-package="com.eactive.eai.common.dbcryto" />
+
+	<util:properties id="hibernateProperties">
+		<prop key="hibernate.default_schema">FEP</prop>
+		<prop key="hibernate.hbm2ddl.auto">none</prop>
+		<prop key="hibernate.format_sql">true</prop>
+		<prop key="hibernate.show_sql">false</prop>
+		<prop key="hibernate.use_sql_comments">true</prop>
+		<prop key="hibernate.dialect">${hibernate.dialect:org.hibernate.dialect.PostgreSQLDialect}</prop>
+		<prop key="hibernate.jdbc.batch_size">100</prop>
+		<prop key="hibernate.jdbc.fetch_size">100</prop>
+		<!-- 2026.03.13 캐시 비활성화: Hibernate 2차 캐시와 query cache는 당분간 사용하지 않는다. -->
+		<prop key="hibernate.cache.use_second_level_cache">false</prop>
+		<prop key="hibernate.cache.use_query_cache">false</prop>
+		<prop key="hibernate.generate_statistics">true</prop>
+		<prop key="hibernate.physical_naming_strategy">com.eactive.eai.data.jpa.CustomPhysicalNamingStrategy</prop>
+		<prop key="hibernate.bytecode.use_reflection_optimizer">false</prop>
+		<prop key="hibernate.integration.envers.enabled">true</prop>
+		<prop key="jakarta.persistence.schema-generation.database.action">none</prop>
+		<prop key="jakarta.persistence.schema-generation.scripts.action">none</prop>
+	</util:properties>
+
+	<!-- 2026.03.13 캐시 비활성화: cacheManager/nativeCacheManager 빈은 현재 등록하지 않는다. -->
+</beans>

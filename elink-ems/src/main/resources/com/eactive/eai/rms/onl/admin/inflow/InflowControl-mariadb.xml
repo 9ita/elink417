@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="InflowControl">
+	<statement id="selectAdapterListCount" resultClass="java.lang.Integer">
+		SELECT count(1) "TOTALCOUNT"
+		FROM $schemaId$.tseaiad01 ad01  
+	      LEFT OUTER JOIN (SELECT NAME, THRESHOLD, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='01') fr09 
+	        ON ad01.ADPTRBZWKGROUPNAME = fr09.name 
+		WHERE ADPTRBZWKGROUPNAME REGEXP '(_I[A-Z]{1}_[A-Z]{3}_As)|(_I[A-Z]{1}_(RST|HTT|HTC))'
+			<isNotEmpty prepend="AND" property="searchName"> 
+				UPPER(ADPTRBZWKGROUPNAME) LIKE CONCAT('%', #searchName#, '%') 
+			</isNotEmpty> 		
+	</statement>	
+ 	<statement id="selectAdapterList" resultClass="java.util.HashMap"> 
+ 		SELECT * 
+ 		FROM ( 
+ 				SELECT @NO := @NO + 1 AS ROWNO, 
+ 				       ad01.ADPTRBZWKGROUPNAME NAME
+ 				       , ad01.ADPTRBZWKGROUPDESC "DESC"
+ 				       , COALESCE(fr09.THRESHOLDPERSECOND,0) THRESHOLDPERSECOND
+ 				       , COALESCE(fr09.THRESHOLD,0) THRESHOLD
+ 				       , fr09.THRESHOLDTIMEUNIT
+ 				       , COALESCE(fr09.USEYN,0) USEYN
+				FROM $schemaId$.tseaiad01 ad01  
+			      LEFT OUTER JOIN (SELECT NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='01') fr09 
+			        ON ad01.ADPTRBZWKGROUPNAME = fr09.name 
+				WHERE ADPTRBZWKGROUPNAME REGEXP '(_I[A-Z]{1}_[A-Z]{3}_As)|(_I[A-Z]{1}_(RST|HTT|HTC))' AND (@NO := 0) = 0
+ 				<isNotEmpty prepend="AND" property="searchName"> 
+ 					UPPER(ADPTRBZWKGROUPNAME) LIKE CONCAT('%', #searchName#, '%') 
+ 				</isNotEmpty> 
+ 			) ORGTABLE 
+		WHERE ROWNO BETWEEN #startNum# AND #endNum# 
+ 	</statement>	 
+	
+	<statement id="selectAdapterDetail" resultClass="java.util.HashMap">
+		SELECT ad01.ADPTRBZWKGROUPNAME NAME
+			, ad01.ADPTRBZWKGROUPDESC "DESC"
+			, COALESCE(fr09.THRESHOLDPERSECOND,0) THRESHOLDPERSECOND
+			, COALESCE(fr09.THRESHOLD,0) THRESHOLD
+			, fr09.THRESHOLDTIMEUNIT
+			, COALESCE(fr09.USEYN,0) USEYN
+		FROM $schemaId$.tseaiad01 ad01  
+	      LEFT OUTER JOIN (SELECT NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='01') fr09 
+	        ON ad01.ADPTRBZWKGROUPNAME = fr09.name 
+		WHERE ADPTRBZWKGROUPNAME =#name# 	
+	</statement>  
+	
+ 	<statement id="mergeAdapter"  parameterClass="java.util.HashMap">
+ 		INSERT INTO TSEAIFR09 (TYPE, NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN) VALUES ('01',#name#, #thresholdPerSecond#, #threshold#, #thresholdTimeUnit#, #useYn#)
+ 		ON DUPLICATE KEY
+ 		UPDATE THRESHOLD=#threshold#, USEYN=#useYn#
+ 	</statement>
+
+	<statement id="selectInterfaceListCount" resultClass="java.lang.Integer">
+		SELECT count(1) "TOTALCOUNT"
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, THRESHOLD, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='02') fr09 
+	        ON he01.EAISVCNAME = fr09.name 
+	    <dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchName"> 
+				UPPER(EAISVCNAME) LIKE CONCAT('%', #searchName#, '%')
+			</isNotEmpty>
+		</dynamic> 		
+	</statement>
+		
+ 	<statement id="selectInterfaceList" resultClass="java.util.HashMap"> 
+ 		SELECT * 
+ 		FROM ( 
+ 				SELECT @NO := @NO + 1 AS ROWNO , 
+ 				       he01.EAISVCNAME NAME
+ 				       , he01.EAISVCDESC "DESC"
+ 				       , COALESCE(fr09.THRESHOLDPERSECOND,0) THRESHOLDPERSECOND
+ 				       , COALESCE(fr09.THRESHOLD,0) THRESHOLD
+ 				       , fr09.THRESHOLDTIMEUNIT
+ 				       , COALESCE(fr09.USEYN,0) USEYN
+				FROM $schemaId$.TSEAIHE01 he01  
+			      LEFT OUTER JOIN (SELECT NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='02') fr09 
+			        ON he01.EAISVCNAME = fr09.name 
+			    WHERE (@NO := 0) = 0
+	 			<isNotEmpty prepend="AND" property="searchName"> 
+	 				UPPER(EAISVCNAME) LIKE CONCAT('%', #searchName#, '%')
+	 			</isNotEmpty>
+ 			) ORGTABLE 
+		WHERE ROWNO BETWEEN #startNum# AND #endNum# 
+ 	</statement>	 
+	
+	<statement id="selectInterfaceDetail" resultClass="java.util.HashMap">
+		SELECT he01.EAISVCNAME NAME
+			, he01.EAISVCDESC "DESC"
+			, COALESCE(fr09.THRESHOLDPERSECOND,0) THRESHOLDPERSECOND
+			, COALESCE(fr09.THRESHOLD,0) THRESHOLD
+			, fr09.THRESHOLDTIMEUNIT
+			, COALESCE(fr09.USEYN,0) USEYN
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN FROM $schemaId$.tseaifr09 WHERE TYPE='02') fr09 
+	        ON he01.EAISVCNAME = fr09.name 
+		WHERE EAISVCNAME =#name# 	
+	</statement>  
+	
+ 	<statement id="mergeInterface"  parameterClass="java.util.HashMap">
+ 		INSERT INTO TSEAIFR09 (TYPE, NAME, THRESHOLDPERSECOND, THRESHOLD, THRESHOLDTIMEUNIT, USEYN) VALUES ('02',#name#, #thresholdPerSecond#, #threshold#, #thresholdTimeUnit#, #useYn#)
+ 		ON DUPLICATE KEY
+ 		UPDATE THRESHOLD=#threshold#, USEYN=#useYn#
+ 	</statement>
+ 	
+ 	<statement id="selectListHistory" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 			SELECT EAIBZWKDSTCD
+             , MSGDPSTYMS
+             , EAISVCSERNO
+             , EAISEVRINSTNCNAME
+             , EAISVCNAME
+             , ADPTRBZWKGROUPNAME
+             , THRESHOLDPERSECOND
+             , THRESHOLD 
+             , THRESHOLDTIMEUNIT
+ 		  FROM (
+  		  	   		SELECT @NO := @NO + 1 AS ROWNO
+			             , FR.EAIBZWKDSTCD
+			             , FR.MSGDPSTYMS
+			             , FR.EAISVCSERNO
+			             , FR.EAISEVRINSTNCNAME
+			             , FR.EAISVCNAME
+			             , FR.ADPTRBZWKGROUPNAME
+			             , FR.THRESHOLDPERSECOND 
+			             , FR.THRESHOLD 
+			             , FR.THRESHOLDTIMEUNIT 
+				      FROM $schemaId$.TSEAIFR11 FR
+				           LEFT OUTER JOIN $schemaId$.TSEAIHE01 HE  ON FR.EAISVCNAME = HE.EAISVCNAME				           
+					 WHERE FR.MSGDPSTYMS  BETWEEN CONCAT(#searchStartDate#, '000000000') AND CONCAT(#searchEndDate#, '235959999') AND (@NO := 0) = 0
+					 ORDER BY FR.MSGDPSTYMS DESC	
+ 		  	   ) TB
+ 		 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+
+ 	</statement>
+ 	
+ 	<statement id="selectListHistoryCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) 
+	      FROM $schemaId$.TSEAIFR11 FR
+	           LEFT OUTER JOIN $schemaId$.TSEAIHE01 HE  ON FR.EAISVCNAME = HE.EAISVCNAME          
+			 WHERE FR.MSGDPSTYMS BETWEEN CONCAT(#searchStartDate#, '000000000') AND CONCAT(#searchEndDate#, '235959999')
+ 	</statement>
+ 
+</sqlMap>

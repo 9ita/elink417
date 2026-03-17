@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE sqlMap      
+    PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN"      
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="EIMSSync">
+  
+
+	 <!-- EAI메세지 -->
+  <statement id="mergeHE01" parameterClass="java.util.HashMap">
+        MERGE INTO $schemaId$.TSEAIHE01 A USING (
+            SELECT #eaiSvcName# EAISvcName
+              FROM dual
+            ) B ON (A.EAISvcName = B.EAISvcName)
+       WHEN NOT MATCHED THEN
+            INSERT (EAISvcName        , EAIBzwkDstcd    , SvcHMSEonot    , SvcMotivUseDstcd           , SvcPrcesDsticName , 
+                    FlowCtrlRoutName  , IntgraDsticName , SvcBfClmnLogYn , GstatSysAdptrBzwkGroupName , SevrLogLvelNo     , 
+                    SvcLogLvelNo      , EAISvcDesc      , EAISevrDstcd   , EAIGroupCoCd               , TranType          ,
+                    EaiLastAmndYMS    , ModfiMgtStusDstcd, useYn		 , verInfo                    , ExtBizCd          , 
+                    Txid              , RefKey           , AUTHOR        , INTERNALEXTERNALDVCD
+            ) VALUES (#eaiSvcName#      , #eaiBzwkDstcd#    , #svcHMSEonot#    , #svcMotivUseDstcd#           , #svcPrcesDsticName# ,
+                      #flowCtrlRoutName#, #intgraDsticName# , #svcBfClmnLogYn# , #gstatSysAdptrBzwkGroupName# , #sevrLogLvelNo#     ,
+                      #svcLogLvelNo#    , #eaiSvcDesc#      , #eaiSevrDstcd#   , #eaiGroupCoCd#               , #tranType#          ,
+                       #eaiLastAmndYMS# , #modfiMgtStusDstcd#, #useYn#		   , #verInfo#                    , #extBizCd#          , 
+                       #txId#           , #refKey#           , #author#        , #internalExternalDvcd#
+	          )
+       WHEN MATCHED THEN 
+            UPDATE SET
+			             EAIBzwkDstcd               = #eaiBzwkDstcd#,              
+			             SvcMotivUseDstcd           = #svcMotivUseDstcd#,          
+			             FlowCtrlRoutName           = #flowCtrlRoutName#,           
+			             GstatSysAdptrBzwkGroupName = #gstatSysAdptrBzwkGroupName#,
+			             EAISvcDesc                 = #eaiSvcDesc#,                
+			             EAISevrDstcd               = #eaiSevrDstcd#,
+			             EaiLastAmndYMS             = #eaiLastAmndYMS#,    
+			             useYn                      = #useYn#   ,
+			             verInfo					= #verInfo# ,   			                            
+			             ExtBizCd                   = #extBizCd#,
+			             TxId                       = #txId#,
+			             RefKey                     = #refKey#,
+			             AUTHOR                     = #author#,
+			             INTERNALEXTERNALDVCD       = #internalExternalDvcd#
+  </statement>
+    <statement id="mergeHE02" parameterClass="java.util.HashMap">  
+          MERGE INTO $schemaId$.TSEAIHE02 A USING (
+            SELECT #eaiSvcName# EAISvcName, #svcPrcssNo# SvcPrcssNo
+              FROM dual
+            ) B ON ( A.EAISvcName = B.EAISvcName
+                 AND A.SvcPrcssNo = B.SvcPrcssNo )
+       WHEN NOT MATCHED THEN
+            INSERT (EAISvcName,            SvcPrcssNo,               PsvIntfacDsticName,     PsvSysBzwkDstcd,     PsvSysIDName, 
+                    PsvSysSvcDsticName,    PsvSysAdptrBzwkGroupName, FlovrYn,                ChngEonot,           ChngMsgIDName, 
+                    BascRspnsMsgCmprCtnt,  BascRspnsChngEonot,       BascRspnsChngMsgIDName, ErrRspnsMsgCmprCtnt, ErrRspnsChngEonot, 
+                    ErrRspnsChngMsgIDName, NextSvcPrcssNo,           OutbndRoutName,         ToutVal,             CmpenSvcPrcssDsticName, 
+                    SupplDelYn,            HdrCtrlDstcd,             HdrRefClsName,          restOption,          timeoutCode
+            ) VALUES (#eaiSvcName#,          #svcPrcssNo#,               #psvIntfacDsticName#,      #psvSysBzwkDstcd#,        #psvSysIDName#,
+					#psvSysSvcDsticName#,    #psvSysAdptrBzwkGroupName#, #flovrYn#,                 #chngEonot#,              #chngMsgIDName#, 
+				    #bascRspnsMsgCmprCtnt#,  #bascRspnsChngEonot#,       #bascRspnsChngMsgIDName#,  #errRspnsMsgCmprCtnt#,    #errRspnsChngEonot#,
+					#errRspnsChngMsgIDName#, #nextSvcPrcssNo#,           #outbndRoutName#,          #toutVal#,       #cmpenSvcPrcssDsticName#,
+					#supplDelYn#,            #hdrCtrlDstcd#,             #hdrRefClsName#,          #restOption#,              #timeoutCode#
+	          )
+       WHEN MATCHED THEN 
+            UPDATE SET
+									 PsvIntfacDsticName       = #psvIntfacDsticName#       ,
+									 PsvSysBzwkDstcd          = #psvSysBzwkDstcd#          ,
+									 PsvSysAdptrBzwkGroupName = #psvSysAdptrBzwkGroupName# ,
+									 OutbndRoutName           = #outbndRoutName#           ,
+									 ChngEonot                = #chngEonot#                ,
+									 ChngMsgIDName            = #chngMsgIDName#            ,
+									 BascRspnsChngEonot       = #bascRspnsChngEonot#       ,
+									 BascRspnsChngMsgIDName   = #bascRspnsChngMsgIDName#   ,
+									 ErrRspnsChngEonot        = #errRspnsChngEonot#        ,
+									 ErrRspnsChngMsgIDName    = #errRspnsChngMsgIDName#    ,
+									 restOption               = #restOption#               ,
+									 timeoutCode              = #timeoutCode#
+  </statement>  
+      <statement id="selectTransformListForEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.lang.String">  
+		select CHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.tseaihe02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and CHNGEONOT = 1 
+		   and length(trim(CHNGMSGIDNAME)) > 0
+		union all
+		select BASCRSPNSCHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.tseaihe02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and BASCRSPNSCHNGEONOT = 1 
+		   and length(trim(BASCRSPNSCHNGMSGIDNAME)) > 0
+		union all
+		select ERRRSPNSCHNGMSGIDNAME cnvsnname 
+		  from $schemaId$.TSEAIHE02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO=1 
+		   and ERRRSPNSCHNGEONOT = 1 
+		   and length(trim(ERRRSPNSCHNGMSGIDNAME)) > 0
+		   and not(ERRRSPNSCHNGMSGIDNAME like 'TRANSFORM_EAI%')
+									 
+  </statement>    
+</sqlMap>
+  

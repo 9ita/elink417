@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatProperty">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (
+                SELECT  ROW_NUMBER() OVER(ORDER BY EA09.PrptyGroupId) ROWNO, 
+						EA09.PrptyGroupId, EA09.PrptyGroupName  
+						FROM $schemaId$.TSEAIEA09 EA09 LEFT OUTER JOIN $schemaId$.TSEAIEA10 EA10
+					ON EA09.PRPTYGROUPID = EA10.PRPTYGROUPID
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchPrptyGroupId">
+					UPPER(EA09.PrptyGroupId) LIKE UPPER('%' || #searchPrptyGroupId# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrptyGroupDesc">
+					UPPER(EA09.PrptyGroupName) LIKE UPPER('%' || #searchPrptyGroupDesc# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrptyName">
+					UPPER(EA10.PRPTYID) LIKE UPPER('%' || #searchPrptyName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchPrpty2Val">
+					UPPER(EA10.PRPTYDETAIL) LIKE UPPER('%' || #searchPrpty2Val# || '%')
+				</isNotEmpty>
+			</dynamic>		
+				GROUP BY EA09.PRPTYGROUPID, EA09.PRPTYGROUPNAME						
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS TOTALCOUNT
+		FROM (  SELECT EA09.PRPTYGROUPID
+			FROM $schemaId$.TSEAIEA09 EA09 LEFT OUTER JOIN $schemaId$.TSEAIEA10 EA10
+					ON EA09.PRPTYGROUPID = EA10.PRPTYGROUPID
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchPrptyGroupId">
+				UPPER(EA09.PrptyGroupId) LIKE UPPER('%' || #searchPrptyGroupId# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrptyGroupDesc">
+				UPPER(EA09.PrptyGroupName) LIKE UPPER('%' || #searchPrptyGroupDesc# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrptyName">
+				UPPER(EA10.PRPTYID) LIKE UPPER('%' || #searchPrptyName# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPrpty2Val">
+				UPPER(EA10.PRPTYDETAIL) LIKE UPPER('%' || #searchPrpty2Val# || '%')
+			</isNotEmpty>
+		</dynamic>		
+		GROUP BY EA09.PRPTYGROUPID, PRPTYGROUPNAME	)		
+	</statement>	
+
+</sqlMap>

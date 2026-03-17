@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="ChnlInfoIntegration">
+
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(*) AS "TOTALCOUNT"
+		FROM	
+			$schemaId$.TSEAIRM35
+		WHERE
+			DATADSTCD = #dataDstcd#
+		AND SERVICETYPE = #serviceType#
+			<isNotEmpty prepend="AND" property="searchChnnl">
+			UPPER(SUBSTR(CODENAME, 0, LENGTH(CODENAME)-2)) LIKE UPPER('%' || #searchChnnl# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchQueueName">
+			UPPER(QUEUENAME) LIKE UPPER('%' || #searchQueueName# || '%')
+			</isNotEmpty>
+	</statement>
+	
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			ROWNO AS "ROWNO"
+			, DATADSTCD AS "DATADSTCD"
+			, SERVICETYPE AS "SERVICETYPE"
+			, CODENAME AS "CODENAME"
+			, NODENAME AS "NODENAME"
+			, QUEUENAME AS "QUEUENAME"
+			, CHNNL AS "CHNNL"
+			, GUBUN AS "GUBUN"
+			
+		FROM	
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY CODENAME) AS ROWNO,
+				DATADSTCD,
+				SERVICETYPE,
+				CODENAME,
+				NODENAME,
+				QUEUENAME,
+				SUBSTR(CODENAME, 0, LENGTH(CODENAME)-2) AS CHNNL,
+				SUBSTR(CODENAME, -2) AS GUBUN
+			FROM	
+				$schemaId$.TSEAIRM35
+			WHERE
+				DATADSTCD = #dataDstcd#
+			AND	SERVICETYPE = #serviceType#
+			) TMP
+		WHERE
+			1=1
+			<isNotEmpty prepend="AND" property="startNum">
+			ROWNO BETWEEN #startNum# AND #endNum#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchChnnl">
+			UPPER(SUBSTR(CODENAME, 0, LENGTH(CODENAME)-2)) LIKE UPPER('%' || #searchChnnl# || '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchQueueName">
+			UPPER(QUEUENAME) LIKE UPPER('%' || #searchQueueName# || '%')
+			</isNotEmpty>
+	</statement>
+	
+	<statement id="selectQueueDetailForChannel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+			SELECT
+				DATADSTCD AS "DATADSTCD",
+				SERVICETYPE AS "SERVICETYPE",
+				CODENAME AS "CODENAME",
+				NODENAME AS "NODENAME",
+				QUEUENAME AS "QUEUENAME",
+				SUBSTR(CODENAME, 0, LENGTH(CODENAME)-2) AS "CHNNL",
+				SUBSTR(CODENAME, -2) AS "GUBUN"
+			FROM	
+				$schemaId$.TSEAIRM35
+			WHERE
+				DATADSTCD = #dataDstcd#
+			AND	SERVICETYPE = #serviceType#
+			AND UPPER(SUBSTR(CODENAME, 0, LENGTH(CODENAME)-2)) LIKE UPPER('%' || #chnnl# || '%')
+	</statement>
+	
+	<statement id="selectQueueDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+			SELECT
+				DATADSTCD AS "DATADSTCD",
+				SERVICETYPE AS "SERVICETYPE",
+				CODENAME AS "CODENAME",
+				NODENAME AS "NODENAME",
+				QUEUENAME AS "QUEUENAME"
+			FROM	
+				$schemaId$.TSEAIRM35
+			WHERE
+				DATADSTCD = #dataDstcd#
+			AND	SERVICETYPE = #serviceType#
+			AND UPPER(CODENAME) = UPPER( #codeName# )
+	</statement>
+	
+	<statement id="insert" parameterClass="java.util.HashMap">
+		INSERT INTO
+			$schemaId$.TSEAIRM35
+		(
+			DATADSTCD,
+			SERVICETYPE,
+			CODENAME,
+			NODENAME,
+			QUEUENAME
+		)
+		VALUES
+		(
+			#dataDstcd#,
+			#serviceType#,
+			#codeName#,
+			#NODENAME#,
+			#QUEUENAME#
+		)
+	</statement>
+	
+	<statement id="update" parameterClass="java.util.HashMap">
+		UPDATE 
+			$schemaId$.TSEAIRM35
+		SET
+			NODENAME = #NODENAME#,
+			QUEUENAME = #QUEUENAME#
+		WHERE
+			DATADSTCD = #dataDstcd#
+		AND	SERVICETYPE = #serviceType#
+		AND	CODENAME = #codeName#
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap">
+		DELETE
+		FROM $schemaId$.TSEAIRM35
+		WHERE
+			DATADSTCD = #dataDstcd#
+		AND	SERVICETYPE = #serviceType#
+		AND	CODENAME LIKE #codeName# || '%'
+	</statement>
+	
+</sqlMap>

@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="company">
+  <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	SELECT   GROUPCOCD AS "GROUPCOCD"
+		    ,COMPANYCODE AS "COMPANYCODE"
+		    ,APPCODE AS "APPCODE"
+		    ,BZWKDSTCODE AS "BZWKDSTCODE"
+		    ,BZWKNAME AS "BZWKNAME"
+		    ,COMPANYNAME AS "COMPANYNAME"
+		    ,CONNETINSTICODE AS "CONNETINSTICODE"
+		    ,CONNETINSTICODENAME AS "CONNETINSTICODENAME"
+		    ,ONLINEYN AS "ONLINEYN"
+		    ,COMPANYITCONTACTNAME AS "COMPANYITCONTACTNAME"
+		    ,COMPANYITCONTACTTELNO AS "COMPANYITCONTACTTELNO"
+		    ,BZWKCONTACTNAME AS "BZWKCONTACTNAME"
+		    ,BZWKCONTACTPERSON AS "BZWKCONTACTPERSON"
+		    ,ITCONTACTPOINTNAME AS "ITCONTACTPOINTNAME"
+		    ,ITCONTACTPOINTPERSON1 AS "ITCONTACTPOINTPERSON1"
+		    ,ITCONTACTPOINTPERSON2 AS "ITCONTACTPOINTPERSON2"
+	  FROM $schemaId$.TSEAIIF03
+      WHERE  GROUPCOCD = #groupCoCd# AND
+			 COMPANYCODE = #companyCode# AND
+			 APPCODE = #appCode# AND
+			 BZWKDSTCODE = #bzwkDstcode#
+  </statement>
+  <statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	SELECT COUNT(*) AS "CNT"
+	  FROM   $schemaId$.TSEAIIF03
+	<dynamic prepend="WHERE">
+		<isNotEmpty prepend="AND" property="searchCompanyName">
+			UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchCompanyCode">
+			UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchAppCode">
+			UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchBzwkDstcode">
+			UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
+		</isNotEmpty>
+	</dynamic>
+  </statement>
+
+  <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	SELECT  ROWNO AS "ROWNO"
+				,   GROUPCOCD 	AS "GROUPCOCD"
+			    ,	APPCODE		AS "APPCODE"
+			    ,	COMPANYCODE	AS "COMPANYCODE"
+			    ,	COMPANYNAME	AS "COMPANYNAME"
+			    ,	BZWKDSTCODE AS "BZWKDSTCODE"
+			    ,	BZWKNAME 	AS "BZWKNAME"
+			    ,	COMPANYITCONTACTNAME	AS "COMPANYITCONTACTNAME"
+			    ,	BZWKCONTACTPERSON		AS "BZWKCONTACTPERSON"
+			    ,	ITCONTACTPOINTPERSON1	AS "ITCONTACTPOINTPERSON1"
+	  FROM (
+			SELECT ROW_NUMBER() OVER(ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME) ROWNO
+				 ,   GROUPCOCD
+			    ,	APPCODE
+			    ,	COMPANYCODE
+			    ,	COMPANYNAME
+			    ,	BZWKDSTCODE AS BZWKDSTCODE
+			    ,	'['||BZWKDSTCODE||'] '|| BZWKNAME AS BZWKNAME
+			    ,	COMPANYITCONTACTNAME
+			    ,	BZWKCONTACTPERSON
+			    ,	ITCONTACTPOINTPERSON1
+			  FROM $schemaId$.TSEAIIF03
+		    <dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchCompanyName">
+					UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCompanyCode">
+					UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAppCode">
+					UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBzwkDstcode">
+					UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
+				</isNotEmpty>
+			</dynamic>
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME 
+		   ) TB
+	 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+ <statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	SELECT  $headersStr$
+	  FROM (
+			SELECT  ROW_NUMBER() OVER(ORDER BY GROUPCOCD, APPCODE) AS "ROWNO"
+				,   GROUPCOCD AS "GROUPCOCD"
+			    ,	APPCODE AS "APPCODE"
+			    ,	COMPANYCODE AS "COMPANYCODE"
+			    ,	COMPANYNAME AS "COMPANYNAME"
+			    ,	'['||BZWKDSTCODE||'] '|| BZWKNAME AS "BZWKNAME"
+			    ,	COMPANYITCONTACTNAME AS "COMPANYITCONTACTNAME"
+			    ,	BZWKCONTACTPERSON AS "BZWKCONTACTPERSON"
+			    ,	ITCONTACTPOINTPERSON1 AS "ITCONTACTPOINTPERSON1"
+			  FROM $schemaId$.TSEAIIF03
+		    <dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchCompanyName">
+					UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCompanyCode">
+					UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAppCode">
+					UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBzwkDstcode">
+					UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
+				</isNotEmpty>
+			</dynamic>
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME
+		   ) TB
+  </statement>
+  <statement id="selectPopListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) AS "CNT"
+		  FROM $schemaId$.TSEAIIF03 IF03
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="companyName">
+				UPPER(IF03.COMPANYNAME) LIKE UPPER('%' || #companyName# || '%')
+			</isNotEmpty>
+		</dynamic>
+	</statement>
+	
+	<statement id="selectPopList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT  ROWNO AS "ROWNO"
+				,   GROUPCOCD 	AS "GROUPCOCD"
+			    ,	APPCODE		AS "APPCODE"
+			    ,	COMPANYCODE	AS "COMPANYCODE"
+			    ,	COMPANYNAME	AS "COMPANYNAME"
+			    ,	BZWKDSTCODE AS "BZWKDSTCODE"
+			    ,	BZWKNAME 	AS "BZWKNAME"
+			    ,	COMPANYITCONTACTNAME	AS "COMPANYITCONTACTNAME"
+			    ,	BZWKCONTACTPERSON		AS "BZWKCONTACTPERSON"
+			    ,	ITCONTACTPOINTPERSON1	AS "ITCONTACTPOINTPERSON1"
+	  FROM (
+			SELECT ROW_NUMBER() OVER() ROWNO
+				,   GROUPCOCD
+			    ,	APPCODE
+			    ,	COMPANYCODE
+			    ,	COMPANYNAME
+			    ,	BZWKDSTCODE || ' ' AS BZWKDSTCODE
+			    ,	'['||BZWKDSTCODE||'] '|| BZWKNAME AS BZWKNAME
+			    ,	COMPANYITCONTACTNAME
+			    ,	BZWKCONTACTPERSON
+			    ,	ITCONTACTPOINTPERSON1
+			  FROM $schemaId$.TSEAIIF03
+		    <dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchCompanyName">
+					UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
+				</isNotEmpty>
+			</dynamic>
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME 
+		   ) TB
+	 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListMap" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  SELECT COMPANYCODE AS "COMPANYCODE"
+			 ,COMPANYNAME AS "COMPANYNAME"
+             ,COMPANYITCONTACTNAME AS "COMPANYITCONTACTNAME"
+             ,COMPANYITCONTACTTELNO AS "COMPANYITCONTACTTELNO"
+             ,ITCONTACTPOINTPERSON1 AS "ITCONTACTPOINTPERSON1"
+             ,BZWKCONTACTPERSON	AS "BZWKCONTACTPERSON"
+		FROM $schemaId$.TSEAIIF03
+	  	<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchCompanyCode">
+				COMPANYCODE = #searchCompanyCode# 
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchCompanyName">
+				UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
+			</isNotEmpty>
+		</dynamic>
+	</statement>
+</sqlMap>

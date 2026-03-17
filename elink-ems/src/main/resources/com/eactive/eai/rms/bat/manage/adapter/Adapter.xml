@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatAdapter">
+
+	<statement id="adapterDetail" resultClass="java.util.HashMap">
+		SELECT
+		ADPTRCD "ADPTRCD",
+		SYSDVSNCD "SYSDVSNCD",
+		SYSDVSNNM "SYSDVSNNM",
+		WORKGRPCD "WORKGRPCD",
+		USAGNM "USAGNM",
+		ENVRDVSNCD "ENVRDVSNCD",
+		ENVRDVSNNM "ENVRDVSNNM",
+		FTPTYPE "FTPTYPE",
+		DBTYPE "DBTYPE",
+		CNTNIP "CNTNIP",
+		CNTNDNS "CNTNDNS",
+		APPORT "APPORT",
+		DBPORT "DBPORT",
+		DBSID "DBSID",
+		DBJNDI "DBJNDI",
+		CNTNID "CNTNID",
+		<isEqual prepend="" compareValue="admin" property="loginId">
+			CNTNPW "CNTNPW",
+		</isEqual>
+		FIXPATH "FIXPATH",
+		USEYN "USEYN",
+		REGDATE "REGDATE",
+		REGUSERID "REGUSERID",
+		MODDATE "MODDATE",
+		MODUSERID "MODUSERID",
+		CASE
+		WHEN USAGNM = 'DB'
+		THEN '1'
+		WHEN USAGNM = 'AP'
+		THEN '2'
+		END AS "ADPTRKIND",
+		SUBSTR(ADPTRCD, 8, 2) AS "ADAPTERTSNDRCVTYPE",
+		BANDWIDTH "BANDWIDTH",
+		PROP "PROP"
+		FROM
+		$schemaId$.TSEAIEA02
+		WHERE
+		ADPTRCD=#adptrCd#
+	</statement>
+
+	<statement id="dbAdapterList" resultClass="java.util.HashMap">
+		SELECT 	EA03.ADPTRCD        AS "ADPTRCD" ,
+				  EA03.INTFIDSEQ     AS "INTFIDSEQ" ,
+				  EA03.INTFID         AS "INTFID" ,
+				  EA03.SQLNAME        AS "SQLNAME" ,
+				  EA03.SQLNAMEDESC    AS "SQLNAMEDESC" ,
+				  EA03.SELECTUNITCNT  AS "SELECTUNITCNT" ,
+				  EA02.CNTNDNS         AS "SVRIP" ,
+				  EA02.DBPORT       AS "SVRPORT" ,
+				  EA02.CNTNID         AS "IVALUE",
+				  EA04.DELYN         AS "DELYN"
+		FROM
+			$schemaId$.TSEAIEA03 EA03
+				INNER JOIN
+			$schemaId$.TSEAIEA02 EA02 ON EA03.adptrCd = EA02.adptrCd
+				INNER JOIN
+			$schemaId$.TSEAIEA04 EA04 ON EA04.INTFID = EA03.INTFID
+		WHERE
+			EA03.adptrCd = #adptrCd#
+		ORDER BY EA03.INTFID
+	</statement>
+
+	<statement id="fileAdapterList" resultClass="java.util.HashMap">
+		SELECT
+			EA05.INTFID AS "INTFID" ,
+			EA05.INTFIDSEQ AS "INTFIDSEQ" ,
+			EA05.ADPTRCD AS "ADPTRCD" ,
+			EA05.FTPNAME AS "FTPNAME" ,
+			EA05.FTPNAMEDESC AS "FTPNAMEDESC" ,
+			EA02.CNTNDNS AS "FTPHOSTNAME" ,
+			EA02.APPORT AS "RMTSEVRFTPPORTNONAME" ,
+			EA02.CNTNID AS "RMTSEVRFTPUID",
+			EA05.CHECKYN AS "CHKYN",
+			EA04.DELYN AS "DELYN"
+		FROM
+			$schemaId$.TSEAIEA05 EA05
+				INNER JOIN
+			$schemaId$.TSEAIEA02 EA02 ON EA05.ADPTRCD = EA02.ADPTRCD
+				INNER JOIN
+			$schemaId$.TSEAIEA04 EA04 ON EA04.INTFID = EA05.INTFID
+		WHERE
+			EA05.adptrCd = #adptrCd#
+		ORDER BY
+			EA05.INTFID
+	</statement>
+
+	<statement id="insert" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEA02 (
+			ADPTRCD,
+			ENVRDVSNCD,
+			ENVRDVSNNM,
+			SYSDVSNCD,
+			SYSDVSNNM,
+			USAGNM,
+			FTPTYPE,
+			DBTYPE,
+			CNTNIP,
+			CNTNDNS,
+			APPORT,
+			DBPORT,
+			DBSID,
+			CNTNID,
+			CNTNPW,
+			FIXPATH,
+			USEYN,
+			REGDATE,
+			REGUSERID,
+			MODDATE,
+			MODUSERID,
+			DBJNDI,
+			BANDWIDTH,
+			PROP)
+		VALUES	(   #ADPTRCD#,
+					  #ENVRDVSNCD#,
+					  #ENVRDVSNNM#,
+					  #SYSDVSNCD#,
+					  #SYSDVSNNM#,
+					  #USAGNM#,
+					  #FTPTYPE#,
+					  #DBTYPE#,
+					  #CNTNIP#,
+					  #CNTNDNS#,
+					  #APPORT#,
+					  #DBPORT#,
+					  #DBSID#,
+					  #CNTNID#,
+					  #CNTNPW#,
+					  #FIXPATH#,
+					  #USEYN#,
+					  TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+					  #userid#          ,
+					  TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+					  #userid#          ,
+					  #DBJNDI#,
+					  COALESCE(NULLIF(TRIM(#BANDWIDTH#), ''), '0')::int,
+					  #PROP#
+				  )
+	</statement>
+
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA02 SET
+		FTPTYPE = #FTPTYPE#,
+		DBTYPE  = #DBTYPE#,
+		CNTNIP  = #CNTNIP#,
+		CNTNDNS = #CNTNDNS#,
+		APPORT  = #APPORT#,
+		DBPORT  = #DBPORT#,
+		DBSID   = #DBSID#,
+		CNTNID  = #CNTNID#,
+		<isNotEmpty property="CNTNPW">
+			CNTNPW  = #CNTNPW#,
+		</isNotEmpty>
+		FIXPATH = #FIXPATH#,
+		USEYN   = #USEYN#,
+		DBJNDI  = #DBJNDI#,
+		MODUSERID  = #userid# ,
+		MODDATE  = TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+		BANDWIDTH = COALESCE(NULLIF(TRIM(#BANDWIDTH#), ''), '0')::int,
+		PROP = #PROP#
+		WHERE   ENVRDVSNCD   = #ENVRDVSNCD# AND
+		SYSDVSNCD	 = #SYSDVSNCD# AND
+		USAGNM		 = #USAGNM# AND
+		ADPTRCD 	 = #ADPTRCD#
+	</statement>
+
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE 	FROM $schemaId$.TSEAIEA02 WHERE ADPTRCD = #ADPTRCD#
+	</statement>
+
+	<statement id="selectAdapterList"  parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			adptrcd as	 "ADPTRCD",
+			sysdvsncd as	 "SYSDVSNCD",
+			sysdvsnnm as	 "SYSDVSNNM",
+			workgrpcd as	 "WORKGRPCD",
+			usagnm as	 "USAGNM",
+			envrdvsncd as	 "ENVRDVSNCD",
+			envrdvsnnm as	 "ENVRDVSNNM",
+			ftptype as	 "FTPTYPE",
+			dbtype as	 "DBTYPE",
+			cntnip as	 "CNTNIP",
+			cntndns as	 "CNTNDNS",
+			apport as	 "APPORT",
+			dbport as	 "DBPORT",
+			dbsid as	 "DBSID",
+			dbjndi as	 "DBJNDI",
+			cntnid as	 "CNTNID",
+			cntnpw as	 "CNTNPW",
+			fixpath as	 "FIXPATH",
+			useyn as	 "USEYN",
+			regdate as	 "REGDATE",
+			reguserid as	 "REGUSERID",
+			moddate as	 "MODDATE",
+			moduserid as	 "MODUSERID",
+			bandwidth as	 "BANDWIDTH",
+			prop as 	"PROP"
+		FROM
+			$schemaId$.TSEAIEA02
+		WHERE
+			ADPTRCD LIKE #adapterCode# || '%'
+	</statement>
+
+</sqlMap>

@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="DailyStatistic">
+  
+  <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+      SELECT BASEYMD, SUM(NOMALNOITM) AS "NOMALNOITM"
+		FROM (
+			SELECT SR02.BASEYMD
+				  ,SR02.BASEHH
+				  ,SR02.BASEHHMM
+				  ,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD
+				  ,SR02.NOMALNOITM 
+			FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+			WHERE SR02.BASEYMD BETWEEN #searchStart# AND #searchEnd#
+			AND SR02.EAISVCNAME = HE01.EAISVCNAME
+			) TAB
+	 GROUP BY BASEYMD,EAIGROUPCOCD
+  </statement>
+  
+  <statement id="selectListByTranType" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 	 SELECT BASEYMD, SUM(NOMALNOITM) AS "NOMALNOITM" , SUM(NOMALNOITM2) AS "NOMALNOITM2"
+		FROM (
+			SELECT SR02.BASEYMD
+				  ,SR02.BASEHH
+				  ,SR02.BASEHHMM
+				  ,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD
+				  ,SR02.NOMALNOITM 
+				  , 0 AS NOMALNOITM2 
+			FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+			WHERE SR02.BASEYMD BETWEEN #searchStart# AND #searchEnd#
+			AND SR02.EAISVCNAME = HE01.EAISVCNAME
+			AND (HE01.EAISVCNAME LIKE '%S01' OR HE01.EAISVCNAME LIKE '%R02') <!-- 개설 -->
+			 UNION ALL
+			SELECT SR02.BASEYMD
+				  ,SR02.BASEHH
+				  ,SR02.BASEHHMM
+				  ,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD
+				  , 0 AS NOMALNOITM
+				  ,SR02.NOMALNOITM AS NOMALNOITM2
+			FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+			WHERE SR02.BASEYMD BETWEEN #searchStart# AND #searchEnd#
+			AND SR02.EAISVCNAME = HE01.EAISVCNAME			
+			AND (HE01.EAISVCNAME LIKE '%S02' OR HE01.EAISVCNAME LIKE '%R01') <!-- 취급 -->
+			) TAB
+	 GROUP BY BASEYMD,EAIGROUPCOCD
+  </statement>
+  
+  <statement id="selectIsgList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+   	SELECT
+            SUBSTR(FILETRSMTSTARTHMS, 1, 8) AS BASEYMD
+          , SUM(CASE WHEN THISSTGEPRCSSRSULTCD = 'E' THEN 0 ELSE 1 END) AS NOMALNOITM			      
+      FROM  $schemaId$.TSEAIBJ08 BJ08, $schemaId$.TSEAIBJ02 BJ02
+      WHERE BJ08.FileTrsmtStartHMS &gt;= #searchStart#  || '0000000000' 
+      AND   BJ08.FileTrsmtStartHMS &lt;= #searchEnd# || '9999999999'			        
+      AND   BJ08.BJOBBZWKDSTCD = BJ02.BJOBBZWKDSTCD
+	GROUP BY
+        SUBSTR(FileTrsmtStartHMS, 1, 8)
+   </statement>
+   
+    <statement id="selectTotalProcCount" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+      SELECT SUM(NOMALNOITM)  SUMTOTAL
+	   		,AVG(NOMALNOITM)  AVGTOTAL
+		FROM (
+		SELECT BASEYMD, SUM(NOMALNOITM) AS "NOMALNOITM"
+			FROM (
+				SELECT SR02.BASEYMD
+					  ,SR02.BASEHH
+					  ,SR02.BASEHHMM
+					  ,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD
+					  ,SR02.NOMALNOITM 
+				FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+				WHERE SR02.BASEYMD BETWEEN #searchStart# AND #searchEnd#
+				<isEqual property="bussinessDay" compareValue="Y">
+					AND DAYNAME(SUBSTRING(SR02.BASEYMD,1,4) ||'-'|| SUBSTRING(SR02.BASEYMD,5,2)  ||'-'|| SUBSTRING(SR02.BASEYMD,7,2) ) NOT IN ('토요일','일요일')
+				</isEqual>	
+				<isNotEmpty prepend="AND" property="holiday">
+					SR02.BASEYMD NOT IN
+					<iterate property="holiday" prepend="" open="(" close=")" conjunction=",">
+		     	     	#holiday[]#
+		     		</iterate>
+				</isNotEmpty>
+				AND SR02.EAISVCNAME = HE01.EAISVCNAME
+			) TAB
+		 GROUP BY BASEYMD,EAIGROUPCOCD
+		) 
+  </statement>
+  
+   <statement id="selectTotalProcCountByTranType" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     SELECT  A.SUMTOTAL AS  SUMTOTAL       
+			,A.AVGTOTAL  AS AVGTOTAL       
+			,B.SUMTOTAL2  AS SUMTOTAL2      
+			,B.AVGTOTAL2  AS AVGTOTAL2  
+	FROM ( SELECT  SUM(NOMALNOITM) AS SUMTOTAL      
+	 			,AVG(NOMALNOITM)  AS AVGTOTAL    
+		FROM ( 	SELECT BASEYMD, SUM(NOMALNOITM) AS "NOMALNOITM"			  
+				FROM (     
+				SELECT SR02.BASEYMD   	     
+					,SR02.BASEHH        
+					,SR02.BASEHHMM       
+				    ,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD       
+				    ,SR02.NOMALNOITM 
+				FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+				WHERE SR02.BASEYMD BETWEEN  #searchStart# AND #searchEnd#
+				AND SR02.EAISVCNAME = HE01.EAISVCNAME
+				AND (HE01.EAISVCNAME LIKE '%S01' OR HE01.EAISVCNAME LIKE '%R02') <!-- 개설 -->
+				<isEqual property="bussinessDay" compareValue="Y">
+					AND DAYNAME(SUBSTRING(SR02.BASEYMD,1,4) ||'-'|| SUBSTRING(SR02.BASEYMD,5,2)  ||'-'|| SUBSTRING(SR02.BASEYMD,7,2) ) NOT IN ('토요일','일요일')
+				</isEqual>	
+				<isNotEmpty prepend="AND" property="holiday">
+					SR02.BASEYMD NOT IN
+					<iterate property="holiday" prepend="" open="(" close=")" conjunction=",">
+		     	     	#holiday[]#
+		     		</iterate>
+				</isNotEmpty>
+			) TMP1
+		 GROUP BY BASEYMD,EAIGROUPCOCD ) TMP2 ) A,
+			(SELECT  SUM(NOMALNOITM) AS SUMTOTAL2      
+	 				,AVG(NOMALNOITM2)  AS AVGTOTAL2    
+			FROM ( 	
+				SELECT BASEYMD,SUM(NOMALNOITM)  AS "NOMALNOITM" , SUM(NOMALNOITM) AS "NOMALNOITM2"    
+				FROM (    
+				SELECT SR02.BASEYMD        ,SR02.BASEHH       
+						,SR02.BASEHHMM       
+						,(CASE WHEN HE01.EAIGROUPCOCD = '' THEN 'KBO' ELSE HE01.EAIGROUPCOCD END) EAIGROUPCOCD        
+						,SR02.NOMALNOITM  
+				FROM $schemaId$.TSEAISR02 SR02 ,$schemaId$.TSEAIHE01 HE01
+				WHERE SR02.BASEYMD BETWEEN  #searchStart# AND #searchEnd#
+				AND SR02.EAISVCNAME = HE01.EAISVCNAME
+				AND (HE01.EAISVCNAME LIKE '%S02' OR HE01.EAISVCNAME LIKE '%R01') <!-- 취급 -->
+				<isEqual property="bussinessDay" compareValue="Y">
+					AND DAYNAME(SUBSTRING(SR02.BASEYMD,1,4) ||'-'|| SUBSTRING(SR02.BASEYMD,5,2)  ||'-'|| SUBSTRING(SR02.BASEYMD,7,2) ) NOT IN ('토요일','일요일')
+				</isEqual>	
+				<isNotEmpty prepend="AND" property="holiday">
+					SR02.BASEYMD NOT IN
+					<iterate property="holiday" prepend="" open="(" close=")" conjunction=",">
+		     	     	#holiday[]#
+		     		</iterate>
+				</isNotEmpty>
+			) TMP1
+		 GROUP BY BASEYMD,EAIGROUPCOCD
+				) TMP2 ) B
+   </statement>
+  
+   <statement id="selectIsgTotalProcCount" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  SELECT SUM(NOMALNOITM)  SUMTOTAL
+	   		,AVG(NOMALNOITM)  AVGTOTAL
+		FROM (
+		   	SELECT
+		            SUBSTR(FILETRSMTSTARTHMS, 1, 8) AS BASEYMD
+		          , SUM(CASE WHEN THISSTGEPRCSSRSULTCD = 'E' THEN 0 ELSE 1 END) AS NOMALNOITM			      
+		      FROM  $schemaId$.TSEAIBJ08 BJ08, $schemaId$.TSEAIBJ02 BJ02
+		      WHERE BJ08.FileTrsmtStartHMS &gt;= #searchStart#  || '0000000000' 
+		      AND   BJ08.FileTrsmtStartHMS &lt;= #searchEnd# || '9999999999'			        
+		      AND   BJ08.BJOBBZWKDSTCD = BJ02.BJOBBZWKDSTCD
+		      <isEqual property="bussinessDay" compareValue="Y">
+					AND DAYNAME(SUBSTR(BJ08.FileTrsmtStartHMS, 1, 8)) NOT IN ('토요일','일요일')
+				</isEqual>	
+				<isNotEmpty prepend="AND" property="holiday">
+					SUBSTR(BJ08.FileTrsmtStartHMS, 1, 8) NOT IN 
+					<iterate property="holiday" prepend="" open="(" close=")" conjunction=",">
+		     	     	#holiday[]#
+		     		</iterate>
+				</isNotEmpty>
+			GROUP BY
+		        SUBSTR(FileTrsmtStartHMS, 1, 8)
+		) TMP1
+   </statement>
+   
+ 
+   <statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT $headersStr$ FROM (
+         SELECT 
+         	 ROW_NUMBER() OVER ( ORDER BY A.STATCYMD, A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+         	,A.STATCYMD			AS "STATCYMD"
+			,A.EAIBZWKDSTCD     AS "EAIBZWKDSTCD" 
+            ,E.BZWKDSTICNAME    AS "BZWKDSTICNAME" 
+			,A.APPDSTCD			AS "APPDSTCD"
+			,D.BZWKDSTICNAME	AS "APPNAME"
+			,A.COMPANYCODE		AS "COMPANYCODE"
+            ,C.COMPANYNAME		AS "COMPANYNAME"
+			,A.ADPTRINSTICODE	AS "ADPTRINSTICODE"
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS "TYPECODE"
+			,CAST (A.TOTALCNT	AS VARCHAR )	AS "TOTALCNT"
+			,CAST (A.SUCCESSCNT	AS VARCHAR )	AS "SUCCESSCNT"
+			,CAST (A.ERRORCNT	AS VARCHAR )	AS "ERRORCNT"
+			,CAST (A.TOTALLEN	AS VARCHAR )	AS "TOTALLEN"
+			,CAST (A.SUCCESSLEN	AS VARCHAR )	AS "SUCCESSLEN"
+			,CAST (A.ERRORLEN	AS VARCHAR )	AS "ERRORLEN"
+			,''									AS "ADPTRINSTINAME"
+			
+			FROM $schemaId$.TSEAIST06 A
+				LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+				LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+				LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+			WHERE
+				STATCYMD BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER(A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+				) ORGTABLE
+  </statement>
+  
+</sqlMap>

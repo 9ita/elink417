@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatCountMonitor">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT COALESCE(SUM(CASE WHEN T2.sndStatusCd IS NOT NULL THEN 1 ELSE 0 END)                            ,0) AS "SNDSTATUSCNT0",
+	           COALESCE(SUM(CASE WHEN T2.rcvStatusCd IS NOT NULL THEN 1 ELSE 0 END)                            ,0) AS "RCVSTATUSCNT0",
+	           COALESCE(SUM(CASE WHEN T2.sndStatusCd='C' THEN 1 ELSE 0 END)                                    ,0) AS "SNDSTATUSCNT1",
+	           COALESCE(SUM(CASE WHEN T2.sndStatusCd NOT IN ('C','S') THEN 1 ELSE 0 END)                       ,0) AS "SNDSTATUSCNT2",
+	           COALESCE(SUM(CASE WHEN T2.rcvStatusCd='C' THEN 1 ELSE 0 END)                                    ,0) AS "RCVSTATUSCNT1",
+	           COALESCE(SUM(CASE WHEN T2.rcvStatusCd NOT IN ('C','S') AND t2.sndStatusCd='C' THEN 1 ELSE 0 END),0) AS "RCVSTATUSCNT2",
+	           COALESCE(SUM(CASE WHEN T2.sndStatusCd='S' THEN 1 ELSE 0 END)                                    ,0) AS "SNDSTATUSCNT3",
+	           COALESCE(SUM(CASE WHEN T2.rcvStatusCd='S' THEN 1 ELSE 0 END)                                    ,0) AS "RCVSTATUSCNT3"
+		FROM ( SELECT COALESCE((SELECT MAX(transStatusCd) FROM $schemaId$.TSEAIES03 WHERE BjobDmndMsgID=a.BjobDmndMsgID AND sndRcvKind='1' ),
+	                  COALESCE((SELECT MAX(transStatusCd) FROM $schemaId$.TSEAIES04 WHERE BjobDmndMsgID=a.BjobDmndMsgID AND sndRcvKind='1' ),'F')) AS sndStatusCd,
+	                  COALESCE((SELECT MAX(transStatusCd) FROM $schemaId$.TSEAIES03 WHERE BjobDmndMsgID=a.BjobDmndMsgID AND sndRcvKind='2' ),
+	                  COALESCE((SELECT MAX(transStatusCd) FROM $schemaId$.TSEAIES04 WHERE BjobDmndMsgID=a.BjobDmndMsgID AND sndRcvKind='2' ),'F')) AS rcvStatusCd
+	           FROM   $schemaId$.TSEAIES01 A
+	           WHERE A.msgRegDate BETWEEN #searchStartDate# AND #searchEndDate# || '9'
+	         ) T2
+	</statement>	
+   
+   <statement id="selectFFCount" resultClass="java.lang.Integer" remapResults="true">
+      SELECT
+         COUNT(*) CNT
+      FROM
+         $schemaId$.TSEAIES03 ES03
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIEA04 EA04 ON ES03.intfid = EA04.intfid
+      WHERE
+         FILETRSMTSTARTHMS    BETWEEN #searchStartDate# || '000000000' AND #searchEndDate# || '999999999'
+      AND 
+         EA04.batchtype = 'FF'
+      AND   TRANSSTATUSCD = #transStatusCd#
+      AND SNDRCVKIND = #sndRcvKind#
+   </statement>
+   
+   <statement id="selectDDCount" resultClass="java.lang.Integer" remapResults="true">
+      SELECT
+         COUNT(*) CNT
+      FROM
+         $schemaId$.TSEAIES04 ES04
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIEA04 EA04 ON ES04.intfid = EA04.intfid
+      WHERE
+         DBTRSMTSTARTHMS    BETWEEN #searchStartDate# || '000000000' AND #searchEndDate# || '999999999'
+      AND 
+         EA04.batchtype = 'DD'
+      AND   TRANSSTATUSCD = #transStatusCd#
+      AND SNDRCVKIND = #sndRcvKind#
+      AND (INSERTCNT > 0 OR #transStatusCd# = 'F')
+   </statement>
+   
+   <statement id="selectDFCount" resultClass="java.lang.Integer" remapResults="true">
+      SELECT
+         COUNT(*) CNT
+      FROM
+         (
+         select
+            INTFID, TRANSSTATUSCD, SNDRCVKIND, FILETRSMTSTARTHMS
+         from
+            $schemaId$.TSEAIES03
+         UNION ALL
+         select
+            INTFID, TRANSSTATUSCD, SNDRCVKIND, DBTRSMTSTARTHMS
+         from
+            $schemaId$.TSEAIES04
+         where 
+            (INSERTCNT > 0 OR #transStatusCd# = 'F')
+         ) LOG_UNION
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIEA04 EA04 ON LOG_UNION.intfid = EA04.intfid
+      WHERE
+         FILETRSMTSTARTHMS    BETWEEN #searchStartDate# || '000000000' AND #searchEndDate# || '999999999'
+      AND EA04.batchtype = 'DF'
+      AND   TRANSSTATUSCD = #transStatusCd#
+      AND SNDRCVKIND = #sndRcvKind#
+   </statement>
+   
+   <statement id="selectFDCount" resultClass="java.lang.Integer" remapResults="true">
+      SELECT
+         COUNT(*) CNT
+      FROM
+         (
+         select
+            INTFID, TRANSSTATUSCD, SNDRCVKIND, FILETRSMTSTARTHMS
+         from
+            $schemaId$.TSEAIES03
+         UNION ALL
+         select
+            INTFID, TRANSSTATUSCD, SNDRCVKIND, DBTRSMTSTARTHMS
+         from
+            $schemaId$.TSEAIES04
+         where 
+            (INSERTCNT > 0 OR #transStatusCd# = 'F')
+         ) LOG_UNION
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIEA04 EA04 ON LOG_UNION.intfid = EA04.intfid
+      WHERE
+         FILETRSMTSTARTHMS    BETWEEN #searchStartDate# || '000000000' AND #searchEndDate# || '999999999'
+      AND EA04.batchtype = 'FD'
+      AND   TRANSSTATUSCD = #transStatusCd#
+      AND SNDRCVKIND = #sndRcvKind#
+   </statement>
+
+</sqlMap>

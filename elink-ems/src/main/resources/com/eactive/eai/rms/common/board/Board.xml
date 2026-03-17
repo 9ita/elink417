@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Board">
+	<resultMap id="boardItem" class="java.util.HashMap" >
+		<result property="SEQNO" column="SEQNO" />
+		<result property="TITLE" column="TITLE" />
+		<result property="AUTHOR" column="AUTHOR" />
+		<result property="AUTHORNAME" column="AUTHORNAME" />
+		<result property="LOCATION" column="LOCATION" />
+		<result property="REGDATE" column="REGDATE" />
+		<result property="READCNT" column="READCNT" />
+		<result property="CTNT" column="CTNT"  jdbcType="CLOB" javaType="java.lang.String" />
+		<result property="LVLNO" column="LVLNO" />
+		<result property="SORTSEQ" column="SORTSEQ" />		
+		<result property="LVL" column="LVL" />
+		<result property="RDATE" column="RDATE" />
+		<result property="ANSWER" column="ANSWER" />
+		<result property="FILENAME" column="FILENAME" />
+	</resultMap>
+	
+	<statement id="insert" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.$table$
+				(SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+				READCNT, CTNT, LVLNO, SORTSEQ, LVL, ANSWER, FILENAME)
+                VALUES(#seqNo#, #title#, #author#, #authorName#, #location#, #regDate#,
+                #readCnt#, #ctnt#, #lvlNo#, #sortSeq#, #lvl#, #answer#, #filename#)	
+	</statement>	
+	
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.$table$
+				SET TITLE = #title#
+				, AUTHOR =  #author#
+				, CTNT = #ctnt#
+				<isNotEmpty property="location">
+				, LOCATION = #location#
+				</isNotEmpty>
+				<isNotEmpty property="filename">
+				, FILENAME = #filename#
+				</isNotEmpty>				
+                WHERE SEQNO = #seqNo#	
+	</statement>
+	
+	<statement id="updateReadCnt" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.$table$
+				SET READCNT = READCNT + 1
+				, RDATE = #rDate#
+				WHERE SEQNO = #seqNo#	
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.$table$
+				WHERE SORTSEQ = #sortSeq#
+				AND LVLNO LIKE CONCAT(#lvlNo#, '%')	
+	</statement>
+	
+	<statement id="updateAnswer" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.$table$
+				SET ANSWER = #answer#
+				WHERE SEQNO = #seqNo#	
+	</statement>
+	
+	<statement id="selectFileList" parameterClass="java.util.HashMap"  resultClass="java.util.HashMap">
+		SELECT SEQNO, LOCATION, FILENAME 
+			FROM $schemaId$.$table$
+			WHERE SORTSEQ = #sortSeq#
+			AND LVLNO LIKE CONCAT(#lvlNo#, '%')	
+	</statement>
+	
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(SEQNO) AS "TOTALCOUNT"
+			FROM  $schemaId$.$table$
+			WHERE SORTSEQ &lt; 0
+			<isNotEmpty prepend="AND" property="searchAuthor">
+				AUTHORNAME LIKE '%' || #searchAuthor# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchDate">
+				REGDATE LIKE '%' || #searchDate# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchTitile">
+				SORTSEQ IN (SELECT SORTSEQ FROM $schemaId$.$table$ WHERE TITLE LIKE '%' || #searchTitile# || '%')
+			</isNotEmpty>				
+	</statement>	
+			
+	<statement id="selectDetail" resultClass="java.util.HashMap"  resultMap="boardItem">
+		SELECT   
+			SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+			READCNT, CTNT, LVLNO, SORTSEQ, LVL, RDATE, ANSWER, FILENAME
+			FROM $schemaId$.$table$
+		WHERE SEQNO = #seqNo#
+	</statement>	
+</sqlMap>

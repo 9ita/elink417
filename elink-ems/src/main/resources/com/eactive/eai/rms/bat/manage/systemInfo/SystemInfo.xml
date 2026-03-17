@@ -1,0 +1,146 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatSystemInfo">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (  SELECT ROW_NUMBER() OVER( ORDER BY A.MODDATE DESC) AS ROWNO, 
+		              A.ENVRDVSNCD,
+		              A.ENVRDVSNNM,
+	                  A.SYSDVSNCD,
+	                  A.SYSDVSNNM,
+	                  A.USAGNM,
+	                  A.USEYN,
+	                  A.FTPTYPE,
+	                  A.DBTYPE,
+					  A.CNTNIP,
+					  A.CNTNDNS,
+				      A.APPORT,
+					  A.DBPORT,
+					  A.DBSID, 
+					  A.CNTNID,
+					  A.CNTNPW,
+					  A.FIXPATH,
+					  A.DBJNDI,	                  
+	                  A.REGDATE,
+	                  A.REGUSERID,
+	                  A.MODDATE,
+	                  A.MODUSERID,
+	                  A.WORKGRPCD
+	           FROM   $schemaId$.TSEAIEJ02 A
+	           <dynamic prepend="WHERE">
+		           <isNotEmpty prepend="AND" property="searchBatSysCode">
+	                      A.SYSDVSNCD = #searchBatSysCode# 
+	               </isNotEmpty>
+	               <isNotEmpty prepend="AND" property="searchBatchType">
+	         			  A.USAGNM = #searchBatchType#
+	               </isNotEmpty>
+	               <isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+	                      A.USEYN = #searchThisMsgUseYn#
+	               </isNotEmpty>
+               </dynamic>
+	           ORDER BY ROWNO
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(A.SYSDVSNNM) AS TotalCount
+		FROM    $schemaId$.TSEAIEJ02 A
+		  <dynamic prepend="WHERE">
+	           <isNotEmpty prepend="AND" property="searchBatSysCode">
+                      A.SYSDVSNCD = #searchBatSysCode# 
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchBatchType">
+         			  A.USAGNM = #searchBatchType#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+                      A.USEYN = #searchThisMsgUseYn#
+               </isNotEmpty>
+         </dynamic>
+	</statement>	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		 	 SELECT *
+		 	 FROM	$schemaId$.TSEAIEJ02
+		 	 WHERE  ENVRDVSNNM  = #envRdvs# AND
+		 	 		SYSDVSNCD   = #systemCd# AND
+		 	 		USAGNM      = #batchType# AND
+		 	 		USEYN       = #useYN#
+		 	 		
+	</statement>
+	<statement id="insert" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEJ02 (		
+				     ENVRDVSNCD,
+					 ENVRDVSNNM,
+					 SYSDVSNCD,
+					 SYSDVSNNM,
+					 USAGNM,
+					 FTPTYPE,
+					 DBTYPE,
+					 CNTNIP,
+					 CNTNDNS,
+					 APPORT,
+					 DBPORT,
+					 DBSID,
+					 CNTNID,
+					 CNTNPW,
+					 FIXPATH,
+					 USEYN,
+					 REGDATE,
+					 REGUSERID,
+					 MODDATE,
+					 MODUSERID,
+					 DBJNDI     )
+		VALUES	(   #ENVRDVSNCD#,
+					#ENVRDVSNNM#,
+					#SYSDVSNCD#,
+					#SYSDVSNNM#,
+					#USAGNM#,
+					#FTPTYPE#,
+					#DBTYPE#,
+					#CNTNIP#,
+					#CNTNDNS#,
+					#APPORT#,
+					#DBPORT#,
+					#DBSID#,
+					#CNTNID#,
+					#CNTNPW#,
+					#FIXPATH#,
+					#USEYN#,
+			 	   TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3'),
+			 	    #userid#          ,
+			 	    TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3'),
+			 	    #userid#          ,			 	   
+			 	    #DBJNDI#
+				)
+	</statement>
+	
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEJ02 SET
+				FTPTYPE = #FTPTYPE#,
+				DBTYPE  = #DBTYPE#,
+				CNTNIP  = #CNTNIP#,
+				CNTNDNS = #CNTNDNS#,
+				APPORT  = #APPORT#,
+				DBPORT  = #DBPORT#,
+				DBSID   = #DBSID#,
+				CNTNID  = #CNTNID#,
+				CNTNPW  = #CNTNPW#,
+				FIXPATH = #FIXPATH#,
+				USEYN   = #USEYN#,
+				DBJNDI  = #DBJNDI#,
+				MODUSERID  = #userid# ,
+				MODDATE  = TO_CHAR(SYSTIMESTAMP, 'YYYYMMDDHH24MISSFF3')
+		WHERE   ENVRDVSNCD   = #ENVRDVSNCD# AND				
+				SYSDVSNCD	 = #SYSDVSNCD# AND
+				USAGNM		 = #USAGNM#
+	</statement>
+
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE	FROM  $schemaId$.TSEAIEJ02 
+				WHERE ENVRDVSNCD   = #ENVRDVSNCD# AND
+					  SYSDVSNCD	   = #SYSDVSNCD# AND
+					  USAGNM	   = #USAGNM#
+	</statement>
+
+	 
+</sqlMap>

@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="CompanyDaily">
+  
+  <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT * FROM (
+         SELECT 
+         	 ROW_NUMBER() OVER ( ORDER BY A.STATCYMD, A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+         	,A.STATCYMD			AS "STATCYMD"
+			,A.EAIBZWKDSTCD     AS "EAIBZWKDSTCD" 
+            ,E.BZWKDSTICNAME    AS "BZWKDSTICNAME" 
+			,A.APPDSTCD			AS "APPDSTCD"
+			,D.BZWKDSTICNAME	AS "APPNAME"
+			,A.COMPANYCODE		AS "COMPANYCODE"
+            ,C.COMPANYNAME		AS "COMPANYNAME"
+			,A.ADPTRINSTICODE	AS "ADPTRINSTICODE"
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS TYPECODE
+			,A.TOTALCNT			AS "TOTALCNT"
+			,A.SUCCESSCNT		AS "SUCCESSCNT"
+			,A.ERRORCNT			AS "ERRORCNT"
+			,A.TOTALLEN			AS "TOTALLEN"
+			,A.SUCCESSLEN		AS "SUCCESSLEN"
+			,A.ERRORLEN			AS "ERRORLEN"
+			FROM $schemaId$.TSEAIST06 A
+				LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+				LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+				LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+			WHERE
+				STATCYMD BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER(A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+				) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+  <statement id="selectListCount"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+         SELECT 
+         	 COUNT(*) 
+			   FROM $schemaId$.TSEAIST06 A
+				LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+				LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+			WHERE
+				STATCYMD BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER(A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+  </statement>
+   <statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT $headersStr$ FROM (
+         SELECT 
+         	 ROW_NUMBER() OVER ( ORDER BY A.STATCYMD, A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+         	,A.STATCYMD			AS STATCYMD
+			,A.EAIBZWKDSTCD     AS EAIBZWKDSTCD
+            ,E.BZWKDSTICNAME    AS BZWKDSTICNAME
+			,A.APPDSTCD			AS APPDSTCD
+			,D.BZWKDSTICNAME	AS APPNAME
+			,A.COMPANYCODE		AS COMPANYCODE
+            ,C.COMPANYNAME		AS COMPANYNAME
+			,A.ADPTRINSTICODE	AS ADPTRINSTICODE
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS TYPECODE
+			,CAST (A.TOTALCNT	AS VARCHAR )	AS TOTALCNT
+			,CAST (A.SUCCESSCNT	AS VARCHAR )	AS SUCCESSCNT
+			,CAST (A.ERRORCNT	AS VARCHAR )	AS ERRORCNT
+			,CAST (A.TOTALLEN	AS VARCHAR )	AS TOTALLEN
+			,CAST (A.SUCCESSLEN	AS VARCHAR )	AS SUCCESSLEN
+			,CAST (A.ERRORLEN	AS VARCHAR )	AS ERRORLEN
+			,''									AS ADPTRINSTINAME
+			
+			FROM $schemaId$.TSEAIST06 A
+				LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+				LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+				LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+			WHERE
+				STATCYMD BETWEEN #searchStartYYYYMMDD# AND #searchEndYYYYMMDD#
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER(A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+				) ORGTABLE
+  </statement>
+  <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT 
+         A.STATCYMD			
+		,A.EAIBZWKDSTCD	
+		,A.APPDSTCD
+		,A.COMPANYCODE
+		,A.ADPTRINSTICODE
+		,A.TYPECODE
+		,A.TOTALCNT
+		,A.SUCCESSCNT
+		,A.ERRORCNT
+		,A.TOTALLEN
+		,A.SUCCESSLEN
+		,A.ERRORLEN
+		,C.COMPANYNAME
+		,D.BZWKDSTICDESC AS "APPNAME"
+			   FROM $schemaId$.TSEAIST06 A
+				
+				LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+				LEFT JOIN (SELECT DISTINCT APPLCD, BZWKDSTICDESC FROM  $schemaId$.TSEAICM01 ) D ON A.APPDSTCD=D.APPLCD
+			WHERE A.COMPANYCODE 	= #companyCode#
+			AND	  A.STATCYMD		= #statcYmd#
+			AND   A.APPDSTCD 		= #appDstcd#
+			AND	  A.EAIBZWKDSTCD	= #eaiBzwkDstcd#
+			AND   A.ADPTRINSTICODE 	= #adptrInstiCode#
+			AND   A.TYPECODE = #typeCode#
+  </statement>
+</sqlMap>

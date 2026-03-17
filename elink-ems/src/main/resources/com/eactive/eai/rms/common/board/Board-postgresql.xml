@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Board">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			ROWNO AS "ROWNO" , 
+						SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+						READCNT, LVLNO, SORTSEQ, LVL, RDATE, ANSWER, FILENAME
+		FROM (
+                SELECT  ROW_NUMBER() OVER (ORDER BY SORTSEQ,LVLNO) AS ROWNO, 
+						SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+						READCNT, LVLNO, SORTSEQ, LVL, RDATE, ANSWER, FILENAME
+				 FROM $schemaId$.TSEAIRB01
+			WHERE <![CDATA[ SORTSEQ > 0]]>
+			<isNotEmpty prepend="AND" property="author">
+				AUTHORNAME LIKE '%' || #author# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="regDate">
+				REGDATE LIKE '%' || #regDate# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="title">
+				SORTSEQ IN (SELECT SORTSEQ FROM FROM  $schemaId$.TSEAIRB01 TITLE LIKE '%' || #title# || '%')
+			</isNotEmpty>
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectSeqNo" resultClass="java.lang.String">
+		SELECT max(SEQNO) AS SEQNO FROM $schemaId$.TSEAIRB01
+	</statement>
+	
+	<statement id="selectNextLevelNo" resultClass="java.util.HashMap">
+		SELECT substr(KLVLNO, 1, length(KLVLNO)-3) || to_char( substr(KLVLNO, length(KLVLNO)-2, 3)+1, '000') LVLNO
+		FROM (
+			SELECT max(LVLNO) KLVLNO
+			FROM $schemaId$.TSEAIRB01
+			WHERE LVLNO LIKE #lvlNo# || '%'
+			AND SORTSEQ = #sortSeq#
+			AND LVL = #lvl# + 1
+		)
+	</statement>		
+</sqlMap>
+

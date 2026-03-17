@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration scan="true" scanPeriod="10 seconds">
+	<!--property name="LOG_PATTERN" value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%-5level] [%thread] \\(%F:%L\\) %-20M -%msg%n" /-->
+	<property name="LOG_PATTERN" value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}] [%-5level] [%thread] \\(%F:%L\\) %-20M -%msg%n" />
+	<property name="PREFIX" value="${inst.Type:-ems}"></property>
+	<property name="LOG_HOME" value="/log/elink/${PREFIX}/${inst.Name}"></property>
+	<property name="BACKUP_HOME" value="${LOG_HOME}/backup/"></property>
+	<property name="LOG_LEVEL" value="${LOGBACK_LOG_LEVEL:-ERROR}" />
+
+	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+		<encoder>
+			<charset>UTF-8</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="STDOUT"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_stdout.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_stdout.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="ACCESS_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_access.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_access.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+	<appender name="SMS_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/sms.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/sms.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>-%msg%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="QUERY_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_query.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_query.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+	<appender name="DYNAMIC_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_dynamic.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_dynamic.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>		
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<!-- EngineData Receive Logger -->
+	<logger name="com.eactive.eai.rms.onl.server" level="${LOG_LEVEL}" additivity="false" >
+		<appender-ref ref="STDOUT" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.eactive.eai.rms.onl.dashboard" level="${LOG_LEVEL}" additivity="false" >
+		<appender-ref ref="STDOUT" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.eactive.eai.rms.common.acl.user.BizDao" level="${LOG_LEVEL}" additivity="false" >
+		<appender-ref ref="STDOUT" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	
+	<logger name="org.springframework" level="${LOG_LEVEL}" />
+	
+	<!-- ACCESS 로그는 무조건 기록한다. -->
+	<logger name="ACCESS_LOGGER" level="INFO" additivity="false" >
+		<appender-ref ref="ACCESS_APPENDER" />
+	</logger>
+	<logger name="SMS_LOGGER" level="${LOG_LEVEL}" >
+		<appender-ref ref="SMS_APPENDER" />
+	</logger>
+	<logger name="DYNAMIC_LOGGER" level="${LOG_LEVEL}" >
+		<appender-ref ref="DYNAMIC_APPENDER" />
+	</logger>
+
+	<appender name="OBJECTUDPDECODER_APPENDER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${inst.Type}_ObjectUdpDecoder.log</file>
+		<rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>${LOG_HOME}/${PREFIX}_ObjectUdpDecoder.log-%d{yyyy-MM-dd}</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>UTF-8</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<logger name="com.eactive.eai.rms.onl.server.ObjectUdpDecoder" level="DEBUG" additivity="false">
+		<appender-ref ref="OBJECTUDPDECODER_APPENDER" />
+	</logger>
+
+	<!-- Query -->
+	<logger name="java.sql" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis" level="${LOG_LEVEL}"  additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.SimpleDataSource"	level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.ScriptRunner" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.logging" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger	name="com.ibatis.sqlmap.engine.impl.SqlMapClientDelegate" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="java.sql.Connection" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="java.sql.Statement" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="java.sql.PreparedStatement" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="java.sql.ResultSet" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.eactive.eai.rms.common.base.SchemaIdConfiguredSqlMapTemplate" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis.sqlmap.engine.builder.xml.XMLSqlSource.parseDynamicTags" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="com.ibatis.common.xml.NodeletParser" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="java.util.StringTokenizer.nextToken" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="org.hibernate.engine.jdbc" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+	<logger name="org.hibernate.SQL" level="${LOG_LEVEL}" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+		<appender-ref ref="CONSOLE" />
+	</logger>
+
+	<logger name="org.hibernate.engine.internal" level="ERROR" additivity="false" />
+	<logger name="org.quartz.impl.jdbcjobstore" level="ERROR" additivity="false" />
+
+	<!-- Kafka -->
+	<logger name="org.apache.kafka" level="ERROR" additivity="false" />
+	<logger name="org.apache.kafka.clients" level="ERROR" additivity="false" />
+
+	<!-- SessionRepositoryFilter DEBUG stack 숨김 -->
+	<logger name="org.springframework.session.web.http.SessionRepositoryFilter.SESSION_LOGGER" level="INFO" />
+
+	<root>
+		<level value="${LOG_LEVEL}" />
+		<appender-ref ref="STDOUT" />
+		<appender-ref ref="CONSOLE" />
+	</root>
+
+</configuration>

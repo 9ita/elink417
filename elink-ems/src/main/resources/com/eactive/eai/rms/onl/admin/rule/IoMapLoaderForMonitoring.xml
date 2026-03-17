@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="IoMapLoaderForMonitoring">
+	
+	<statement id="delete" resultClass="java.util.HashMap">
+		 delete from $schemaId$.TSEAIRM29 
+		  where modfiMgtPckagNo  = #modfiMgtPckagNo#
+	</statement>	
+	
+	<statement id="insert" resultClass="java.util.HashMap">
+		INSERT INTO $schemaId$.TSEAIRM29 (eaiBzwkDstcd, modfiMgtPckagNo, hostName, modfiMgtModfiYMS, dteCnvsnYn, eaiAplyYn, chmnErrcd, chmnKndDstcd) 
+		VALUES(#eaiBzwkDstcd#, #modfiMgtPckagNo#, #hostName#, #modfiMgtModfiYMS#, #dteCnvsnYn#, #eaiAplyYn#, #chmnErrcd#, #chmnKndDstcd#)
+	</statement>  
+	<statement id="selectForCmType" resultClass="java.util.HashMap">
+		 select * from $schemaId$.TSEAIRM29 
+		  where DteCnvsnYn  = #dteCnvsnYn#
+		    AND EAIAplyYn   = #eaiAplyYn#
+	</statement>  	
+	<statement id="update" resultClass="java.util.HashMap">
+		UPDATE  $schemaId$.TSEAIRM29 
+		   SET eaiAplyYn = #eaiAplyYn#
+		     , chmnErrcd  = #chmnErrcd#
+		 WHERE modfiMgtPckagNo = #modfiMgtPckagNo# 
+		   AND dteCnvsnYn = #dteCnvsnYn#
+	</statement>  
+	<statement id="selectIocmRst" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    	SELECT UPPER(IL.EAIBZWKDSTCD) 	AS "EAIBZWKDSTCD"
+		    , UPPER(IL.MODFIMGTPCKAGNO)	AS "MODFIMGTPCKAGNO"
+		    , IL.MODFIMGTMODFIYMS
+		    , ( CASE 
+		            WHEN IL.CHMNKNDDSTCD = 'E' THEN '즉시적용'
+		            WHEN IL.CHMNKNDDSTCD = 'D' THEN '일자전환시 적용'
+		            WHEN IL.CHMNKNDDSTCD = 'R' THEN '예약적용'
+		            WHEN IL.CHMNKNDDSTCD = 'B' THEN '복원'
+		            ELSE '비정상' 
+		        END
+		      ) AS "CHMNKNDDSTCD"
+		    , IL.EAIAPLYYN AS "EAIAPLYYN" 
+		    , ( CASE 
+		            WHEN IL.CHMNERRCD = '000' THEN '정상완료'
+		            WHEN IL.CHMNERRCD = '001' THEN 'CM 대상파일이 존재하지 않음'
+		            WHEN IL.CHMNERRCD = '002' THEN 'CM 적용 중 에러 발생'
+		            WHEN IL.CHMNERRCD = '003' THEN 'EAI 서비스코드 미등록'
+		            ELSE '비정상' 
+		        END 
+		      ) AS "CHMNERRCD"
+		FROM $schemaId$.TSEAIRM29 IL
+		WHERE MODFIMGTMODFIYMS BETWEEN concat(#searchStartDate#,'000000') AND concat(#searchEndDate#,'235959')
+			<isNotEmpty prepend="AND" property="searchApCode">
+				UPPER(IL.EAIBZWKDSTCD) = #searchApCode#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchPkgNumber">
+				UPPER(IL.MODFIMGTPCKAGNO) = #searchPkgNumber#
+			</isNotEmpty>
+    </statement>
+	
+<!-- 
+	<statement id="select" resultClass="java.util.HashMap">
+		 select * from $schemaId$.TSEAIRM29 
+		  where modfiMgtPckagNo  = #modfiMgtPckagNo#
+	</statement>  	
+
+	<statement id="updateForEaiAplyYn" resultClass="java.util.HashMap">
+		 update $schemaId$.TSEAIRM29 
+		    set eaiAplyYn = #eaiAplyYn# 
+		  where modfiMgtPckagNo  = #modfiMgtPckagNo#
+		    and eaiAplyYn = 'N' 
+	</statement>
+ -->	
+	
+</sqlMap>

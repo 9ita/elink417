@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TerminalStatus">
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) TOTALCOUNT
+		FROM	$schemaId$.TSEAISM01 SM01
+		WHERE 	CREATE_TIME BETWEEN #startCreateTime# AND #endCreateTime#
+		<dynamic>
+		<isNotEmpty prepend="AND" property="userId">
+				UPPER(USERID) LIKE UPPER('%'|| #userId# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="userName">
+				UPPER(USER_NAME) LIKE UPPER('%'|| #userName# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="wsocRemoteAddr">
+				UPPER(WSOC_REMOTE_ADDR) LIKE UPPER('%'|| #wsocRemoteAddr# ||'%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="sessionId">
+				UPPER(SESSION_ID) LIKE UPPER('%'|| #sessionId# ||'%')
+		</isNotEmpty>
+		</dynamic>
+	</statement>
+	
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			ROWNO AS "ROWNO",
+			USERID AS "USERID",
+			USER_NAME AS "USER_NAME",
+			BRN_NAME AS "BRN_NAME",
+			BRN_CD AS "BRN_CD",
+			SESSION_STATUS AS "SESSION_STATUS",
+			WSOC_INSTANCE AS "WSOC_INSTANCE",
+			WSOC_REMOTE_ADDR AS "WSOC_REMOTE_ADDR",
+			WSOC_SESSION_STATUS AS "WSOC_SESSION_STATUS",
+			SESSION_ID AS "SESSION_ID",
+			CREATE_TIME AS "CREATE_TIME"
+		FROM (SELECT ROW_NUMBER() OVER ( ORDER BY TMP1.CREATE_TIME DESC, USERID,TMP1.USER_NAME,TMP1.BRN_NAME, TMP1.BRN_CD ) AS ROWNO,
+						USERID,
+						USER_NAME,
+						BRN_NAME,
+						BRN_CD,
+						SESSION_STATUS,
+						WSOC_INSTANCE,
+						WSOC_REMOTE_ADDR,
+						WSOC_SESSION_STATUS,
+						SESSION_ID,
+						TO_CHAR(TO_TIMESTAMP(CREATE_TIME, 'yyyyMMddHH24miss'), 'yyyy-mm-dd hh24:mi:ss') CREATE_TIME
+				FROM 	(SELECT USERID,
+								USER_NAME,
+								BRN_NAME,
+								BRN_CD,
+								SESSION_STATUS,
+								WSOC_INSTANCE,
+								WSOC_REMOTE_ADDR,
+								WSOC_SESSION_STATUS,
+								SESSION_ID,
+								CREATE_TIME
+						FROM	$schemaId$.TSEAISM01 SM01
+						WHERE 	CREATE_TIME BETWEEN #startCreateTime# AND #endCreateTime#
+						<dynamic>
+						<isNotEmpty prepend="AND" property="userId">
+								UPPER(USERID) LIKE UPPER('%'|| #userId# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="userName">
+								UPPER(USER_NAME) LIKE UPPER('%'|| #userName# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="wsocRemoteAddr">
+								UPPER(WSOC_REMOTE_ADDR) LIKE UPPER('%'|| #wsocRemoteAddr# ||'%')
+						</isNotEmpty>
+						<isNotEmpty prepend="AND" property="sessionId">
+								UPPER(SESSION_ID) LIKE UPPER('%'|| #sessionId# ||'%')
+						</isNotEmpty>
+						</dynamic>
+						) TMP1
+				) TMP2
+		WHERE 	ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+</sqlMap>

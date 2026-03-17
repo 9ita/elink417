@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatInterface">
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		 	 SELECT    
+		 	    INTFID             AS "INTFID" ,
+				INTFNAME           AS "INTFNAME" ,
+				INTFDESC           AS "INTFDESC" ,
+				WORKGRPCD          AS "WORKGRPCD" ,
+				SNDADPTRCD         AS "SNDADPTRCD" ,
+				SNDADPTRCDSEQ      AS "SNDADPTRCDSEQ" ,
+				BATCHTYPE          AS "BATCHTYPE" ,
+				REGDATE            AS "REGDATE" ,
+				REGUSERID          AS "REGUSERID" ,
+				MODDATE            AS "MODDATE" ,
+				MODUSERID          AS "MODUSERID" ,
+				INTFSTARTDATE      AS "INTFSTARTDATE" ,
+				INTFENDDATE        AS "INTFENDDATE" ,
+				DELYN              AS "DELYN" ,
+				EVENTCALLVAL       AS "EVENTCALLVAL" ,
+				POSTJOBHOSTNAME    AS "POSTJOBHOSTNAME" ,
+				POSTJOBPORTNONAME  AS "POSTJOBPORTNONAME" ,
+				POSTJOBUID         AS "POSTJOBUID" ,
+				POSTJOBUSERPWDNAME AS "POSTJOBUSERPWDNAME" ,
+				POSTJOBCMD         AS "POSTJOBCMD" ,
+				LEVEL4			   AS "LEVEL4"
+		 	 FROM
+		 	    $schemaId$.TSEAIEA04
+		 	 WHERE INTFID = #intfId#
+	</statement>
+
+	<statement id="adapterDetail" resultClass="java.util.HashMap">
+		SELECT ADPTRCD     AS "ADPTRCD"
+		     , SYSDVSNCD   AS "SYSDVSNCD"
+		     , SYSDVSNNM   AS "SYSDVSNNM"
+		     , WORKGRPCD   AS "WORKGRPCD"
+		     , USAGNM      AS "USAGNM"
+		     , ENVRDVSNCD  AS "ENVRDVSNCD"
+		     , ENVRDVSNNM  AS "ENVRDVSNNM"
+		     , FTPTYPE     AS "FTPTYPE"
+		     , DBTYPE      AS "DBTYPE"
+		     , CNTNIP      AS "CNTNIP"
+		     , CNTNDNS     AS "CNTNDNS"
+		     , APPORT      AS "APPORT"
+		     , DBPORT      AS "DBPORT"
+		     , DBSID       AS "DBSID"
+		     , DBJNDI      AS "DBJNDI"
+		     , CNTNID      AS "CNTNID"
+		     , CNTNPW      AS "CNTNPW"
+		     , FIXPATH     AS "FIXPATH"
+		     , USEYN       AS "USEYN"
+		     , REGDATE     AS "REGDATE"
+		     , REGUSERID   AS "REGUSERID"
+		     , MODDATE     AS "MODDATE"
+		     , MODUSERID   AS "MODUSERID"
+		FROM    $schemaId$.TSEAIEA02
+    	WHERE   ADPTRCD=#adptrCd#
+	</statement>  
+
+	<statement id="selectBatchType" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT 
+			BATCHTYPE 
+		FROM 
+			$schemaId$.TSEAIEA04 
+		WHERE 
+			INTFID = #intfId#
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE	FROM $schemaId$.TSEAIEA04 WHERE INTFID      =#intfId#
+	</statement>
+	
+	<delete id="deleteAdapter02ByIntfIdUsing03" parameterClass="java.util.HashMap">
+      DELETE FROM   
+			$schemaId$.TSEAIEA02 
+		WHERE 
+			ADPTRCD IN (SELECT ADPTRCD FROM $schemaId$.TSEAIEA03 WHERE INTFID = #intfId#) 
+		AND 
+			WORKGRPCD IN (SELECT WORKGRPCD FROM $schemaId$.TSEAIEA03 WHERE INTFID = #intfId#)
+	</delete>
+	
+	<delete id="deleteAdapter02ByIntfIdUsing05" parameterClass="java.util.HashMap">
+      DELETE FROM 
+			$schemaId$.TSEAIEA02 
+		WHERE 
+			ADPTRCD IN (SELECT ADPTRCD FROM $schemaId$.TSEAIEA05 WHERE INTFID = #intfId#) 
+		AND 
+			WORKGRPCD IN (SELECT WORKGRPCD FROM $schemaId$.TSEAIEA05 WHERE INTFID = #intfId#)
+	</delete>
+	
+   <delete id="deleteLayoutES06ByIntfId" parameterClass="java.util.HashMap" >
+      DELETE FROM $schemaId$.TSEAIES06 WHERE INTFID = TRIM(#intfId#)
+   </delete>
+   
+	<delete id="deleteAdapter03ByIntfId" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIEA03 WHERE INTFID = TRIM(#intfId#) 
+	</delete>
+	
+    <delete id="deleteAdapter05ByIntfId" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIEA05 WHERE INTFID = TRIM(#intfId#) 
+	</delete>
+	
+	<delete id="deleteScheduleES07" parameterClass="java.util.HashMap">
+      DELETE FROM $schemaId$.TSEAIES07 where INTFID = #intfId#
+	</delete>
+	<delete id="deleteScheduleES07ByIntfId" parameterClass="java.util.HashMap">
+      DELETE FROM $schemaId$.tseaies07 WHERE BJOBMSGSCHEID IN (SELECT BJOBMSGSCHEID FROM $schemaId$.TSEAIES09 WHERE INTFID =#intfId#)
+	</delete>
+	
+	<delete id="deleteScheduleES09" parameterClass="java.util.HashMap">
+      DELETE FROM $schemaId$.TSEAIES09 where INTFID = #intfId#
+	</delete>
+	<statement id="selectScheduleId" resultClass="java.lang.String">
+	    SELECT 
+			A.BJOBMSGSCHEID              AS "ADPTRCD"
+	    FROM 
+	        $schemaId$.TSEAIES09 A	      
+	    WHERE A.INTFID  =#intfId#
+	</statement> 
+	
+</sqlMap>

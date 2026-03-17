@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TranCodeMap">
+ 	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*)
+		  FROM $schemaId$.$tableName$ TM, $schemaId$.TSEAIHE01 HE 
+		 WHERE TM.EAISVCNAME = HE.EAISVCNAME
+		<isNotEmpty prepend="AND" property="searchTranCode">
+			TM.RECVTRANNAME LIKE '%'||#searchTranCode#||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSvcCode">
+			TM.EAISVCNAME LIKE '%'||#searchEaiSvcCode#||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+			HE.EAISVCDESC LIKE '%'||#searchEaiSvcDesc#||'%'
+		</isNotEmpty>
+ 	</statement>
+ 	
+ 	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT TM.RECVTRANNAME AS "TRANCODE", TM.EAISVCNAME AS "EAISVCCODE", HE.EAISVCDESC AS "EAISVCDESC"
+		  FROM $schemaId$.$tableName$ TM, $schemaId$.TSEAIHE01 HE 
+		 WHERE TM.EAISVCNAME = HE.EAISVCNAME
+		<isNotEmpty prepend="AND" property="searchTranCode">
+			TM.RECVTRANNAME LIKE '%'||#searchTranCode#||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSvcCode">
+			TM.EAISVCNAME LIKE '%'||#searchEaiSvcCode#||'%'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+			HE.EAISVCDESC LIKE '%'||#searchEaiSvcDesc#||'%'
+		</isNotEmpty>
+ 	</statement>
+</sqlMap>

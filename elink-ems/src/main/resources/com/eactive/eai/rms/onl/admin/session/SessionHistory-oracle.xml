@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="SessionHistory">
+
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+	SELECT
+		COUNT(*) TOTALCOUNT
+	FROM
+		$schemaId$.TSEAISM05
+	WHERE 	
+		TRANTIME BETWEEN #searchStartTime# || '000' AND #searchEndTime# || '999'
+	<dynamic>
+	<isNotEmpty prepend="AND" property="searchUserId">
+		UPPER(USERID) LIKE UPPER('%'|| #searchUserId# ||'%')
+	</isNotEmpty>
+	<isNotEmpty prepend="AND" property="searchHistoryDstcd">
+		UPPER(HISTORYDSTCD) LIKE UPPER('%'|| #searchHistoryDstcd# ||'%')
+	</isNotEmpty>
+	<isNotEmpty prepend="AND" property="searchRspnsRsltDvsn">
+		UPPER(RSPNSRSLTDVSN) LIKE UPPER('%'|| #searchRspnsRsltDvsn# ||'%')
+	</isNotEmpty>
+	</dynamic>
+	</statement>
+	
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			* 
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY TRANTIME DESC) ROWNO,
+				HISTORYID,
+				GUID,
+				USERID,
+				UUID,
+				HISTORYDSTCD,
+				RSPNSRSLTDVSN,
+				BODY,
+				TO_CHAR(TO_DATE(SUBSTR(TRANTIME, 0, LENGTH(TRANTIME)-3), 'yyyy-mm-ddhh24:mi:ss'), 'yyyy-mm-dd hh24:mi:ss') TRANTIME
+			FROM
+				$schemaId$.TSEAISM05
+			WHERE 	
+				TRANTIME BETWEEN #searchStartTime# || '000' AND #searchEndTime# || '999'
+			<dynamic>
+			<isNotEmpty prepend="AND" property="searchUserId">
+				UPPER(USERID) LIKE UPPER('%'|| #searchUserId# ||'%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchHistoryDstcd">
+				UPPER(HISTORYDSTCD) = UPPER(#searchHistoryDstcd#)
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchRspnsRsltDvsn">
+				UPPER(RSPNSRSLTDVSN) = UPPER(#searchRspnsRsltDvsn#)
+			</isNotEmpty>
+			</dynamic>
+			)
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+</sqlMap>

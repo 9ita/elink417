@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="AuthServer">
+	<statement id="selectClientDetail"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT CLIENTNAME AS "CLIENTNAME"
+			, CLIENTID AS "CLIENTID"
+			, CLIENTSECRET AS "CLIENTSECRET"
+			, SCOPE AS "SCOPE"
+			, GRANTTYPES AS "GRANTTYPES"
+			, REDIRECTURI AS "REDIRECTURI"
+			, AUTHORITIES AS "AUTHORITIES"
+			, RESOURCEIDS AS "RESOURCEIDS"
+			, ACCESSTOKENVALIDITYSECONDS AS "ACCESSTOKENVALIDITYSECONDS"
+			, REFRESHTOKENVALIDITYSECONDS AS "REFRESHTOKENVALIDITYSECONDS"
+			, AUTOAPPROVE AS "AUTOAPPROVE"
+			, ALLOWEDIPS AS "ALLOWEDIPS"
+			, SECURITYKEY AS "SECURITYKEY"
+			, MODIFIEDBY AS "MODIFIEDBY"
+			, MODIFIEDON AS "MODIFIEDON"
+		FROM $schemaId$.TSEAIAU01
+		WHERE CLIENTID = #clientId#
+	</statement>
+	<statement id="insertClient" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIAU01 (
+			CLIENTNAME, CLIENTID, CLIENTSECRET, SCOPE, GRANTTYPES, 
+			REDIRECTURI, AUTHORITIES, RESOURCEIDS, ACCESSTOKENVALIDITYSECONDS, 
+			REFRESHTOKENVALIDITYSECONDS, AUTOAPPROVE, ALLOWEDIPS, SECURITYKEY, MODIFIEDBY, MODIFIEDON
+		) VALUES (
+			#clientName#, #clientId#, #clientSecret#, #scope#, #grantTypes#, 
+			#redirectUri#, #authorities#, #resourceIds#, #accessTokenValiditySeconds#, 
+			#refreshTokenValiditySeconds#, #autoApprove#, #allowedIps#, #securityKey#, #modifiedBy#, #modifiedOn#
+		)
+	</statement>
+	<statement id="updateClient" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIAU01
+		SET CLIENTNAME= #clientName#, CLIENTSECRET=#clientSecret#, SCOPE=#scope#, 
+			GRANTTYPES=#grantTypes#, REDIRECTURI=#redirectUri#, AUTHORITIES=#authorities#, 
+			RESOURCEIDS=#resourceIds#, ACCESSTOKENVALIDITYSECONDS=#accessTokenValiditySeconds#, 
+			REFRESHTOKENVALIDITYSECONDS=#refreshTokenValiditySeconds#, AUTOAPPROVE=#autoApprove#, 
+			ALLOWEDIPS=#allowedIps#, SECURITYKEY=#securityKey#, MODIFIEDBY=#modifiedBy#, MODIFIEDON=#modifiedOn#
+		WHERE CLIENTID=#clientId#
+	</statement>
+	<statement id="deleteClient" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAIAU01 WHERE CLIENTID=#clientId#
+	</statement>
+	
+	<statement id="selectScopeDetail"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT SCOPENAME AS "SCOPENAME"
+			, SCOPEID AS "SCOPEID"
+			, DESCRIPTION AS "DESCRIPTION"
+			, CLASSIFICATION AS "CLASSIFICATION"
+		FROM $schemaId$.TSEAIAU03
+		WHERE SCOPEID = #scopeId#
+	</statement>
+	<statement id="insertScope" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIAU03 (
+			SCOPENAME, SCOPEID, DESCRIPTION, CLASSIFICATION
+		) VALUES (
+			#scopeName#, #scopeId#, #description#, #classification#
+		)
+	</statement>
+	<statement id="updateScope" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIAU03
+		SET SCOPENAME= #scopeName#, DESCRIPTION=#description#, CLASSIFICATION=#classification#
+		WHERE SCOPEID=#scopeId#
+	</statement>
+	<statement id="deleteScope" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAIAU03 WHERE SCOPEID=#scopeId#
+	</statement>
+	
+	<statement id="insertApiScopeRelation" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIAU04 (
+			BZWKSVCKEYNAME, SCOPEID
+		) VALUES (
+			#bzwkSvcKeyName#, #scopeId#
+		)
+	</statement>
+	<statement id="deleteApiScopeRelation" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAIAU04 WHERE BZWKSVCKEYNAME=#bzwkSvcKeyName# AND SCOPEID=#scopeId#
+	</statement>
+	<statement id="deleteApiScopeRelationsByScopeId" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAIAU04 WHERE SCOPEID=#scopeId#
+	</statement>
+	
+	<statement id="selectApiListCombo"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			s.BZWKSVCKEYNAME AS "APIID",
+			h.EAISVCDESC AS "APINAME"
+		FROM $schemaId$.TSEAIHE01 h
+			INNER JOIN $schemaId$.TSEAIHS04 s ON h.EAISVCNAME = s.EAISVCNAME
+		ORDER BY s.BZWKSVCKEYNAME ASC
+	</statement>
+	<statement id="selectScopeListCombo"
+		parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT SCOPEID AS "SCOPEID", SCOPENAME AS "SCOPENAME"
+		FROM $schemaId$.TSEAIAU03
+		ORDER BY SCOPEID ASC
+	</statement>
+</sqlMap>

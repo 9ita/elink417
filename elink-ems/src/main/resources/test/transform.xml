@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Format id="FMTERMA3MAR72C07S1" desc="자산건전성 감리종합의견 조회_IO맵핑전문" role="mapping" msg_type="XML" part="data" mod_type="U">
+  <Inputmap from="FDTERMAR72C07S1_I" to="FDMA3MAR72C07_I" convert="" delim="" mapping="0" srcfs="" tarfs="" srcfd="FDTERMAR72C07S1_I," tarfd="FDMA3MAR72C07_I,">
+    <Fld id="FDMA3MAR72C07_I::InData@custDstic" desc1="고객구분" ref="FDTERMAR72C07S1_I::InData/custDstic" desc="고객구분" type="char" obj="fld" colidx="" dpos="" dlen="1" spos="" slen="1" required="" default="" mask="" range="" convert="" pat="" func="" tf_index="" link="FDMA3MAR72C07_I::InData@custDstic|FDTERMAR72C07S1_I::InData/custDstic|FDTERMAR72C07S1_I^InData/custDstic;"/>
+    <Fld id="FDMA3MAR72C07_I::InData@custIdnfr" desc1="고객식별자" ref="FDTERMAR72C07S1_I::InData/custIdnfr" desc="고객식별자" type="char" obj="fld" colidx="" dpos="" dlen="10" spos="" slen="10" required="" default="" mask="" range="" convert="" pat="" func="" tf_index="" link="FDMA3MAR72C07_I::InData@custIdnfr|FDTERMAR72C07S1_I::InData/custIdnfr|FDTERMAR72C07S1_I^InData/custIdnfr;"/>
+  </Inputmap>
+  <Outputmap from="FDMA3MAR72C07_O" to="FDTERMAR72C07S1_MAR72C07000" convert="" delim="" mapping="0" srcfs="" tarfs="" srcfd="FDMA3MAR72C07_O," tarfd="FDTERMAR72C07S1_MAR72C07000,">
+    <Device type="screen" formid="MAR72C07000" clear="" desc="" filename="" srcfs="" tarfs="" srcfd="FDMA3MAR72C07_O," tarfd="FDTERMAR72C07S1_MAR72C07000,">
+      <Fld id="FDTERMAR72C07S1_MAR72C07000::OutData/cmpreOpin" desc1="종합의견" ref="FDMA3MAR72C07_O::OutData@cmpreOpin" desc="종합의견" type="char" obj="fld" colidx="" dpos="" dlen="4000" spos="" slen="4000" required="" default="" mask="" range="" convert="" pat="" func="" tf_index="" link="FDTERMAR72C07S1_MAR72C07000::OutData/cmpreOpin|FDMA3MAR72C07_O::OutData@cmpreOpin|FDMA3MAR72C07_O^OutData@cmpreOpin;"/>
+    </Device>
+  </Outputmap>
+  <Errormap from="" to="" convert="" delim="" mapping="" srcfs="" tarfs="" srcfd="" tarfd=""/>
+</Format>

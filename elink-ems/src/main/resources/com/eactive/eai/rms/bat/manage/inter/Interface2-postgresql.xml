@@ -1,0 +1,1055 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="BatInterface2">
+
+   <statement id="selectListCount" resultClass="java.lang.Integer">
+      SELECT
+         COUNT(*)
+      FROM
+         $schemaId$.TSEAIEA04 EA04
+      WHERE 
+         EA04.WORKGRPCD IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+         <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+         WORKGRPCD = #searchEaiBzwkDstcd#
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchBatchType">
+         BATCHTYPE = #searchBatchType#
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchEventCallVal">
+         EVENTCALLVAL = #searchEventCallVal#
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchDelYn">
+         DELYN = #searchDelYn#
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchInterfaceID">
+         UPPER(INTFID) like UPPER('%' || #searchInterfaceID# || '%')
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchInterfaceNm">
+         UPPER(INTFNAME) like UPPER('%' || #searchInterfaceNm# || '%')
+         </isNotEmpty>
+   </statement>   
+
+   <statement id="selectList" resultClass="java.util.HashMap">
+      SELECT
+         *
+      FROM
+         (
+         SELECT
+            ROW_NUMBER() OVER(ORDER BY WORKGRPCD, INTFID) AS ROWNO,
+            WORKGRPCD AS "WORKGRPCD",
+            INTFID AS "INTFID" ,
+            INTFNAME AS "INTFNAME" ,
+            INTFDESC AS "INTFDESC",
+            BATCHTYPE AS "BATCHTYPE" ,
+            SNDADPTRCD AS "SNDADPTRCD" ,
+            EVENTCALLVAL AS "EVENTCALLVAL" ,
+            MODUSERID AS "MODUSERID",
+            DELYN AS "DELYN"
+         FROM
+            $schemaId$.TSEAIEA04 EA04
+         WHERE 
+            EA04.WORKGRPCD IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+            <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+            WORKGRPCD = #searchEaiBzwkDstcd#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchBatchType">
+            BATCHTYPE = #searchBatchType#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchEventCallVal">
+            EVENTCALLVAL = #searchEventCallVal#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchDelYn">
+            DELYN = #searchDelYn#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchInterfaceID">
+            UPPER(INTFID) like UPPER('%' || #searchInterfaceID# || '%')
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchInterfaceNm">
+            UPPER(INTFNAME) like UPPER('%' || #searchInterfaceNm# || '%')
+            </isNotEmpty>
+         ) TMP
+      WHERE
+         ROWNO BETWEEN #startNum# AND #endNum#
+   </statement>   
+
+   <statement id="selectListCount__bk" resultClass="java.lang.Integer">
+      SELECT    COUNT(A.intfId) AS TotalCount
+              FROM    $schemaId$.TSEAIEA04 A,
+                      $schemaId$.TSEAICM01 B
+                WHERE   A.workGrpCd = B.EAIBzwkDstcd
+                AND     A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )         
+            <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+               A.workGrpCd =  #searchEaiBzwkDstcd#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchDelYn">
+               A.delYn =  #searchDelYn#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchBatchType">
+               A.batchType = #searchBatchType#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchInterfaceNm">
+               ( A.intfName LIKE '%' || #searchInterfaceNm# || '%' OR A.intfId LIKE '%' || #searchInterfaceNm# || '%' )
+            </isNotEmpty>            
+            <isNotEmpty prepend="AND" property="searchFtpHostname">
+                A.intfId IN (SELECT intfId FROM $schemaId$.TSEAIEA05 WHERE ftpHostname LIKE #searchFtpHostname# )
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchRmtSevrFTPUID">
+                A.intfId IN (SELECT intfId FROM $schemaId$.TSEAIEA05 WHERE rmtSevrFTPUID LIKE #searchRmtSevrFTPUID# )
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchJndi">
+                A.intfId IN (SELECT T2.intfId FROM $schemaId$.TSEAIEA02 T1, $schemaId$.TSEAIEA03 T2 WHERE T1.jndiDatasource LIKE #searchJndi# AND T1.adptrCd=T2.adptrCd )
+            </isNotEmpty>
+   </statement>   
+   
+   <statement id="insert__bk" resultClass="java.lang.Integer">
+      INSERT    INTO $schemaId$.TSEAIEA04(      
+            intfId,         intfName, 
+            intfDesc,       workGrpCd,    Level4,  sndAdptrCd,            
+            sndAdptrCdSeq,  batchType,    regDate,               
+            regUserid,      modDate,      modUserid,
+            intfStartDate,  intfEndDate,  delYn,
+            eventCallVal,   postJobHostName,
+            postJobPortNoName,  postJobUID,
+            postJobUserPwdName, postJobCmd,
+            sizeOnce,           procTerm,
+            reqChgr,            reqChgrTlno,
+            resChgr,            resChgrTlno
+            )
+      VALUES   (
+               #intfId#,         #intfName#, 
+              #intfDesc#,       #workGrpCd#,      #Level4#, #sndAdptrCd#,
+             #sndAdptrCdSeq#,  #batchType#,   TO_CHAR(SYSTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+              #userid#,       TO_CHAR(SYSTIMESTAMP,'YYYYMMDDHH24MISSMS'),     #userid#,
+              NVL(#intfStartDate#,TO_CHAR(SYSTIMESTAMP,'YYYYMMDDHH24MISSMS')),   NVL(#intfEndDate#,'99991231235959'),
+              'N',      #eventCallVal#,         #postJobHostName#,        #postJobPortNoName#,
+              #postJobUID#,        #postJobUserPwdName#,        #postJobCmd#,
+              #sizeOnce#,          #procTerm#,
+             #reqChgr#,           #reqChgrTlno#,
+             #resChgr#,           #resChgrTlno#
+            )
+   </statement>
+   
+   <statement id="update__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA04 SET
+            intfName           = #intfName#,
+            intfDesc           = #intfDesc#,
+            Level4             = #Level4#,
+            sndAdptrCd         = #sndAdptrCd#,            
+            sndAdptrCdSeq      = #sndAdptrCdSeq#,
+            modDate            = TO_CHAR(SYSTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+            modUserid          = #userid#,   
+            intfStartDate      = NVL(#intfStartDate#,intfStartDate),   
+            intfEndDate        = NVL(#intfEndDate#,intfEndDate),
+            delYn              = #delYn#,
+            eventCallVal       = #eventCallVal#,
+            postJobHostName    = #postJobHostName#,
+                postJobPortNoName  = #postJobPortNoName#,
+                postJobUID         = #postJobUID#,
+                postJobUserPwdName = #postJobUserPwdName#,
+                postJobCmd         = #postJobCmd#,
+                sizeOnce           = #sizeOnce#,
+                procTerm           = #procTerm#,
+            reqChgr            = #reqChgr#,
+            reqChgrTlno        = #reqChgrTlno#,
+            resChgr            = #resChgr#,
+            resChgrTlno        = #resChgrTlno#
+      WHERE   intfId             = #intfId#
+
+   </statement>
+
+   <statement id="adapterList__bk" resultClass="java.util.HashMap">
+          SELECT *  
+        FROM (
+      SELECT ROW_NUMBER() OVER(ORDER BY workGrpCd, adptrCd, adptrCdSeq) ROWNO, TBL.* FROM (
+      SELECT  A.workGrpCd    ,
+              C.BzwkDsticName,
+              B.adptrCd      ,
+              B.adptrCdSeq   ,
+              B.sqlName      ,
+              B.sqlNameDesc  ,
+              A.adptrKind    ,
+              A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+              $schemaId$.TSEAIEA03 B,
+              $schemaId$.TSEAICM01 C
+      WHERE   A.adptrCd = B.adptrCd
+      AND     A.workGrpCd = C.EAIBzwkDstcd
+      AND     A.workGrpCd =  trim(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = trim(#searchSndRcvKind#)
+      AND     A.adptrKind =  trim(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.sqlName LIKE '%' || trim(#searchAdptrName#) || '%'
+      </isNotEmpty>
+      UNION ALL 
+      SELECT  A.workGrpCd    ,
+             C.BzwkDsticName,
+             B.adptrCd      ,
+             B.adptrCdSeq   ,
+             B.ftpName      ,
+             B.ftpNameDesc  ,
+             A.adptrKind    ,
+             A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+             $schemaId$.TSEAIEA05 B,
+             $schemaId$.TSEAICM01 C
+        WHERE   A.adptrCd = B.adptrCd
+        AND     A.workGrpCd = C.EAIBzwkDstcd
+        AND     A.workGrpCd =  trim(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = trim(#searchSndRcvKind#)
+      AND     A.adptrKind =  trim(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.ftpName LIKE '%' || trim(#searchAdptrName#) || '%'
+      </isNotEmpty>
+      ORDER BY workGrpCd, adptrCd, adptrCdSeq
+               ) TBL )ORGTABLE 
+      WHERE ROWNO BETWEEN #startNum# AND #endNum#
+      
+   </statement>
+   
+   <statement id="adapterListCount__bk" resultClass="java.lang.Integer">
+      SELECT COUNT(*) FROM (
+      SELECT  A.workGrpCd    ,
+              C.BzwkDsticName,
+              B.adptrCd      ,
+              B.adptrCdSeq   ,
+              B.sqlName      ,
+              B.sqlNameDesc  ,
+              A.adptrKind    ,
+              A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+              $schemaId$.TSEAIEA03 B,
+              $schemaId$.TSEAICM01 C
+      WHERE   A.adptrCd = B.adptrCd
+      AND     A.workGrpCd = C.EAIBzwkDstcd
+      AND     A.workGrpCd =  #searchEaiBzwkDstcd#
+      AND     A.sndRcvKind = #searchSndRcvKind#
+      AND     A.adptrKind =  #searchAdptrKind#
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.sqlName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      UNION ALL 
+      SELECT  A.workGrpCd    ,
+             C.BzwkDsticName,
+             B.adptrCd      ,
+             B.adptrCdSeq   ,
+             B.ftpName      ,
+             B.ftpNameDesc  ,
+             A.adptrKind    ,
+             A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+             $schemaId$.TSEAIEA05 B,
+             $schemaId$.TSEAICM01 C
+        WHERE   A.adptrCd = B.adptrCd
+        AND     A.workGrpCd = C.EAIBzwkDstcd
+        AND     A.workGrpCd =  #searchEaiBzwkDstcd#
+      AND     A.sndRcvKind = #searchSndRcvKind#
+      AND     A.adptrKind =  #searchAdptrKind#
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.ftpName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      ORDER BY workGrpCd, adptrCd, adptrCdSeq
+               )
+   </statement>
+   
+   <statement id="sndAdptDbUpdate__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA03 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #sndAdptrCd#
+        AND   adptrCdSeq         = #sndAdptrCdSeq#
+   </statement>
+   
+   <statement id="sndAdptFileUpdate__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA05 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #sndAdptrCd#
+        AND   adptrCdSeq         = #sndAdptrCdSeq#
+   </statement>
+
+   <statement id="rcvAdptDbUpdate__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA03 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #rcvAdptrCd#
+        AND   adptrCdSeq         = #rcvAdptrCdSeq#
+   </statement>
+   
+   <statement id="rcvAdptFileUpdate__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA05 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #rcvAdptrCd#
+        AND   adptrCdSeq         = #rcvAdptrCdSeq#
+   </statement>   
+   
+   <statement id="insert" resultClass="java.lang.Integer">
+      INSERT    INTO $schemaId$.TSEAIEA04(      
+            intfId,         intfName,      level4,
+            intfDesc,       workGrpCd,    sndAdptrCdSeq,  
+            batchType,    regDate,               
+            regUserid,      modDate,      modUserid,
+            intfStartDate,  intfEndDate,  delYn,  eventCallVal
+            )
+      VALUES   (
+               #intfId#,         #intfName#,        #level4#,
+              #intfDesc#,       #workGrpCd#,      1,  
+             #batchType#,   TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS') ,
+              #userid#,       TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),     #userid#,
+              TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'), '99991231235959',   #delYn#,    #eventCallVal# 
+            )
+   </statement>
+   
+   <statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA04 SET
+            intfName           = #intfName#,
+            intfDesc           = #intfDesc#,
+            level4             = #level4#,
+            modDate            = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS') ,
+            modUserid          = #userid#,   
+            delYn              = #delYn#,
+            eventCallVal       = #eventCallVal#
+      WHERE   intfId             = #intfId#
+
+   </statement>
+
+   <statement id="adapterList" resultClass="java.util.HashMap">
+      SELECT
+         ROWNO AS "ROWNO"  ,
+         workGrpCd     AS "WORKGRPCD",
+         BzwkDsticName AS "BZWKDSTICNAME",
+         adptrCd       AS "ADPTRCD",
+         adptrCdSeq    AS "ADPTRCDSEQ",
+         sqlName       AS "SQLNAME",
+         sqlNameDesc   AS "SQLNAMEDESC",
+         adptrKind     AS "ADPTRKIND",
+         sndRcvKind    AS "SNDRCVKIND",
+         intfId        AS "INTFID"
+      FROM (
+      SELECT ROW_NUMBER() OVER(ORDER BY workGrpCd, adptrCd, adptrCdSeq) ROWNO, TBL.* FROM (
+      SELECT  A.workGrpCd    ,
+              C.BzwkDsticName,
+              B.adptrCd      ,
+              B.adptrCdSeq   ,
+              B.sqlName      ,
+              B.sqlNameDesc  ,
+              A.adptrKind    ,
+              A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+              $schemaId$.TSEAIEA03 B,
+              $schemaId$.TSEAICM01 C
+      WHERE   A.adptrCd = B.adptrCd
+      AND     TRIM(A.workGrpCd) = TRIM(C.EAIBzwkDstcd)
+      AND     A.workGrpCd =  TRIM(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = TRIM(#searchSndRcvKind#)
+      AND     A.adptrKind =  TRIM(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.sqlName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      UNION ALL 
+      SELECT  A.workGrpCd    ,
+             C.BzwkDsticName,
+             B.adptrCd      ,
+             B.adptrCdSeq   ,
+             B.ftpName      ,
+             B.ftpNameDesc  ,
+             A.adptrKind    ,
+             A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+             $schemaId$.TSEAIEA05 B,
+             $schemaId$.TSEAICM01 C
+        WHERE   A.adptrCd = B.adptrCd
+        AND     TRIM(A.workGrpCd) = TRIM(C.EAIBzwkDstcd)
+        AND     A.workGrpCd =  TRIM(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = TRIM(#searchSndRcvKind#)
+      AND     A.adptrKind =  TRIM(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.ftpName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      ORDER BY workGrpCd, adptrCd, adptrCdSeq
+               ) TBL )ORGTABLE 
+      WHERE ROWNO BETWEEN #startNum# AND #endNum#
+      
+   </statement>
+   
+   <statement id="adapterListCount" resultClass="java.lang.Integer">
+      SELECT COUNT(*) FROM (
+      SELECT  A.workGrpCd    ,
+              C.BzwkDsticName,
+              B.adptrCd      ,
+              B.adptrCdSeq   ,
+              B.sqlName      ,
+              B.sqlNameDesc  ,
+              A.adptrKind    ,
+              A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+              $schemaId$.TSEAIEA03 B,
+              $schemaId$.TSEAICM01 C
+      WHERE   A.adptrCd = B.adptrCd
+      AND     TRIM(A.workGrpCd) = TRIM(C.EAIBzwkDstcd)
+      AND     A.workGrpCd =  TRIM(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = TRIM(#searchSndRcvKind#)
+      AND     A.adptrKind =  TRIM(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.sqlName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      UNION ALL 
+      SELECT  A.workGrpCd    ,
+             C.BzwkDsticName,
+             B.adptrCd      ,
+             B.adptrCdSeq   ,
+             B.ftpName      ,
+             B.ftpNameDesc  ,
+             A.adptrKind    ,
+             A.sndRcvKind   ,
+              B.intfId
+      FROM    $schemaId$.TSEAIEA02 A,
+             $schemaId$.TSEAIEA05 B,
+             $schemaId$.TSEAICM01 C
+        WHERE   A.adptrCd = B.adptrCd
+        AND     TRIM(A.workGrpCd) = TRIM(C.EAIBzwkDstcd)
+        AND     A.workGrpCd =  TRIM(#searchEaiBzwkDstcd#)
+      AND     A.sndRcvKind = TRIM(#searchSndRcvKind#)
+      AND     A.adptrKind =  TRIM(#searchAdptrKind#)
+      <isNotEmpty prepend="AND" property="searchAdptrName">
+            B.ftpName LIKE '%' || #searchAdptrName# || '%'
+      </isNotEmpty>
+      ORDER BY workGrpCd, adptrCd, adptrCdSeq
+               ) TBL
+   </statement>
+    
+   <statement id="sndAdptDbUpdate" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA03 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #sndAdptrCd#
+        AND   adptrCdSeq         = #sndAdptrCdSeq#
+   </statement>
+   
+   <statement id="sndAdptFileUpdate" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA05 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #sndAdptrCd#
+        AND   adptrCdSeq         = #sndAdptrCdSeq#
+   </statement>
+
+   <statement id="rcvAdptDbUpdate" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA03 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #rcvAdptrCd#
+        AND   adptrCdSeq         = #rcvAdptrCdSeq#
+   </statement>
+   
+   <statement id="rcvAdptFileUpdate" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      UPDATE  $schemaId$.TSEAIEA05 SET
+            intfId              = #intfId#
+      WHERE   adptrCd             = #rcvAdptrCd#
+        AND   adptrCdSeq         = #rcvAdptrCdSeq#
+   </statement>
+   
+   <statement id="selectSchedulerMonitorVOList" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.manage.rule.schedule.vo.SchedulerMonitorVO">
+      SELECT 
+         *
+      FROM 
+      (
+         SELECT
+            ROW_NUMBER() OVER(ORDER BY EA04.WORKGRPCD, EA04.INTFID) AS "ROWNO",
+            EA04.WORKGRPCD "workGroupCode",
+            EA04.INTFID "interfaceId",
+            EA04.INTFDESC "interfaceDescription",
+            EA04.DELYN "interfaceUseYn",
+            ES09.BJOBMSGSCHEID "scheduleId",
+            ES07.SNDRCVSTARTHMS "dailyStartTime",
+            ES07.SNDRCVENDHMS "dailyEndTime",
+            ES07.DAYCYCLETIME "intervalTime"
+         FROM
+            $schemaId$.TSEAIEA04 EA04
+         LEFT OUTER JOIN 
+            $schemaId$.TSEAIES09 ES09 ON EA04.INTFID = ES09.INTFID
+         LEFT OUTER JOIN 
+            $schemaId$.TSEAIES07 ES07 ON ES09.BJOBMSGSCHEID = ES07.BJOBMSGSCHEID
+         WHERE 
+            ES07.THISMSGUSEYN = '1'
+         AND EA04.WORKGRPCD IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+         <isNotEmpty prepend="AND" property="searchWorkGroupCode">
+            UPPER(EA04.WORKGRPCD) LIKE UPPER('%' || #searchWorkGroupCode# || '%')
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchInterfaceId">
+            UPPER(EA04.INTFID) LIKE UPPER('%' || #searchInterfaceId# || '%')
+         </isNotEmpty>
+         <isNotEmpty prepend="AND" property="searchScheduleId">
+            UPPER(ES09.BJOBMSGSCHEID) LIKE UPPER('%' || #searchScheduleId# || '%')
+         </isNotEmpty>
+      ) TMP
+      WHERE
+         "ROWNO" BETWEEN #startNum# AND #endNum#
+   </statement>
+   
+   <statement id="selectSchedulerMonitorVOListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+      SELECT
+         COUNT(*)
+      FROM
+         $schemaId$.TSEAIEA04 EA04
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIES09 ES09 ON EA04.INTFID = ES09.INTFID
+      LEFT OUTER JOIN 
+         $schemaId$.TSEAIES07 ES07 ON ES09.BJOBMSGSCHEID = ES07.BJOBMSGSCHEID
+      WHERE 
+         ES07.THISMSGUSEYN = '1'
+      AND EA04.WORKGRPCD IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+      <isNotEmpty prepend="AND" property="searchWorkGroupCode">
+         UPPER(EA04.WORKGRPCD) LIKE UPPER('%' || #searchWorkGroupCode# || '%')
+      </isNotEmpty>
+      <isNotEmpty prepend="AND" property="searchInterfaceId">
+         UPPER(EA04.INTFID) LIKE UPPER('%' || #searchInterfaceId# || '%')
+      </isNotEmpty>
+      <isNotEmpty prepend="AND" property="searchScheduleId">
+         UPPER(ES09.BJOBMSGSCHEID) LIKE UPPER('%' || #searchScheduleId# || '%')
+      </isNotEmpty>
+   </statement>
+   
+   <statement id="dbAdapterList" resultClass="java.util.HashMap">
+       SELECT
+         EA03.ADPTRCD       AS "ADPTRCD" ,
+         EA02.SYSDVSNCD      AS "SYSDVSNCD" ,
+         EA03.INTFIDSEQ       AS "INTFIDSEQ" ,
+         EA03.SQLNAME       AS "SQLNAME" ,
+         EA03.SQLNAMEDESC   AS "SQLNAMEDESC" ,
+            COALESCE(EA02.CNTNDNS, '어댑터 정보 확인불가')        AS "SVRIP",
+            EA02.DBJNDI     AS "DBJNDI",
+            EA02.DBPORT      AS "SVRPORT" ,
+            EA02.CNTNID        AS "IVALUE" ,
+         EA03.SELECTUNITCNT AS "SELECTUNITCNT"
+       FROM 
+           $schemaId$.TSEAIEA03 EA03
+       LEFT OUTER JOIN
+          $schemaId$.TSEAIEA02 EA02   ON EA03.ADPTRCD = EA02.ADPTRCD
+       WHERE 
+          EA03.INTFID  = #intfId#
+        ORDER BY EA03.INTFIDSEQ
+   </statement> 
+   
+   <statement id="fileAdapterList" resultClass="java.util.HashMap">
+       SELECT 
+         EA05.ADPTRCD              AS "ADPTRCD",
+         EA05.INTFIDSEQ            AS "INTFIDSEQ",
+         EA05.FTPNAME              AS "FTPNAME",
+         EA05.FTPNAMEDESC          AS "FTPNAMEDESC",
+         COALESCE(EA02.CNTNDNS, '어댑터 정보 확인불가')             AS "FTPHOSTNAME",
+         EA02.APPORT              AS "RMTSEVRFTPPORTNONAME",
+         EA02.CNTNID               AS "RMTSEVRFTPUID",
+         EA02.FTPTYPE           AS "FTPTYPE"
+       FROM 
+           $schemaId$.TSEAIEA05 EA05
+       LEFT OUTER JOIN
+          $schemaId$.TSEAIEA02 EA02   ON EA05.ADPTRCD = EA02.ADPTRCD
+       WHERE EA05.INTFID  =#intfId#
+        ORDER BY EA05.INTFIDSEQ
+   </statement> 
+   
+   <statement id="selectStepListByInterfaceName" resultClass="java.util.HashMap">
+      select
+         *
+      from
+         (
+         select
+            'D'::text "STEP_TYPE",
+            EA03.ADPTRCD as "ADPTRCD" ,
+            EA03.INTFIDSEQ as "INTFIDSEQ" ,
+            EA03.SQLNAME as "STEP_NAME" ,
+            EA03.SQLNAMEDESC as "STEP_DESC" ,
+            EA02.DBJNDI || ' (' || coalesce(EA02.CNTNDNS, '어댑터 정보 확인불가') || ')' as "CONNECT_INFO",
+            EA02.DBPORT as "SERVER_PORT",
+            EA02.dbtype "CONNECT_TYPE", 
+            EA02.CNTNID as "USER_ID"
+         from
+            $schemaId$.TSEAIEA03 EA03
+         left outer join
+             $schemaId$.TSEAIEA02 EA02 on EA03.ADPTRCD = EA02.ADPTRCD
+         where
+            EA03.INTFID = #intfId# ) TMP
+      union all
+         (
+         select 
+            'F'::text "STEP_TYPE",
+            EA05.ADPTRCD as "ADPTRCD",
+            EA05.INTFIDSEQ as "INTFIDSEQ",
+            EA05.FTPNAME as "STEP_NAME",
+            EA05.FTPNAMEDESC as "STEP_DESC",
+            coalesce(EA02.CNTNDNS, '어댑터 정보 확인불가') as "CONNECT_INFO",
+            EA02.APPORT as "SERVER_PORT",
+            EA02.FTPTYPE as "CONNECT_TYPE",
+            EA02.CNTNID as "USER_ID"
+         from 
+              $schemaId$.TSEAIEA05 EA05
+         left outer join
+             $schemaId$.TSEAIEA02 EA02 on EA05.ADPTRCD = EA02.ADPTRCD
+         where
+            EA05.INTFID = #intfId# )
+      order by
+         "INTFIDSEQ"
+   </statement>
+   
+   <statement id="seqCreate" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaieq01 ( seqkey, seqval )
+      values (#srcTgtCode#, '1' )
+      on conflict (seqkey)
+      do update
+      set seqval = (select seqval::numeric + 1 from bat.tseaieq01 where 1=1 and seqkey=#srcTgtCode#)::varchar
+   </statement>
+   
+   <statement id="seqCountSelect" resultClass="java.lang.String">
+      select 
+         count(1) rowCount
+      from 
+         $schemaId$.tseaieq01 t
+      where 1=1
+        and seqkey = #srcTgtCode#
+   </statement>
+   
+   <statement id="seqInsert" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaieq01 (
+         seqkey
+         , seqval
+      )
+      values (
+         #srcTgtCode#
+         , '1' 
+      )
+   </statement>
+   
+   <statement id="seqUpdate" resultClass="java.lang.Integer">
+      update $schemaId$.tseaieq01
+         set 
+               seqval = (
+                           select 
+                              seqval::numeric + 1 
+                             from 
+                              $schemaId$.tseaieq01 
+                           where 1=1 
+                             and seqkey=#srcTgtCode#
+                        )::varchar
+       where 1=1
+         and seqkey = #srcTgtCode#
+   </statement>
+   
+   <statement id="selectSeq" resultClass="java.lang.String">
+      select 
+         lpad(seqval, 5, '0') seqval
+      from
+         $schemaId$.tseaieq01
+      where 1=1 
+        and seqkey=#srcTgtCode#
+   </statement>
+   
+   <statement id="insert_ea03" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaiea03   
+      (   
+         adptrcd,
+         intfidseq,
+         sqlname,
+         intfid,
+         sqlnamedesc,
+         dbsql,
+         txcommitunitcnt,
+         selectunitcnt,
+         delyn
+      )   
+      values(   
+         #adptrcd#,
+         #intfidseq#::NUMERIC,
+         #sqlname#,
+         #intfid#,
+         #sqlnamedesc#,
+         #dbsql#,
+         #txcommitunitcnt#::NUMERIC,
+         #selectunitcnt#::NUMERIC,
+         #delyn#
+      )   
+   </statement>
+   
+   <statement id="insert_ea04" resultClass="java.lang.Integer">
+      insert into   $schemaId$.tseaiea04
+      (   
+         intfid,
+         intfname,
+         intfdesc,
+         workgrpcd,
+         sndadptrcd,
+         sndadptrcdseq,
+         batchtype,
+         regdate,
+         reguserid,
+         moddate,
+         moduserid,
+         intfstartdate,
+         intfenddate,
+         delyn,
+         eventcallval,
+         level4
+      )
+      values
+      (
+         #intfid#,
+         #intfname#,
+         #intfdesc#,
+         #workgrpcd#,
+         #sndadptrcd#,
+         #sndadptrcdseq#::NUMERIC,
+         #batchtype#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+         #userid#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+         #userid#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+         '99991231235959',
+         #delyn#,
+         #eventCallVal#,
+         #level4#
+      )
+   </statement>
+   
+   <statement id="insert_ea05" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaiea05   
+      (   
+         adptrcd,
+         intfidseq,
+         intfid,
+         ftpname,
+         ftpnamedesc,
+         ftparchivedir,
+         ftpstorefilepattern,
+         nextoption,
+         checkname,
+         ftpcheckdir,
+         sectionval,
+         ftpbackupdir,
+         layoutkey,
+         delyn,
+         checkyn,
+         file_enc
+      )   
+      values(   
+         #adptrcd#,
+         #intfidseq#::NUMERIC,
+         #intfid#,
+         #ftpname#,
+         #ftpnamedesc#,
+         #ftparchivedir#,
+         #ftpstorefilepattern#,
+         #nextoption#,
+         #checkname#,
+         #ftpcheckdir#,
+         #sectionval#,
+         #ftpbackupdir#,
+         #layoutkey#,
+         #delyn#,
+         #checkyn#,
+         #file_enc#
+      )
+   </statement>
+   
+   <statement id="insert_es06" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaies06   
+      (   
+         adptrcd,
+         intfidseq,
+         layoutseq,
+         intfid,
+         orderseq,
+         colsize,
+         coldepth,
+         coldesc,
+         coltype,
+         coldesceng
+      )   
+      values(   
+         #adptrcd#,
+         #intfidseq#::NUMERIC,
+         #layoutseq#::NUMERIC,
+         #intfid#,
+         #orderseq#::NUMERIC,
+         #colsize#,
+         null,
+         #coldesc#,
+         #coltype#,
+         #coldesceng#
+      )   
+   </statement>
+   
+   <statement id="insert_es07" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaies07   
+      (   
+         bjobmsgscheid,
+         batchtype,
+         schekind,
+         sndrcvstarthms,
+         sndrcvendhms,
+         thismsguseyn,
+         thismsgschedesc,
+         thismsgregsntid,
+         thismsgregihms,
+         thismsgamndrid,
+         thismsgamndhms,
+         daycycletime,
+         cronexp
+      )   
+      values(   
+         #bjobmsgscheid#,
+         #batchtype#,
+         #schekind#,
+         #sndrcvstarthms#,
+         #sndrcvendhms#,
+         #thismsguseyn#,
+         #thismsgschedesc#,
+         #userid#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+         #userid#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS'),
+         #daycycletime#,
+         #cronexp#
+      )
+   </statement>
+   
+   <statement id="insert_es09" resultClass="java.lang.Integer">
+      insert into $schemaId$.tseaies09   
+      (   
+         bjobmsgscheid,
+         intfid,
+         regid,
+         regdate
+      )   
+      values(   
+         #bjobmsgscheid#,
+         #intfid#,
+         #userid#,
+         TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS')
+      )
+   </statement>
+   
+   <statement id="update_ea03" resultClass="java.lang.Integer">
+      update $schemaId$.tseaiea03   
+      set   
+         adptrcd = #adptrcd#
+         , dbsql = #dbsql#
+      where   1=1
+      and   intfid       = #intfid#
+      and intfidseq    = #intfidseq#::NUMERIC
+   </statement>
+   
+   <statement id="update_ea04" resultClass="java.lang.Integer">
+      update   $schemaId$.tseaiea04
+      set   
+         intfname       = #intfname#
+         , intfdesc       = #intfdesc#
+         , sndadptrcd    = #sndadptrcd#
+         , moddate       = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS')
+         , moduserid    = #userid#
+         , eventcallval    = #eventCallVal#
+         , level4       = #level4#
+         , delyn       = #delyn#
+      where   1=1
+        and   intfid = #intfid#
+   </statement>
+   
+   <statement id="update_ea05" resultClass="java.lang.Integer">
+      update $schemaId$.tseaiea05   
+      set   
+         adptrcd             = #adptrcd#
+         , ftparchivedir       = #ftparchivedir#
+         , ftpstorefilepattern    = #ftpstorefilepattern#
+         , ftpcheckdir          = #ftpcheckdir#
+         , ftpbackupdir          = #ftpbackupdir#
+         , file_enc             = #file_enc#
+         , checkyn              = coalesce(nullif(#checkYn#, ''), 'Y')
+         , nextoption           = coalesce(nullif(#nextOption#, ''), '2')
+      where   1=1
+      and   intfid       = #intfid#
+      and intfidseq    = #intfidseq#::NUMERIC
+   </statement>
+    
+   <statement id="update_es07" resultClass="java.lang.Integer">
+      update $schemaId$.tseaies07   
+      set   
+         sndrcvstarthms       = #sndrcvstarthms#
+         , sndrcvendhms       = #sndrcvendhms#
+         , daycycletime       = #daycycletime#
+         , thismsgamndrid   = #userid#
+         , thismsgamndhms   = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSMS')
+      where   1=1
+      and   bjobmsgscheid = #bjobmsgscheid#
+   </statement>
+   
+   <statement id="delete_ea03_detail" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaiea03   
+      where   1=1
+      and   adptrcd    = #adptrcd#
+      and   intfidseq    = #intfidseq#::NUMERIC
+   </statement>
+   
+   <statement id="delete_ea03" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaiea03   
+      where   1=1
+      and   intfid = #intfid#
+   </statement>
+   
+   <statement id="delete_ea04" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaiea04   
+      where   1=1
+      and   intfid = #intfid#
+   </statement>
+   
+   <statement id="delete_ea05" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaiea05   
+      where   1=1
+      and   intfid = #intfid#
+   </statement>
+   
+   <statement id="delete_es06" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaies06   
+      where   1=1
+      and   intfid = #intfid#
+   </statement>
+   
+   <statement id="delete_es07" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaies07   
+      where   1=1
+      and   bjobmsgscheid = #bjobmsgscheid#
+   </statement>
+   
+   <statement id="delete_es09" resultClass="java.lang.Integer">
+      delete 
+      from
+         $schemaId$.tseaies09   
+      where   1=1
+      and   intfid = #intfid#
+   </statement>
+    
+   <statement id="selectDetailEa04" resultClass="java.util.HashMap">
+      SELECT    
+         intfid
+         , intfname
+         , intfdesc
+         , workgrpcd
+         , sndadptrcd
+         , sndadptrcdseq
+         , batchtype
+         , regdate
+         , reguserid
+         , moddate
+         , moduserid
+         , intfstartdate
+         , intfenddate
+         , delyn
+         , eventcallval
+         , level4
+      FROM
+         $schemaId$.tseaiea04
+      WHERE 1=1
+        and intfid = #intfId#
+   </statement>
+   
+   <statement id="selectDetailEa03" resultClass="java.util.HashMap">
+      SELECT    
+         adptrcd
+         , intfidseq
+         , sqlname
+         , intfid
+         , sqlnamedesc
+         , dbsql
+         , txcommitunitcnt
+         , selectunitcnt
+         , delyn
+      FROM
+         $schemaId$.tseaiea03
+      WHERE 1=1
+        and intfid = #intfId#
+      order by
+        intfidseq
+   </statement>
+   
+   <statement id="selectDetailEa05" resultClass="java.util.HashMap">
+      SELECT    
+         adptrcd
+         , intfidseq
+         , intfid
+         , ftpname
+         , ftpnamedesc
+         , ftparchivedir
+         , ftpstorefilepattern
+         , nextoption
+         , checkname
+         , ftpcheckdir
+         , sectionval
+         , ftpbackupdir
+         , layoutkey
+         , delyn
+         , checkyn
+         , file_enc as fileenc
+      FROM
+         $schemaId$.tseaiea05
+      WHERE 1=1
+        and intfid = #intfId#
+      order by
+        intfidseq
+   </statement>
+   
+   <statement id="selectDetailEs06" resultClass="java.util.HashMap">
+      SELECT    
+         adptrcd
+         , intfidseq
+         , layoutseq
+         , intfid
+         , orderseq
+         , colsize
+         , coldepth
+         , coldesc
+         , coltype
+         , coldesceng
+      FROM
+         $schemaId$.tseaies06
+      WHERE 1=1
+        and intfid = #intfId#
+      order by
+        intfidseq, layoutseq
+   </statement>
+   
+   <statement id="selectDetailEs07" resultClass="java.util.HashMap">
+      select 
+         es07.bjobmsgscheid
+         , es07.batchtype
+         , es07.schekind
+         , es07.sndrcvstarthms
+         , es07.sndrcvendhms
+         , es07.thismsguseyn
+         , es07.thismsgschedesc
+         , es07.thismsgregsntid
+         , es07.thismsgregihms
+         , es07.thismsgamndrid
+         , es07.thismsgamndhms
+         , es07.daycycletime
+         , es07.cronexp
+      from
+         $schemaId$.tseaies07 es07
+         , $schemaId$.tseaies09 es09
+      where 1=1
+        and es07.bjobmsgscheid = es09.bjobmsgscheid 
+        and es09.intfid = #intfId#
+   </statement>
+    
+</sqlMap>

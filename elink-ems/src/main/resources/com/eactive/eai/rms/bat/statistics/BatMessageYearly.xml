@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatMessageYearly">
+  
+  <statement id="selectByIntfId" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+         SELECT                                       
+		        SUBSTR(ES01.SNDSTARTDATE, 1, 4) AS "STATCY"
+              , ES01.INTFID
+              , EA04.INTFNAME    
+		      , SUM(CASE WHEN ES01.ERRYN = 'C' THEN 1 ELSE 0 END) AS "YNTRSMTNOITM"   
+		      , SUM(CASE WHEN ES01.ERRYN = 'C' THEN 0 ELSE 1 END) AS "YNERRNOITM"    
+        FROM  INST1.TSEAIES01 ES01, INST1.TSEAIEA04 EA04                 
+		WHERE EA04.INTFID = ES01.INTFID
+		<isNotEmpty prepend="AND" property="searchIntfId">
+			(  TRIM(EA04.INTFID) LIKE CONCAT( '%',CONCAT( UPPER(#searchIntfId#) , '%') ) OR
+				  EA04.INTFNAME LIKE CONCAT( '%',CONCAT( UPPER(#searchIntfId#) , '%') )   )
+		</isNotEmpty>        
+		<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					(  EA04.WORKGRPCD = UPPER(#searchIntfId#)  )
+		</isNotEmpty>		
+		GROUP BY SUBSTR(ES01.SNDSTARTDATE, 1, 4), ES01.INTFID, EA04.INTFNAME
+  </statement>
+  
+</sqlMap>

@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="ItsmScheduler">
+  
+  <statement id="getItsmErrorLogList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT * FROM (
+			SELECT TABORG.*                                                                              
+			FROM (
+				SELECT LEFT(TABERR.MSGDPSTYMS, 8) AS DATE,
+		               SUBSTR (TABERR.MSGDPSTYMS, 9, 6) AS TIMER,
+		               TABERR.EAIBZWKDSTCD,
+		               LEFT (TABERR.EAISVCNAME, 3) AS TARGETCODE,
+		               '1' AS EAISYSCODE,
+		               TABERR.EAISVCNAME,
+		               TABERR.EAIERRCD,
+		               TABERR.EAISVCDESC,
+		               TABLOG.INTFACSENDTRANCD,
+		               TABLOG.PGUID,
+		               TABERR.LOGPRCSSSERNO,
+		               REPLACE (TABERR.EAIERRCTNT, '\n', ' ') AS EAIERRCTNT
+	        	FROM (
+	        		SELECT TABA.EAIBZWKDSTCD,
+	                       MSGDPSTYMS,
+	                       EAISVCSERNO,
+	                       MIN (LOGPRCSSSERNO) AS LOGPRCSSSERNO,
+	                       TABA.EAISVCNAME,
+	                       TABB.EAISVCDESC,
+	                       TABA.EAIERRCD,
+	                       TABA.EAIERRCTNT
+               		FROM $schemaId$.$logTablename$ TABA, $schemaId$.TSEAIHE01 TABB
+	               	WHERE RSPNSERRCDNAME LIKE 'REC%'
+							AND MSGDPSTYMS BETWEEN #logDate# || '0000' || '00000'
+											AND #logDate# || '2359' || '59999'
+							AND EAIErrCd IN ($errCodeList$)                                               
+							AND TABA.EAISVCNAME = TABB.EAISVCNAME
+							AND TABB.EAIGROUPCOCD != 'KC0'
+							AND TABA.EAIBZWKDSTCD != 'KBF'
+	              	GROUP BY TABA.EAISVCNAME,
+							TABA.EAIBZWKDSTCD,
+							MSGDPSTYMS,
+							EAISVCSERNO,
+							TABB.EAISVCDESC,
+							TABA.EAIERRCD,
+							TABA.EAIERRCTNT
+				) TABERR,
+	            $schemaId$.$logTablename2$ TABLOG
+				WHERE TABERR.EAIBZWKDSTCD = TABLOG.EAIBZWKDSTCD
+						AND TABERR.MSGDPSTYMS = TABLOG.MSGDPSTYMS
+						AND TABERR.EAISVCSERNO = TABLOG.EAISVCSERNO
+						AND TABERR.LOGPRCSSSERNO = TABLOG.LOGPRCSSSERNO
+			) TABORG,
+			(
+				SELECT TABERR.EAISVCNAME, EAIERRCD                                           
+				FROM (
+					SELECT TABA.EAIBZWKDSTCD,                                                
+					       MSGDPSTYMS,                                                       
+					       EAISVCSERNO,                                                      
+					       MIN (LOGPRCSSSERNO) AS LOGPRCSSSERNO,                         
+					       TABA.EAISVCNAME,                                                  
+					       TABB.EAISVCDESC,                                                  
+					       TABA.EAIERRCD,                                                    
+					       TABA.EAIERRCTNT                                                   
+					FROM $schemaId$.$logTablename$ TABA, $schemaId$.TSEAIHE01 TABB        
+					WHERE RSPNSERRCDNAME LIKE 'REC%'                                    
+							AND MSGDPSTYMS BETWEEN #logDate# || '0000' || '00000'
+		                    				AND #logDate# || '2359' || '59999'
+						    AND EAIERRCD IN ($errCodeList$)                                               
+							AND TABA.EAISVCNAME = TABB.EAISVCNAME                         
+							AND TABB.EAIGROUPCOCD != 'KC0'                                    
+							AND TABA.EAIBZWKDSTCD != 'KBF'                                    
+					GROUP BY TABA.EAISVCNAME,                                                
+							TABA.EAIBZWKDSTCD,                                              
+							MSGDPSTYMS,                                                     
+							EAISVCSERNO,                                                    
+							TABB.EAISVCDESC,                                                
+							TABA.EAIERRCD,                                                  
+							TABA.EAIERRCTNT
+				) TABERR                                         
+				GROUP BY EAISVCNAME, EAIERRCD                                                
+				HAVING COUNT (*) > 19 
+			) TABTAG
+			WHERE TABORG.EAISVCNAME = TABTAG.EAISVCNAME                                         
+			AND TABORG.EAIERRCD = TABTAG.EAIERRCD
+		) BLIST                                   
+		WHERE BLIST.EAISVCNAME NOT IN ($allBList$)                                         
+		WITH UR
+  </statement>
+  
+  <statement id="getRecvTranCdErrorLogList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  SELECT MSGDPSTYMS
+	  		, TELGMRECVTRANCD 
+	  		, ERRCD
+	  		, EAISVCNAME
+	  		, EAISEVRINSTNCNAME
+	  		, EAIBZWKDSTCD
+	  		, COUNT(1) CNT
+			FROM (
+		SELECT main.* FROM (
+			 SELECT substr(MSGDPSTYMS,1,8) MSGDPSTYMS
+			 		, EAISVCSERNO
+			 		, EAISVCNAME
+			 		, LOGPRCSSSERNO
+			 		, substr(EAISVCNAME,1,length(EAISVCNAME)-6) TELGMRECVTRANCD 
+			 		, 'S9'||substr(EAIERRCD,7) ERRCD 
+			 		, EAIERRCD 
+			 		, EAISEVRINSTNCNAME 
+			 		, MSGPRCSSYMS 
+			 		, B.EAIBZWKDSTCD
+				 FROM $schemaId$.$tableName$  A, INST1.TSEAICM01 B
+				WHERE A.EAIBZWKDSTCD = B.EAIBZWKDSTCD	  
+			 AND MSGPRCSSYMS BETWEEN #startDt# AND #endDt#
+		 	) main
+		 , (SELECT EAISVCSERNO,max(LOGPRCSSSERNO) LOGPRCSSSERNO 
+		 		FROM $schemaId$.$tableName$ 
+		    WHERE MSGPRCSSYMS BETWEEN #startDt# AND #endDt#
+		    GROUP BY EAISVCSERNO 
+		   ) keys
+		WHERE main.EAISVCSERNO = keys.EAISVCSERNO AND main.LOGPRCSSSERNO = keys.LOGPRCSSSERNO
+		) 
+		WHERE ERRCD NOT IN ($ERRORCD$) 
+		GROUP BY MSGDPSTYMS, EAISVCNAME, TELGMRECVTRANCD , ERRCD ,EAISEVRINSTNCNAME ,EAIBZWKDSTCD
+    </statement>
+    
+    <statement id="insertErrorRecvTranCdSmsSendLog" parameterClass="java.util.HashMap" >
+     INSERT INTO  $schemaId$.TSEAIRM33
+	    (SENDMSGYMD
+		,ERRORLOGYMD
+		,ERRORRECVTRANCD
+		,ERRORCD
+		,BIZCODE
+		,SENDMSG)
+     VALUES
+	    (#errorSendYms#
+	    ,#errorYms#
+	    ,#errorRecvTranCd#
+	    ,#errorCd#
+	    ,#bizCode#
+	    ,#sendMsg#) 
+    </statement>
+    
+    <statement id="getRecvTranCdErrorSendSmsInfo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap" >
+     SELECT MAX(SENDMSGYMD) AS SENDMSGYMD
+		FROM $schemaId$.TSEAIRM33 
+	 WHERE ERRORLOGYMD = #errorYms#
+	 AND ERRORRECVTRANCD = #errorRecvTranCd#
+	 AND ERRORCD = #errorCd#
+    </statement>
+    
+    <statement id="insertErrorSmsSendLog" parameterClass="java.util.HashMap" >
+     INSERT INTO  $schemaId$.TSEAIRM34
+	    (SENDMSGYMD
+		,ERRORLOGYMD
+		,EAISEVRDSTCD
+		,SENDMSG)
+     VALUES
+	    (#errorSendYms#
+	    ,#errorYms#
+	    ,#eaiSevrDstCd#
+	    ,#sendMsg#) 
+    </statement>
+    
+    <statement id="getErrorSmsSendYmd" parameterClass="java.util.HashMap" resultClass="java.util.HashMap" >
+     SELECT MAX(SENDMSGYMD) AS SENDMSGYMD
+		FROM $schemaId$.TSEAIRM34 
+	 WHERE ERRORLOGYMD = #errorYms#
+	 AND EAISEVRDSTCD = #eaiSevrDstCd#
+    </statement>
+    
+    
+</sqlMap>

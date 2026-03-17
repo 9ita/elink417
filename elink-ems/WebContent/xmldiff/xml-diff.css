@@ -1,0 +1,150 @@
+/* MMI Log XML Diff 커스텀 스타일 */
+
+.pre_container {
+  width: 100%;
+}
+.pre_container pre {
+  white-space: pre-wrap;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 12px;
+  background-color: #f8f9fa;
+  padding: 10px;
+  border: 1px solid #ddd;
+  overflow-x: auto;
+}
+.display_none {
+  display: none;
+}
+.border-right_solid {
+  border-right: 1px solid #a3a9b1 !important;
+  text-align: center !important;
+}
+.xml-old {
+  background-color: rgba(255, 187, 187, 0.2);
+}
+.xml-new {
+  background-color: rgba(187, 255, 187, 0.2);
+}
+
+/* diff2html 스타일 커스터마이징 */
+.d2h-wrapper {
+  font-size: 12px;
+}
+.d2h-file-header {
+  display: none;
+}
+.d2h-file-wrapper {
+  border: 1px solid #ddd;
+  margin-bottom: 10px;
+}
+.d2h-diff-table {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 12px;
+}
+.d2h-code-side-line {
+  padding: 0 5px;
+}
+
+/* 삭제된 라인 - 빨간 배경 */
+.d2h-del {
+  background-color: #ffecec !important;
+}
+.d2h-del .d2h-code-side-line del {
+  background-color: #f8cbcb;
+  text-decoration: none;
+}
+
+/* 추가된 라인 - 초록 배경 */
+.d2h-ins {
+  background-color: #eaffea !important;
+}
+.d2h-ins .d2h-code-side-line ins {
+  background-color: #a6f3a6;
+  text-decoration: none;
+}
+
+/* 변경된 부분 강조 */
+.d2h-code-side-line del,
+.d2h-code-side-line ins {
+  display: inline;
+  text-decoration: none;
+  border-radius: 2px;
+  padding: 1px 2px;
+}
+.d2h-code-side-line del {
+  background-color: #fdb8c0;
+}
+.d2h-code-side-line ins {
+  background-color: #acf2bd;
+}
+
+/* 라인 번호 스타일 */
+.d2h-code-side-linenumber {
+  background-color: #f7f7f7;
+  color: #999;
+  border-right: 1px solid #eee;
+  width: 40px;
+  text-align: right;
+  padding-right: 5px;
+}
+
+/* 변경 없는 라인 */
+.d2h-cntx {
+  background-color: #fff;
+}
+
+/* [추가 2026-01-17] 스냅샷 비교 스타일 (jsondiffpatch 스타일과 동일) */
+.snapshot-diff-container {
+  border: 1px solid #ddd;
+  background-color: #fff;
+  max-height: 400px;
+  overflow: auto;
+}
+.snapshot-diff-content {
+  margin: 0;
+  padding: 10px;
+  font-family: 'Bitstream Vera Sans Mono', 'DejaVu Sans Mono', Monaco, Courier, monospace;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+.diff-added {
+  background: #bbffbb;
+}
+.diff-removed {
+  background: #ffbbbb;
+  text-decoration: line-through;
+}
+
+/* 좌우 비교 테이블 */
+.diff-side-by-side {
+  width: 100%;
+  border-collapse: collapse;
+  border: none;
+}
+.diff-side-by-side td {
+  width: 50%;
+  vertical-align: top;
+  border: none;
+}
+.diff-left {
+  background-color: rgba(255, 187, 187, 0.1);
+}
+.diff-right {
+  background-color: rgba(187, 255, 187, 0.1);
+}
+.diff-title {
+  padding: 8px 10px;
+  font-weight: bold;
+  font-size: 12px;
+  background-color: #f5f5f5;
+  border-bottom: none;
+  text-align: center;
+}
+.diff-side-by-side .snapshot-diff-content {
+  max-height: 300px;
+  overflow: auto;
+  margin: 0;
+  border: none;
+}

@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="JspForSelectList">
+  
+  <statement id="selectLogList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    SELECT 
+    	TL.EAISEVRINSTNCNAME,
+		TL.EAIBZWKDSTCD,
+		TL.MSGDPSTYMS,
+		SUBSTR(TL.MSGDPSTYMS,1,8) AS TRDATE,
+		SUBSTR(TL.MSGDPSTYMS,9) AS TRTIME,
+		TL.EAISVCNAME,
+		TL.EAIERRCD,
+		TL.PGUID,
+		TL.TELGMRECVTRANCD,
+		TL.PRCSSRTDTRANCD,
+		LL.LOGPRCSSSERNO,
+		TL.CHNLDSTCD     
+	FROM 
+		(
+			SELECT 
+			EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO
+			,MAX(LOGPRCSSSERNO) AS LOGPRCSSSERNO
+			FROM $schemaId$.$tableName$
+			WHERE (MSGDPSTYMS  &gt;= CONCAT(#date# , '000000000') AND MSGDPSTYMS  &lt;= CONCAT(#date#, '235959999') )
+			GROUP BY EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO
+		) AS LL, $schemaId$.$tableName$ AS TL
+	WHERE LL.EAIBZWKDSTCD = TL.EAIBZWKDSTCD
+		AND LL.MSGDPSTYMS = TL.MSGDPSTYMS
+		AND LL.EAISVCSERNO = TL.EAISVCSERNO
+		AND LL.LOGPRCSSSERNO = TL.LOGPRCSSSERNO
+	ORDER BY MSGDPSTYMS
+  </statement>
+  
+  <statement id="selectLogList2" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    SELECT 
+    	TL.EAISEVRINSTNCNAME,
+		TL.EAIBZWKDSTCD,
+		TL.MSGDPSTYMS,
+		SUBSTR(TL.MSGDPSTYMS,1,8) AS TRDATE,
+		SUBSTR(TL.MSGDPSTYMS,9) AS TRTIME,
+		TL.EAISVCNAME,
+		TL.EAIERRCD,
+		TL.PGUID,
+		TL.TELGMRECVTRANCD,
+		TL.PRCSSRTDTRANCD,
+		LL.LOGPRCSSSERNO,
+		TL.CHNLDSTCD,
+		ROWNO     
+	FROM 
+		(
+			SELECT 
+			ROW_NUMBER() OVER(ORDER BY MSGDPSTYMS) ROWNO,
+			EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO
+			,MAX(LOGPRCSSSERNO) AS LOGPRCSSSERNO
+			FROM $schemaId$.$tableName$
+			WHERE (MSGDPSTYMS  &gt;= CONCAT(#date# , '000000000') AND MSGDPSTYMS  &lt;= CONCAT(#date#, '235959999') )
+			GROUP BY EAIBZWKDSTCD, MSGDPSTYMS, EAISVCSERNO
+		) AS LL, $schemaId$.$tableName$ AS TL
+	WHERE LL.EAIBZWKDSTCD = TL.EAIBZWKDSTCD
+		AND LL.MSGDPSTYMS = TL.MSGDPSTYMS
+		AND LL.EAISVCSERNO = TL.EAISVCSERNO
+		AND LL.LOGPRCSSSERNO = TL.LOGPRCSSSERNO
+		AND ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+
+  <statement id="selectEaiMsgList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    SELECT
+		EAIBZWKDSTCD,
+		EAISVCNAME,
+		EAISVCDESC
+	FROM
+		$schemaId$.TSEAIHE01
+  </statement>
+   <statement id="selectEaiMsgList2" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    SELECT * FROM (
+		SELECT
+			ROW_NUMBER() OVER(ORDER BY EAIBZWKDSTCD) ROWNO,
+			EAIBZWKDSTCD,
+			EAISVCNAME,
+			EAISVCDESC
+		FROM
+		$schemaId$.TSEAIHE01
+		)
+	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+</sqlMap>

@@ -1,0 +1,372 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatInterfaceMonitor">
+
+	<!-- <statement id="selectList" resultClass="java.util.HashMap">
+		SELECT
+			*
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY A.WorkGrpCd, A.IntfId, C.SndStartDate DESC) ROWNO,
+				A.WorkGrpCd,
+				A.IntfId,
+				A.Level4,
+				NVL(B.BjobMsgScheID, '') AS BjobMsgScheID,
+				A.IntfName,
+				A.BatchType,
+				C.BjobDmndMsgID,
+				C.errYn,
+				E.cnt AS MsgCnt,
+				C.SndStartDate,
+				C.IntfIdEndDate,
+				SUBSTR(B.SndrcvStartHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvStartHMS, 3, 2)|| '~' || SUBSTR(B.SndrcvEndHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvEndHMS, 3, 2) AS SchedulTime,
+				A.IntfEndDate,
+				(SELECT CheckName FROM $schemaId$.TSEAIEA05 WHERE AdptrCd = A.SndAdptrCd AND AdptrCdSeq = A.SndAdptrCdSeq AND INTFID = A.IntfId) AS CheckName,
+				A.DelYn,
+				C.CheckBaseDate,
+				C.CheckRowCnt,
+				C.SndLineCnt,
+				C.RcvLineCnt,
+				B.ScheKind,
+				A.EventCallVal,
+				D.fileTrsmtSizeCtnt,
+				C.EAISEVRINSTNCNAME
+			FROM
+				$schemaId$.TSEAIEA04 A,
+				(
+				SELECT
+					TB1.BjobMsgScheID,
+					TB2.intfId,
+					TB1.SndrcvStartHMS,
+					TB1.SndrcvEndHMS,
+					TB1.scheKind
+				FROM
+					$schemaId$.TSEAIES07 TB1,
+					$schemaId$.TSEAIES09 TB2
+				WHERE
+					TB1.BjobMsgScheID = TB2.BjobMsgScheID
+					AND TB1.ThisMsgUseYn = '1' ) B,
+				(
+				SELECT
+					T1.intfId,
+					T1.BjobDmndMsgID,
+					NVL(T1.ErrYn, 'N') AS ErrYn,
+					T1.sndStartDate,
+					T1.intfIdEndDate,
+					T1.checkBaseDate,
+					T1.checkRowCnt,
+					T1.sndLineCnt,
+					T1.rcvLineCnt,
+					T1.EAISEVRINSTNCNAME
+				FROM
+					$schemaId$.TSEAIES01 T1 ,
+					(
+					SELECT
+						INTFID,
+						max(MSGREGDATE) MSGREGDATE
+					FROM
+						$schemaId$.TSEAIES01
+					WHERE
+						msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+					GROUP BY
+						INTFID ) T2
+				WHERE
+					T1.INTFID = T2.INTFID
+					AND T1.MSGREGDATE = T2.MSGREGDATE ) C,
+				(
+				SELECT
+					T1.intfId,
+					T2.fileTrsmtSizeCtnt
+				FROM
+					(
+					SELECT
+						T1.intfId,
+						T1.BjobDmndMsgID
+					FROM
+						$schemaId$.TSEAIES01 T1 ,
+						(
+						SELECT
+							INTFID,
+							max(MSGREGDATE) MSGREGDATE
+						FROM
+							$schemaId$.TSEAIES01
+						WHERE
+							msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+						GROUP BY
+							INTFID ) T2
+					WHERE
+						T1.INTFID = T2.INTFID
+						AND T1.MSGREGDATE = T2.MSGREGDATE ) T1,
+					$schemaId$.TSEAIES03 T2
+				WHERE
+					T1.intfId = T2.intfId
+					AND T1.BjobDmndMsgID = T2.BjobDmndMsgID
+					AND T2.sndRcvKind = '1' ) D ,
+				(
+				SELECT
+					intfId,
+					COUNT(BjobMsgScheID) cnt
+				FROM
+					$schemaId$.TSEAIES01
+				WHERE
+					MsgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+				GROUP BY
+					intfId ) E
+			WHERE
+					A.intfId = B.intfId(+)
+				AND A.intfId = C.intfId(+)
+				AND A.intfId = D.intfId(+)
+				AND A.intfId = E.intfId(+)
+				AND A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					A.workGrpCd =  #searchEaiBzwkDstcd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDelYn">
+					A.delYn =  #searchDelYn#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBatchType">
+					A.batchType = #searchBatchType#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchErrorVal">
+					NVL(C.errYn,'N') = #searchErrorVal#	
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceNm">
+					(UPPER(A.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%') OR UPPER(A.intfId) LIKE UPPER('%' || #searchInterfaceNm# || '%'))
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceID">
+					(UPPER(A.intfName) LIKE UPPER('%' || #searchInterfaceID# || '%') OR UPPER(A.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%'))
+				</isNotEmpty>
+			ORDER BY
+				ROWNO ) ORGTABLE
+		WHERE
+			ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	-->
+	
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT
+			*
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY A.WorkGrpCd, A.IntfId, C.SndStartDate DESC) ROWNO,
+				A.WorkGrpCd,
+				A.IntfId,
+				A.Level4,
+				NVL(B.BjobMsgScheID, '') AS BjobMsgScheID,
+				A.IntfName,
+				A.BatchType,
+				C.BjobDmndMsgID,
+				C.errYn,
+				C.cnt AS MsgCnt,
+				C.SndStartDate,
+				C.IntfIdEndDate,
+				SUBSTR(B.SndrcvStartHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvStartHMS, 3, 2)|| '~' || SUBSTR(B.SndrcvEndHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvEndHMS, 3, 2) AS SchedulTime,
+				A.IntfEndDate,
+				(
+				SELECT
+					CheckName
+				FROM
+					$schemaId$.TSEAIEA05
+				WHERE
+					ADPTRCD = A.SndAdptrCd
+					AND INTFIDSEQ = A.SndAdptrCdSeq
+					AND INTFID = A.IntfId) AS CheckName,
+				A.DelYn,
+				C.CheckBaseDate,
+				C.CheckRowCnt,
+				C.SndLineCnt,
+				C.RcvLineCnt,
+				B.ScheKind,
+				A.EventCallVal,
+				C.fileTrsmtSizeCtnt,
+				C.EAISEVRINSTNCNAME
+			FROM
+				$schemaId$.TSEAIEA04 A,
+				(
+				SELECT
+					TB1.BjobMsgScheID,
+					TB2.intfId,
+					TB1.SndrcvStartHMS,
+					TB1.SndrcvEndHMS,
+					TB1.scheKind
+				FROM
+					$schemaId$.TSEAIES07 TB1,
+					$schemaId$.TSEAIES09 TB2
+				WHERE
+					TB1.BjobMsgScheID = TB2.BjobMsgScheID
+					AND TB1.ThisMsgUseYn = '1' ) B,
+				(
+				SELECT
+					T1.intfId,
+					T1.BjobDmndMsgID,
+					NVL(T1.ErrYn, 'N') AS ErrYn,
+					T1.sndStartDate,
+					T1.intfIdEndDate,
+					T1.checkBaseDate,
+					T1.checkRowCnt,
+					T1.sndLineCnt,
+					T1.rcvLineCnt,
+					T1.EAISEVRINSTNCNAME,
+					T2.cnt,
+					ES03.fileTrsmtSizeCtnt
+				FROM
+					(
+					SELECT
+						INTFID,
+						max(MSGREGDATE) MSGREGDATE ,
+						count(1) cnt
+					FROM
+						$schemaId$.TSEAIES01
+					WHERE
+						msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+					GROUP BY
+						INTFID ) T2 ,
+					$schemaId$.TSEAIES01 T1
+				LEFT OUTER JOIN $schemaId$.TSEAIES03 ES03 ON
+					T1.BJOBDMNDMSGID = ES03.BJOBDMNDMSGID
+					AND T1.INTFID = ES03.INTFID
+					AND ES03.SNDRCVKIND = 1
+				WHERE
+					T1.INTFID = T2.INTFID
+					AND T1.MSGREGDATE = T2.MSGREGDATE ) C
+				WHERE A.intfId = B.intfId(+)
+				AND A.intfId = C.intfId(+)
+				AND A.workGrpCd IN (SELECT EAIBzwkDstcd	FROM $schemaId$.TSEAIRM06 WHERE	userID = #loginEmpno# )
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					A.workGrpCd =  #searchEaiBzwkDstcd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDelYn">
+					A.delYn =  #searchDelYn#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBatchType">
+					A.batchType = #searchBatchType#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchErrorVal">
+					NVL(C.errYn,'N') = #searchErrorVal#	
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceNm">
+					UPPER(A.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceID">
+					UPPER(A.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%')
+				</isNotEmpty>
+			ORDER BY
+				ROWNO ) ORGTABLE
+		WHERE
+			rowno BETWEEN #startNum# AND #endNum#
+	</statement>
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(1)
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY A.WorkGrpCd, A.IntfId, C.SndStartDate DESC) ROWNO,
+				A.WorkGrpCd,
+				A.IntfId,
+				A.Level4,
+				NVL(B.BjobMsgScheID, '') AS BjobMsgScheID,
+				A.IntfName,
+				A.BatchType,
+				C.BjobDmndMsgID,
+				C.errYn,
+				C.cnt AS MsgCnt,
+				C.SndStartDate,
+				C.IntfIdEndDate,
+				SUBSTR(B.SndrcvStartHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvStartHMS, 3, 2)|| '~' || SUBSTR(B.SndrcvEndHMS, 1, 2)|| ':' || SUBSTR(B.SndrcvEndHMS, 3, 2) AS SchedulTime,
+				A.IntfEndDate,
+				(
+				SELECT
+					CheckName
+				FROM
+					$schemaId$.TSEAIEA05
+				WHERE
+					ADPTRCD = A.SndAdptrCd
+					AND INTFIDSEQ = A.SndAdptrCdSeq
+					AND INTFID = A.IntfId) AS CheckName,
+				A.DelYn,
+				C.CheckBaseDate,
+				C.CheckRowCnt,
+				C.SndLineCnt,
+				C.RcvLineCnt,
+				B.ScheKind,
+				A.EventCallVal,
+				C.fileTrsmtSizeCtnt,
+				C.EAISEVRINSTNCNAME
+			FROM
+				$schemaId$.TSEAIEA04 A,
+				(
+				SELECT
+					TB1.BjobMsgScheID,
+					TB2.intfId,
+					TB1.SndrcvStartHMS,
+					TB1.SndrcvEndHMS,
+					TB1.scheKind
+				FROM
+					$schemaId$.TSEAIES07 TB1,
+					$schemaId$.TSEAIES09 TB2
+				WHERE
+					TB1.BjobMsgScheID = TB2.BjobMsgScheID
+					AND TB1.ThisMsgUseYn = '1' ) B,
+				(
+				SELECT
+					T1.intfId,
+					T1.BjobDmndMsgID,
+					NVL(T1.ErrYn, 'N') AS ErrYn,
+					T1.sndStartDate,
+					T1.intfIdEndDate,
+					T1.checkBaseDate,
+					T1.checkRowCnt,
+					T1.sndLineCnt,
+					T1.rcvLineCnt,
+					T1.EAISEVRINSTNCNAME,
+					T2.cnt,
+					ES03.fileTrsmtSizeCtnt
+				FROM
+					(
+					SELECT
+						INTFID,
+						max(MSGREGDATE) MSGREGDATE ,
+						count(1) cnt
+					FROM
+						$schemaId$.TSEAIES01
+					WHERE
+						msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+					GROUP BY
+						INTFID ) T2 ,
+					$schemaId$.TSEAIES01 T1
+				LEFT OUTER JOIN $schemaId$.TSEAIES03 ES03 ON
+					T1.BJOBDMNDMSGID = ES03.BJOBDMNDMSGID
+					AND T1.INTFID = ES03.INTFID
+					AND ES03.SNDRCVKIND = 1
+				WHERE
+					T1.INTFID = T2.INTFID
+					AND T1.MSGREGDATE = T2.MSGREGDATE ) C
+				WHERE A.intfId = B.intfId(+)
+				AND A.intfId = C.intfId(+)
+				AND A.workGrpCd IN (SELECT EAIBzwkDstcd	FROM $schemaId$.TSEAIRM06 WHERE	userID = #loginEmpno# )
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					A.workGrpCd =  #searchEaiBzwkDstcd#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDelYn">
+					A.delYn =  #searchDelYn#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBatchType">
+					A.batchType = #searchBatchType#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchErrorVal">
+					NVL(C.errYn,'N') = #searchErrorVal#	
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceNm">
+					(UPPER(A.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%') OR UPPER(A.intfId) LIKE UPPER('%' || #searchInterfaceNm# || '%'))
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceID">
+					(UPPER(A.intfName) LIKE UPPER('%' || #searchInterfaceID# || '%') OR UPPER(A.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%'))
+				</isNotEmpty>
+			ORDER BY
+				ROWNO ) ORGTABLE
+	</statement>	
+	
+</sqlMap>

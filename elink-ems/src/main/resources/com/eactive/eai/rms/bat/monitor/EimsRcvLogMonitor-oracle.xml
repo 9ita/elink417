@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="EimsRcvLogMonitor">
+
+<resultMap id="clobDetailRltMap" class="java.util.HashMap" >
+	<result property="RCPTNCN"	  	 column="RCPTNCN"          jdbcType="CLOB" javaType="java.lang.String" />
+</resultMap>
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(A.INTFID) AS TotalCount
+	  	  FROM $schemaId$.TSEAIBJ09 A	 
+	  	 WHERE A.REGDATE BETWEEN #searchStartTime# AND #searchEndTime#
+	  	   AND substr(A.REGDATE,7,2) = #tableNum#
+	    <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+            A.APPCD =  #searchEaiBzwkDstcd#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchBatchType">
+         	A.BATCHTYPE = #searchBatchType#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceID">
+            UPPER(A.INTFID) LIKE UPPER('%' || #searchInterfaceID# || '%')
+        </isNotEmpty>
+	</statement>	
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM ( SELECT ROW_NUMBER() OVER(ORDER BY A.APPCD, A.INTFID, A.REGUSERID DESC) ROWNO,
+		              A.SN        
+					 ,A.SYSCD     
+					 ,A.APPCD     
+					 ,A.INTFID    
+					 ,A.BATCHTYPE 
+					 ,A.REGDATE   
+					 ,A.REGUSERID
+				FROM $schemaId$.TSEAIBJ09 A	 
+				WHERE A.REGDATE BETWEEN #searchStartTime# AND #searchEndTime#
+	  	          AND substr(A.REGDATE,7,2) = #tableNum#				
+	           <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+                    A.APPCD =  #searchEaiBzwkDstcd#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchBatchType">
+         		    A.BATCHTYPE = #searchBatchType#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchInterfaceID">
+                    UPPER(A.INTFID) LIKE UPPER('%' || #searchInterfaceID# || '%')
+               </isNotEmpty>
+	           ORDER BY ROWNO
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectLogDetail" resultMap="clobDetailRltMap">	
+               SELECT A.RCPTNCN 
+				FROM $schemaId$.TSEAIBJ09 A	 
+			   WHERE A.SN      = #sn#
+                 AND A.REGDATE LIKE #regdate#||'%'
+                 AND ROWNUM = 1
+	</statement>
+		
+</sqlMap>

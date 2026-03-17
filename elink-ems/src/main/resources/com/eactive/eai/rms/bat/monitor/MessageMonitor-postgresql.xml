@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatMessageMonitor">
+
+    <statement id="selectList" resultClass="java.util.HashMap">
+        SELECT *
+        FROM ( SELECT ROW_NUMBER() OVER(ORDER BY A.MsgRegDate DESC) "ROWNO",
+        A.WorkGrpCd "WORKGRPCD",
+        A.IntfId "INTFID",
+        B.IntfName "INTFNAME",
+        A.SndStartDate "SNDSTARTDATE",
+        A.IntfIdEndDate "INTFIDENDDATE",
+        A.BatchType "BATCHTYPE",
+        A.BjobDmndMsgID "BJOBDMNDMSGID",
+        B.Level4 "LEVEL4",
+        COALESCE(A.ErrYn,'N') AS "ERRYN",
+        COALESCE(A.CheckRowCnt,0) AS "CHECKROWCNT",
+        A.ScheKind "SCHEKIND",
+        A.SndLineCnt "SNDLINECNT",
+        A.RcvLineCnt "RCVLINECNT",
+        C.FileTrsmtSizeCtnt "FILETRSMTSIZECTNT",
+        A.EAISEVRINSTNCNAME "EAISEVRINSTNCNAME"
+        FROM   $schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+        $schemaId$.TSEAIEA04 B
+        WHERE  A.IntfId=B.IntfId
+        AND    A.msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+        AND	  A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+        <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+            SUBSTR(A.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchBatchType">
+            A.batchType = #searchBatchType#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchErrorVal">
+            COALESCE(A.errYn,'N') = #searchErrorVal#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceNm">
+            UPPER(B.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceID">
+            UPPER(B.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchScheKind">
+            A.SCHEKIND = #searchScheKind#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+            A.EAISEVRINSTNCNAME = #searchEaiSevrInstncName#
+        </isNotEmpty>
+        <isEqual prepend="AND" property="searchMoreThanZero" compareValue="1">
+            (A.SndLineCnt > 0 OR (REPLACE(COALESCE(C.FileTrsmtSizeCtnt, '0'), ',', ''))::int > 0 OR COALESCE(A.ErrYn,'N') = '1')
+        </isEqual>
+        ) ORGTABLE
+        WHERE "ROWNO" BETWEEN #startNum# AND #endNum#
+    </statement>
+
+    <statement id="selectListCount" resultClass="java.lang.Integer">
+        SELECT
+        COUNT(*)
+        FROM
+        $schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+        $schemaId$.TSEAIEA04 B
+        WHERE
+        A.IntfId=B.IntfId
+        AND A.msgRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+        AND   A.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+        <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+            SUBSTR(A.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchBatchType">
+            A.batchType = #searchBatchType#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchErrorVal">
+            COALESCE(A.errYn,'N') = #searchErrorVal#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceNm">
+            UPPER(B.intfName) LIKE UPPER('%' || #searchInterfaceNm# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchInterfaceID">
+            UPPER(B.intfId) LIKE UPPER('%' || #searchInterfaceID# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchScheKind">
+            A.SCHEKIND = #searchScheKind#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+            A.EAISEVRINSTNCNAME = #searchEaiSevrInstncName#
+        </isNotEmpty>
+        <isEqual prepend="AND" property="searchMoreThanZero" compareValue="1">
+            (A.SndLineCnt > 0 OR (REPLACE(COALESCE(C.FileTrsmtSizeCtnt, '0'), ',', ''))::int > 0 OR COALESCE(A.ErrYn,'N') = '1')
+        </isEqual>
+    </statement>
+
+    <statement id="selectDetail" resultClass="java.util.HashMap">
+        SELECT A.WorkGrpCd "WORKGRPCD",
+               B.Level4 "LEVEL4",
+               A.BjobDmndMsgID "BJOBDMNDMSGID",
+               A.BatchType "BATCHTYPE",
+               A.MsgRegDate "MSGREGDATE",
+               A.SndStartDate "SNDSTARTDATE",
+               A.SndEndDate "SNDENDDATE",
+               A.RcvStartDate "RCVSTARTDATE",
+               A.RcvEndDate "RCVENDDATE",
+               A.IntfId "INTFID",
+               B.IntfName "INTFNAME",
+               A.SndLineCnt "SNDLINECNT",
+               A.RcvLineCnt "RCVLINECNT",
+               COALESCE(A.ErrYn,'N') AS "ERRYN",
+               COALESCE(A.ScheKind,'E') AS "SCHEKIND",
+               A.CheckRowCnt "CHECKROWCNT",
+               A.CheckBaseDate "CHECKBASEDATE",
+               A.CheckParam "CHECKPARAM",
+               C.FileTrsmtSizeCtnt "FILETRSMTSIZECTNT",
+               A.EAIOBSTDPRCSSCTNT "EAIOBSTDPRCSSCTNT",
+               A.EAISEVRINSTNCNAME "EAISEVRINSTNCNAME"
+        FROM   $schemaId$.TSEAIES01 A LEFT OUTER JOIN $schemaId$.TSEAIES03 C ON C.BjobDmndMsgID = A.BjobDmndMsgID AND C.sndRcvKind = '1',
+               $schemaId$.TSEAIEA04 B
+        WHERE  A.BjobDmndMsgID=#bjobDmndMsgID#
+          AND    A.intfId=B.intfId
+    </statement>
+
+    <statement id="dbAdapterLogList" resultClass="java.util.HashMap">
+        SELECT TransStatusCd "TRANSSTATUSCD",
+               SndRcvKind "SNDRCVKIND",
+               AdptrCd "ADPTRCD",
+               IntfIdSeq "INTFIDSEQ",
+               DbTrsmtStartHMS "DBTRSMTSTARTHMS",
+               DbTrsmtEndHMS "DBTRSMTENDHMS",
+               OrgCnt "ORGCNT",
+               InsertCnt "INSERTCNT",
+               ErrMsgCd "ERRMSGCD"
+        FROM   $schemaId$.TSEAIES04
+        WHERE  BjobDmndMsgID = #bjobDmndMsgID#
+        ORDER BY SndRcvKind,IntfIdSeq
+    </statement>
+
+    <statement id="fileAdapterLogList" resultClass="java.util.HashMap">
+        SELECT TransStatusCd "TRANSSTATUSCD",
+               SndRcvKind "SNDRCVKIND",
+               AdptrCd "ADPTRCD",
+               IntfIdSeq "INTFIDSEQ",
+               FileTrsmtStartHMS "FILETRSMTSTARTHMS",
+               FileTrsmtEndHMS "FILETRSMTENDHMS",
+               RmtTrsmtFullName "RMTTRSMTFULLNAME",
+               EaiTrsmtFullName "EAITRSMTFULLNAME",
+               FileTrsmtSizeCtnt "FILETRSMTSIZECTNT",
+               ErrMsgCd "ERRMSGCD"
+        FROM    $schemaId$.TSEAIES03
+        WHERE   BjobDmndMsgID = #bjobDmndMsgID#
+        ORDER BY SndRcvKind, IntfIdSeq
+    </statement>
+
+    <statement id="stepLogList" resultClass="java.util.HashMap">
+        select * from
+            (select
+                 TransStatusCd "TRANSSTATUSCD",
+                 SndRcvKind "SNDRCVKIND",
+                 AdptrCd "ADPTRCD",
+                 IntfIdSeq "INTFIDSEQ",
+                 DbTrsmtStartHMS "TRSMTSTARTHMS",
+                 DbTrsmtEndHMS "TRSMTENDHMS",
+                 '' "RMTTRSMTFULLNAME",
+                 '' "EAITRSMTFULLNAME",
+                 '' "FILETRSMTSIZECTNT",
+                 OrgCnt "ORGCNT",
+                 InsertCnt "INSERTCNT",
+                 ErrMsgCd "ERRMSGCD",
+                 'D' "STEP_TYPE"
+             from
+                 $schemaId$.TSEAIES04
+             where
+                 BjobDmndMsgID = #bjobDmndMsgID#
+             UNION ALL
+             select
+                 TransStatusCd "TRANSSTATUSCD",
+                 SndRcvKind "SNDRCVKIND",
+                 AdptrCd "ADPTRCD",
+                 IntfIdSeq "INTFIDSEQ",
+                 FileTrsmtStartHMS "TRSMTSTARTHMS",
+                 FileTrsmtEndHMS "TRSMTENDHMS",
+                 RmtTrsmtFullName "RMTTRSMTFULLNAME",
+                 EaiTrsmtFullName "EAITRSMTFULLNAME",
+                 FileTrsmtSizeCtnt "FILETRSMTSIZECTNT",
+                 0 "ORGCNT",
+                 0 "INSERTCNT",
+                 ErrMsgCd "ERRMSGCD",
+                 'F' "STEP_TYPE"
+             from
+                 $schemaId$.TSEAIES03
+             where
+                 BjobDmndMsgID = #bjobDmndMsgID#) TMP
+        order by
+            "INTFIDSEQ"
+    </statement>
+
+</sqlMap>

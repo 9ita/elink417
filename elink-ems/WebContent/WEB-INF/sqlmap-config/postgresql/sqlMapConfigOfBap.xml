@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMapConfig PUBLIC "-//ibatis.apache.org//DTD SQL Map Config 2.0//EN" 
+"http://ibatis.apache.org/dtd/sql-map-config-2.dtd">
+
+
+<sqlMapConfig>
+  <settings
+    cacheModelsEnabled="true"
+    enhancementEnabled="true"
+    lazyLoadingEnabled="true"
+    maxRequests="512"
+    maxSessions="128"
+    maxTransactions="32"
+    useStatementNamespaces="true" />
+
+<!-- 일괄전송 -->
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/adapter/InstStatus-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/CodeMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/CodeMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LifecycleMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LifecycleMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/PropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/PropertyMan-postgresql.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/AdapterPropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/AdapterPropertyMan-postgresql.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/TelePropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/TelePropertyMan-postgresql.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/ServerMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/ServerMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/SysinfoMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/SysinfoMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LogDeleteMan.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/adapter/Adapter.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/adapter/Adapter-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ScheduleMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ScheduleMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/HolidayMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/HolidayMan-postgresql.xml" />
+     
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ProcPeriodMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ProcPeriodMan-postgresql.xml" />
+
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassInfoMan.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassInfoMan-postgresql.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassMapMan.xml" />   
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassMapMan-postgresql.xml" />   
+    
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowStepMan.xml" />    
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowStepMan-postgresql.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowRuleMan.xml" />   
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowRuleMan-postgresql.xml" />   
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageItemMan.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageItemMan-postgresql.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageMetaMan.xml" />      
+ <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageMetaMan-postgresql.xml" />      
+    
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/BizGbnMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/BizGbnMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/KikwanMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/MessageProcMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/MessageProcMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/SystemInstMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/SystemIDMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/ProcWorkMan-postgresql.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionStatusMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionTraceMan-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionWaitMan-postgresql.xml" />
+
+    <!-- 업무별통계 추가 2023.07.25 -->
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdDaily-postgresql.xml" />
+    <!-- <sqlMap
+      resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdListup.xml" /> -->
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdMonthly-postgresql.xml" />
+
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BapMessageDaily-postgresql.xml" />
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BapMessageMonthly-postgresql.xml" />
+
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/manage/cron/CronMan.xml" />
+
+    <sqlMap
+            resource="com/eactive/eai/rms/bap/manage/cron/CronMan-postgresql.xml" />
+
+    <sqlMap resource="com/eactive/eai/rms/bap/loader/SearchBAP.xml" />
+    <sqlMap resource="com/eactive/eai/rms/bap/loader/LoaderBAP.xml" />
+
+    <sqlMap resource="com/eactive/eai/rms/bap/manage/work/BapInterfaceProc.xml" />
+    <sqlMap resource="com/eactive/eai/rms/bap/manage/work/BapInterfaceProc-postgresql.xml" />
+
+    <sqlMap resource="com/eactive/eai/rms/bap/loader/BapInterfaceDeploy.xml" />
+
+
+</sqlMapConfig>

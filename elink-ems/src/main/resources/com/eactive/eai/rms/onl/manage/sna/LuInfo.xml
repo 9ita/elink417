@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="LuInfo">
+
+	<!--  상세 조회 -->
+	<statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT
+	 	 ADPTRGSTATSEVRNAME  AS "ADPTRGSTATSEVRNAME"
+		,ADPTRGROUPNAME     AS "ADPTRGROUPNAME"
+		,LUGROUPNAME        AS "LUGROUPNAME"
+		,PUNAME             AS "PUNAME"
+		,LUNAME             AS "LUNAME"
+		,SNDRCVDSTCD        AS "SNDRCVDSTCD"
+		,BKUPLUYN           AS "BKUPLUYN"
+		,UAPPLIDNAME        AS "UAPPLIDNAME"
+		,LOGUSEYN           AS "LOGUSEYN"
+		,LOGLVELNAME        AS "LOGLVELNAME"
+		,MAXLOGFILEVAL      AS "MAXLOGFILEVAL"
+		,LUINFOREGIHMS      AS "LUINFOREGIHMS"
+		,LUAMNDHMS          AS "LUAMNDHMS"
+		,RMTLUYN            AS "RMTLUYN"
+        FROM   $schemaId$.TSEAIAD06
+       WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+		AND ADPTRGROUPNAME      = #adptrGroupName#
+		AND LUGROUPNAME         = #luGroupName#
+		AND PUNAME              = #puName#
+		AND LUNAME              = #luName#
+	</statement>  
+	<!--  DELETE-->
+	<statement id="delete" parameterClass="java.util.HashMap">
+        DELETE FROM $schemaId$.TSEAIAD06
+       WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+		AND ADPTRGROUPNAME      = #adptrGroupName#
+		AND LUGROUPNAME         = #luGroupName#
+		AND PUNAME              = #puName#
+		AND LUNAME              = #luName#
+	</statement>  
+
+
+	<statement id="selectDuplChk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        SELECT COUNT(*)
+         FROM $schemaId$.TSEAIAD06
+          WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+		AND ADPTRGROUPNAME      = #adptrGroupName#
+		AND LUGROUPNAME         = #luGroupName#
+		AND PUNAME              = #puName#
+		AND LUNAME              = #luName#
+	</statement>	
+
+	<!--  Insert-->
+	<statement id="insert" parameterClass="java.util.HashMap">
+	 INSERT INTO $schemaId$.TSEAIAD06
+	    (
+		 ADPTRGSTATSEVRNAME 
+		,ADPTRGROUPNAME    
+		,LUGROUPNAME       
+		,PUNAME            
+		,LUNAME            
+		,SNDRCVDSTCD       
+		,BKUPLUYN          
+		,UAPPLIDNAME       
+		,LOGUSEYN          
+		,LOGLVELNAME       
+		,MAXLOGFILEVAL     
+		,LUINFOREGIHMS     
+		,LUAMNDHMS  
+		<isNotEmpty prepend="," property="rmtluyn">         
+		 RMTLUYN 	
+		</isNotEmpty>
+		) VALUES (
+	     #adptrGstatSevrName# 
+		,#adptrGroupName#    
+		,#luGroupName#       
+		,#puName#            
+		,#luName#            
+		,#sndrcvdstcd#       
+		,#bkupluyn#          
+		,#uapplidname#       
+		,#loguseyn#          
+		,#loglvelname#       
+		,#maxlogfileval#     
+		,TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')     
+		,TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') 
+		<isNotEmpty prepend="," property="rmtluyn">        
+		 #rmtluyn#
+		</isNotEmpty>  
+		)
+    </statement> 
+
+	<!--  Update-->
+	<statement id="update" parameterClass="java.util.HashMap">
+      UPDATE $schemaId$.TSEAIAD06 
+       SET  
+         SNDRCVDSTCD     = #sndrcvdstcd#
+		,BKUPLUYN        = #bkupluyn#
+		,UAPPLIDNAME     = #uapplidname#
+		,LOGUSEYN        = #loguseyn#
+		,LOGLVELNAME     = #loglvelname#
+		,MAXLOGFILEVAL   = #maxlogfileval#
+		,LUAMNDHMS       = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') 
+		<isNotEmpty prepend="," property="rmtluyn">   
+		 RMTLUYN         = #rmtluyn#
+		</isNotEmpty>
+       WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+		AND ADPTRGROUPNAME      = #adptrGroupName#
+		AND LUGROUPNAME         = #luGroupName#
+		AND PUNAME              = #puName#
+		AND LUNAME              = #luName#
+	</statement>
+  
+ </sqlMap>

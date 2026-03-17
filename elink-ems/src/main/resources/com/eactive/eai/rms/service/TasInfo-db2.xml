@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TasInfo">
+  <statement id="selectBizAdapterInfoList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		select distinct
+			HE01.EAIBZWKDSTCD,
+			CM01.BZWKDSTICNAME,
+			AD00.ADPTRBZWKGROUPNAME,
+			AD00.ADPTRBZWKGROUPDESC,
+			TRIM(AD00.OSIDINSTINO) AS OSIDINSTINO,
+			AD00.BZWKDSTICNAME BZWKDSTNAME, 
+			AD00.EAIBZWKDSTCD BZWKDSTCD
+			from $schemaId$.TSEAIHE01 HE01,(
+			select AD01.ADPTRBZWKGROUPNAME,
+			ADPTRBZWKGROUPDESC,
+			OSIDINSTINO,
+			CM01.BZWKDSTICNAME, 
+			AD01.EAIBZWKDSTCD
+			from $schemaId$.TSEAIAD01 AD01, $schemaId$.TSEAICM01 CM01
+			where AD01.EAIBZWKDSTCD = #bzwkDstcd# 
+			and ADPTRIODSTCD = 'I'
+			and ADPTRMSGPTRNCD = 'N'
+      		and ADPTRCD IN ('NET','SOC')
+			and ADPTRBZWKGROUPNAME not like '_TAS%'
+			and AD01.EAIBZWKDSTCD = CM01.EAIBZWKDSTCD) AD00,
+			$schemaId$.TSEAICM01 CM01
+			where HE01.GSTATSYSADPTRBZWKGROUPNAME = AD00.ADPTRBZWKGROUPNAME
+			and HE01.EAIBZWKDSTCD = CM01.EAIBZWKDSTCD
+  </statement>  
+  
+  <statement id="selectAdapterMessageKeyInfoList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     select GROUPINORNO, FLDPRCSSNO,
+		MSGFLDSTARTSITUVAL,MSGFLDLEN  
+		from $schemaId$.TSEAIFR04 
+		where ADPTRBZWKGROUPNAME = #adapterBzwkGroupName#
+		and IODSTCD = 'I'
+		and GROUPINORNO = 1
+		order by GROUPINORNO, FLDPRCSSNO
+  </statement>
+  
+  <statement id="selectLayoutInfo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     SELECT substr(BZWKFLDNAME,1,STRPOS(BZWKFLDNAME,'.')-1) LOUTNAME, BZWKFLDNAME
+		FROM $schemaId$.TSEAIFR03
+		where EAISVCNAME like #eaiSvcName#
+		and BZWKFLDNAME != ''
+		fetch first 1 rows only
+  </statement>
+ 
+   <statement id="selectLayoutList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		select 
+		LOUTITEMNAME, LOUTITEMIDNAME, PARNTLOUTITEMIDNAME, LOUTITEMLENCNT
+		from $schemaId$.TSEAITR08
+		where LOUTNAME = #loutName#		
+		order by LOUTITEMIDNAME
+  </statement>
+  
+  <statement id="selectCallType" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+  	select distinct AD15.PRPTY2VAL AS RESPONSETYPE from 
+       $schemaId$.TSEAIAD01 AD01
+      , $schemaId$.TSEAIAD02 AD02
+      , $schemaId$.TSEAIAD15 AD15
+      where AD01.ADPTRBZWKGROUPNAME = #adapterBzwkGroupName#
+      and AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+      and AD02.PRPTYGROUPNAME = AD15.PRPTYGROUPNAME
+      and AD15.PRPTYNAME = 'response.type'		
+  </statement>
+</sqlMap>

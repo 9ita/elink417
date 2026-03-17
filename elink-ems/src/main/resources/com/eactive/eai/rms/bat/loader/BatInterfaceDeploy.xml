@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatInterfaceDeploy">
+
+    <statement id="selectInterfaceDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.InterfaceDeploy" >
+        select
+            intfid, intfname, intfdesc, workgrpcd, sndadptrcd, sndadptrcdseq, batchtype, regdate, reguserid, moddate, moduserid, intfstartdate, intfenddate, delyn, eventcallval, restartyn, level4, postjobhostname, postjobportnoname, postjobuid, postjobuserpwdname, postjobcmd, sizeonce, procterm, reqchgr, reqchgrtlno, reschgr, reschgrtlno
+        from
+            $schemaId$.tseaiea04
+        where intfid = #intfid#
+    </statement>
+
+    <statement id="selectListDbStepDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.DbStepDeploy" >
+        select
+            adptrcd, intfidseq, sqlname, intfid, sqlnamedesc, dbsql, dbeventwhere, txcommitunitcnt, selectunitcnt, delyn, layoutkey, divfieldorder, workgrpcd
+        from
+            $schemaId$.tseaiea03
+        where intfid = #intfid#
+    </statement>
+
+    <statement id="selectListFileStepDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.FileStepDeploy" >
+        select
+            adptrcd, intfidseq, intfid, ftpname, ftpnamedesc, ftparchivedir, ftpstorefilepattern, nextoption, checkname, ftpcheckdir, sectionval, ftpbackupdir, layoutkey, workgrpcd, delyn, checkyn, file_enc
+        from
+            $schemaId$.tseaiea05
+        where intfid = #intfid#
+    </statement>
+
+    <statement id="selectListLayoutDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.LayoutDeploy" >
+        select
+            adptrcd, intfidseq, layoutseq, intfid, orderseq, colsize, coldepth, coldesc, coltype, coldesceng, colkind
+        from
+            $schemaId$.tseaies06
+        where intfid = #intfid# and intfidseq = #intfidseq#
+    </statement>
+
+    <statement id="selectListIntfScheMappingDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.IntfScheMappingDeploy" >
+        select
+            bjobmsgscheid, intfid, regid, regdate, modid, moddate, delyn
+        from
+            $schemaId$.tseaies09
+        where intfid = #intfid#
+    </statement>
+
+    <statement id="selectScheduleDeploy" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.bat.loader.intf.deploy.ScheduleDeploy" >
+        select
+            bjobmsgscheid, batchtype, schekind, sndrcvstarthms, sndrcvendhms, msgsndrid, schefrstregihms, rqstrecvfilestorgdirname, thismsguseyn, thismsgschedesc, thismsgregsntid, thismsgregihms, thismsgamndrid, thismsgamndhms, cyclekind, cyclecode, monweekcode1, monweekcode2, daycycletime, acttime1, acttime2, acttime3, acttime4, acttime5, acttime6, actday, actday2, actday3, actday4, cronexp
+        from
+            $schemaId$.tseaies07
+        where bjobmsgscheid = #bjobmsgscheid#
+    </statement>
+
+    <delete id="deleteAllInterfaceDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaiea04 where intfid = #intfid#
+    </delete>
+
+    <delete id="deleteAllDbStepDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaiea03 where intfid = #intfid#
+    </delete>
+
+    <delete id="deleteAllFileStepDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaiea05 where intfid = #intfid#
+    </delete>
+
+    <delete id="deleteAllLayoutDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaies06 where intfid = #intfid# and intfidseq = #intfidseq#
+    </delete>
+
+    <delete id="deleteAllIntfScheMappingDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaies09 where intfid = #intfid#
+    </delete>
+
+    <delete id="deleteAllScheduleDeploy" parameterClass="java.util.HashMap">
+        delete from $schemaId$.tseaies07 where bjobmsgscheid = #bjobmsgscheid#
+    </delete>
+
+    <insert id="insertInterfaceDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.InterfaceDeploy">
+        insert into $schemaId$.tseaiea04
+        (intfid, intfname, intfdesc, workgrpcd, sndadptrcd, sndadptrcdseq, batchtype, regdate, reguserid, moddate, moduserid, intfstartdate, intfenddate, delyn, eventcallval, restartyn, level4, postjobhostname, postjobportnoname, postjobuid, postjobuserpwdname, postjobcmd, sizeonce, procterm, reqchgr, reqchgrtlno, reschgr, reschgrtlno)
+        values
+        (#intfid#, #intfname#, #intfdesc#, #workgrpcd#, #sndadptrcd#, #sndadptrcdseq#, #batchtype#, #regdate#, #reguserid#, #moddate#, #moduserid#, #intfstartdate#, #intfenddate#, #delyn#, #eventcallval#, #restartyn#, #level4#, #postjobhostname#, #postjobportnoname#, #postjobuid#, #postjobuserpwdname#, #postjobcmd#, #sizeonce#, #procterm#, #reqchgr#, #reqchgrtlno#, #reschgr#, #reschgrtlno#)
+    </insert>
+
+    <insert id="insertDbStepDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.DbStepDeploy">
+        insert into $schemaId$.tseaiea03
+        (adptrcd, intfidseq, sqlname, intfid, sqlnamedesc, dbsql, dbeventwhere, txcommitunitcnt, selectunitcnt, delyn, layoutkey, divfieldorder, workgrpcd)
+        values
+        (#adptrcd#, #intfidseq#, #sqlname#, #intfid#, #sqlnamedesc#, #dbsql#, #dbeventwhere#, #txcommitunitcnt#, #selectunitcnt#, #delyn#, #layoutkey#, #divfieldorder#, #workgrpcd#)
+    </insert>
+
+    <insert id="insertFileStepDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.FileStepDeploy">
+        insert into $schemaId$.tseaiea05
+        (adptrcd, intfidseq, intfid, ftpname, ftpnamedesc, ftparchivedir, ftpstorefilepattern, nextoption, checkname, ftpcheckdir, sectionval, ftpbackupdir, layoutkey, workgrpcd, delyn, checkyn, file_enc)
+        values
+        (#adptrcd#, #intfidseq#, #intfid#, #ftpname#, #ftpnamedesc#, #ftparchivedir#, #ftpstorefilepattern#, #nextoption#, #checkname#, #ftpcheckdir#, #sectionval#, #ftpbackupdir#, #layoutkey#, #workgrpcd#, #delyn#, #checkyn#, #file_enc#)
+    </insert>
+
+    <insert id="insertLayoutDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.LayoutDeploy">
+        insert into $schemaId$.tseaies06
+        (adptrcd, intfidseq, layoutseq, intfid, orderseq, colsize, coldepth, coldesc, coltype, coldesceng, colkind)
+        values
+        (#adptrcd#, #intfidseq#, #layoutseq#, #intfid#, #orderseq#, #colsize#, #coldepth#, #coldesc#, #coltype#, #coldesceng#, #colkind#)
+    </insert>
+
+    <insert id="insertIntfScheMappingDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.IntfScheMappingDeploy">
+        insert into $schemaId$.tseaies09
+        (bjobmsgscheid, intfid, regid, regdate, modid, moddate, delyn)
+        values
+        (#bjobmsgscheid#, #intfid#, #regid#, #regdate#, #modid#, #moddate#, #delyn#)
+    </insert>
+
+    <insert id="insertScheduleDeploy" parameterClass="com.eactive.eai.rms.bat.loader.intf.deploy.ScheduleDeploy">
+        insert into $schemaId$.tseaies07
+        (bjobmsgscheid, batchtype, schekind, sndrcvstarthms, sndrcvendhms, msgsndrid, schefrstregihms, rqstrecvfilestorgdirname, thismsguseyn, thismsgschedesc, thismsgregsntid, thismsgregihms, thismsgamndrid, thismsgamndhms, cyclekind, cyclecode, monweekcode1, monweekcode2, daycycletime, acttime1, acttime2, acttime3, acttime4, acttime5, acttime6, actday, actday2, actday3, actday4, cronexp)
+        values
+        (#bjobmsgscheid#, #batchtype#, #schekind#, #sndrcvstarthms#, #sndrcvendhms#, #msgsndrid#, #schefrstregihms#, #rqstrecvfilestorgdirname#, #thismsguseyn#, #thismsgschedesc#, #thismsgregsntid#, #thismsgregihms#, #thismsgamndrid#, #thismsgamndhms#, #cyclekind#, #cyclecode#, #monweekcode1#, #monweekcode2#, #daycycletime#, #acttime1#, #acttime2#, #acttime3#, #acttime4#, #acttime5#, #acttime6#, #actday#, #actday2#, #actday3#, #actday4#, #cronexp#)
+    </insert>
+
+</sqlMap>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="SpcfTmAdapter">
+
+   	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIAD17 
+			SET ADPTRMNGDSTCD  =  #AdptrMngDstCd#
+				,ADPTRSTARTHMS =  #AdptrStartHms#
+				,ADPTRSTOPHMS  =  #AdptrStopHms#
+				,LASTAMNUSERID =  #lastAmnuserId#
+				,LASTAMNDYMS   =  substr(DATE_FORMAT(CURRENT_TIMESTAMP, '%Y%m%d%H%i%s%f'), 1, 17)
+		WHERE 	ADPTRBZWKGROUPNAME = #AdptrBzwkGroupName#	
+	</statement>
+	
+	<statement id="insert" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIAD17
+			(ADPTRBZWKGROUPNAME, ADPTRMNGDSTCD, ADPTRSTARTHMS, ADPTRSTOPHMS, LASTAMNUSERID ,LASTAMNDYMS) 
+        VALUES
+            (#AdptrBzwkGroupName#, #AdptrMngDstCd#, #AdptrStartHms#, #AdptrStopHms#, #lastAmnuserId# 
+            , substr(DATE_FORMAT(CURRENT_TIMESTAMP, '%Y%m%d%H%i%s%f'), 1, 17)) 	
+	</statement>	
+	
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE 	FROM $schemaId$.TSEAIAD17 WHERE ADPTRBZWKGROUPNAME = #AdptrBzwkGroupName#
+	</statement>
+	
+	
+  </sqlMap>

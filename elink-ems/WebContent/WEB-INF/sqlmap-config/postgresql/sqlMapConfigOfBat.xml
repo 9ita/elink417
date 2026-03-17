@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMapConfig PUBLIC "-//ibatis.apache.org//DTD SQL Map Config 2.0//EN" 
+"http://ibatis.apache.org/dtd/sql-map-config-2.dtd">
+
+
+<sqlMapConfig>
+  <settings
+    cacheModelsEnabled="true"
+    enhancementEnabled="true"
+    lazyLoadingEnabled="true"
+    maxRequests="512"
+    maxSessions="128"
+    maxTransactions="32"
+    useStatementNamespaces="true" />
+
+  
+<!-- 배치 -->
+   <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/CodeMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/CodeMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LifecycleMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LifecycleMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/PropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/PropertyMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/ServerMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/ServerMan-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/common/LogDeleteMan.xml" />
+    
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/admin/rule/LayoutSync-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/adapter/Adapter.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/adapter/Adapter-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/inter/Interface.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/inter/Interface-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/interfaceFile/InterfaceFile.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/interfaceFile/InterfaceFile-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/schedule/Schedule.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/schedule/Schedule-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/CountMonitor-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/MessageMonitor-postgresql.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/InterfaceMonitor-postgresql.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/monitor/ErrorMonitor-postgresql.xml" />
+
+  <sqlMap resource="com/eactive/eai/rms/bat/statistics/BatMessageDaily.xml" />
+
+  <sqlMap resource="com/eactive/eai/rms/bat/statistics/BatMessageMonthly.xml" />
+
+  <sqlMap resource="com/eactive/eai/rms/bat/statistics/BatMessageYearly.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/cron/CronMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bat/manage/cron/CronMan-postgresql.xml" />
+
+    <sqlMap
+            resource="com/eactive/eai/rms/bat/loader/BatSearch.xml" />
+    <sqlMap
+            resource="com/eactive/eai/rms/bat/loader/BatLoader.xml" />
+
+  <sqlMap
+          resource="com/eactive/eai/rms/bat/manage/inter/Interface2.xml" />
+
+  <sqlMap
+          resource="com/eactive/eai/rms/bat/manage/inter/Interface2-postgresql.xml" />
+    <sqlMap
+            resource="com/eactive/eai/rms/bat/loader/BatInterfaceDeploy.xml" />
+
+
+</sqlMapConfig>

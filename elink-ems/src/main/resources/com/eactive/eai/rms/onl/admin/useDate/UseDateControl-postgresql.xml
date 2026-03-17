@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="UseDateControl">
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT count(1) "TOTALCOUNT"
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+	        ON he01.EAISVCNAME = fr10.name 
+	    <dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchName"> 
+				UPPER(EAISVCNAME) LIKE '%' || #searchName# || '%' 
+			</isNotEmpty>
+		</dynamic> 		
+	</statement>
+		
+ 	<statement id="selectList" resultClass="java.util.HashMap"> 
+ 		SELECT * 
+ 		FROM ( 
+ 				SELECT ROW_NUMBER() OVER(ORDER BY he01.EAISVCNAME) AS "ROWNO"
+ 				 , he01.EAISVCNAME AS "NAME"
+ 				 , he01.EAISVCDESC AS "DESC"
+ 				 , coalesce(fr10.STARTDATE,'') AS "STARTDATE"
+ 				 , coalesce(fr10.ENDDATE,'') AS "ENDDATE"
+ 				 , coalesce(fr10.USEYN,'0') AS "USEYN"
+				FROM $schemaId$.TSEAIHE01 he01  
+			      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+			        ON he01.EAISVCNAME = fr10.name 
+			    <dynamic prepend="WHERE">
+	 				<isNotEmpty prepend="AND" property="searchName"> 
+	 					UPPER(EAISVCNAME) LIKE '%' || #searchName# || '%' 
+	 				</isNotEmpty>
+ 				</dynamic> 
+ 			) ORGTABLE 
+		WHERE ROWNO BETWEEN #startNum# AND #endNum# 
+ 	</statement>	 
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		SELECT he01.EAISVCNAME AS "NAME"
+		 , he01.EAISVCDESC AS "DESC"
+		 , coalesce(fr10.STARTDATE,'') AS "STARTDATE"
+		 , coalesce(fr10.ENDDATE,'') AS "ENDDATE"
+		 , coalesce(fr10.USEYN,'0') AS "USEYN"
+		FROM $schemaId$.TSEAIHE01 he01  
+	      LEFT OUTER JOIN (SELECT NAME, STARTDATE, ENDDATE, USEYN FROM $schemaId$.tseaifr10 WHERE TYPE='01') fr10 
+	        ON he01.EAISVCNAME = fr10.name 
+		WHERE EAISVCNAME =#name# 	
+	</statement>  
+	
+ 	<statement id="merge"  parameterClass="java.util.HashMap">
+		WITH UPSERT AS (
+		SELECT CAST('01' AS character varying(  20)) as TYPE
+		     , CAST(#name#  AS character varying( 50)) as NAME
+		     , CAST(#startDate#  AS character varying( 8)) as STARTDATE
+		     , CAST(#endDate#  AS character varying( 8)) as ENDDATE
+		     , CAST(#useYn#  AS character(1)) as USEYN
+		),
+		UPDATE_OPTION AS (
+			UPDATE $schemaId$.tseaifr10 A SET 
+			THRESHOLD = UPSERT.THRESHOLD,
+			USEYN = UPSERT.USEYN 
+			FROM UPSERT 
+			WHERE A.NAME = UPSERT.NAME AND A.TYPE = UPSERT.TYPE
+		)
+		INSERT INTO $schemaId$.tseaifr10
+			SELECT UPSERT.TYPE, UPSERT.NAME, UPSERT.STARTDATE, UPSERT.ENDDATE, UPSERT.USEYN FROM UPSERT 
+			WHERE NOT EXISTS (
+				SELECT 1 FROM $schemaId$.tseaifr10 A WHERE A.NAME = UPSERT.NAME AND A.TYPE = UPSERT.TYPE
+			) 		
+ 	</statement>
+ 
+</sqlMap>

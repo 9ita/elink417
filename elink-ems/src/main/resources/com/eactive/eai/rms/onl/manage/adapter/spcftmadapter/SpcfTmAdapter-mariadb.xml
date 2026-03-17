@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="SpcfTmAdapter">
+
+   	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (
+				<!-- SELECT     ROW_NUMBER() OVER (ORDER BY PRPTYGROUPNAME) ROWNUM, -->  
+                SELECT  @NO := @NO + 1 AS ROWNO,
+						ADPTRBZWKGROUPNAME, ADPTRMNGDSTCD ,  ADPTRSTARTHMS , ADPTRSTOPHMS ,LASTAMNUSERID ,LASTAMNDYMS
+						FROM  $schemaId$.TSEAIAD17,  (SELECT @NO := 0) R
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE CONCAT( '%' , UPPER(#searchAdptrBzwkGroupName#) , '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD =  #searchAdptrMngDstCd# 
+				</isNotEmpty>
+			</dynamic>						
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS TOTALCOUNT
+			FROM  $schemaId$.TSEAIAD17
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE CONCAT( '%' , UPPER(#searchAdptrBzwkGroupName#) , '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD =  #searchAdptrMngDstCd# 
+				</isNotEmpty>
+			</dynamic>			
+	</statement>	
+	
+	<statement id="selectAdapterSchedule" resultClass="java.util.HashMap">
+	  SELECT ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME", ADPTRMNGDSTCD AS "ADPTRMNGDSTCD" 
+	 	 ,ADPTRSTARTHMS AS "ADPTRSTARTHMS", ADPTRSTOPHMS AS "ADPTRSTOPHMS"
+	  FROM $schemaId$.TSEAIAD17
+  	</statement>
+  	
+  	 <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+  	 	SELECT 
+			ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME", 
+			ADPTRMNGDSTCD  AS "ADPTRMNGDSTCD",
+			ADPTRSTARTHMS AS "ADPTRSTARTHMS" ,
+			ADPTRSTOPHMS AS "ADPTRSTOPHMS" ,
+			LASTAMNUSERID AS "LASTAMNUSERID" ,
+			LASTAMNDYMS AS "LASTAMNDYMS"
+		 FROM  $schemaId$.TSEAIAD17
+	     WHERE  ADPTRBZWKGROUPNAME = #adptrBzwkGroupName#
+  	 </statement>
+	<statement id="selectListToExcel" resultClass="java.util.HashMap">
+		SELECT 
+			$headersStr$
+		FROM (
+                SELECT 
+						ADPTRBZWKGROUPNAME, ADPTRMNGDSTCD ,  ADPTRSTARTHMS , ADPTRSTOPHMS ,LASTAMNUSERID ,LASTAMNDYMS
+						FROM  $schemaId$.TSEAIAD17
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(ADPTRBZWKGROUPNAME) LIKE CONCAT( '%' , UPPER(#searchAdptrBzwkGroupName#) , '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAdptrMngDstCd">
+					ADPTRMNGDSTCD =  #searchAdptrMngDstCd# 
+				</isNotEmpty>
+			</dynamic>			
+			ORDER BY ADPTRBZWKGROUPNAME			
+			) ORGTABLE
+	</statement>	
+  </sqlMap>

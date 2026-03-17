@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="OsidInstiStatistic">
+
+<statement id="selectCompanyListCount" resultClass="java.lang.Integer">
+ 	SELECT COUNT(*) AS "COUNTNUM" FROM $schemaId$.TSEAIMO01 WHERE EAISEVRDSTCD = #sqlValue#
+</statement>
+ 
+<statement id="selectAPCodeListCount" resultClass="java.lang.Integer">
+	SELECT COUNT(*) AS "COUNTNUM" FROM $schemaId$.TSEAIMO02 WHERE EAISEVRDSTCD = #sqlValue#
+</statement>
+
+<statement id="selectApcodeDuplchk" resultClass="java.lang.Integer">
+	SELECT COUNT(*) AS "COUNTNUM" FROM $schemaId$.TSEAIMO02 
+	WHERE EAISEVRDSTCD = #sqlValue#
+	AND	EAIBZWKDSTCD = #apCode#
+</statement>
+ 
+<statement id="selectCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 	SELECT EAISEVRDSTCD AS "EAISEVRDSTCD", EAIOSIDINSTINAME AS "INSTINAME", BASEYMD AS "BASEYMD"
+		FROM $schemaId$.TSEAIMO01 MO01
+		WHERE MO01.EAISEVRDSTCD = #sqlValue#
+	ORDER BY BASEYMD DESC
+</statement>
+ 
+<statement id="selectAPCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	 SELECT EAISEVRDSTCD AS "EAISEVRDSTCD", EAIBZWKDSTCD AS "APCODE", BZWKDSTICNAME AS "APCODENAME", BASEYMD AS "BASEYMD"
+		FROM $schemaId$.TSEAIMO02 MO02
+		WHERE MO02.EAISEVRDSTCD = #sqlValue#
+	ORDER BY EAIBZWKDSTCD ,BASEYMD DESC
+</statement>
+ 
+ <statement id="selectNotInCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 	SELECT EAISEVRDSTCD AS "EAISEVRDSTCD", EAIOSIDINSTINAME AS "INSTINAME"
+		FROM $schemaId$.TSEAIMO01 MO01
+		WHERE MO01.EAISEVRDSTCD NOT IN 'X'
+ </statement>
+ 
+ <statement id="selectNotInAPCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	 SELECT EAISEVRDSTCD AS "EAISEVRDSTCD", EAIBZWKDSTCD AS "APCODE"
+			FROM $schemaId$.TSEAIMO02 MO02
+			WHERE MO02.EAISEVRDSTCD NOT IN 'X'
+ </statement>
+ 
+ <statement id="selectCronCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 	SELECT DISTINCT AD01.ADPTRBZWKGROUPDESC AS "INSTINAME", '$sqlValue$' AS "SQLVALUE"
+		FROM $schemaId$.TSEAIAD01 AD01 
+		WHERE AD01.ADPTRMSGPTRNCD = 'N' and AD01.ADPTRBZWKGROUPDESC NOT IN ''
+ </statement>
+ 
+ <statement id="selectCronApCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	 SELECT DISTINCT AD01.EAIBZWKDSTCD AS "APCODE", CM01.BZWKDSTICNAME AS "APCODENAME", '$sqlValue$' AS "SQLVALUE"
+			FROM $schemaId$.TSEAIAD01 AD01 LEFT OUTER JOIN $schemaId$.TSEAICM01 CM01
+			ON AD01.EAIBZWKDSTCD = CM01.EAIBZWKDSTCD
+			WHERE AD01.EAIBZWKDSTCD NOT IN ''
+ </statement>
+ 
+<statement id="deleteCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	DELETE
+	FROM $schemaId$.TSEAIMO01
+	<dynamic prepend="WHERE">
+		<isNotEmpty prepend="AND" property="eaiSevrDstcd">
+			EAISEVRDSTCD = #eaiSevrDstcd#
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="notIn">
+			EAISEVRDSTCD NOT IN 'X'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="instiName">
+			EAIOSIDINSTINAME = #instiName#
+		</isNotEmpty>
+	</dynamic>
+</statement>
+	
+ <statement id="deleteAPCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	DELETE
+	FROM $schemaId$.TSEAIMO02
+	<dynamic prepend="WHERE">
+		<isNotEmpty prepend="AND" property="eaiSevrDstcd">
+			EAISEVRDSTCD = #eaiSevrDstcd#
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="notIn">
+			EAISEVRDSTCD NOT IN 'X'
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="apCode">
+			EAIBZWKDSTCD = #apCode#
+		</isNotEmpty>
+	</dynamic>
+ </statement>
+	
+ <statement id="insertBlackCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	  INSERT INTO $schemaId$.TSEAIMO01 
+	  VALUES( 'X', #instiName#, #baseYmd# ) 
+ </statement>
+ 	
+ <statement id="insertBlackAPCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap" >
+ 	  INSERT INTO $schemaId$.TSEAIMO02 
+ 	  VALUES( 'X', #apCode#, '', #baseYmd# ) 
+ </statement>
+ 	
+ <statement id="insertCompanyList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap" >
+ 	  INSERT INTO $schemaId$.TSEAIMO01 
+  	  VALUES( #sqlValue#, #instiName#, #baseYmd# ) 
+ </statement>
+ 	
+ <statement id="insertApCodeList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 	  INSERT INTO $schemaId$.TSEAIMO02 
+ 	  VALUES( #sqlValue#, #apCode#, #apCodeName#, #baseYmd# ) 
+ </statement>
+  
+</sqlMap>

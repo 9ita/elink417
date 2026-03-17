@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Format id="FDBANKII04KK8_V1_O" desc="금융&amp;비영리&amp;공공비재무평가내역조회_업무화면출력" aplydt="20100125100759" grpcd="KB0" role="define" type="business" msg_type="XML" base="" msg="" node_type="" device="" forminfo="" part="data" convert="E2A" ver="" eai_tran_type="REQ1" eai_layout_code="ASCII" eai_app_code="KFM" eai_as_code="ABC1111" appl_name="" sys_intfac_name="" mod_type="U">
+  <Fld no="1" depth="1" id="totalNoitm" desc="총건수" type="numeric" pos="" len="5" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key="1"  max_cnt=""/>
+  <Fld no="2" depth="1" id="prsntNoitm" desc="현재건수" type="numeric" pos="" len="5" scale="0" default="" rowcount="" gridinfo="grid" display="" log_ency_yn="N" convert="" tran_key="2" log_key="2" max_cnt=""/>
+  <Grid no="3" depth="1" id="grid" desc="그리드" type="" pos="" len="0" scale="0" default="" rowcount="prsntNoitm" gridinfo="" display="" convert="" grid_type="" tran_key="" log_key="" max_cnt="">
+    <Column no="4" depth="2" id="nonFnafItemNo" desc="비재무항목번호" type="char" pos="" len="4" scale="0" default="" rowcount="" gridinfo="" display="" convert="" tran_key="1" log_key="" max_cnt=""/>
+  </Grid>
+  <Fld no="5" depth="1" id="nonFnafBztypDstcd" desc="비재무업종구분" type="char" pos="" len="2" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key="3" max_cnt=""/>
+  <Fld no="6" depth="1" id="errzYn" desc="오류여부" type="char" pos="" len="1" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key="4" max_cnt=""/>
+  <!-- 
+  <Attr no="7" depth="1" id="" desc=" " type="char" pos="" len="4" scale="0" default="" rowcount="" gridinfo="" display="" convert="" tran_key="" log_key="" max_cnt=""/>
+   -->
+</Format>

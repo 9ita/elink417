@@ -1,0 +1,70 @@
+<ehcache xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="http://ehcache.org/ehcache.xsd">
+    <!--
+        2024. 09. 03. sunwook
+        다음은 multicast를 사용하지 못하는 EKS등에서 사용할 수 있는 manual EhCache ver2 replication 설정이다.
+        각 인스턴스마다 변경정보를 수신할 Listener 설정, 변경정보를 송신할 Provider 설정을 적용한다.
+    -->
+    <!-- RMI 기반의 캐시 매니저 피어 제공자 설정 -->
+    <cacheManagerPeerProviderFactory
+            class="net.sf.ehcache.distribution.RMICacheManagerPeerProviderFactory"
+            properties="peerDiscovery=manual,
+			rmiUrls=
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.adapter.AdapterType|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.property.Prop|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.property.PropGroup|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.property.PropGroup.props|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.server.EAIServer|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.transformer.function.Function|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.transformer.layout.LayoutTypeEntity|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.data.entity.onl.unifbwk.UnifBwkTp|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.menu.Menu|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.menu.Menu.childMenus|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringCode.MonitoringCode|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringCode.MonitoringCodeGroup|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringCode.MonitoringCodeGroup.monitoringCodes|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringProperty.MonitoringProperty|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringProperty.MonitoringPropertyGroup|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.monitoringProperty.MonitoringPropertyGroup.monitoringProperties|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.role.Role|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.role.RoleMenuAuth|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.user.UserInfo|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.user.UserRole|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.man.user.UserServiceType|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.adapter.CommonDomain|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.bzwkdstcd.UserBusiness|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.code.Code|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.code.CodeGroup|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.code.CodeGroup.codes|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/com.eactive.eai.rms.data.entity.onl.transaction.TransactionTrackingFilter|
+			//ems-0.ems.card-ems.svc.cluster.local:4510/default-update-timestamps-region" />
+
+    <!-- RMI 기반의 캐시 매니저 피어 리스너 설정 -->
+    <cacheManagerPeerListenerFactory
+            class="net.sf.ehcache.distribution.RMICacheManagerPeerListenerFactory"
+            properties="hostName=127.0.0.1, port=4510" />
+
+    <!-- 기본 캐시 설정 -->
+    <defaultCache
+            maxEntriesLocalHeap="10000"
+            eternal="false"
+            timeToLiveSeconds="120"
+            overflowToDisk="false">
+
+        <!-- 모든 캐시에 대한 이벤트 리스너 -->
+        <cacheEventListenerFactory
+                class="net.sf.ehcache.distribution.RMICacheReplicatorFactory"
+                properties="replicateAsynchronously=true, replicatePuts=true, replicateRemovals=true, replicateUpdates=true, replicateUpdatesViaCopy=true" />
+    </defaultCache>
+
+    <!-- 커스텀 설정을 원하시면, 아래와 같이 직접 설정하세요.
+    <cache name="default-update-timestamps-region"
+           maxEntriesLocalHeap="5000"
+           timeToLiveSeconds="600">
+        <cacheEventListenerFactory
+                class="net.sf.ehcache.distribution.RMICacheReplicatorFactory"
+                properties="replicateAsynchronously=true, replicatePuts=true, replicateRemovals=true, replicateUpdates=true, replicateUpdatesViaCopy=true" />
+    </cache>
+    -->
+
+</ehcache>

@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="NewLogDailyBackup">
+
+  <statement id="insert" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT INTO $schemaId$.TSEAIST06 (STATCYMD, EAIBZWKDSTCD, APPDSTCD, COMPANYCODE, ADPTRINSTICODE 
+		      , TYPECODE , TOTALCNT, SUCCESSCNT, ERRORCNT, TOTALLEN
+		      , SUCCESSLEN, ERRORLEN)
+	    SELECT substring(l.MSgDpstYMS,1,8) AS STATCYMD /* 일자 */
+		     , l.EAIBzwkDstcd  /* 업무구분코드 */
+		     , substr(l.EAISvcName,1,3) AS APPCD  /* 어플리케이션코드 */ 
+		     , l.CompanyCode
+		     , l.AdptrInstiCode
+		     , CASE WHEN substr(l.EAISvcName,LENGTH(l.EAISvcName)-2,3) in ('S01','R02') THEN 'R' ELSE 'S' END TYPECODE
+		     , count(cast(1 AS bigint)) totalCnt
+		     , sum(cast(CASE WHEN substr(l.RspnsErrcdName,1,2) NOT IN ('RE','RF') THEN 1 ELSE 0 END AS bigint )) successCnt
+		     , sum(cast(CASE WHEN substr(l.RspnsErrcdName,1,2) IN ('RE','RF') THEN 1 ELSE 0 END AS bigint)) errorCnt
+		     , sum(cast(l.splizLength AS bigint )) totalLen
+     		 , sum(cast(CASE WHEN substr(l.RspnsErrcdName,1,2) NOT IN ('RE','RF') THEN l.splizLength ELSE 0 END AS bigint)) successLen
+		     , sum(cast(CASE WHEN substr(l.RspnsErrcdName,1,2) IN ('RE','RF') THEN l.splizLength ELSE 0 END AS bigint)) errorLen
+	 from (SELECT MSgDpstYMS,EAIBzwkDstcd,EAISvcName , CompanyCode, AdptrInstiCode, RspnsErrcdName, splizLength
+	            , row_number() over(partition by EAIBzwkDstcd, MsgDpstYMS, EAISvcSerno order by LogPrcssSerno desc) as rnum
+	         FROM $schemaId$.$tableName$ a
+	        WHERE trim(MSGDPSTYMS) LIKE #date#||'%' selectivity 1.0
+	     ) l
+	WHERE l.rnum = 1
+	  GROUP BY substring(l.MSgDpstYMS,1,8)
+	         , l.EAIBzwkDstcd,substr(l.EAISvcName,1,3)
+	         , l.CompanyCode
+	         , l.adptrInstiCode
+		     , CASE WHEN substr(l.EAISvcName,LENGTH(l.EAISvcName)-2,3) in ('S01','R02') THEN 'R' ELSE 'S' END
+    </statement>
+
+    <statement id="delete" parameterClass="java.util.HashMap" >
+	    DELETE FROM $schemaId$.TSEAIST06 WHERE STATCYMD = #date#
+    </statement>
+    <statement id="selectLogCount" parameterClass="java.util.Map" resultClass="java.math.BigDecimal">
+	select count(1) FROM $schemaId$.$tableName$ WHERE trim(MSGDPSTYMS) LIKE '$date$%'
+    </statement>
+</sqlMap>

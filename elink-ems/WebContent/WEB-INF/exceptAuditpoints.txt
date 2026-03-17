@@ -1,0 +1,200 @@
+BapConnSessionController;연결된 세션;BAP;.*LIST.*
+BapInstStatusController;대외기관 상태;BAP;.*LIST.*
+BapServerSocketController;연결유지형 소켓;BAP;.*LIST.*
+BapAdapterController;일괄 어댑터;BAP;LIST,.*DETAIL.*,LIST_DOWNLOAD_SQL,LIST_FILE_DOWNLOAD
+BapAdapterPropertyController;어댑터 프라퍼티;BAP;.*LIST.*,.*DETAIL.*
+ComErrMessageManController;오류메시지 검색;BAP;.*LIST.*,.*DETAIL.*
+ComLifecycleController;라이프사이클 관리;BAP;.*LIST.*,.*DETAIL.*
+ComPropertyController;프라퍼티 관리;BAP;.*LIST.*,.*DETAIL.*
+BapServerController;일괄서버;BAP;.*LIST.*,.*DETAIL.*
+BapSysinfoController;시스템정보;BAP;.*LIST.*,.*DETAIL.*
+BapTelePropertyController;전문 프라퍼티;BAP;.*LIST.*,.*DETAIL.*
+BapCronController;타이머;BAP;.*LIST.*,.*DETAIL.*
+BapClassInfoController;클래스 정보;BAP;LIST,.*DETAIL.*,LIST_DOWNLOAD_SQL,LIST_FILE_DOWNLOAD
+BapClassMapController;클래스 맵핑;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*
+BapFlowRuleController;메시지 흐름규칙;BAP;.*LIST.*,.*DETAIL.*
+BapFlowStepController;메시지 흐름단계;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*
+BapMessageItemController;메시지 항목;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*
+BapMessageMetaController;메시지 메타;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*
+BapHolidayController;휴일관리;BAP;.*LIST.*,.*DETAIL.*
+BapProcPeriodController;거래처리주기;BAP;.*LIST.*,.*DETAIL.*
+BapScheduleController;스케쥴러;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*,LIST_ORGAN_FILE,LIST_SEND_RECV
+BapBizGbnController;일괄타입구분;BAP;.*LIST.*,.*DETAIL.*
+BapInterfaceProcController;일괄전송인터페이스;BAP;LIST_BATCH,.*DETAIL.*,LIST_COMBO,
+BapMessageProcController;송수신 파일목록;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*,LIST_PROP
+BapSystemIDController;시스템ID 관리;BAP;LIST,.*DETAIL.*,.*COMBO.*,.*DOWNLOAD.*
+BapSystemInstController;시스템 대외기관;BAP;.*LIST.*,.*DETAIL.*
+BapMessageDailyController;인터페이스 일별 거래 현황;BAP;.*LIST.*
+BapMessageMonthlyController;인터페이스 월별 거래 현황;BAP;.*LIST.*
+ComBjobBzwkDstcdDailyController;일별 거래 현황;BAP;.*LIST.*
+ComBjobBzwkDstcdMonthlyController;월별 거래 현황;BAP;.*LIST.*
+BjobBzwkDstcdListupController;상위 거래 현황;BAP;.*LIST.*
+BjobBzwkDstcdYearlyController;업무별 년간 거래 현황(일괄);BAP;.*LIST.*
+BapProcWorkController;진행작업;BAP;.*LIST.*,.*DETAIL.*
+BapTransactionStatusController;전송현황;BAP;.*LIST.*,.*DETAIL.*
+BapTransactionTraceController;거래추적;BAP;.*LIST.*,.*DETAIL.*
+BapTransactionWaitController;작업대기;BAP;.*LIST.*,.*DETAIL.*
+BatAdapterController;어댑터;BAT;.*LIST.*,.*DETAIL.*,.*COMBO.*,CLONE
+BatSystemInfoController;배치 시스템 정보 관리;BAT;LIST,DETAIL,.*DOWNLOAD.*
+BizDistController;업무코드;BAT;LIST,.*COMBO.*,DETAIL,.*DOWNLOAD.*
+BatPropertyController;프라퍼티 관리;BAT;LIST,DETAIL,.*DOWNLOAD.*
+BatServerController;배치서버;BAT;LIST,DETAIL,.*COMBO.*
+BatCronController;배치타이머;BAT;LIST,DETAIL
+BatInterfaceFileController;인터페이스별 파일 관리;BAT;.*LIST.*,.*DETAIL.*
+BatInterfaceController;인터페이스(Legacy);BAT;LIST,.*DETAIL.*,LIST_INIT_COMBO,LIST_DOWNLOAD_SQL,LIST_IMPORT_FILE,LIST_ADAPTER,LIST_NEW_ADAPTERS,LIST_REQUEST
+BatInterface2Controller;인터페이스;BAT;LIST,.*DETAIL.*,LIST_INIT_COMBO,LIST_DOWNLOAD_SQL,LIST_IMPORT_FILE
+BatScheduleController;스케쥴;BAT;LIST,.*COMBO.*,.*DETAIL.*,LIST_INTERFACE,.*DOWNLOAD.*
+BatSchedulerMonitorController;스케쥴 메모리 모니터링;BAT;.*LIST.*
+BatCountMonitorController;송수신현황;BAT;LIST
+EimsRcvLogMonitorController;EIMS거래수신로그 조회;BAT;LIST,DETAIL
+BatErrorMonitorController;에러 모니터링;BAT;LIST,DETAIL
+BatMessageDailyController;인터페이스 일별 거래 현황;BAT;.*LIST.*
+BatMessageMonthlyController;인터페이스 월별 거래 현황;BAT;.*LIST.*
+BatBjobBzwkDstcdDailyController;일별 거래 현황;BAT;.*LIST.*
+BatBjobBzwkDstcdMonthlyController;월별 거래 현황;BAT;.*LIST.*
+BatExLogMonitorController;NDM거래모니터링;BAT;LIST,DETAIL
+BatInterfaceMonitorController;인터페이스 모니터링;BAT;.*LIST.*,.*DETAIL.*
+BatMessageMonitorController;EAI 배치 로그;BAT;.*LIST.*,DETAIL
+AuditLogManListController;감사 로그;MCI,EAI,FEP;LIST
+BizKeyTranController;업무구분코드 전환;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+CacheController;JPA 캐시 초기화;MCI,EAI,FEP,BAT,BAP,FGW,CGW;
+CmLogController;인터페이스 배포 로그;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+DeployResourceSearchController;인터페이스 배포자원 검색;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,DOWNLOAD_RESOURCES_ZIP
+IocmProcController;IOCM 진행현황 조회;MCI,EAI,FEP;.*LIST.*
+LoginHistoryController;로그인 내역;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+MenuDbTableController;메뉴별 DB테이블;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+MenuController;메뉴목록 조회;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+MMILogController;MMI 로그정보;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+MonitoringCodeManController;모니터링 코드관리;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*POPUP.*,.*LIST.*
+PermissionChangeHistoryController;권한 변경 내역;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*
+RoleController;역할권한 목록조회;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+TranErrorSmsLogController;거래오류건수 문자발송로그;MCI,EAI,FEP;.*LIST.*
+UserManController;사용자 목록조회;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*,.*POPUP.*
+UserRegistUtilController;사용자 일괄등록;MCI,EAI,FEP;DATASOURCE
+AdmBoardController;관리자 게시판;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*,DOWNLOAD
+BoardController;FAQ 게시판;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*,DOWNLOAD
+DataBoardController;자료실;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*,DOWNLOAD
+MonitoringPropertyManController;모니터링프라퍼티;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+SchedulerManController;모니터링스케쥴러;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+SchedulerStatusHistoryController;스케쥴러 히스토리;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+HttpStatusController;HTTP 상태 정보;MCI,EAI,FEP;.*LIST.*
+AdapterCountRetrieveController;어댑터 건수 조회;MCI,EAI,FEP;.*LIST.*
+SnaConnectionListController;SNA LU0연결 상세정보;MCI,EAI,FEP;.*LIST.*
+SnaLogInformationController;SNA LU0 명령 실행 정보;MCI,EAI,FEP;.*
+SnaProcessStatusController;SNA LU0 상태 정보;MCI,EAI,FEP;.*LIST.*
+SnaTrackingController;SNA LU0 거래내용 추적;MCI,EAI,FEP;.*LIST.*
+SnaWcaConnectionListController;SNA WCA연결 상세정보;MCI,EAI,FEP;.*LIST.*
+SnaWcaStatusController;SNA WCA 상태 정보;MCI,EAI,FEP;.*LIST.*
+SocketLogContentsController;SOCKET 로그 정보;MCI,EAI,FEP;.*LIST.*
+SocketConnectionController;SOCKET 연결 상세 정보;MCI,EAI,FEP;.*LIST.*
+SocketErrorContentsController;SOCKET 에러 로그 정보;MCI,EAI,FEP;.*LIST.*
+SocketProcessController;SOCKET 연결 정보;MCI,EAI,FEP;.*LIST.*
+SocketStatusController;SOCKET 상태 정보;MCI,EAI,FEP;.*LIST.*
+SocketTrackingController;SOCKET Trace Level 조정;MCI,EAI,FEP;.*LIST.*
+AdapterChangeController;어댑터 전환 관리;MCI,EAI,FEP;.*LIST.*
+AdapterController;어댑터 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+AdapterTypeController;어댑터 유형 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+AutomaticTerminalStatusController;자동화기기 상태정보;MCI,EAI,FEP;.*LIST.*
+MessageKeyController;메시지 키 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SnaAdapterController;SNA 속성변경;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SocketPortController;소켓포트관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SpcfTmAdapterHIstoryController;특정시간 어댑터이력관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SpcfTmAdapterController;특정시간 어댑터관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+TerminalStatusController;단말접속 상태정보;MCI,EAI,FEP;.*LIST.*
+WebSocketController;웹 소켓 관리;MCI,EAI,FEP;.*LIST.*
+ApiScopeController;API-SCOPE 맵핑;MCI,EAI,FEP;.*LIST.*
+ClientController;CLIENT 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+ScopeController;SCOPE 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+AdapterInstManController;어댑터 메모리 정보;MCI,EAI,FEP;.*LIST.*
+CodeManController;코드관리;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+CommonDomainController;공통코드도메인 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+ErrorCodeManController;오류메시지 검색;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+InboundErrorInfoManController;정의되지 않은 메세지 검색;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+LifecycleController;라이프사이클 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+PropertyController;프라퍼티 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+RoutingController;라우팅 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+ServerManController;서버 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SysDomainController;연동 시스템 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+TranChangeSimController;시뮬레이터 전환관리;MCI,EAI,FEP;.*LIST.*
+TranCodeMapController;거래코드 매핑 조회;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*
+UnifbwkController;업무 그룹 관리;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+ControlLogManController;업무별 거래통제현황;MCI,EAI,FEP;.*LIST.*
+ControlHistoryManController;거래통제 이력;MCI,EAI,FEP;.*LIST.*
+ControlManController;거래통제;MCI,EAI,FEP;.*LIST.*
+InflowAdapterControlManController;어댑터 유량제어 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+InflowControlHistoryManController;유량제어 이력;MCI,EAI,FEP;.*LIST.*
+InflowInterfaceControlManController;인터페이스 유량제어;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CMCancelController;CM 자원 취소(원복);MCI,EAI,FEP;.*LIST.*
+LayoutExcelController;전문레이아웃 Excel 등록;MCI,EAI,FEP;.*LIST.*
+LayoutManController;전문레이아웃 관리;MCI,EAI,FEP;LIST,.*DETAIL.*,.*EXCEL.*,LIST_POP,LIST_CODE,LIST_SRC
+LayoutTypeController;전문레이아웃 유형 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+RollingSuffixController;버전관리 이력조회;MCI,EAI,FEP;.*LIST.*
+StandardLayoutController;표준전문레이아웃;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+Transform2Controller;전문레이아웃 변환 매핑;MCI,EAI,FEP;LIST,.*COMBO.*,LIST_LAYOUT_ITEM,.*TRANSFORM.*,LIST_LAYOUT,LIST_GRID_TO_EXCEL
+TransformFuncController;변환 함수 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+TransformController;전문레이아웃 변환 매핑(OLD);MCI,EAI,FEP;LIST,.*COMBO.*,LIST_LAYOUT_ITEM,.*TRANSFORM.*,LIST_LAYOUT,LIST_GRID_TO_EXCEL
+TransformManualController;전문레이아웃 관리 가이드;MCI,EAI,FEP;.*
+TransformRuleController;전문레이아웃매핑 등록;MCI,EAI,FEP;.*LIST.*
+AddB2bController;B2B 프로퍼티 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+AddFailoverController;Failover 프로퍼티 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+AddQueueController;채널별 큐 정보;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+B2bAdapterMapController;라우팅 특정포트 매핑 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+B2bExtractorController;라우팅 필드추출 정보 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+B2bServiceController;라우팅 B2B기관 정보 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+C2rServiceController;라우팅 C2R업무 정보 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CompanyManController;업체 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiMsgDevController;중단거래 관리;MCI,EAI,FEP;.*LIST.*
+EaiMsgCmFtpController;CM자원 전송;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiMsgCmFtpErrorController;CM자원에러 복구;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+EaiMsgEasyDeleteController;인터페이스 간편삭제;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiMsgController;EAI 서비스코드 관리;MCI,EAI,FEP;LIST,.*DETAIL.*,.*INIT.*,LIST_SVC,LIST_GRID_TO_EXCEL
+FieldExtractInfoController;필드추출/로그조회키 관리;MCI,EAI,FEP;LIST,.*DETAIL.*,.*COMBO.*,LIST_REF,LIST_GRID_TO_EXCEL
+FirstAccountController;선착순 집중계좌 모니터링;MCI,EAI,FEP;DETAIL_ACCOUNT
+JmsQueueManController;비동기 큐 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+JmsQueueMonitorManController;비동기 큐 모니터링;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+JmsQueueReceiverManController;비동기 큐 수신자 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+OsidInstiController;대외기관 조회;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+ResourceConnController;자원연결정보;MCI,EAI,FEP;.*LIST.*
+RoutingEaiMsgController;라우팅별 서비스 조회;MCI,EAI,FEP;.*LIST.*
+StdDefaultManController;내부 표준 Default값 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+StdMessageManController;내부 표준메시지 관리;MCI,EAI,FEP;LIST,.*DETAIL.*,.*COMBO.*,LIST_GRID_TO_EXCEL,LIST_COLUMN
+SubDefaultManController;서브 표준 Default값 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SubMessageManController;서브 표준메시지 관리;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+SessionHistoryController;로그인 거래 히스토리;MCI,EAI,FEP;.*LIST.*
+LuGroupController;LU 그룹조회;MCI,EAI,FEP;LIST,.*DETAIL.*,.*COMBO.*,LIST_GRID_TO_EXCEL
+LuHostController;LU 호스트 조회;MCI,EAI,FEP;LIST,.*DETAIL.*,.*COMBO.*,LIST_GRID_TO_EXCEL
+LuInfoController;LU 정보조회;MCI,EAI,FEP;LIST,.*DETAIL.*,.*COMBO.*,LIST_GRID_TO_EXCEL
+PuInfoController;SNA PU 상태정보;MCI,EAI,FEP;.*LIST.*
+UseDateControlController;인터페이스 거래일자 제어;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiEngineController;EAI 엔진 상세정보;MCI,EAI,FEP;.*LIST.*
+JdbcStatusController;JDBC Pool 정보;MCI,EAI,FEP;.*LIST.*
+JmsStatusController;JMS Destination 정보;MCI,EAI,FEP;.*LIST.*
+QueueMonitoringController;JMS 정보 모니터링;MCI,EAI,FEP;.*LIST.*
+CompanyAnnuallyController;연도 통계;MCI,EAI,FEP;.*LIST.*
+CompanyDailyController;일 통계;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CompanyMonthlyController;월 통계;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CompanyQuarterlyController;분기 통계;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CompanySemiannuallyController;반기 통계;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiBzwkDstcdDailyController;업무별 일별 거래 현황;MCI,EAI,FEP;.*LIST.*
+EaiBzwkDstcdMonthlyController;업무별 월별 거래 현황;MCI,EAI,FEP;.*LIST.*
+EaiBzwkDstcdYearlyController;업무별 년간 거래 현황;MCI,EAI,FEP;.*LIST.*
+EaiSvcNameDailyController;서비스별 일별 거래 현황;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+EaiSvcNameMonthlyController;서비스별 월별 거래 현황;MCI,EAI,FEP;.*LIST.*
+EaiSvcNameYearlyController;서비스별 년간 거래 현황;MCI,EAI,FEP;.*LIST.*
+CreaStatisticsManagementController;통계자료 생성;MCI,EAI,FEP;.*LIST.*
+StatisticsManagementController;통계자료 생성 현황;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+DailyStatisticController;일별 거래량 조회;MCI,EAI,FEP;.*LIST.*
+OsidInstiStatisticController;대외기관현황 통계;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+TransactionStatisticController;TPS조회;MCI,EAI,FEP;.*LIST.*
+SystemDailyController;시스템별 일별 거래 현황;MCI,EAI,FEP;.*LIST.*
+SystemMonthlyController;시스템별 월별 거래 현황;MCI,EAI,FEP;.*LIST.*
+ApiInterfaceController;api인터페이스;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+InterfaceManController;*;MCI,EAI,FEP;.*COMBO.*,INITIALIZE_EAITRANNAME,.*POP.*
+TransactionOnlineManController;업무별 거래현황;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+CmResultController;CM 결과조회;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+TrackingChartController;거래흐름도;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+GwLogController;게이트웨이 로그 조회;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*LIST.*,.*DETAIL.*
+DbTrackingController;로그검색;MCI,EAI,FEP;.*LIST.*,.*DETAIL.*
+MenuRenderController;메뉴render;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*
+NewDashboardMainController;대시보드;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*main.*,.*sub.*
+ModernDashboardController;모던대시보드;MCI,EAI,FEP,BAT,BAP,FGW,CGW;.*TYPE.*

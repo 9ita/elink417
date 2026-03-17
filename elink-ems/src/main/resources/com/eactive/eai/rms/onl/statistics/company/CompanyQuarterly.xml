@@ -1,0 +1,300 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="CompanyQuarterly">
+  
+  <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT *FROM (
+         	SELECT
+       		 ROW_NUMBER() OVER ( ORDER BY QUARTER,A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+            ,A.QUARTER			AS "QUARTER"	
+            ,A.EAIBZWKDSTCD     AS "EAIBZWKDSTCD" 
+            ,E.BZWKDSTICNAME    AS "BZWKDSTICNAME" 
+			,A.APPDSTCD			AS "APPDSTCD"
+			,D.BZWKDSTICNAME	AS "APPNAME"
+			,A.COMPANYCODE		AS "COMPANYCODE"
+            ,C.COMPANYNAME		AS "COMPANYNAME"
+			,A.ADPTRINSTICODE	AS "ADPTRINSTICODE"
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS "TYPECODE"
+            ,A.TOTALCNT			AS "TOTALCNT"
+			,A.SUCCESSCNT		AS "SUCCESSCNT"
+			,A.ERRORCNT			AS "ERRORCNT"
+			,A.TOTALLEN			AS "TOTALLEN"
+			,A.SUCCESSLEN		AS "SUCCESSLEN"
+			,A.ERRORLEN			AS "ERRORLEN"
+       	 FROM (
+	        SELECT
+                QUARTER
+                ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+                ,SUM(TOTALCNT)   	AS TOTALCNT
+	            ,SUM(SUCCESSCNT)  	AS SUCCESSCNT
+	            ,SUM(ERRORCNT)  	AS ERRORCNT
+	            ,SUM(TOTALLEN)  	AS TOTALLEN
+	            ,SUM(SUCCESSLEN)    AS SUCCESSLEN
+	            ,SUM(ERRORLEN)  	AS ERRORLEN
+           FROM (
+                SELECT 
+                   CASE 
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '1' AND '3'   THEN  SUBSTR(STATCYMD,1,4)||'년 1분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '4' AND '6'   THEN  SUBSTR(STATCYMD,1,4)||'년 2분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '7' AND '9'   THEN  SUBSTR(STATCYMD,1,4)||'년 3분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '10' AND '12'  THEN SUBSTR(STATCYMD,1,4)||'년 4분기'
+                     ELSE '' 
+                   END	AS QUARTER	
+                    ,EAIBZWKDSTCD
+                    ,APPDSTCD
+                    ,COMPANYCODE
+                    ,ADPTRINSTICODE
+                    ,TYPECODE
+                    ,TOTALCNT			AS TOTALCNT
+                    ,SUCCESSCNT			AS SUCCESSCNT
+                    ,ERRORCNT			AS ERRORCNT
+                    ,TOTALLEN			AS TOTALLEN
+                    ,SUCCESSLEN			AS SUCCESSLEN
+                    ,ERRORLEN			AS ERRORLEN
+                FROM $schemaId$.TSEAIST06
+               WHERE SUBSTR(STATCYMD,1,6) BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM#
+                ) SUB1                        
+               GROUP BY QUARTER , APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+			LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+            LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+			</dynamic>
+				) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+  </statement>
+  <statement id="selectListCount"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT
+       		COUNT(*)
+       	 	FROM (
+	          SELECT
+                QUARTER
+                ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+                ,SUM(TOTALCNT)   AS "TOTALCNT"
+	            ,SUM(SUCCESSCNT)  AS "SUCCESSCNT"
+	            ,SUM(ERRORCNT)  AS "ERRORCNT"
+	            ,SUM(TOTALLEN)  AS "TOTALLEN"
+	            ,SUM(SUCCESSLEN)    AS "SUCCESSLEN"
+	            ,SUM(ERRORLEN)  AS "ERRORLEN" 
+           		FROM (
+                SELECT 
+                   CASE 
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '1' AND '3'   THEN  SUBSTR(STATCYMD,1,4)||'년 1분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '4' AND '6'   THEN  SUBSTR(STATCYMD,1,4)||'년 2분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '7' AND '9'   THEN  SUBSTR(STATCYMD,1,4)||'년 3분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '10' AND '12' THEN SUBSTR(STATCYMD,1,4)||'년 4분기'
+                     ELSE '' 
+                   END	AS QUARTER	
+                    ,EAIBZWKDSTCD
+                    ,APPDSTCD
+                    ,COMPANYCODE
+                    ,ADPTRINSTICODE
+                    ,TYPECODE
+                    ,TOTALCNT			AS TOTALCNT
+                    ,SUCCESSCNT		AS SUCCESSCNT
+                    ,ERRORCNT			AS ERRORCNT
+                    ,TOTALLEN			AS TOTALLEN
+                    ,SUCCESSLEN		AS SUCCESSLEN
+                    ,ERRORLEN			AS ERRORLEN
+	                FROM $schemaId$.TSEAIST06
+	               WHERE SUBSTR(STATCYMD,1,6) BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM#  
+	               ) SUB1                         
+               	GROUP BY QUARTER , APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+			LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+			</dynamic>
+  </statement>
+   <statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT $headersStr$ FROM (
+         SELECT
+       		 ROW_NUMBER() OVER ( ORDER BY QUARTER,A.EAIBZWKDSTCD,A.APPDSTCD, A.COMPANYCODE,A.ADPTRINSTICODE ) AS ROWNO
+            ,A.QUARTER			AS QUARTER	
+            ,A.EAIBZWKDSTCD     AS EAIBZWKDSTCD 
+            ,E.BZWKDSTICNAME    AS BZWKDSTICNAME 
+			,A.APPDSTCD			AS APPDSTCD
+			,D.BZWKDSTICNAME	AS APPNAME
+			,A.COMPANYCODE		AS COMPANYCODE
+            ,C.COMPANYNAME		AS COMPANYNAME
+			,A.ADPTRINSTICODE	AS ADPTRINSTICODE
+			,(SELECT CODENAME FROM $schemaId$.TSEAICM20 CM20 WHERE CM20.CODEGROUP='SND_RCV_CD' AND CM20.CODE=TYPECODE) AS TYPECODE
+            ,CAST (A.TOTALCNT	AS VARCHAR )	AS TOTALCNT
+			,CAST (A.SUCCESSCNT	AS VARCHAR )	AS SUCCESSCNT
+			,CAST (A.ERRORCNT	AS VARCHAR )	AS ERRORCNT
+			,CAST (A.TOTALLEN	AS VARCHAR )	AS TOTALLEN
+			,CAST (A.SUCCESSLEN	AS VARCHAR )	AS SUCCESSLEN
+			,CAST (A.ERRORLEN	AS VARCHAR )	AS ERRORLEN
+			,''									AS ADPTRINSTINAME
+       	 FROM (
+	        SELECT
+                QUARTER
+                ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+                ,SUM(TOTALCNT)   	AS TOTALCNT
+	            ,SUM(SUCCESSCNT)  	AS SUCCESSCNT
+	            ,SUM(ERRORCNT)  	AS ERRORCNT
+	            ,SUM(TOTALLEN)  	AS TOTALLEN
+	            ,SUM(SUCCESSLEN)    AS SUCCESSLEN
+	            ,SUM(ERRORLEN)  	AS ERRORLEN
+           FROM (
+                SELECT 
+                   CASE 
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '1' AND '3'   THEN  SUBSTR(STATCYMD,1,4)||'년 1분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '4' AND '6'   THEN  SUBSTR(STATCYMD,1,4)||'년 2분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '7' AND '9'   THEN  SUBSTR(STATCYMD,1,4)||'년 3분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '10' AND '12'  THEN SUBSTR(STATCYMD,1,4)||'년 4분기'
+                     ELSE '' 
+                   END	AS QUARTER	
+                    ,EAIBZWKDSTCD
+                    ,APPDSTCD
+                    ,COMPANYCODE
+                    ,ADPTRINSTICODE
+                    ,TYPECODE
+                    ,TOTALCNT			AS TOTALCNT
+                    ,SUCCESSCNT			AS SUCCESSCNT
+                    ,ERRORCNT			AS ERRORCNT
+                    ,TOTALLEN			AS TOTALLEN
+                    ,SUCCESSLEN			AS SUCCESSLEN
+                    ,ERRORLEN			AS ERRORLEN
+                FROM $schemaId$.TSEAIST06
+               WHERE SUBSTR(STATCYMD,1,6) BETWEEN #searchStartYYYYMM# AND #searchEndYYYYMM#
+                ) SUB1                         
+               GROUP BY QUARTER , APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+        	) A 
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+			LEFT JOIN $schemaId$.TSEAICM01 D ON A.APPDSTCD=D.EAIBZWKDSTCD
+            LEFT JOIN $schemaId$.TSEAICM01 E ON A.EAIBZWKDSTCD=E.EAIBZWKDSTCD
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="and" property="searchAppDstcd">
+				      UPPER( A.APPDSTCD) LIKE '%' || #searchAppDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAppName">
+				      UPPER( D.BZWKDSTICNAME) LIKE '%' || #searchAppName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchEaiBzwkDstcd">
+				      UPPER( A.EAIBZWKDSTCD) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyCode">
+				      UPPER( A.COMPANYCODE) LIKE '%' || #searchCompanyCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchCompanyName">
+				      UPPER( C.COMPANYNAME) LIKE '%' || #searchCompanyName# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchAdptrInstiCode">
+				      UPPER( A.ADPTRINSTICODE) LIKE '%' || #searchAdptrInstiCode# || '%'
+				</isNotEmpty>
+				<isNotEmpty prepend="and" property="searchTypeCode">
+				      UPPER( A.TYPECODE) = #searchTypeCode# 
+				</isNotEmpty>
+			</dynamic>
+				) ORGTABLE
+  </statement>
+  <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+         SELECT 
+                A.*
+                ,C.COMPANYNAME AS "COMPANYNAME"
+                ,D.BZWKDSTICDESC AS "APPNAME"
+            FROM (
+            SELECT
+                QUARTER
+                ,EAIBZWKDSTCD
+	            ,APPDSTCD
+	            ,COMPANYCODE
+	            ,ADPTRINSTICODE
+	            ,TYPECODE
+                ,SUM(TOTALCNT)   AS "TOTALCNT"
+	            ,SUM(SUCCESSCNT)  AS "SUCCESSCNT"
+	            ,SUM(ERRORCNT)  AS "ERRORCNT"
+	            ,SUM(TOTALLEN)  AS "TOTALLEN"
+	            ,SUM(SUCCESSLEN)    AS "SUCCESSLEN"
+	            ,SUM(ERRORLEN)  AS "ERRORLEN" 
+           FROM (
+                SELECT 
+                   CASE 
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '1' AND '3'   THEN  SUBSTR(STATCYMD,1,4)||'년 1분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '4' AND '6'   THEN  SUBSTR(STATCYMD,1,4)||'년 2분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '7' AND '9'   THEN  SUBSTR(STATCYMD,1,4)||'년 3분기'
+                     WHEN SUBSTR(STATCYMD,5,2) BETWEEN '10' AND '12'  THEN SUBSTR(STATCYMD,1,4)||'년 4분기'
+                     ELSE '' 
+                   END	AS QUARTER	
+                    ,EAIBZWKDSTCD
+                    ,APPDSTCD
+                    ,COMPANYCODE
+                    ,ADPTRINSTICODE
+                    ,TYPECODE
+                    ,TOTALCNT			AS "TOTALCNT"
+                    ,SUCCESSCNT			AS "SUCCESSCNT"
+                    ,ERRORCNT			AS "ERRORCNT"
+                    ,TOTALLEN			AS "TOTALLEN"
+                    ,SUCCESSLEN			AS "SUCCESSLEN"
+                    ,ERRORLEN			AS "ERRORLEN"
+                FROM $schemaId$.TSEAIST06                                            
+               ) SUB1                         
+               GROUP BY QUARTER , APPDSTCD, EAIBZWKDSTCD, COMPANYCODE, ADPTRINSTICODE, TYPECODE
+                HAVING 
+                	  COMPANYCODE 	= #companyCode#
+	           	AND	  QUARTER			= #quarter#
+				AND   APPDSTCD 		= #appDstcd#
+				AND	  EAIBZWKDSTCD	= #eaiBzwkDstcd#
+				AND   ADPTRINSTICODE 	= #adptrInstiCode#
+				AND   TYPECODE		= #typeCode#
+		   	) A
+			LEFT JOIN $schemaId$.TSEAIIF03 C ON A.COMPANYCODE=C.COMPANYCODE
+			LEFT JOIN (SELECT DISTINCT APPLCD, BZWKDSTICDESC FROM  $schemaId$.TSEAICM01 ) D ON A.APPDSTCD=D.APPLCD
+  </statement>
+ </sqlMap>

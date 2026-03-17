@@ -1,0 +1,169 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="CMCancel">
+
+	<!--  레이아웃   -->
+
+    <statement id="deleteTR07" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR07
+        WHERE LOUTNAME = #LOUTNAME#    
+    </statement>
+
+    <statement id="insertTR07" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR07 
+        	( LOUTNAME,LOUTPTRNNAME,LOUTDESC,LASTAMNDHMS,EAIBZWKDSTCD,UAPPLNAME,SYSINTFACNAME,EAISEVRDSTCD,MODFIMGTSTUSDSTCD, USEYN, VERINFO )
+        VALUES ( #LOUTNAME#, #LOUTPTRNNAME#, #LOUTDESC#, #LASTAMNDHMS#, #EAIBZWKDSTCD#, #UAPPLNAME#, #SYSINTFACNAME#,#EAISEVRDSTCD#,#MODFIMGTSTUSDSTCD#,1,#VERINFO# )    
+    </statement>
+
+    <statement id="deleteTR08" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR08
+        WHERE LOUTNAME = #LOUTNAME#
+    </statement>
+    
+	<statement id="insertTR08" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO  $schemaId$.TSEAITR08 ( 
+             LOUTNAME,
+			 LOUTITEMNAME,
+			 LOUTITEMIDNAME,
+			 PARNTLOUTITEMIDNAME,
+			 LOUTITEMDESC,
+			 LOUTITEMNODEPTRNIDNAME,
+			 LOUTITEMPTRNIDNAME,
+			 LOUTITEMPATHNAME,
+			 LOUTITEMLENCNT,
+			 LOUTITEMREFINFO,
+			 LOUTITEMREFINFO2,
+			 LOUTITEMSERNO,
+			 LOUTITEMOCCURPTRNDSTCD,
+			 LOUTITEMMAXOCCURNOITM,
+			 LOUTITEMMINOCCURNOITM,
+			 LOUTITEMBASCVAL,
+			 LOUTITEMMSKYN,
+			 LOUTDPTCNT,
+			 DECPTLENCNT,
+			 LOUTITEMREFPTRNIDNAME 
+        ) VALUES (
+           	#LOUTNAME#,
+			#LOUTITEMNAME#,
+			#LOUTITEMIDNAME#,
+			#PARNTLOUTITEMIDNAME#,
+			#LOUTITEMDESC#,
+			#LOUTITEMNODEPTRNIDNAME#,
+			#LOUTITEMPTRNIDNAME#,
+			#LOUTITEMPATHNAME#,
+			#LOUTITEMLENCNT#,
+			#LOUTITEMREFINFO#,
+			#LOUTITEMREFINFO2#,
+			CAST(#LOUTITEMSERNO# AS NUMERIC),
+			#LOUTITEMOCCURPTRNDSTCD#,
+			#LOUTITEMMAXOCCURNOITM#,
+			#LOUTITEMMINOCCURNOITM#,
+			#LOUTITEMBASCVAL#,
+			#LOUTITEMMSKYN#,
+			#LOUTDPTCNT#,
+			#DECPTLENCNT#,
+			#LOUTITEMREFPTRNIDNAME#
+        ) 
+    </statement>
+    
+    <statement id="selectLayout" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT *
+        FROM $schemaId$.TSEAITR07 
+        WHERE LOUTNAME = #LOUTNAME#
+	</statement>
+	
+	<!-- 변환 -->
+	<statement id="deleteTR03" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR03 WHERE  CNVSNNAME = #CNVSNNAME# 
+    </statement>
+    
+	<statement id="deleteTR02" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR02 WHERE  CNVSNNAME = #CNVSNNAME# 
+    </statement>
+    
+	<statement id="deleteTR01" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR01 WHERE  CNVSNNAME = #CNVSNNAME# 
+    </statement>
+    
+	<statement id="insertTR01" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR01 ( 
+            CNVSNNAME, CNVSNDESC, LASTAMNDHMS, EAISEVRDSTCD, MODFIMGTSTUSDSTCD, USEYN, VERINFO
+        ) VALUES (#CNVSNNAME#, #CNVSNDESC#, #LASTAMNDHMS# , #EAISEVRDSTCD#, #MODFIMGTSTUSDSTCD#, 1, #VERINFO#) 
+	</statement>	
+	
+	<statement id="insertTR02" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR02 ( CNVSNNAME, LOUTNAME, SOURCRSULTDSTCD )
+        VALUES ( #CNVSNNAME#, #LOUTNAME#, #SOURCRSULTDSTCD# )    
+	</statement>	
+	
+	<statement id="insertTR03" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR03 ( 
+            CNVSNNAME, CNVSNRSULTITEMPATHNAME, CNVSNCMDNAME, CNVSNITEMBASCVAL, CNVSNITEMSERNO
+        ) VALUES (#CNVSNNAME#, #CNVSNRSULTITEMPATHNAME#, #CNVSNCMDNAME#, #CNVSNITEMBASCVAL#, CAST(#CNVSNITEMSERNO# AS NUMERIC)) 
+	</statement>
+	
+	<statement id="selectEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT  HE01.EAISVCNAME 	AS EAISVCNAME,
+        		HE01.EAISEVRDSTCD 	AS EAISEVRDSTCD,
+        		CASE WHEN TRIM(HE02.CHNGMSGIDNAME) = #CNVSNNAME# THEN 'O' ELSE 'X' END AS CHNGMSGIDNAME,
+				CASE WHEN TRIM(HE02.BASCRSPNSCHNGMSGIDNAME) = #CNVSNNAME# THEN 'O' ELSE 'X' END AS BASCRSPNSCHNGMSGIDNAME,
+        		CASE WHEN TRIM(HE02.ERRRSPNSCHNGMSGIDNAME) = #CNVSNNAME# THEN 'O' ELSE 'X' END AS ERRRSPNSCHNGMSGIDNAME
+        FROM  $schemaId$.TSEAIHE01 AS HE01, $schemaId$.TSEAIHE02 AS HE02
+        WHERE HE01.EAISVCNAME = HE02.EAISVCNAME 
+        AND (CHNGMSGIDNAME = #CNVSNNAME# OR BASCRSPNSCHNGMSGIDNAME= #CNVSNNAME# OR ERRRSPNSCHNGMSGIDNAME= #CNVSNNAME#)
+	</statement>
+	
+	<statement id="selectEaiSvcNameForTranCd" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	SELECT 
+		 HE01.EAISVCNAME AS EAISVCNAME,
+		 HE01.EAISEVRDSTCD 	AS EAISEVRDSTCD ,
+		 CHNGEONOT AS CHNGEONOT,
+		 CHNGMSGIDNAME AS CHNGMSGIDNAME,
+		 BASCRSPNSCHNGEONOT AS BASCRSPNSCHNGEONOT,
+		 BASCRSPNSCHNGMSGIDNAME AS BASCRSPNSCHNGMSGIDNAME,
+		 ERRRSPNSCHNGEONOT AS ERRRSPNSCHNGEONOT,
+		 ERRRSPNSCHNGMSGIDNAME AS ERRRSPNSCHNGMSGIDNAME
+	FROM
+		 $schemaId$.TSEAIHE01 AS HE01, $schemaId$.TSEAIHE02 AS HE02
+	WHERE 
+	 	HE01.EAISVCNAME = HE02.EAISVCNAME
+	AND 
+		HE01.EAISVCNAME=#eaiSvcName# AND HE02.SVCPRCSSNO = #svcPrcssNo#
+	</statement>
+	
+	<!-- HE02 업데이트 -->
+	<statement id="updateHE02" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE $schemaId$.TSEAIHE02 SET
+			<isNotEmpty property="REQ">
+ 				CHNGEONOT = #CHNGEONOT#,
+           		CHNGMSGIDNAME = #CHNGMSGIDNAME#
+           		<isNotEmpty property="RES">
+           			,
+           		</isNotEmpty>
+           	</isNotEmpty>
+           	<isNotEmpty property="RES">
+				BASCRSPNSCHNGEONOT = #BASCRSPNSCHNGEONOT#,
+           		BASCRSPNSCHNGMSGIDNAME = #BASCRSPNSCHNGMSGIDNAME#
+           		<isNotEmpty property="ERR">
+           			,
+           		</isNotEmpty>
+           	</isNotEmpty>
+           	<isNotEmpty property="ERR">
+           		<isNotEmpty property="REQ">
+           			<isEmpty  property="RES">
+           				,
+           			</isEmpty>
+           		</isNotEmpty>
+				ERRRSPNSCHNGEONOT = #ERRRSPNSCHNGEONOT#,
+           		ERRRSPNSCHNGMSGIDNAME = #ERRRSPNSCHNGMSGIDNAME#
+           	</isNotEmpty>
+		WHERE
+			EAISVCNAME = #EAISVCNAME#
+			AND SVCPRCSSNO = 1
+	</statement>
+	
+	<statement id="selectTrasnForm" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT  CNVSNNAME FROM $schemaId$.TSEAITR02 WHERE LOUTNAME=#loutName#
+	</statement>
+	
+</sqlMap>

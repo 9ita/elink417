@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="QueueMonitoring">
+
+	<statement id="insert" parameterClass="java.util.HashMap">
+      INSERT INTO $schemaId$.TSEAIRM30 ( 
+         QUENAME								
+		,EAISEVRINSTNCNAME			
+		,QUEINFOREGDATE				
+		,QUELOADCNT						
+		,QUEMAXSAVECNT     		
+		,SENDALLOWED						
+		<isNotEmpty prepend="," property="state">
+		 QUESTATE
+		</isNotEmpty> 
+        ) 
+       VALUES 
+        (
+         #name#      			
+		,#process#
+		,#regDate#		
+		,#depth#   				
+		,#highMessageThreshold#
+		,#sendAllowed#
+		<isNotEmpty prepend="," property="state">
+		 #state# 
+		</isNotEmpty>      	
+        ) 
+    </statement>  
+	
+</sqlMap>

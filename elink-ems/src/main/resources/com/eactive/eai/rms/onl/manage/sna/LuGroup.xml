@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="LuGroup">
+	
+	<statement id="selectSnaHostList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	 SELECT  SNAADPTRSEVRNAME AS "HOSTNAME"
+	  	    ,SNAADPTRSEVRIPNAME AS "EAISVRIP"
+	  FROM $schemaId$.TSEAIAD13
+	  <dynamic prepend="WHERE">
+		<isNotEmpty prepend="AND" property="searchHostNm">
+	  		 SNAADPTRSEVRNAME = #searchHostNm#
+	  	</isNotEmpty>
+	</dynamic>
+	  ORDER BY SNAADPTRSEVRNAME
+	</statement>
+
+	<statement id="selectSnaGroupList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			DISTINCT HOSTNAME AS "CODE"
+		FROM $schemaId$.TSEAISY02 
+		WHERE HOSTNAME IS NOT NULL AND HOSTNAME != ''
+	</statement>
+	
+	
+	<statement id="selectSnaAdapterList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			ADPTRBZWKGROUPNAME AS "CODE"
+		FROM $schemaId$.TSEAIAD01
+		WHERE ADPTRBZWKGROUPNAME LIKE '%SNA%' 
+		ORDER BY ADPTRBZWKGROUPNAME
+	</statement>
+	
+	<statement id="selectLuGroupCnt" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        SELECT COUNT(*)
+         FROM   $schemaId$.TSEAIAD05
+        WHERE  ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+        AND    ADPTRGROUPNAME = #adptrGroupName#
+        AND    LUGROUPNAME = #luGroupName#
+	</statement>
+	
+	<statement id="selectLuGroupList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT DISTINCT LUGROUPNAME AS "CODE"
+			FROM $schemaId$.TSEAIAD05
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="adptrGstatSevrName">
+					ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="adptrGroupName">
+					ADPTRGROUPNAME = #adptrGroupName#
+				</isNotEmpty>
+		</dynamic>
+			
+	</statement>
+	
+	<statement id="selectLuGroupShortNameList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			DISTINCT REPLACE(LUGROUPNAME, ADPTRGROUPNAME || '_','') AS "CODE" 
+		FROM $schemaId$.TSEAIAD05 
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="adptrGstatSevrName">
+				ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="adptrGroupName">
+				ADPTRGROUPNAME = #adptrGroupName#
+			</isNotEmpty>
+		</dynamic>
+		ORDER BY 1
+	</statement>
+
+	<!--  상세 조회 -->
+	<statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+       SELECT
+	 	 ADPTRGSTATSEVRNAME     AS "ADPTRGSTATSEVRNAME" <!--어댑터기동서버명-->   
+		,ADPTRGROUPNAME         AS "ADPTRGROUPNAME" <!--어댑터그룹명-->     
+		,LUGROUPNAME            AS "LUGROUPNAME" <!--LU그룹명 -->  
+		,SOFTLINKPORTNO         AS "SOFTLINKPORTNO" <!--소프트링크포트번호-->  
+		,WCASESSCNT             AS "WCASESSCNT" <!--WCA세션수-->     
+		,UAPPLIDNAME            AS "UAPPLIDNAME" <!--어플리케이션ID명-->  
+		,SVCTOUTVAL             AS "SVCTOUTVAL" <!--서비스타임아웃값-->   
+		,DMYMSGSITUVAL          AS "DMYMSGSITUVAL" <!--DUMMY메시지위치값-->
+		,HOSTDPSTRUVAL          AS "HOSTDPSTRUVAL" <!--호스트수신RU값 -->  
+		,HOSTSNDMSGRUVAL        AS "HOSTSNDMSGRUVAL" <!--호스트송신RU값-->   
+		,BKUPAUTOCNVSNYN        AS "BKUPAUTOCNVSNYN" <!--백업자동전환내용-->   
+		,BKUPCNVSNBASEOBSTCLRT  AS "BKUPCNVSNBASEOBSTCLRT" <!--백업전환기준장애율 --> 
+		,BKUPADPTRGSTATSEVRNAME AS "BKUPADPTRGSTATSEVRNAME" <!--백업어댑터기동서버명--> 
+		,BKUPSOFTLINKPORTNO     AS "BKUPSOFTLINKPORTNO" <!--백업소프트링크포트번호-->
+		,LOGUSEYN               AS "LOGUSEYN" <!--로그사용내용-->     
+		,LOGLVELNAME            AS "LOGLVELNAME" <!--로그레벨명   -->   
+		,MAXLOGFILEVAL          AS "MAXLOGFILEVAL" <!--최대로그파일값  -->  
+		,LUGROUPREGIHMS         AS "LUGROUPREGIHMS" <!--LU그룹등록시각 -->  
+		,LUGROUPAMNDHMS         AS "LUGROUPAMNDHMS" <!--LU그룹수정시각   -->
+		,SOFTLINKSEVRNAME       AS "SOFTLINKSEVRNAME" <!--소프트링크서버명  --> 
+        FROM   $schemaId$.TSEAIAD05
+        WHERE  ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+        AND    ADPTRGROUPNAME = #adptrGroupName#
+        AND    LUGROUPNAME = #luGroupName#
+	</statement>  
+	
+	<!--  DELETE-->
+	<statement id="delete" parameterClass="java.util.HashMap">
+        DELETE FROM $schemaId$.TSEAIAD05
+        WHERE  ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+        AND    ADPTRGROUPNAME = #adptrGroupName#
+        AND    LUGROUPNAME = #luGroupName#
+	</statement>  
+
+	<!--  Insert-->
+	<statement id="insert" parameterClass="java.util.HashMap">
+	 INSERT INTO $schemaId$.TSEAIAD05(
+		   ADPTRGSTATSEVRNAME
+		   ,ADPTRGROUPNAME
+		   ,LUGROUPNAME
+		   ,SOFTLINKPORTNO
+		   ,WCASESSCNT
+		   ,UAPPLIDNAME
+		   ,SVCTOUTVAL
+		   ,DMYMSGSITUVAL
+		   ,HOSTDPSTRUVAL
+		   ,HOSTSNDMSGRUVAL
+		   ,BKUPAUTOCNVSNYN
+		   ,BKUPCNVSNBASEOBSTCLRT
+		   ,BKUPADPTRGSTATSEVRNAME
+		   ,BKUPSOFTLINKPORTNO
+		   ,LOGUSEYN
+		   ,LOGLVELNAME
+		   ,MAXLOGFILEVAL
+		   ,LUGROUPREGIHMS
+		   <isNotEmpty prepend="," property="softlinksevrname">
+		    SOFTLINKSEVRNAME
+		   </isNotEmpty>
+		) VALUES (
+		     #adptrGstatSevrName#
+		    ,#adptrGroupName#
+		    ,#luGroupName#
+		    ,#softlinkportno#        
+			,#wcasesscnt#            
+			,#uapplidname#           
+			,#svctoutval#            
+			,#dmymsgsituval#         
+			,#hostdpstruval#         
+			,#hostsndmsgruval#       
+			,#bkupautocnvsnyn#       
+			,#bkupcnvsnbaseobstclrt# 
+			,#bkupadptrgstatsevrname#
+			,#bkupsoftlinkportno#    
+			,#loguseyn#              
+			,#loglvelname#           
+			,#maxlogfileval#         
+			,TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS')  
+			<isNotEmpty prepend="," property="softlinksevrname">
+			 #softlinksevrname#  
+			</isNotEmpty>       
+		)
+    </statement>
+
+	<!--  Update-->
+	<statement id="update" parameterClass="java.util.HashMap">
+      UPDATE  $schemaId$.TSEAIAD05 
+       SET   SOFTLINKPORTNO = #softlinkportno#  
+			,WCASESSCNT     = #wcasesscnt#        
+			,UAPPLIDNAME    = #uapplidname#        
+			,SVCTOUTVAL     = #svctoutval#        
+			,DMYMSGSITUVAL  = #dmymsgsituval#        
+			,HOSTDPSTRUVAL  = #hostdpstruval#        
+			,HOSTSNDMSGRUVAL  = #hostsndmsgruval#      
+			,BKUPAUTOCNVSNYN  = #bkupautocnvsnyn#      
+			,BKUPCNVSNBASEOBSTCLRT  = #bkupcnvsnbaseobstclrt# 
+			,BKUPADPTRGSTATSEVRNAME = #bkupadptrgstatsevrname#
+			,BKUPSOFTLINKPORTNO  = #bkupsoftlinkportno#  
+			,LOGUSEYN  			 = #loguseyn#             
+			,LOGLVELNAME   		 = #loglvelname#         
+			,MAXLOGFILEVAL   	 = #maxlogfileval#       
+			,LUGROUPAMNDHMS      = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') 
+			<isNotEmpty prepend="," property="softlinksevrname">     
+			 SOFTLINKSEVRNAME    = #softlinksevrname#   
+			</isNotEmpty>
+       WHERE  ADPTRGSTATSEVRNAME = #adptrGstatSevrName#
+        AND   ADPTRGROUPNAME = #adptrGroupName#
+        AND   LUGROUPNAME = #luGroupName#
+	</statement>
+        
+	<statement id="updateInfo" parameterClass="java.util.HashMap" >
+		UPDATE $schemaId$.TSEAIAD06 
+			SET
+			 UAPPLIDNAME	= #uapplidname#,
+			 LOGUSEYN	    = #loguseyn#, 
+			 LOGLVELNAME	= #loglvelname#,
+			 MAXLOGFILEVAL	= #maxlogfileval#, 
+			 LUAMNDHMS	    = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') 
+		WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName# 
+		AND ADPTRGROUPNAME = #adptrGroupName# 
+		AND LUGROUPNAME = #luGroupName#
+	</statement>
+
+    <statement id="updateInfoExceptAppId" parameterClass="java.util.HashMap">
+		UPDATE $schemaId$.TSEAIAD06 
+			SET 
+			 LOGUSEYN	    = #loguseyn#, 
+			 LOGLVELNAME	= #loglvelname#,
+			 MAXLOGFILEVAL	= #maxlogfileval#, 
+			 LUAMNDHMS	    = TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISS') 
+		WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName# 
+		AND ADPTRGROUPNAME = #adptrGroupName# 
+		AND LUGROUPNAME = #luGroupName#
+    </statement>
+    
+	<statement id="deleteInfo" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIAD06 
+	  WHERE ADPTRGSTATSEVRNAME = #adptrGstatSevrName# 
+		AND ADPTRGROUPNAME = #adptrGroupName# 
+		AND LUGROUPNAME = #luGroupName#
+	</statement>
+  
+ </sqlMap>

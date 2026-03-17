@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Transform">
+
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		select CNVSNNAME, CNVSNDESC, LASTAMNDHMS, EAISEVRDSTCD, MODFIMGTSTUSDSTCD, USEYN from $schemaId$.tseaitr01 where cnvsnname=#cnvsnName#
+	</statement>
+		
+	<statement id="selectTransform" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+		SELECT *
+		 FROM $schemaId$.TSEAITR01
+		WHERE CNVSNNAME = #cnvsnName#
+	</statement>    
+    
+</sqlMap>

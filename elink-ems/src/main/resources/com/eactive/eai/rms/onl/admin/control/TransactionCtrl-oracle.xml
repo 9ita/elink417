@@ -1,0 +1,394 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TransactionCtrl">
+
+	<!--   전체 목록수 얻기 -->
+	<statement id="selectListForServiceCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) 
+		  FROM $schemaId$.TSEAIHE01		 HE 
+			     LEFT OUTER JOIN $schemaId$.TSEAITI01 TI 
+			       ON TI.EAICTRLNAME = HE.EAISVCNAME AND TI.EAICTRLNAMEDSTCD = '1'			  
+		<dynamic prepend="WHERE">
+			<isEqual compareValue="H" prepend="AND" property="searchIo">
+				(HE.EAISVCNAME LIKE '%S02' OR HE.EAISVCNAME LIKE '%R01')
+			</isEqual>
+			<isEqual compareValue="O" prepend="AND" property="searchIo">
+				(HE.EAISVCNAME LIKE '%S01' OR HE.EAISVCNAME LIKE '%R02')
+			</isEqual>
+			<isNotEqual compareValue="A" prepend="AND" property="searchEaiBzwkDstcd">
+				HE.EAIBZWKDSTCD = #searchEaiBzwkDstcd#
+			</isNotEqual>
+			<isNotEmpty prepend="AND" property="searchCode">
+				HE.EAISVCNAME LIKE UPPER( CONCAT(#searchCode# , '%') )
+			</isNotEmpty>
+		  <isEqual compareValue="N" prepend="AND" property="searchControlSelectType">
+		  TI.EAICTRLNAME IS NULL
+	    </isEqual>
+		  <isEqual compareValue="C" prepend="AND" property="searchControlSelectType">
+		  TI.EAICTRLNAME IS NOT NULL
+	    </isEqual>
+		</dynamic>
+ 	</statement>
+ 	
+	<!--  목록 조회  -->
+	<statement id="selectListForService" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT rownum  "ROWNUM",
+			EAIBZWKDSTCD AS "EAIBZWKDSTCD" ,
+			BZWKDSTICNAME AS "BZWKDSTICNAME" ,
+			EAISVCNAME AS "EAISVCNAME" ,
+			EAISVCDESC AS "EAISVCDESC" ,
+			STATUS AS "STATUS"         ,
+			EAICTRLDSTICCTNT AS "EAICTRLDSTICCTNT",
+			EAICTRLNAME AS "EAICTRLNAME"
+		FROM (
+
+			SELECT HE.EAIBZWKDSTCD          
+				, (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = HE.EAIBZWKDSTCD) BZWKDSTICNAME
+				, HE.EAISVCNAME          
+				, HE.EAISVCDESC 
+				, CASE WHEN TI.EAICTRLNAME IS NOT NULL THEN '통제'
+                       ELSE '정상' END STATUS    
+                , TI.EAICTRLNAME
+                , TI.EAICTRLDSTICCTNT
+			FROM $schemaId$.TSEAIHE01		 HE 
+			     LEFT OUTER JOIN $schemaId$.TSEAITI01 TI 
+			       ON TI.EAICTRLNAME = HE.EAISVCNAME AND TI.EAICTRLNAMEDSTCD = '1'			  
+		<dynamic prepend="WHERE">
+			<isEqual compareValue="H" prepend="AND" property="searchIo">
+				(HE.EAISVCNAME LIKE '%S02' OR HE.EAISVCNAME LIKE '%R01')
+			</isEqual>
+			<isEqual compareValue="O" prepend="AND" property="searchIo">
+				(HE.EAISVCNAME LIKE '%S01' OR HE.EAISVCNAME LIKE '%R02')
+			</isEqual>
+			<isNotEqual compareValue="A" prepend="AND" property="searchEaiBzwkDstcd">
+				HE.EAIBZWKDSTCD = #searchEaiBzwkDstcd#
+			</isNotEqual>
+			<isNotEmpty prepend="AND" property="searchCode">
+				HE.EAISVCNAME LIKE UPPER(#searchCode#||'%')
+			</isNotEmpty>
+		  <isEqual compareValue="N" prepend="AND" property="searchControlSelectType">
+		  TI.EAICTRLNAME IS NULL
+	      </isEqual>
+		  <isEqual compareValue="C" prepend="AND" property="searchControlSelectType">
+		  TI.EAICTRLNAME IS NOT NULL
+	    </isEqual>
+		</dynamic>
+		ORDER BY EAIBZWKDSTCD, EAISVCNAME
+		) data
+	</statement>
+
+	<statement id="selectListForInstiCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*)
+		  FROM (SELECT  DISTINCT(OSIDINSTINO) AS  OSIDINSTINO , EAIBZWKDSTCD ,ADPTRBZWKGROUPDESC AS "INSTINAME"
+					FROM $schemaId$.TSEAIAD01
+				 WHERE TRIM(OSIDINSTINO) != '')	 AD01 
+		     LEFT OUTER JOIN $schemaId$.TSEAITI01 TI 
+		       ON TI.EAICTRLNAME = AD01.OSIDINSTINO AND TI.EAICTRLNAMEDSTCD = '2'		
+		  <dynamic prepend="WHERE">        
+			  <isEqual compareValue="N" prepend="AND" property="searchControlSelectType">
+			    TI.EAICTRLNAME IS NULL
+		      </isEqual>
+			  <isEqual compareValue="C" prepend="AND" property="searchControlSelectType">
+			 	TI.EAICTRLNAME IS NOT NULL
+		      </isEqual>
+		      <isNotEqual compareValue="A" prepend="AND" property="searchEaiBzwkDstcd">
+				AD01.EAIBZWKDSTCD = #searchEaiBzwkDstcd#
+			  </isNotEqual>
+			  <isNotEmpty prepend="AND" property="searchCode">
+				AD01.OSIDINSTINO LIKE '%'||#searchCode#||'%'
+			  </isNotEmpty>
+		 </dynamic>
+	</statement>
+	
+	<statement id="selectListForInsti" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT rownum  "ROWNUM"
+		      , AD01.OSIDINSTINO AS "EAISVCNAME"
+			  , AD01.EAIBZWKDSTCD  AS "EAIBZWKDSTCD"
+			  , (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = AD01.EAIBZWKDSTCD) AS "BZWKDSTICNAME"     
+			  , INSTINAME AS "EAISVCDESC"
+			  , CASE WHEN TI.EAICTRLNAME IS NOT NULL THEN '통제'
+                   ELSE '정상' END STATUS    
+              , TI.EAICTRLNAME
+            FROM (SELECT  DISTINCT(OSIDINSTINO) AS  OSIDINSTINO , EAIBZWKDSTCD ,ADPTRBZWKGROUPDESC AS "INSTINAME"
+					FROM $schemaId$.TSEAIAD01
+				 WHERE TRIM(OSIDINSTINO) != '')	 AD01 
+		     LEFT OUTER JOIN $schemaId$.TSEAITI01 TI 
+		       ON TI.EAICTRLNAME = AD01.OSIDINSTINO AND TI.EAICTRLNAMEDSTCD = '2'		
+		     <dynamic prepend="WHERE">        
+				 <isEqual compareValue="N" prepend="AND" property="searchControlSelectType">
+				  	TI.EAICTRLNAME IS NULL
+			     </isEqual>
+				 <isEqual compareValue="C" prepend="AND" property="searchControlSelectType">
+				 	TI.EAICTRLNAME IS NOT NULL
+			     </isEqual>
+			     <isNotEqual compareValue="A" prepend="AND" property="searchEaiBzwkDstcd">
+					AD01.EAIBZWKDSTCD = #searchEaiBzwkDstcd#
+			 	 </isNotEqual>
+				 <isNotEmpty prepend="AND" property="searchCode">
+				    AD01.OSIDINSTINO LIKE '%'||#searchCode#||'%'
+				 </isNotEmpty>
+			 </dynamic>
+			ORDER BY EAIBZWKDSTCD , OSIDINSTINO
+	</statement>
+ 
+ 	<!-- 업무별 거래현황 -->
+	<statement id="selectListByBzwk" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+             , CNT AS "CNT"
+             , BZWKDSTICNAME AS "BZWKDSTICNAME"
+          FROM (
+          	SELECT rownum ROWNO,TL.* FROM (
+          	   	 SELECT EAIBZWKDSTCD
+          	   	 	  , COUNT(EAISVCNAME) CNT
+          	   	 	  , (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = TL.EAIBZWKDSTCD) BZWKDSTICNAME
+				   FROM $schemaId$.TSEAITL02 TL
+			      WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+				  GROUP BY EAIBZWKDSTCD
+          	   ) TL
+          	 )
+         WHERE ROWNO BETWEEN #startNum# AND #endNum#
+ 	</statement>
+ 	
+ 	<!-- 업무별 거래현황 COUNT -->
+	<statement id="selectListByBzwkCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+			SELECT COUNT(*) AS "CNT"
+		  FROM ( 
+				SELECT EAIBZWKDSTCD 
+				  FROM $schemaId$.TSEAITL02
+				 WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+				GROUP BY EAIBZWKDSTCD 
+			) TB
+ 	</statement>
+ 	
+ 	<!-- 서비스 별 거래현황 -->
+	<statement id="selectListByService" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+			 , EAISVCNAME AS "EAISVCNAME"
+			 , CNT AS "CNT"
+			 , BZWKDSTICNAME AS "BZWKDSTICNAME"
+			 , EAISVCDESC AS "EAISVCDESC"
+		  FROM (
+		  	select rownum ROWNO, TB.* from (
+				    SELECT EAIBZWKDSTCD , EAISVCNAME , COUNT(EAISVCNAME) CNT,
+				          (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = TL.EAIBZWKDSTCD) BZWKDSTICNAME,
+				          (SELECT HE.EAISVCDESC FROM $schemaId$.TSEAIHE01 HE WHERE HE.EAISVCNAME = TL.EAISVCNAME) EAISVCDESC
+						  FROM $schemaId$.TSEAITL02 TL
+				     WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+						GROUP BY EAIBZWKDSTCD, EAISVCNAME
+			   ) TB
+			)
+		 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+ 	</statement>
+ 	
+ 	<!-- 서비스 별 거래현황 COUNT -->
+	<statement id="selectListByServiceCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) AS "CNT"
+		  FROM ( SELECT EAIBZWKDSTCD, EAISVCNAME
+				  FROM $schemaId$.TSEAITL02
+				 WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+				GROUP BY EAIBZWKDSTCD, EAISVCNAME
+					 ) TB
+ 	</statement>
+
+ 	<!-- 대외채널기관 코드 별 거래현황 -->
+	<statement id="selectListByInsti" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EAIOSIDINSTICD,OSIDINSTINO,INSTINAME
+ 			,BZWKDSTICNAME , EAIBZWKDSTCD , CNT
+ 			FROM (
+		 	 	SELECT rownum ROWNO
+					, TL.EAIOSIDINSTICD AS EAIOSIDINSTICD, IF.OSIDINSTINO AS OSIDINSTINO ,IF.INSTINAME
+					, CM.BZWKDSTICNAME AS BZWKDSTICNAME, TL.EAIBZWKDSTCD AS EAIBZWKDSTCD
+					, TL.Cnt AS cnt 
+				  FROM (
+					SELECT EAIBzwkDstcd AS EAIBZWKDSTCD, EAIOSIDINSTICD AS EAIOSIDINSTICD
+						, COUNT(EAIOSIDINSTICD) AS Cnt
+					 	 FROM $schemaId$.TSEAITL02
+					 	WHERE RTRIM(EAIOSIDINSTICD) != ''				 
+						  AND MSGDPSTYMS  BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+						GROUP BY EAIBZWKDSTCD, EAIOSIDINSTICD
+				  	) TL LEFT OUTER JOIN 
+				  	(SELECT  DISTINCT(OSIDINSTINO) AS  OSIDINSTINO , EAIBZWKDSTCD ,ADPTRBZWKGROUPDESC AS "INSTINAME"
+						FROM $schemaId$.TSEAIAD01
+					 WHERE TRIM(OSIDINSTINO) != '') IF
+					ON TL.EAIOSIDINSTICD = IF.OSIDINSTINO , $schemaId$.TSEAICM01 CM
+				WHERE TL.EAIBZWKDSTCD = CM.EAIBZWKDSTCD
+			) TB
+	 	WHERE ROWNO BETWEEN #startNum# AND #endNum#
+ 	</statement>
+
+ 	<!-- 대외채널기관 코드 별 거래현황 COUNT -->
+	<statement id="selectListByInstiCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) 
+ 			FROM (
+				SELECT EAIBzwkDstcd AS EAIBZWKDSTCD, EAIOSIDINSTICD AS EAIOSIDINSTICD
+					, COUNT(EAIOSIDINSTICD) AS Cnt
+				 	 FROM $schemaId$.TSEAITL02
+				 	WHERE RTRIM(EAIOSIDINSTICD) != ''				 
+					  AND MSGDPSTYMS  BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+					GROUP BY EAIBZWKDSTCD, EAIOSIDINSTICD
+			  	) TL LEFT OUTER JOIN 
+			  	(SELECT  DISTINCT(OSIDINSTINO) AS  OSIDINSTINO , EAIBZWKDSTCD ,ADPTRBZWKGROUPDESC AS "INSTINAME"
+					FROM $schemaId$.TSEAIAD01
+				 WHERE TRIM(OSIDINSTINO) != '') IF
+				ON TL.EAIOSIDINSTICD = IF.OSIDINSTINO , $schemaId$.TSEAICM01 CM
+			WHERE TL.EAIBZWKDSTCD = CM.EAIBZWKDSTCD
+ 	</statement>
+ 	
+ 	<!-- 대외채널 코드 별 거래현황 -->
+	<statement id="selectListByChannel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	    SELECT EAIOSIDINSTICD AS "EAIOSIDINSTICD",
+	       '' AS "INSTINAME",
+	       COUNT(EAIOSIDINSTICD) AS "CNT"
+		    FROM $schemaId$.TSEAITL02 TL
+		   WHERE EAIOSIDINSTICD != ' '
+		     AND MSGDPSTYMS LIKE #searchDate#||'%'
+		   GROUP BY EAIOSIDINSTICD
+ 	</statement>
+
+ 	<!-- 대외채널 코드 별 거래현황 COUNT -->
+	<statement id="selectListByChannelCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) AS "CNT"
+		  FROM ( SELECT EAIOSIDINSTICD
+				  FROM $schemaId$.TSEAITL02 TL
+			   WHERE EAIOSIDINSTICD != ' '
+			     AND MSGDPSTYMS LIKE #searchDate#||'%'
+			   GROUP BY EAIOSIDINSTICD
+		 ) TB
+ 	</statement>
+  	<!-- SEARCH CONTROL HISTORY -->
+ 	<statement id="selectListHistory" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 		SELECT   EAICTRLNAME      AS "EAICTRLNAME" 
+			, EAICTRLDESC      AS "EAICTRLDESC" 
+			, EAICTRLNAMEDSTCD AS "EAICTRLNAMEDSTCD" 
+			, EAICTRLDSTICCTNT AS "EAICTRLDSTICCTNT" 
+			, CTRLPRCSSYMS     AS "CTRLPRCSSYMS" 
+			, CTRLPRCSSNAME    AS "CTRLPRCSSNAME" 
+			, CTRLREVOCYMS     AS "CTRLREVOCYMS" 
+			, REVOCPRCSSNAME   AS "REVOCPRCSSNAME" 
+ 		  FROM (
+ 		  	   		SELECT rownum ROWNO
+			             , TL.EAICTRLNAME
+			             , CASE WHEN TL.EAICTRLNAMEDSTCD = '1' THEN HE.EAISVCDESC
+			             		WHEN TL.EAICTRLNAMEDSTCD = '2' THEN ''
+			             		WHEN TL.EAICTRLNAMEDSTCD = '3' THEN '' 
+			           		END EAICTRLDESC
+				         , (
+				              SELECT CODENAME
+				                FROM $schemaId$.TSEAICM20
+				               WHERE CODEGROUP	= 'CONTROL_TYPE'
+				                 AND CODE		= CASE WHEN EAICTRLNAMEDSTCD = '1' THEN 'S' ELSE 'I' END
+				           ) AS EAICTRLNAMEDSTCD 
+				         , TL.EAICTRLDSTICCTNT 
+				         , TL.CTRLPRCSSYMS
+						 , TL.CTRLPRCSSNAME
+				         , TL.CTRLREVOCYMS
+				         , TL.REVOCPRCSSNAME
+				      FROM $schemaId$.TSEAITL01 TL
+				           LEFT OUTER JOIN $schemaId$.TSEAIHE01 HE  ON TL.EAICTRLNAME = HE.EAISVCNAME  AND TL.EAICTRLNAMEDSTCD = '1'				           
+					 WHERE TL.CTRLPRCSSYMS  BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+					 ORDER BY TL.CTRLPRCSSYMS DESC
+ 		  	   ) TB
+ 		 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+ 		
+ 	</statement>
+ 	
+  	<!-- SEARCH CONTROL HISTORY COUNT -->
+ 	<statement id="selectListHistoryCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT COUNT(*) 
+	      FROM $schemaId$.TSEAITL01 TL
+	           LEFT OUTER JOIN $schemaId$.TSEAIHE01 HE  ON TL.EAICTRLNAME = HE.EAISVCNAME  AND TL.EAICTRLNAMEDSTCD = '1'	           
+			 WHERE TL.CTRLPRCSSYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+ 	</statement>
+ 	
+ 	<statement id="selectListByBzwkToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+  		SELECT $headersStr$ FROM (
+		 SELECT ROW_NUMBER() OVER(ORDER BY TL.EAIBZWKDSTCD) ROWNO
+       	   	 	  , EAIBZWKDSTCD
+       	   	 	  , COUNT(EAISVCNAME) CNT
+       	   	 	  , (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = TL.EAIBZWKDSTCD) BZWKDSTICNAME
+		   FROM $schemaId$.TSEAITL02 TL
+	      WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+		  GROUP BY EAIBZWKDSTCD
+  		) ORGTABLE
+  	</statement>
+  	
+  	<!-- 서비스 별 거래현황 엑셀다운-->
+	<statement id="selectListByServiceToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT $headersStr$ FROM (
+		  select rownum ROWNO, ORGTABLE.* from (
+		    	SELECT EAIBZWKDSTCD , EAISVCNAME , COUNT(EAISVCNAME) CNT,
+			          (SELECT CM.BZWKDSTICNAME FROM $schemaId$.TSEAICM01 CM WHERE CM.EAIBZWKDSTCD = TL.EAIBZWKDSTCD) BZWKDSTICNAME,
+			          (SELECT HE.EAISVCDESC FROM $schemaId$.TSEAIHE01 HE WHERE HE.EAISVCNAME = TL.EAISVCNAME) EAISVCDESC
+					  FROM $schemaId$.TSEAITL02 TL
+			     WHERE MSGDPSTYMS BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+					GROUP BY EAIBZWKDSTCD, EAISVCNAME
+			 ) ORGTABLE
+		 )
+ 	</statement>
+ 	
+ 	<!-- 대외채널기관 코드 별 거래현황 엑셀다운-->
+	<statement id="selectListByInstiToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	 	SELECT $headersStr$ FROM (
+	 		SELECT rownum ROWNO
+				, TL.EAIOSIDINSTICD AS EAIOSIDINSTICD, IF.OSIDINSTINO AS OSIDINSTINO ,IF.INSTINAME
+				, CM.BZWKDSTICNAME AS BZWKDSTICNAME, TL.EAIBZWKDSTCD AS EAIBZWKDSTCD
+				, TL.Cnt AS cnt 
+			  FROM (
+				SELECT EAIBzwkDstcd AS EAIBZWKDSTCD, EAIOSIDINSTICD AS EAIOSIDINSTICD
+					, COUNT(EAIOSIDINSTICD) AS Cnt
+				 	 FROM $schemaId$.TSEAITL02
+				 	WHERE RTRIM(EAIOSIDINSTICD) != ''				 
+					  AND MSGDPSTYMS  BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+					GROUP BY EAIBZWKDSTCD, EAIOSIDINSTICD
+			  	) TL LEFT OUTER JOIN 
+				  	(SELECT  DISTINCT(OSIDINSTINO) AS  OSIDINSTINO , EAIBZWKDSTCD ,ADPTRBZWKGROUPDESC AS "INSTINAME"
+						FROM $schemaId$.TSEAIAD01
+					 WHERE TRIM(OSIDINSTINO) != '') IF
+					ON TL.EAIOSIDINSTICD = IF.OSIDINSTINO , $schemaId$.TSEAICM01 CM
+					WHERE TL.EAIBZWKDSTCD = CM.EAIBZWKDSTCD
+		 ) ORGTABLE
+ 	</statement>
+ 	
+ 	 <!-- SEARCH CONTROL HISTORY 엑셀다운-->
+ 	<statement id="selectListHistoryToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 		SELECT $headersStr$ FROM (
+  	   		SELECT rownum ROWNO
+             , TL.EAICTRLNAME
+             , CASE WHEN TL.EAICTRLNAMEDSTCD = '1' THEN HE.EAISVCDESC
+             		WHEN TL.EAICTRLNAMEDSTCD = '2' THEN ''
+             		WHEN TL.EAICTRLNAMEDSTCD = '3' THEN '' 
+           		END EAICTRLDESC
+	         , (
+	              SELECT CODENAME
+	                FROM $schemaId$.TSEAICM20
+	               WHERE CODEGROUP	= 'CONTROL_TYPE'
+	                 AND CODE		= CASE WHEN EAICTRLNAMEDSTCD = '1' THEN 'S' ELSE 'I' END
+	           ) AS EAICTRLNAMEDSTCD 
+	         , TL.EAICTRLDSTICCTNT 
+	         , TL.CTRLPRCSSYMS
+			 , TL.CTRLPRCSSNAME
+	         , TL.CTRLREVOCYMS
+	         , TL.REVOCPRCSSNAME
+	    	  FROM $schemaId$.TSEAITL01 TL
+	           LEFT OUTER JOIN $schemaId$.TSEAIHE01 HE  ON TL.EAICTRLNAME = HE.EAISVCNAME  AND TL.EAICTRLNAMEDSTCD = '1'				           
+			 WHERE TL.CTRLPRCSSYMS  BETWEEN #searchStartDate#||'000000000' AND #searchEndDate#||'235959999'
+			 ORDER BY TL.CTRLPRCSSYMS DESC
+ 		 ) ORGTABLE
+ 	</statement>
+ 	
+ 	<update id="updateHistory" parameterClass="java.util.HashMap">
+		UPDATE 	$schemaId$.TSEAITL01
+ 		SET 	CTRLREVOCYMS = #ctrlRevocYMS#, 
+ 				REVOCPRCSSNAME = #revocPrcssName#
+ 		WHERE 	EAICTRLNAME = #eaiCtrlName#
+ 		AND 	TRIM(CTRLREVOCYMS) IS NULL
+ 	</update>
+ 	
+ 	<!-- UPDATE CONTROL HISTORY ALL -->
+ 	<update id="updateHistoryAll" parameterClass="java.util.HashMap">
+		UPDATE 	$schemaId$.TSEAITL01
+ 		SET 	CTRLREVOCYMS = #ctrlRevocYMS#,
+ 				REVOCPRCSSNAME = #revocPrcssName#
+ 		WHERE 	TRIM(CTRLREVOCYMS) IS NULL
+ 	</update>
+</sqlMap>

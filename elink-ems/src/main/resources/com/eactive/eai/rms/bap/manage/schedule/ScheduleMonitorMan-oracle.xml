@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN"
+	"http://www.ibatis.com/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="BapScheduleMonitor">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT
+			SSSS.*
+		FROM (
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY BJOBMSGDSTCD, FILETRSMTSTARTHMS DESC, FILETRSMTENDHMS DESC) ROW_NUMBER,
+				SSS.*
+			FROM (
+				SELECT
+					ROW_NUMBER() OVER(PARTITION BY BJOBMSGDSTCD ORDER BY RUNCOUNT DESC) ROWNO,
+					SS.*
+				FROM (
+					SELECT
+						CASE
+							WHEN INCLUDE = '0' THEN 0
+							ELSE ROW_NUMBER() OVER(PARTITION BY BJOBMSGDSTCD, INCLUDE ORDER BY FILETRSMTSTARTHMS, FILETRSMTENDHMS)
+						END RUNCOUNT,
+						S.*
+					FROM (
+						SELECT
+							CASE
+								WHEN BJ08.FILETRSMTSTARTHMS BETWEEN #searchStartTime# AND #searchEndTime#  THEN 1
+								ELSE 0
+							END INCLUDE,
+							BJ01.BJOBMSGDSTCD,
+							BJ01.BJOBTRANDSTCDNAME,
+							BJ01.THISMSGUSEYN,
+							BJ08.BJOBDMNDMSGID,
+							BJ08.BJOBDMNDSUBMSGID,
+							BJ08.SNDRCVFILENAME,
+							BJ08.SNDRCVFILESIZE,
+							BJ08.FILETRSMTSTARTHMS,
+							BJ08.FILETRSMTENDHMS,
+							BJ08.BJOBPTRNDSTCD,
+							BJ08.THISSTGEPRCSSRSULTCD,
+							BJ02.BJOBBZWKDSTCD,
+							BJ02.BJOBBZWKNAME,
+							BJ06.OSIDINSTIDSTCD,
+							BJ06.OSIDINSTINAME
+						FROM $schemaId$.TSEAIBJ01 BJ01
+						LEFT OUTER JOIN (SELECT * FROM $schemaId$.TSEAIBJ08 WHERE FILETRSMTSTARTHMS BETWEEN #searchStartTime# AND #searchEndTime# ) BJ08 ON BJ08.BJOBMSGDSTCD = BJ01.BJOBMSGDSTCD
+						LEFT OUTER JOIN $schemaId$.TSEAIBJ02 BJ02 ON BJ02.BJOBBZWKDSTCD = BJ01.BJOBBZWKDSTCD
+						LEFT OUTER JOIN $schemaId$.TSEAIBJ06 BJ06 ON BJ06.OSIDINSTIDSTCD = BJ01.OUTBIZCD
+						<dynamic prepend="WHERE">
+							<isNotEmpty prepend="AND" property="searchBjobMsgDstcd">
+								BJ01.BJOBMSGDSTCD LIKE '%' || #searchBjobMsgDstcd# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+								BJ01.THISMSGUSEYN = #searchThisMsgUseYn#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobTranDstcdName">
+								BJ01.BJOBTRANDSTCDNAME LIKE '%' || #searchBjobTranDstcdName# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobDmndMsgID">
+								BJ08.BJOBDMNDMSGID = #searchBjobDmndMsgID#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobDmndSubMsgID">
+								BJ08.BJOBDMNDSUBMSGID = #searchBjobDmndSubMsgID#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobPtrnDstcd">
+								BJ08.BJOBPTRNDSTCD = #searchBjobPtrnDstcd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchSndrcvFileName">
+								BJ08.SNDRCVFILENAME LIKE '%' || #searchSndrcvFileName# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchThisStgePrcssRsultCd">
+								BJ08.THISSTGEPRCSSRSULTCD = #searchThisStgePrcssRsultCd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobBzwkDstcd">
+								BJ02.BJOBBZWKDSTCD = #searchBjobBzwkDstcd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchOsidInstiDstcd">
+								BJ06.OSIDINSTIDSTCD = #searchOsidInstiDstcd#
+							</isNotEmpty>
+						</dynamic>
+					) S
+					<dynamic>
+						<isNotEmpty property="searchInclude">
+							WHERE INCLUDE = #searchInclude#
+						</isNotEmpty>
+					</dynamic>
+				) SS
+				<dynamic>
+					<isNotEmpty property="searchIsDetail">
+						WHERE BJOBDMNDMSGID IS NOT NULL
+					</isNotEmpty>
+				</dynamic>
+			) SSS
+			<dynamic>
+				<isEmpty property="searchIsDetail">
+					WHERE ROWNO = '1'
+				</isEmpty>
+			</dynamic>
+		) SSSS
+		WHERE ROW_NUMBER BETWEEN #startNum# AND #endNum#
+	</statement>
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(*)
+		FROM (
+			SELECT
+				ROW_NUMBER() OVER(ORDER BY BJOBMSGDSTCD, FILETRSMTSTARTHMS DESC, FILETRSMTENDHMS DESC) ROW_NUMBER,
+				SSS.*
+			FROM (
+				SELECT
+					ROW_NUMBER() OVER(PARTITION BY BJOBMSGDSTCD ORDER BY RUNCOUNT DESC) ROWNO,
+					SS.*
+				FROM (
+					SELECT
+						CASE
+							WHEN INCLUDE = '0' THEN 0
+							ELSE ROW_NUMBER() OVER(PARTITION BY BJOBMSGDSTCD, INCLUDE ORDER BY FILETRSMTSTARTHMS, FILETRSMTENDHMS)
+						END RUNCOUNT,
+						S.*
+					FROM (
+						SELECT
+							CASE
+								WHEN BJ08.FILETRSMTSTARTHMS BETWEEN #searchStartTime# AND #searchEndTime#  THEN 1
+								ELSE 0
+							END INCLUDE,
+							BJ01.BJOBMSGDSTCD,
+							BJ01.BJOBTRANDSTCDNAME,
+							BJ01.THISMSGUSEYN,
+							BJ08.BJOBDMNDMSGID,
+							BJ08.BJOBDMNDSUBMSGID,
+							BJ08.SNDRCVFILENAME,
+							BJ08.SNDRCVFILESIZE,
+							BJ08.FILETRSMTSTARTHMS,
+							BJ08.FILETRSMTENDHMS,
+							BJ08.BJOBPTRNDSTCD,
+							BJ08.THISSTGEPRCSSRSULTCD,
+							BJ02.BJOBBZWKDSTCD,
+							BJ02.BJOBBZWKNAME,
+							BJ06.OSIDINSTIDSTCD,
+							BJ06.OSIDINSTINAME
+						FROM $schemaId$.TSEAIBJ01 BJ01
+						LEFT OUTER JOIN (SELECT * FROM $schemaId$.TSEAIBJ08 WHERE FILETRSMTSTARTHMS BETWEEN #searchStartTime# AND #searchEndTime# ) BJ08 ON BJ08.BJOBMSGDSTCD = BJ01.BJOBMSGDSTCD
+						LEFT OUTER JOIN $schemaId$.TSEAIBJ02 BJ02 ON BJ02.BJOBBZWKDSTCD = BJ01.BJOBBZWKDSTCD
+						LEFT OUTER JOIN $schemaId$.TSEAIBJ06 BJ06 ON BJ06.OSIDINSTIDSTCD = BJ01.OUTBIZCD
+						<dynamic prepend="WHERE">
+							<isNotEmpty prepend="AND" property="searchBjobMsgDstcd">
+								BJ01.BJOBMSGDSTCD LIKE '%' || #searchBjobMsgDstcd# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+								BJ01.THISMSGUSEYN = #searchThisMsgUseYn#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobTranDstcdName">
+								BJ01.BJOBTRANDSTCDNAME LIKE '%' || #searchBjobTranDstcdName# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobDmndMsgID">
+								BJ08.BJOBDMNDMSGID = #searchBjobDmndMsgID#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobDmndSubMsgID">
+								BJ08.BJOBDMNDSUBMSGID = #searchBjobDmndSubMsgID#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobPtrnDstcd">
+								BJ08.BJOBPTRNDSTCD = #searchBjobPtrnDstcd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchSndrcvFileName">
+								BJ08.SNDRCVFILENAME LIKE '%' || #searchSndrcvFileName# || '%'
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchThisStgePrcssRsultCd">
+								BJ08.THISSTGEPRCSSRSULTCD = #searchThisStgePrcssRsultCd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchBjobBzwkDstcd">
+								BJ02.BJOBBZWKDSTCD = #searchBjobBzwkDstcd#
+							</isNotEmpty>
+							<isNotEmpty prepend="AND" property="searchOsidInstiDstcd">
+								BJ06.OSIDINSTIDSTCD = #searchOsidInstiDstcd#
+							</isNotEmpty>
+						</dynamic>
+					) S
+					<dynamic>
+						<isNotEmpty property="searchInclude">
+							WHERE INCLUDE = #searchInclude#
+						</isNotEmpty>
+					</dynamic>
+				) SS
+				<dynamic>
+					<isNotEmpty property="searchIsDetail">
+						WHERE BJOBDMNDMSGID IS NOT NULL
+					</isNotEmpty>
+				</dynamic>
+			) SSS
+			<dynamic>
+				<isEmpty property="searchIsDetail">
+					WHERE ROWNO = '1'
+				</isEmpty>
+			</dynamic>
+		) SSSS
+	</statement>
+</sqlMap>

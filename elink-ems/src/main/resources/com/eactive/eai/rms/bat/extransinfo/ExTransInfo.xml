@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="ExTransInfo">
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 													
+				EAILUMPPGMDSTCD				  AS "EAILUMPPGMDSTCD",
+				EAILUMPPGMSTUSDSTCD			  AS "EAILUMPPGMSTUSDSTCD",
+				EAILUMPPGMNOMALDSTCD		  AS "EAILUMPPGMNOMALDSTCD",
+				EAILUMPNODENAME				  AS "EAILUMPNODENAME",
+				EAILUMPLOCALFILENAME		  AS "EAILUMPLOCALFILENAME",
+				EAILUMPRMTFILENAME			  AS "EAILUMPRMTFILENAME",
+				EAILUMPFILESIZEVAL			  AS "EAILUMPFILESIZEVAL",
+				EAILUMPFILETRSMTSTARTYMS	  AS "EAILUMPFILETRSMTSTARTYMS",
+				EAILUMPFILETRSMTENDYMS		  AS "EAILUMPFILETRSMTENDYMS",
+				EAILUMPREQIRYMS			      AS "EAILUMPREQIRYMS",
+				BJOBBZWKDSTCD				  AS "BJOBBZWKDSTCD",
+				OSIDINSTIDSTCD				  AS "OSIDINSTIDSTCD",
+				BJOBMSGDSTCD			      AS "BJOBMSGDSTCD",
+				EAILUMPLOGPERETRACTNAME	  	  AS "EAILUMPLOGPERETRACTNAME",
+				EAILUMPERRMSGNAME			  AS "EAILUMPERRMSGNAME"
+     	 FROM	$schemaId$.TSEAIBU04 A
+		WHERE   1 = 1
+		<isNotEmpty prepend="AND" property="EAILUMPPGMDSTCD">
+			A.EAILUMPPGMDSTCD = #EAILUMPPGMDSTCD#
+		</isNotEmpty>		 
+		<isNotEmpty prepend="AND" property="EAILUMPLOGPERETRACTNAME">
+			A.EAILUMPLOGPERETRACTNAME = #EAILUMPLOGPERETRACTNAME#
+		</isNotEmpty>
+		ORDER BY A.EAILUMPPGMDSTCD
+	</statement>	
+
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+   		SELECT COUNT(A.EAILUMPPGMDSTCD) AS TOTALCOUNT
+          FROM $schemaId$.TSEAIBU04 A
+		 WHERE 1 = 1
+		<isNotEmpty prepend="AND" property="EAILUMPPGMDSTCD">
+			A.EAILUMPPGMDSTCD = #EAILUMPPGMDSTCD#
+		</isNotEmpty>		 
+		<isNotEmpty prepend="AND" property="EAILUMPLOGPERETRACTNAME">
+			A.EAILUMPLOGPERETRACTNAME = #EAILUMPLOGPERETRACTNAME#
+		</isNotEmpty>				
+	</statement>	
+</sqlMap>

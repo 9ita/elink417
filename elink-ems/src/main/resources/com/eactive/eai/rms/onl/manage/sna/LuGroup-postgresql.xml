@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="LuGroup">
+
+	<!--   전체 목록수 얻기 -->
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+         SELECT COUNT(*)
+         FROM $schemaId$.TSEAIAD05
+         <dynamic prepend="WHERE">
+	      <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+			ADPTRGSTATSEVRNAME LIKE '%' ||#searchAdptrGstatSevrName#|| '%'
+		  </isNotEmpty>	      
+	      <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+	        ADPTRGROUPNAME LIKE '%' ||#searchAdptrGroupName#|| '%'
+	      </isNotEmpty>	      
+	    </dynamic>
+	</statement>
+	
+	<!--  목록 조회  -->
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+	            ROWNO AS "ROWNO"
+	           ,ADPTRGSTATSEVRNAME    AS "ADPTRGSTATSEVRNAME"	 
+	           ,ADPTRGROUPNAME        AS "ADPTRGROUPNAME" 		      
+	           ,LUGROUPNAME           AS "LUGROUPNAME" 			    
+	           ,REPLACE(LUGROUPNAME, ADPTRGROUPNAME || '_','') AS "LUGROUPNAMEVIEW"     
+	           ,SOFTLINKPORTNO        AS "SOFTLINKPORTNO" 		 
+	           ,WCASESSCNT            AS "WCASESSCNT"			
+	           ,SVCTOUTVAL            AS "SVCTOUTVAL" 			   
+	           ,BKUPAUTOCNVSNYN       AS "BKUPAUTOCNVSNYN" 		   
+	           ,BKUPCNVSNBASEOBSTCLRT AS "BKUPCNVSNBASEOBSTCLRT"
+	         FROM (
+			SELECT ROW_NUMBER() OVER (ORDER BY ADPTRGSTATSEVRNAME,ADPTRGROUPNAME ,LUGROUPNAME) AS ROWNO
+			       ,ADPTRGSTATSEVRNAME    <!-- 어댑터기동서버명 -->   
+				   ,ADPTRGROUPNAME        <!-- 어댑터그룹명 -->     
+				   ,LUGROUPNAME           <!-- LU그룹명 -->      
+				   ,SOFTLINKPORTNO        <!-- 소프트링크포트번호 -->  
+				   ,WCASESSCNT            <!-- WCA세션수    -->
+				   ,SVCTOUTVAL            <!-- 서비스타임아웃값 -->   
+				   ,BKUPAUTOCNVSNYN       <!-- 백업자동전환내용 -->   
+				   ,BKUPCNVSNBASEOBSTCLRT <!-- 백업전환기준장애율 --> 
+			FROM $schemaId$.TSEAIAD05
+			    <dynamic prepend="WHERE">
+			      <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+			        ADPTRGSTATSEVRNAME LIKE '%' ||#searchAdptrGstatSevrName#|| '%'
+			      </isNotEmpty>	      
+			      <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+			        ADPTRGROUPNAME LIKE '%' ||#searchAdptrGroupName#|| '%'
+			      </isNotEmpty>	      
+			     </dynamic>
+		)  ORGTABLE
+		WHERE "ROWNO" BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT   $headersStr$ FROM (
+			SELECT ROW_NUMBER() OVER (ORDER BY ADPTRGSTATSEVRNAME ,ADPTRGROUPNAME,LUGROUPNAME) AS "ROWNO"
+			       ,ADPTRGSTATSEVRNAME    AS "ADPTRGSTATSEVRNAME"	 <!-- 어댑터기동서버명 -->   
+				   ,ADPTRGROUPNAME        AS "ADPTRGROUPNAME" 		 <!-- 어댑터그룹명 -->     
+				   ,LUGROUPNAME           AS "LUGROUPNAME" 			 <!-- LU그룹명 -->    
+				   ,REPLACE(LUGROUPNAME, ADPTRGROUPNAME || '_','') AS "LUGROUPNAMEVIEW"     
+				   ,SOFTLINKPORTNO        AS "SOFTLINKPORTNO" 		 <!-- 소프트링크포트번호 -->  
+				   ,WCASESSCNT            AS "WCASESSCNT"			 <!-- WCA세션수    -->
+				   ,SVCTOUTVAL            AS "SVCTOUTVAL" 			 <!-- 서비스타임아웃값 -->   
+				   ,BKUPAUTOCNVSNYN       AS "BKUPAUTOCNVSNYN" 		 <!-- 백업자동전환내용 -->   
+				   ,BKUPCNVSNBASEOBSTCLRT AS "BKUPCNVSNBASEOBSTCLRT" <!-- 백업전환기준장애율 --> 
+			FROM $schemaId$.TSEAIAD05
+		    <dynamic prepend="WHERE">
+		      <isNotEmpty prepend="AND" property="searchAdptrGstatSevrName">
+		        ADPTRGSTATSEVRNAME LIKE '%' ||#searchAdptrGstatSevrName#|| '%'
+		      </isNotEmpty>	      
+		      <isNotEmpty prepend="AND" property="searchAdptrGroupName">
+		        ADPTRGROUPNAME LIKE '%' ||#searchAdptrGroupName#|| '%'
+		      </isNotEmpty>	      
+		    </dynamic>
+		)  ORGTABLE
+	</statement>
+	
+ </sqlMap>

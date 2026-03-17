@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="QueueMonitoring">
+	<!--  목록 조회  -->
+	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT 
+			COUNT(*)
+	    FROM  $schemaId$.TSEAIRM30
+		WHERE EAISEVRINSTNCNAME LIKE CONCAT('%' , #eaiSevrInstncName# , '%')
+		<isNotEmpty prepend="AND" property="searchName">
+			QUENAME LIKE CONCAT('%' , #searchName# , '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+			EAISEVRINSTNCNAME LIKE CONCAT('%', #searchEaiSevrInstncName# , '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchStartHms">
+			QUEINFOREGDATE BETWEEN #searchStartHms# AND #searchStopHms#
+		</isNotEmpty>
+		<isEqual prepend="AND" property="searchDepth" compareValue="N">
+			QUELOADCNT  = 0
+		</isEqual>
+		<isEqual prepend="AND" property="searchDepth" compareValue="Y">
+			QUELOADCNT  &gt;  0
+		</isEqual>
+ 	</statement>
+ 	
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			 ROWNUM AS 'ROWNO'  
+			,QUENAME								
+			,EAISEVRINSTNCNAME			
+			,QUEINFOREGDATE				
+			,QUELOADCNT						
+			,QUEMAXSAVECNT     		
+			,SENDALLOWED						
+			,QUESTATE	
+		FROM (
+              SELECT  @NO := @NO + 1 AS ROWNUM
+				,QUENAME								
+				,EAISEVRINSTNCNAME			
+				,QUEINFOREGDATE				
+				,QUELOADCNT						
+				,QUEMAXSAVECNT     		
+				,SENDALLOWED						
+				,QUESTATE	
+			 FROM  $schemaId$.TSEAIRM30
+		WHERE EAISEVRINSTNCNAME LIKE CONCAT('%' , #eaiSevrInstncName# , '%')
+		<isNotEmpty prepend="AND" property="searchName">
+			QUENAME LIKE CONCAT('%' , #searchName# , '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+			EAISEVRINSTNCNAME LIKE CONCAT('%', #searchEaiSevrInstncName# , '%')
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchStartHms">
+			QUEINFOREGDATE BETWEEN #searchStartHms# AND #searchStopHms#
+		</isNotEmpty>
+		<isEqual prepend="AND" property="searchDepth" compareValue="N">
+			QUELOADCNT  = 0
+		</isEqual>
+		<isEqual prepend="AND" property="searchDepth" compareValue="Y">
+			QUELOADCNT  &gt;  0
+		</isEqual>
+           ORDER BY EAISEVRINSTNCNAME, QUENAME
+           ) T
+           WHERE ROWNUM BETWEEN #startNum# AND #endNum#            
+	</statement>
+	
+	<statement id="selectListToExcel" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT  $headersStr$
+		  FROM (
+		  	 SELECT  @NO := @NO + 1 AS ROWNO
+				,QUENAME								
+				,EAISEVRINSTNCNAME			
+				,QUEINFOREGDATE				
+				,QUELOADCNT						
+				,QUEMAXSAVECNT     		
+				,SENDALLOWED						
+				,QUESTATE	
+			  FROM  $schemaId$.TSEAIRM30
+			WHERE EAISEVRINSTNCNAME LIKE concat('%',#eaiSevrInstncName#,'%')
+			<isNotEmpty prepend="AND" property="searchName">
+				QUENAME LIKE concat('%' , #searchName# , '%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchEaiSevrInstncName">
+				EAISEVRINSTNCNAME LIKE concat('%' ,#searchEaiSevrInstncName#,'%')
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchStartHms">
+				QUEINFOREGDATE BETWEEN #searchStartHms# AND #searchStopHms#
+			</isNotEmpty>
+			<isEqual prepend="AND" property="searchDepth" compareValue="N">
+				QUELOADCNT  = 0
+			</isEqual>
+			<isEqual prepend="AND" property="searchDepth" compareValue="Y">
+				QUELOADCNT  &gt;  0
+			</isEqual>
+           ORDER BY QUEINFOREGDATE DESC
+			) ORGTABLE
+  	</statement>
+  	
+  	
+</sqlMap>

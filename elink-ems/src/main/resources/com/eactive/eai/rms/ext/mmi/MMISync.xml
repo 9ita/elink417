@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE sqlMap      
+    PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN"      
+    "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+
+<sqlMap namespace="MMISync">
+  
+	<statement id="selectHS04" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT BZWKSVCKEYNAME "bzwkSvcKeyName"
+		  FROM $schemaId$.TSEAIHS04
+		 WHERE EAISVCNAME = #eaiSvcName# 
+	</statement>  
+	<statement id="deleteHS04" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIHS04 WHERE BZWKSVCKEYNAME = #bzwkSvcKeyName#
+	</statement>  
+	<statement id="deleteHS05" parameterClass="java.util.HashMap" >
+		DELETE FROM $schemaId$.TSEAIHS05 WHERE BZWKSVCKEYNAME = #bzwkSvcKeyName#
+	</statement>  
+	<statement id="insertHS04" parameterClass="java.util.HashMap" >
+		INSERT INTO $schemaId$.TSEAIHS04(
+			   BZWKSVCKEYNAME
+			  ,EAISVCNAME
+			  ,EAITRANNAME
+			  ,EAISEVRDSTCD
+			  ,MODFIMGTSTUSDSTCD
+			  ,EAILASTAMNDYMS
+			) VALUES ( 
+			   #bzwkSvcKeyName#
+			  ,#eaiSvcName#
+			  ,#eaiTranName#
+			  ,#eaiSevrDstcd#
+			  ,#modfiMgtStusDstcd#
+			  ,#eaiLastAmndYms#
+			)
+
+	</statement>  
+	<statement id="insertHS05" parameterClass="java.util.HashMap" >
+		INSERT INTO $schemaId$.TSEAIHS05(
+			   BZWKSVCKEYNAME
+			  ,COLUMNNAME
+			  ,COLUMNVALUE
+			) VALUES (
+			   #bzwkSvcKeyName#
+			  ,#columnName#
+			  ,#columnValue#
+			)
+	</statement>  
+	<statement id="selectAdapterForNickName" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT AD01.ADPTRBZWKGROUPNAME, AD01.ADPTRNICKNAME, FR02.ROUTNAME, AD01.ADPTRMSGPTRNCD, AD01.ADPTRMSGDSTCD
+		     , AD01.KESAUSEYN, AD01.EAISEVRDSTCD
+		  FROM $schemaId$.TSEAIAD01 AD01 , $schemaId$.TSEAIFR02 FR02 
+		WHERE AD01.ADPTRCD = FR02.ADPTRCD
+          AND AD01.ADPTRNICKNAME = #adptrNickName#
+	</statement> 
+	<statement id="selectHS05" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	   SELECT HS05.* 
+		 FROM $schemaId$.TSEAIHS04 HS04, $schemaId$.TSEAIHS05 HS05
+		WHERE HS04.BZWKSVCKEYNAME = HS05.BZWKSVCKEYNAME
+		  AND HS04.EAISVCNAME = #eaiSvcName#
+        <dynamic prepend="AND HS05.COLUMNNAME IN" open="(" close=")">
+             <iterate property="filters" conjunction=", ">
+                 #filters[]#
+            </iterate>
+       </dynamic>
+	</statement> 
+	 <statement id="selectBzwkSvcKeyNameForEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.lang.String">  
+		SELECT BZWKSVCKEYNAME 
+		  FROM $schemaId$.tseaihs04 
+		 where EAISVCNAME = #eaiSvcName#
+  </statement> 
+  <statement id="deleteHe02SvcPrcssNo" parameterClass="java.util.HashMap" >  
+		delete from $schemaId$.tseaihe02 
+		 where EAISVCNAME = #eaiSvcName#
+		   and SVCPRCSSNO = #svcPrcssNo# 
+
+  </statement> 	
+	<statement id="selecAppIsYn" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT count(1) FROM $schemaId$.tseaicm01 WHERE EAIBZWKDSTCD = #eaiBzwkDstcd# AND INPUTDSTCD='APP'
+	</statement>  
+	<statement id="selectHS04ForBzwkSvcKeyName" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT EAISVCNAME
+		  FROM $schemaId$.TSEAIHS04
+		 WHERE bzwkSvcKeyName = #bzwkSvcKeyName# 
+	</statement>  
+	<statement id="selectInterfaceForSameLayout" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+        SELECT EAISVCNAME FROM $schemaId$.tseaihe02 
+		WHERE (BASCRSPNSCHNGMSGIDNAME IN (SELECT cnvsnname FROM $schemaId$.tseaitr02 WHERE LoutName =#loutName#)
+				OR CHNGMSGIDNAME IN (SELECT cnvsnname FROM $schemaId$.tseaitr02 WHERE LoutName =#loutName#)
+				OR ERRRSPNSCHNGMSGIDNAME IN (SELECT cnvsnname FROM $schemaId$.tseaitr02 WHERE LoutName =#loutName#)
+			   )
+		UNION
+		SELECT EAISVCNAME FROM $schemaId$.tseaims02 WHERE REFMSGIDNAME =#loutName#
+		union
+		SELECT EAISVCNAME FROM $schemaId$.tseaifr03 WHERE BZWKFLDNAME LIKE #loutName#||'%'  
+	</statement> 
+	
+	
+</sqlMap>
+  

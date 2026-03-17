@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatLoader"> 
+
+<resultMap id="adapterDbDetailRltMap" class="java.util.LinkedHashMap" >
+	<result property="ADPTRCD"       column="ADPTRCD"        />
+	<result property="INTFIDSEQ"     column="INTFIDSEQ"     />
+	<result property="SQLNAME"       column="SQLNAME"        />
+	<result property="INTFID"        column="INTFID"         />
+	<result property="SQLNAMEDESC"   column="SQLNAMEDESC"    />
+   <!-- <result property="DBSQL"         column="DBSQL"          jdbcType="CLOB" javaType="java.lang.String" /> -->
+   <result property="DBSQL"         column="DBSQL"          />
+	<result property="DBEVENTWHERE"  column="DBEVENTWHERE"   />
+	<result property="TXCOMMITUNITCNT" column="TXCOMMITUNITCNT"  />
+	<result property="SELECTUNITCNT" column="SELECTUNITCNT"  />
+	<result property="DELYN"		 column="DELYN"         />
+	<result property="LAYOUTKEY"     column="LAYOUTKEY"      />
+	<result property="DIVFIELDORDER" column="DIVFIELDORDER"       />
+	<result property="WORKGRPCD"	 column="WORKGRPCD"         />
+</resultMap>
+
+   <statement id="adapterDbDetail" parameterClass="java.util.HashMap" resultMap="adapterDbDetailRltMap">    
+             SELECT    
+                ADPTRCD       AS "ADPTRCD" ,
+                INTFIDSEQ     AS "INTFIDSEQ" ,
+                SQLNAME       AS "SQLNAME" ,
+                INTFID        AS "INTFID" ,
+                SQLNAMEDESC   AS "SQLNAMEDESC" ,
+                DBSQL	  	  AS "DBSQL" ,
+                DBEVENTWHERE  AS "DBEVENTWHERE" ,
+                TXCOMMITUNITCNT AS "TXCOMMITUNITCNT",
+                SELECTUNITCNT AS "SELECTUNITCNT" ,
+                DELYN as "DELYN",
+                LAYOUTKEY     AS "LAYOUTKEY" ,
+                DIVFIELDORDER AS "DIVFIELDORDER",
+                WORKGRPCD AS "WORKGRPCD"
+             FROM
+                $schemaId$.$tableName$
+             WHERE  $key1$ = #param1#
+    </statement>
+  <statement id="selectTable" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+        SELECT * FROM $schemaId$.$tableName$
+        <dynamic prepend="WHERE">
+            <isNotEmpty prepend="AND" property="value1">
+              $key1$ = #value1#
+            </isNotEmpty>
+        </dynamic> 
+        ORDER BY 1,2       
+ </statement>
+ <statement id="selectSystemInfo" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+ 	SELECT CNTNDNS ,
+ 		   APPORT,
+ 		   CNTNID
+ 		   FROM $schemaId$.TSEAIEJ02 
+ 		   WHERE SYSDVSNCD = #sysCode# AND USAGNM = 'AP'
+ </statement>
+  <statement id="selectTSEAI02Count" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        SELECT COUNT(ADPTRCD) FROM $schemaId$.TSEAIEA02
+       		WHERE ADPTRCD = #adptrCd# AND WORKGRPCD = #workGrpCd#
+ </statement>
+ 
+  <statement id="deleteTable" parameterClass="java.util.HashMap">
+    DELETE FROM $schemaId$.$tableName$ WHERE
+    		 $key1$ = #value1#
+  </statement>
+   <statement id="deleteTable2Keys" parameterClass="java.util.HashMap">
+    DELETE FROM $schemaId$.$tableName$ WHERE
+    		 $key1$ = #value1# AND $key2$ = #value2#
+  </statement>
+   <statement id="deleteTable3Keys" parameterClass="java.util.HashMap">
+    DELETE FROM $schemaId$.$tableName$ WHERE
+    		 $key1$ = #value1# AND $key2$ = #value2# AND $key3$ = #value3#
+  </statement>
+  <statement id="insertTable" parameterClass="java.util.HashMap">
+	INSERT INTO $schemaId$.$tableName$ 
+	<iterate close=")" conjunction="," open="(" prepend="" property="columnList">
+		$columnList[]$
+	</iterate>
+	VALUES    
+	<iterate close=")" conjunction="," open="(" prepend="" property="valueList">
+		#valueList[]#
+	</iterate>
+  </statement>
+
+  <statement id="updateNode" parameterClass="java.util.HashMap">
+    UPDATE $schemaId$.TSEAICM03 SET PRPTY2VAL = #instName# WHERE PRPTYGROUPNAME = 'TRAN_BLOCK'
+  </statement>
+  
+  <statement id="updateInst" parameterClass="java.util.HashMap">
+    UPDATE $schemaId$.TSEAICM03 SET PRPTY2VAL = #value# WHERE PRPTYGROUPNAME = 'TRAN_BLOCK' AND PRPTYNAME = #type#
+  </statement>
+  
+    <statement id="selectTableData" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap" remapResults="true">
+      SELECT * FROM $schemaId$.$tableName$
+      <dynamic prepend="WHERE">
+          <isNotEmpty prepend="AND" property="param1">
+            $key1$ = #param1#
+          </isNotEmpty>
+          <isNotEmpty prepend="AND" property="param2">
+            $key2$ = #param2#
+          </isNotEmpty>
+          <isNotEmpty prepend="AND" property="param3">
+            $key3$ = #param3#
+          </isNotEmpty>
+      </dynamic> 
+      ORDER BY 1,2          
+  </statement>
+  
+    <statement id="selectTableDataLike" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap" remapResults="true">
+        SELECT * FROM $schemaId$.$tableName$
+        <dynamic prepend="WHERE">
+            <isNotEmpty prepend="AND" property="param1">
+              $key1$ LIKE #param1#
+            </isNotEmpty>
+        </dynamic> 
+        ORDER BY 1,2       
+    </statement>
+
+    <statement id="selectTableDataMain" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap"  remapResults="true">
+	    SELECT MAIN.* 
+	      FROM $schemaId$.$tableName$ MAIN
+			 , $schemaId$.TSEAIAD02 SUB
+		 WHERE MAIN.PRPTYGROUPNAME = SUB.PRPTYGROUPNAME
+            <isNotEmpty prepend="AND" property="param1">
+              $key1$ = #param1#
+            </isNotEmpty>
+        ORDER BY 1        
+    </statement>
+
+    <statement id="selectTableDataForListValue" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap" remapResults="true">
+      SELECT * FROM $schemaId$.$tableName$
+        <isNotEmpty prepend="WHERE" property="param1">
+          $key1$ in 
+     	    <iterate property="param1" prepend="" open="(" close=")" conjunction=",">
+     	     #param1[]#
+     		</iterate>
+        </isNotEmpty>
+      ORDER BY 1,2       
+  </statement>
+  
+  <statement id="getInterfaceListByInterfaceIds" resultClass="java.util.HashMap">
+		SELECT WORKGRPCD "bizCode", MODUSERID "UpdateBy",
+			CONCAT( INTFID , '.txt') "programNm",
+			INTFNAME  "programDesc"
+		FROM $schemaId$.TSEAIEA04 
+		WHERE 
+		<iterate prepend="INTFID IN " property="interfaceIds" open="(" close=")" conjunction=",">
+			#interfaceIds[]#
+		</iterate>
+	</statement>
+ 
+</sqlMap>

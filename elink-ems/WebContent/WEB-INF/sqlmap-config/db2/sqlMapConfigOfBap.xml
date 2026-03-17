@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMapConfig PUBLIC "-//ibatis.apache.org//DTD SQL Map Config 2.0//EN" 
+"http://ibatis.apache.org/dtd/sql-map-config-2.dtd">
+
+
+<sqlMapConfig>
+  <settings
+    cacheModelsEnabled="true"
+    enhancementEnabled="true"
+    lazyLoadingEnabled="true"
+    maxRequests="512"
+    maxSessions="128"
+    maxTransactions="32"
+    useStatementNamespaces="true" />
+
+<!-- 일괄전송 -->
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/adapter/InstStatus-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/CodeMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/CodeMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LifecycleMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LifecycleMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/PropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/PropertyMan-db2.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/AdapterPropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/AdapterPropertyMan-db2.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/TelePropertyMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/TelePropertyMan-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/ServerMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/ServerMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/SysinfoMan.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/SysinfoMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/common/LogDeleteMan.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/adapter/Adapter.xml" />
+<sqlMap
+    resource="com/eactive/eai/rms/bap/manage/adapter/Adapter-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ScheduleMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ScheduleMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/HolidayMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/HolidayMan-db2.xml" />
+     
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ProcPeriodMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/schedule/ProcPeriodMan-db2.xml" />
+
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassInfoMan.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassInfoMan-db2.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassMapMan.xml" />   
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/ClassMapMan-db2.xml" />   
+    
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowStepMan.xml" />    
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowStepMan-db2.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowRuleMan.xml" />   
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/FlowRuleMan-db2.xml" />   
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageItemMan.xml" />    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageItemMan-db2.xml" />    
+  
+   <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageMetaMan.xml" />      
+ <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/message/MessageMetaMan-db2.xml" />      
+    
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/BizGbnMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/BizGbnMan-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/KikwanMan-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/MessageProcMan.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/MessageProcMan-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/SystemInstMan-db2.xml" />
+      
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/work/SystemIDMan-db2.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/jspforselectlist/JspForSelectListFile.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/ProcWorkMan-db2.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionStatusMan-db2.xml" />
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionTraceMan-db2.xml" />
+    
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/transaction/TransactionWaitMan-db2.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/cron/CronMan.xml" />
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/cron/CronMan-db2.xml" />    
+
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdDaily.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdListup.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdMonthly.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/statistics/eaibzwkdstcd/BjobBzwkDstcdYearly.xml" />    
+  
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/mmi/MMIBAPSync-db2.xml" />
+  <sqlMap
+    resource="com/eactive/eai/rms/bap/manage/mmi/MMIBAPSync.xml" />
+  
+</sqlMapConfig>

@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="MMILog">
+	<resultMap id="mmiLogMap" class="java.util.HashMap" >
+		<result property="MSGDPSTHMS" column="MSGDPSTHMS" />
+		<result property="EAISVCNAME" column="EAISVCNAME" />
+		<result property="EAISEVRDSTCD" column="EAISEVRDSTCD" />
+		<result property="CNVSNNAME" column="CNVSNNAME" />
+		<result property="LOUTNAME" column="LOUTNAME" />
+		<result property="REQDSTCD" column="REQDSTCD"   jdbcType="LONG" javaType="java.lang.String"/>
+		<result property="RESDSTCD" column="RESDSTCD"   jdbcType="LONG" javaType="java.lang.String"/>
+		<result property="INTERFACEID" column="INTERFACEID" />
+		<result property="DEPLOYID" column="DEPLOYID" />
+	</resultMap>
+	<statement id="selectList" resultClass="java.util.HashMap" resultMap="mmiLogMap">
+		SELECT 
+			ROWNO AS "ROWNO" 
+			, MSGDPSTHMS AS "MSGDPSTHMS" 
+			, EAISVCNAME AS "EAISVCNAME"
+			, EAISEVRDSTCD AS "EAISEVRDSTCD"
+			, CNVSNNAME AS "CNVSNNAME"
+			, LOUTNAME AS "LOUTNAME"
+			, REQDSTCD AS "REQDSTCD"
+			, RESDSTCD AS "RESDSTCD"
+			, INTERFACEID AS "INTERFACEID"
+			, DEPLOYID AS "DEPLOYID"
+		FROM (
+                SELECT  ROW_NUMBER() OVER (ORDER BY msgDpstHMS,eaiSvcName) AS ROWNO, 
+						MSGDPSTHMS , 
+						EAISVCNAME ,
+						EAISEVRDSTCD  ,
+						CNVSNNAME ,
+						LOUTNAME ,
+						REQDSTCD,
+						RESDSTCD,
+						INTERFACEID ,
+						DEPLOYID
+						FROM  $schemaId$.TSEAIRM26
+			WHERE
+				MSGDPSTHMS  BETWEEN #searchStartTime# AND #searchEndTime#
+				<isNotEmpty prepend="AND" property="searchEaiSvcName">
+					UPPER(EAISVCNAME) LIKE UPPER('%' || #searchEaiSvcName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchEaiSevrDstcd">
+					UPPER(EAISEVRDSTCD) = #searchEaiSevrDstcd# 
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCnvsnName">
+					UPPER(CNVSNNAME) LIKE UPPER('%' || #searchCnvsnName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchLoutName">
+					UPPER(LOUTNAME) LIKE UPPER('%' || #searchLoutName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceId">
+					UPPER(INTERFACEID) LIKE UPPER('%' || #searchInterfaceId# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDeployId">
+					UPPER(DEPLOYID) LIKE UPPER('%' || #searchDeployId# || '%' )
+				</isNotEmpty>
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+	<statement id="selectListToExcel" resultClass="java.util.HashMap"  resultMap="mmiLogMap">
+		SELECT 
+			$headersStr$, RESDSTCD,REQDSTCD
+		FROM (
+                SELECT  ROW_NUMBER() OVER (ORDER BY MSGDPSTHMS,EAISVCNAME) AS ROWNO, 
+						MSGDPSTHMS , 
+						EAISVCNAME ,
+						EAISEVRDSTCD ,
+						CNVSNNAME ,
+						LOUTNAME ,
+						REQDSTCD,
+						RESDSTCD,
+						INTERFACEID ,
+						DEPLOYID ,
+						'' AS RETURNCD
+						FROM  $schemaId$.TSEAIRM26
+			WHERE
+				MSGDPSTHMS  BETWEEN #searchStartTime# AND #searchEndTime#
+				<isNotEmpty prepend="AND" property="searchEaiSvcName">
+					UPPER(EAISVCNAME) LIKE UPPER('%' || #searchEaiSvcName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchEaiSevrDstcd">
+					UPPER(EAISEVRDSTCD) = #searchEaiSevrDstcd# 
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCnvsnName">
+					UPPER(CNVSNNAME) LIKE UPPER('%' || #searchCnvsnName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchLoutName">
+					UPPER(LOUTNAME) LIKE UPPER('%' || #searchLoutName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceId">
+					UPPER(INTERFACEID) LIKE UPPER('%' || #searchInterfaceId# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDeployId">
+					UPPER(DEPLOYID) LIKE UPPER('%' || #searchDeployId# || '%' )
+				</isNotEmpty>
+				ORDER BY MSGDPSTHMS DESC
+			) ORGTABLE
+	</statement>
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(MSGDPSTHMS) AS "TOTALCOUNT"
+			FROM  $schemaId$.TSEAIRM26
+			WHERE
+				MSGDPSTHMS  BETWEEN #searchStartTime# AND #searchEndTime#
+				<isNotEmpty prepend="AND" property="searchEaiSvcName">
+					UPPER(EAISVCNAME) LIKE UPPER('%' || #searchEaiSvcName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchEaiSevrDstcd">
+					UPPER(EAISEVRDSTCD) = #searchEaiSevrDstcd# 
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchCnvsnName">
+					UPPER(CNVSNNAME) LIKE UPPER('%' || #searchCnvsnName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchLoutName">
+					UPPER(LOUTNAME) LIKE UPPER('%' || #searchLoutName# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInterfaceId">
+					UPPER(INTERFACEID) LIKE UPPER('%' || #searchInterfaceId# || '%' )
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchDeployId">
+					UPPER(DEPLOYID) LIKE UPPER('%' || #searchDeployId# || '%' )
+				</isNotEmpty>
+	</statement>	
+	<statement id="selectDetail" resultClass="java.util.HashMap"  resultMap="mmiLogMap">
+		SELECT   
+			MSGDPSTHMS AS "MSGDPSTHMS", 
+			EAISVCNAME AS "EAISVCNAME",
+			EAISEVRDSTCD AS "EAISEVRDSTCD",
+			CNVSNNAME AS "CNVSNNAME",
+			LOUTNAME AS "LOUTNAME",
+			REQDSTCD AS "REQDSTCD",
+			RESDSTCD AS "RESDSTCD",
+			INTERFACEID AS "INTERFACEID",
+			DEPLOYID AS "DEPLOYID"	
+			FROM  $schemaId$.TSEAIRM26
+		WHERE MSGDPSTHMS = #msgDpstHMS# AND EAISVCNAME = #eaiSvcName#
+	</statement>
+</sqlMap>

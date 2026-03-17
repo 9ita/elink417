@@ -1,0 +1,703 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatAdapter">
+
+	<resultMap id="adapterDbDetailRltMap" class="java.util.HashMap" >
+		<result property="ADPTRCD"       column="ADPTRCD"        />
+		<result property="INTFIDSEQ"    column="INTFIDSEQ"     />
+		<result property="INTFID"        column="INTFID"         />
+		<result property="SQLNAME"       column="SQLNAME"        />
+		<result property="SQLNAMEDESC"   column="SQLNAMEDESC"    />
+		<result property="DBSQL"	  	 column="DBSQL"          jdbcType="CLOB" javaType="java.lang.String" />
+		<result property="TXCOMMITUNITCNT" column="TXCOMMITUNITCNT"  />
+		<result property="SELECTUNITCNT" column="SELECTUNITCNT"  />
+		<result property="LAYOUTKEY"     column="LAYOUTKEY"      />
+		<result property="DBEVENTWHERE"  column="DBEVENTWHERE"   />
+		<result property="DBMSNAME"	     column="DBMSNAME"       />
+		<result property="DBMSTYPE"	     column="DBMSTYPE"       />
+		<!-- <result property="DBMSIP"		 column="DBMSIP"         />
+		<result property="DBMSPORT"	     column="DBMSPORT"       />
+		<result property="IVALUE"		 column="IVALUE"         />
+		<result property="PVALUE"		 column="PVALUE"         /> -->
+		<result property="DELYN"		 column="DELYN"         />
+	</resultMap>
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (SELECT ROW_NUMBER() OVER(ORDER BY A.ADPTRCD) AS ROWNO, 
+					  A.ADPTRCD,
+		              A.ENVRDVSNCD,
+		              A.ENVRDVSNNM,
+	                  A.SYSDVSNCD,
+	                  A.SYSDVSNNM,
+	                  A.USAGNM,
+	                  A.USEYN,
+	                  A.FTPTYPE,
+	                  A.DBTYPE,
+					  A.CNTNIP,
+					  A.CNTNDNS,
+				      A.APPORT,
+					  A.DBPORT,
+					  A.DBSID, 
+					  A.CNTNID,
+					  <isEqual prepend="" compareValue="admin" property="loginId">
+					  A.CNTNPW,
+					  </isEqual>
+					  A.FIXPATH,
+					  A.DBJNDI,	                  
+	                  TO_CHAR(TO_TIMESTAMP(A.REGDATE, 'yyyyMMddHH24missFF3'), 'yyyy-MM-dd') AS "REGDATE", 
+	                  A.REGUSERID,
+	                  TO_CHAR(TO_TIMESTAMP(A.MODDATE, 'yyyyMMddHH24missFF3'), 'yyyy-MM-dd') AS "MODDATE",
+	                  A.MODUSERID,
+	                  A.WORKGRPCD
+	           FROM   $schemaId$.TSEAIEA02 A
+	           <dynamic prepend="WHERE">
+		           <isNotEmpty prepend="AND" property="searchAdptrCd">
+	                      UPPER(A.ADPTRCD) like UPPER('%' || #searchAdptrCd# || '%') 
+	               </isNotEmpty>
+		           <isNotEmpty prepend="AND" property="searchSvrIp">
+	                      (UPPER(A.CNTNIP) like UPPER('%' || #searchSvrIp# || '%') OR UPPER(A.CNTNDNS) like UPPER('%' || #searchSvrIp# || '%'))
+	               </isNotEmpty>
+		           <isNotEmpty prepend="AND" property="searchSvrPort">
+	                      (UPPER(A.APPORT) like UPPER('%' || #searchSvrPort# || '%') OR UPPER(A.DBPORT) like UPPER('%' || #searchSvrPort# || '%'))
+	               </isNotEmpty>
+		           <isNotEmpty prepend="AND" property="searchSndRcvKind">
+	                      SUBSTR(A.ADPTRCD, 6, 2) = #searchSndRcvKind# 
+	               </isNotEmpty>
+	               <isNotEmpty prepend="AND" property="searchAdptrKind">
+	         			  A.USAGNM = #searchAdptrKind#
+	               </isNotEmpty>
+	               <isNotEmpty prepend="AND" property="searchDelYn">
+	                      A.USEYN = #searchDelYn#
+	               </isNotEmpty>
+               </dynamic>
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT COUNT(*)
+        FROM   $schemaId$.TSEAIEA02 A
+		<dynamic prepend="WHERE">
+		<isNotEmpty prepend="AND" property="searchAdptrCd">
+			UPPER(A.ADPTRCD) like UPPER('%' || #searchAdptrCd# || '%') 
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchSvrIp">
+			(UPPER(A.CNTNIP) like UPPER('%' || #searchSvrIp# || '%') OR UPPER(A.CNTNDNS) like UPPER('%' || #searchSvrIp# || '%'))
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchSvrPort">
+			(UPPER(A.APPORT) like UPPER('%' || #searchSvrPort# || '%') OR UPPER(A.DBPORT) like UPPER('%' || #searchSvrPort# || '%'))
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchSndRcvKind">
+			SUBSTR(A.ADPTRCD, 6, 2) = #searchSndRcvKind# 
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchAdptrKind">
+			A.USAGNM = #searchAdptrKind#
+		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchDelYn">
+			A.USEYN = #searchDelYn#
+		</isNotEmpty>
+		</dynamic>
+	</statement>
+	
+	<statement id="getBatchTypeByIntfId__bk" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  BATCHTYPE  AS "BATCHTYPE"
+	 	FROM    $schemaId$.TSEAIEA04 I
+	 	WHERE   1 = 1
+		<isNotEmpty prepend="AND" property="searchIntfId">
+			I.INTFID = #searchIntfId#
+		</isNotEmpty>	 	
+	 </statement>
+	
+	<statement id="getDelYnByIntfId__bk" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  DELYN  AS "DELYN"
+	 	FROM    $schemaId$.TSEAIEA04
+	 	WHERE   INTFID = #INTFID#
+	 </statement>
+	
+	<statement id="getAdptrCd__KB" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  #adptrCd# || LPAD( NVL((TO_NUMBER(MAX(SUBSTR(adptrCd,8,2)))+1 ),1) ,2,'0') AS "adptrCd"
+	 	FROM    $schemaId$.TSEAIEA02
+	 	WHERE   adptrCd like #adptrCd# || '%'
+	 </statement>
+
+		<statement id="getDbintfIdSeq__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT    NVL( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq
+		FROM      $schemaId$.TSEAIEA03 WHERE adptrCd = #adptrCd#
+	</statement>
+	
+	<statement id="getFileintfIdSeq__bk" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT    NVL( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq
+		FROM      $schemaId$.TSEAIEA05 WHERE adptrCd = #adptrCd#
+	</statement>
+	
+	<statement id="subDbInsert__bk"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEA03(
+				adptrCd,      intfIdSeq,      intfId, 
+				sqlName,      sqlNameDesc,     dbSql,
+				txCommitUnitCnt, selectUnitCnt,layoutKey
+<!-- 				codecKey  -->
+				)
+		VALUES	(#adptrCd#,     TO_NUMBER(#intfIdSeq#) ,      NVL(LTRIM(RTRIM(#intfId#)),' '), 
+			 	 NVL(#sqlName#,' '),     NVL(#sqlNameDesc#,' '),      NVL(#dbSql:java.lang.String#,' '),
+				 TO_NUMBER(NVL(#txCommitUnitCnt#,'0')),  TO_NUMBER(NVL(#selectUnitCnt#,'0')),
+				 NVL(#layoutKey#,' ') 
+<!-- 				 #codecKey#   -->
+				)
+	</statement>
+	
+		<statement id="subDbUpdate__BK"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA03 SET
+				intfId        = LTRIM(RTRIM(#intfId#)),
+				sqlName       = NVL(#sqlName#,' '),
+				sqlNameDesc   = NVL(#sqlNameDesc#,' '),
+				dbSql         = NVL(#dbSql:java.lang.String#,' '),
+				txCommitUnitCnt = NVL(#txCommitUnitCnt#, ' ')
+				selectUnitCnt = NVL(#selectUnitCnt#,' '),
+				layoutKey     = NVL(#layoutKey#,' ')
+<!-- 				codecKey	  = #codecKey#  -->
+		WHERE   adptrCd       = #adptrCd#
+		AND     intfIdSeq    = #intfIdSeq# 
+	</statement>
+	
+	<statement id="subFileInsert__BK"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEA05(
+				adptrCd,
+				intfIdSeq,
+				intfId, 
+				ftpName,
+				ftpNameDesc,
+				ftpHostname,
+				rmtSevrFTPPortNoName,
+				rmtSevrFTPUID,
+				rmtSevrFTPUserPwdName,
+				ftpArchiveDir,
+				ftpType,
+				ftpStoreFilePattern,
+				nextOption,
+				checkName,
+				ftpCheckDir,
+				ftpBackupDir,
+				systemName,
+				systemOwner,
+				systemOwnerTelephone,
+				systemOtherTxt,
+				sectionVal,
+				layoutKey
+				)   
+		VALUES	(
+		        #adptrCd#,
+		        #intfIdSeq#,
+		        LTRIM(RTRIM(#intfId#)), 
+			 	#ftpName#,
+			 	#ftpNameDesc#,
+			 	#ftpHostname#,
+			 	#rmtSevrFTPPortNoName#,
+			 	#rmtSevrFTPUID#,
+			 	#rmtSevrFTPUserPwdName#,
+			 	#ftpArchiveDir#,
+			 	#ftpType#,
+			 	#ftpStoreFilePattern#,
+			 	#nextOption#,
+			 	#checkName#,
+			 	#ftpCheckDir#,
+				#ftpBackupDir#,
+				#systemName#,
+				#systemOwner#,
+				#systemOwnerTelephone#,
+				#systemOtherTxt#,
+				#sectionVal#,
+				#layoutKey#
+				)
+	</statement>
+	
+	<statement id="subFileUpdate__BK"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA05 SET
+				intfId                = LTRIM(RTRIM(#intfId#)),
+				ftpName               = #ftpName#,
+				ftpNameDesc           = #ftpNameDesc#,
+				ftpHostname           = #ftpHostname#,
+				rmtSevrFTPPortNoName  = #rmtSevrFTPPortNoName#,
+				rmtSevrFTPUID         = #rmtSevrFTPUID#, 
+				rmtSevrFTPUserPwdName = #rmtSevrFTPUserPwdName#,
+				ftpType               = #ftpType#,
+				ftpArchiveDir         = #ftpArchiveDir#,
+				ftpBackupDir          = #ftpBackupDir#,
+				ftpStoreFilePattern   = #ftpStoreFilePattern#,
+				nextOption            = #nextOption#,
+				checkName             = #checkName#,
+				ftpCheckDir           = #ftpCheckDir#,
+				systemName            = #systemName#,  
+				systemOwner           = #systemOwner#,  
+				systemOwnerTelephone  = #systemOwnerTelephone#,
+				systemOtherTxt        = #systemOtherTxt#,
+				sectionVal            = #sectionVal#,
+				layoutKey             = #layoutKey#
+		WHERE   adptrCd               = #adptrCd#
+		AND     intfIdSeq            = #intfIdSeq#
+	</statement>  		 
+	
+    <statement id="adapterDbDetail__BK" resultClass="java.util.HashMap">
+             SELECT    
+                ADPTRCD       AS "ADPTRCD" ,
+                intfIdSeq    AS "intfIdSeq" ,
+                INTFID        AS "INTFID" ,
+                SQLNAME       AS "SQLNAME" ,
+                SQLNAMEDESC   AS "SQLNAMEDESC" ,
+                DBSQL         AS "DBSQL" ,
+                TXCOMMITUNITCNT AS "TXCOMMITUNITCNT",
+                SELECTUNITCNT AS "SELECTUNITCNT" ,
+                LAYOUTKEY     AS "LAYOUTKEY" 
+<!--                 CODECKEY      AS "CODECKEY"   /* 전문레이아웃 코드(현재 사용안한) 20200112 장권진 */  -->
+             FROM
+                $schemaId$.TSEAIEA03
+             WHERE  adptrCd   =#adptrCd#
+                AND intfIdSeq=#intfIdSeq#
+    </statement>
+
+    <statement id="adapterLayoutList__BK" resultClass="java.util.HashMap">
+             SELECT    
+                LAYOUTSEQ  AS "LAYOUTSEQ" , 
+                ORDERSEQ   AS "ORDERSEQ" ,
+                COLSIZE    AS "COLSIZE" ,
+                COLDESC    AS "COLDESC" ,
+                COLDESCENG AS "COLDESCENG" ,
+                COLTYPE    AS "COLTYPE" 
+             FROM
+                $schemaId$.TSEAIES06
+             WHERE adptrCd    = #adptrCd#
+             AND   intfIdSeq = #intfIdSeq#
+    </statement>
+    
+    <statement id="subDbDelete__BK" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIEA03
+        WHERE   adptrCd    = #adptrCd#
+        AND     intfIdSeq = #intfIdSeq#
+    </statement>
+
+    <statement id="insertLayout__BK"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">   
+        INSERT  INTO $schemaId$.TSEAIES06(
+                adptrCd,
+                intfIdSeq,
+                layoutSeq,
+                orderSeq,
+                colSize,
+                colDesc,
+                colDescEng,
+                colType,
+                colKind         
+                )
+        VALUES (#adptrCd#,
+                #intfIdSeq#,
+                #layoutSeq#,
+                #layoutSeq#,
+                #colSize#,
+                #colDesc#,
+                #colDescEng#,
+                #colType#,
+                #colKind#
+                )
+    </statement>
+
+    <statement id="deleteLayout__BK" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIES06
+        WHERE   adptrCd    = #adptrCd#
+        AND     adptrCdSeq = #intfIdSeq#
+    </statement>
+
+    <statement id="adapterFileDetail__BK" resultClass="java.util.HashMap">
+             SELECT    
+                ADPTRCD               AS "ADPTRCD" ,
+                intfIdSeq            AS "intfIdSeq" ,
+                INTFID                AS "INTFID" ,
+                FTPNAME               AS "FTPNAME" ,
+                FTPNAMEDESC           AS "FTPNAMEDESC" ,
+                FTPHOSTNAME           AS "FTPHOSTNAME" ,
+                RMTSEVRFTPPORTNONAME  AS "RMTSEVRFTPPORTNONAME" ,
+                FTPTYPE               AS "FTPTYPE" ,
+                RMTSEVRFTPUID         AS "RMTSEVRFTPUID" ,
+                RMTSEVRFTPUSERPWDNAME AS "RMTSEVRFTPUSERPWDNAME" ,
+                FTPARCHIVEDIR         AS "FTPARCHIVEDIR" ,
+                FTPBACKUPDIR          AS "FTPBACKUPDIR" ,
+                FTPSTOREFILEPATTERN   AS "FTPSTOREFILEPATTERN" ,                
+                NEXTOPTION            AS "NEXTOPTION" ,             
+                CHECKNAME             AS "CHECKNAME" ,
+                FTPCHECKDIR           AS "FTPCHECKDIR" ,
+                SYSTEMNAME            AS "SYSTEMNAME" ,
+                SYSTEMOWNER           AS "SYSTEMOWNER" ,
+                SYSTEMOWNERTELEPHONE  AS "SYSTEMOWNERTELEPHONE" ,
+                SYSTEMOTHERTXT        AS "SYSTEMOTHERTXT" ,
+                SECTIONVAL            AS "SECTIONVAL" ,
+                LAYOUTKEY             AS "LAYOUTKEY" 
+             FROM
+                $schemaId$.TSEAIEA05
+             WHERE adptrCd     = #adptrCd#
+             AND   intfIdSeq  = #intfIdSeq#
+    </statement>
+    
+    <statement id="subFileDelete__BK" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIEA05
+        WHERE   adptrCd    = #adptrCd#
+        AND     intfIdSeq = #intfIdSeq#
+    </statement>
+       
+       
+       
+       
+       
+       
+	<statement id="getBatchTypeByIntfId" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  BATCHTYPE  AS "BATCHTYPE"
+	 	FROM    $schemaId$.TSEAIEA04 I
+	 	WHERE   1 = 1
+		<isNotEmpty prepend="AND" property="searchIntfId">
+					I.INTFID = #searchIntfId#
+		</isNotEmpty>	 	
+	 </statement>
+
+	<statement id="getDelYnByIntfId" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  DELYN  AS "DELYN"
+	 	FROM    $schemaId$.TSEAIEA04
+	 	WHERE   INTFID = #INTFID#
+	 </statement>
+	
+	<statement id="getAdptrCd" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT  #adptrCd# || LPAD( NVL((TO_NUMBER(MAX(SUBSTR(adptrCd,8,2)))+1 ),1) ,2,'0') AS "adptrCd"
+	 	FROM    $schemaId$.TSEAIEA02
+	 	WHERE   adptrCd like #adptrCd# || '%'
+	 </statement>
+
+		<statement id="getDbintfIdSeq" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		<!-- SELECT    COALESCE( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq -->
+		SELECT    NVL( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq
+		FROM      $schemaId$.TSEAIEA03 WHERE adptrCd = #adptrCd#
+	</statement>
+	
+	<statement id="getFileintfIdSeq" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		<!-- SELECT    COALESCE( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq -->
+		SELECT    NVL( MAX(intfIdSeq)+1 ,1 ) AS intfIdSeq
+		FROM      $schemaId$.TSEAIEA05 WHERE adptrCd = #adptrCd#
+	</statement>
+       
+	<statement id="subDbInsert"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEA03(
+				adptrCd,         intfIdSeq,      intfId, 
+				sqlName,         sqlNameDesc,     dbSql,
+				txCommitUnitCnt, selectUnitCnt,	  DBEVENTWHERE,   layoutKey,
+				DBMSNAME, 	     DBMSTYPE,        DBMSIP,   
+				DBMSPORT, 		 IVALUE,  		  PVALUE
+				,DELYN
+				)
+		VALUES	(#adptrCd#,     CAST(#intfIdSeq# AS INTEGER),      LTRIM(RTRIM(#intfId#)), 
+			 	 #sqlName#,     #sqlNameDesc#,      NVL(#dbSql#,' '),
+				 <!-- CAST( COALESCE(#txCommitUnitCnt#,'0') AS INTEGER),  CAST( COALESCE(#selectUnitCnt#,'0') AS INTEGER), -->
+				 <!-- CAST( VALUE(#txCommitUnitCnt#,'0') AS INTEGER),  CAST( VALUE(#selectUnitCnt#,'0') AS INTEGER), -->
+				 <!-- CAST( NVL(#selectUnitCnt#,'0') AS INTEGER),  CAST( NVL(#selectUnitCnt#,'0') AS INTEGER), -->
+				 CAST( #selectUnitCnt# AS INTEGER),  CAST( #selectUnitCnt# AS INTEGER), #dbEventWhere#, #layoutKey#,
+				 #dbmsName#, #dbmsType#, #dbmsIp#, #dbmsPort#, #ivalue#, #pvalue#
+				 ,#delYn# 
+				)
+	</statement>
+	
+	<statement id="subDbUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA03 SET
+				adptrCd       = #adptrCd#,
+				sqlName       = #sqlName#,
+				sqlNameDesc   = #sqlNameDesc#,
+				dbSql         = NVL(#dbSql#,' '),
+				txCommitUnitCnt = cast(#txCommitUnitCnt# as integer),
+				selectUnitCnt = cast(#selectUnitCnt# as integer),
+				layoutKey     = #layoutKey#,
+				DBEVENTWHERE  = #dbEventWhere#,
+                <!-- DBMSNAME	  = #dbmsName#,
+                DBMSTYPE	  = #dbmsType#,
+                DBMSIP		  = #dbmsIp#,
+                DBMSPORT	  = #dbmsPort#,
+                IVALUE		  = #ivalue#,
+                PVALUE		  = #pvalue#, -->
+                DELYN		  = #delYn#	
+		WHERE   INTFID		  = #intfId#
+		AND		intfIdSeq    = CAST(#intfIdSeq#  AS integer)
+	</statement>
+	
+	<statement id="subDbSeqUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA03 SET
+				intfIdSeq    = CAST(#intfIdSeqUpdate#  AS integer)			
+		WHERE   adptrCd       = #adptrCd#
+		AND     intfIdSeq    = CAST(#intfIdSeq#  AS integer) 
+		AND 	workGrpCd			  = #workGrpCd#
+	</statement>
+	
+	<statement id="subDbAllUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA03 SET
+				<isNotEmpty property="selectUnitCnt">
+		    		txCommitUnitCnt = cast(#selectUnitCnt# as integer),
+				</isNotEmpty>
+				<isNotEmpty property="selectUnitCnt">
+					selectUnitCnt = cast(#selectUnitCnt# as integer),
+				</isNotEmpty>
+				<isNotEmpty property="dbmsName">
+					DBMSNAME	  = #dbmsName#,
+				</isNotEmpty>				
+				<isNotEmpty property="dbmsType">
+					DBMSTYPE	  = #dbmsType#,
+				</isNotEmpty>                
+				<isNotEmpty property="dbmsIp">
+	                DBMSIP		  = #dbmsIp#,
+				</isNotEmpty>
+				<isNotEmpty property="dbmsPort">
+	                DBMSPORT	  = #dbmsPort#,
+				</isNotEmpty>
+				<isNotEmpty property="ivalue">
+	                IVALUE		  = #ivalue#,
+				</isNotEmpty>
+				<isNotEmpty property="pvalue">
+	                PVALUE		  = #pvalue# 				
+				</isNotEmpty>				
+		WHERE   adptrCd       = #adptrCd#
+	</statement>
+	
+	<statement id="subFileInsert"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIEA05(
+				adptrCd,
+				intfIdSeq,
+				intfId, 
+				ftpName,
+				ftpNameDesc,
+				ftpHostname,
+				rmtSevrFTPPortNoName,
+				rmtSevrFTPUID,
+				rmtSevrFTPUserPwdName,
+				ftpArchiveDir,
+				ftpType,
+				ftpStoreFilePattern,
+				nextOption,
+				checkName,
+				ftpCheckDir,
+				ftpBackupDir,
+				layoutKey
+				<!-- systemName,
+				systemOwner,
+				systemOwnerTelephone,
+				systemOtherTxt,
+				sectionVal -->
+				)   
+		VALUES	(
+		        #adptrCd#,
+		        CAST(#intfIdSeq# AS NUMERIC),
+		        TRIM(#intfId#), 
+			 	#ftpName#,
+			 	#ftpNameDesc#,
+			 	#ftpHostname#,
+			 	#rmtSevrFTPPortNoName#,
+			 	#rmtSevrFTPUID#,
+			 	#rmtSevrFTPUserPwdName#,
+			 	#ftpArchiveDir#,
+			 	#ftpType#,
+			 	#ftpStoreFilePattern#,
+			 	#nextOption#,
+			 	#checkName#,
+			 	#ftpCheckDir#,
+				#ftpBackupDir#,
+				#layoutKey# 
+				<!-- #systemName#,
+				#systemOwner#,
+				#systemOwnerTelephone#,
+				#systemOtherTxt#,
+				#sectionVal# -->
+				)
+	</statement>
+	
+	<statement id="subFileUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA05 SET
+				adptrCd               = #adptrCd#,
+				ftpName               = #ftpName#,
+				ftpNameDesc           = #ftpNameDesc#,
+				<!-- ftpHostname           = #ftpHostname#,
+				rmtSevrFTPPortNoName  = #rmtSevrFTPPortNoName#,
+				rmtSevrFTPUID         = #rmtSevrFTPUID#, 
+				rmtSevrFTPUserPwdName = #rmtSevrFTPUserPwdName#,
+				ftpType               = #ftpType#, -->
+				ftpArchiveDir         = #ftpArchiveDir#,
+				ftpBackupDir          = #ftpBackupDir#,
+				ftpStoreFilePattern   = #ftpStoreFilePattern#,
+				<isNotEmpty property="nextOption">
+					nextOption        = #nextOption#,
+				</isNotEmpty>
+				checkName             = #checkName#,
+				ftpCheckDir           = #ftpCheckDir#,
+				sectionVal            = #sectionVal#,
+				<!-- systemName            = #systemName#,  
+				systemOwner           = #systemOwner#,  
+				systemOwnerTelephone  = #systemOwnerTelephone#,
+				systemOtherTxt        = #systemOtherTxt# -->
+				layoutKey             = #layoutKey# ,
+				checkYn				  = #chkYn#
+		WHERE   INTFID		  		  = #intfId#
+		AND     intfIdSeq             = CAST(#intfIdSeq# AS NUMERIC)
+	</statement>  		 
+
+	<statement id="subFileSeqUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA05 SET
+				intfIdSeq    = CAST(#intfIdSeqUpdate#  AS NUMERIC)			
+		WHERE   adptrCd       = #adptrCd#
+		AND     intfIdSeq    = CAST(#intfIdSeq#  AS NUMERIC) 
+	</statement>
+
+	<statement id="subFileAllUpdate"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIEA05 SET
+				<isNotEmpty property="ftpType">
+		    		ftpType = #ftpType#,
+				</isNotEmpty>
+				<isNotEmpty property="ftpHostname">
+					ftpHostname = #ftpHostname#,
+				</isNotEmpty>
+				<isNotEmpty property="rmtSevrFTPPortNoName">
+					rmtSevrFTPPortNoName	  = #rmtSevrFTPPortNoName#,
+				</isNotEmpty>				
+				<isNotEmpty property="rmtSevrFTPUID">
+					rmtSevrFTPUID	  = #rmtSevrFTPUID#,
+				</isNotEmpty>                
+				<isNotEmpty property="rmtSevrFTPUserPwdName">
+	                rmtSevrFTPUserPwdName		  = #rmtSevrFTPUserPwdName#,
+				</isNotEmpty>
+		WHERE   adptrCd       = #adptrCd#
+	</statement>
+	
+    <statement id="adapterDbDetail" resultMap="adapterDbDetailRltMap">    
+             SELECT    
+                EA03.ADPTRCD       AS "ADPTRCD" ,
+                EA03.INTFIDSEQ    AS  "INTFIDSEQ" ,
+                EA03.INTFID        AS "INTFID" ,
+                EA03.SQLNAME       AS "SQLNAME" ,
+                EA03.SQLNAMEDESC   AS "SQLNAMEDESC" ,
+                EA03.DBSQL	  	  AS "DBSQL" ,
+                EA03.SELECTUNITCNT AS "SELECTUNITCNT" ,
+                EA03.TXCOMMITUNITCNT AS "TXCOMMITUNITCNT",
+                EA03.LAYOUTKEY     AS "LAYOUTKEY" ,
+                EA03.DBEVENTWHERE  AS "DBEVENTWHERE" ,
+                EA02.DBJNDI	  AS "DBMSNAME" ,
+                EA02.DBTYPE	  AS "DBMSTYPE" ,
+                <!-- EA02.CNTNDNS  AS "DBMSIP" ,
+                EA02.DBPORT	  AS "DBMSPORT" ,
+                EA02.CNTNID	  AS "IVALUE" ,
+                EA02.CNTNPW   AS "PVALUE", -->
+                EA03.DELYN 	  AS "DELYN"
+             FROM
+                $schemaId$.TSEAIEA03 EA03
+             LEFT OUTER JOIN
+             	$schemaId$.TSEAIEA02 EA02 ON EA03.ADPTRCD = EA02.ADPTRCD
+             WHERE  EA03.adptrCd  = #adptrCd#
+             AND 	EA03.intfIdSeq = CAST(#intfIdSeq# AS NUMERIC)
+             AND 	EA03.INTFID = #intfId#
+    </statement>
+
+    <statement id="adapterLayoutList" resultClass="java.util.HashMap">
+             SELECT    
+                LAYOUTSEQ  AS "LAYOUTSEQ" , 
+                ORDERSEQ   AS "ORDERSEQ" ,
+                COLSIZE    AS "COLSIZE" ,
+                COLDESC    AS "COLDESC" ,
+                COLDESCENG AS "COLDESCENG" ,
+                COLTYPE    AS "COLTYPE" 
+             FROM
+                $schemaId$.TSEAIES06
+             WHERE adptrCd    = #adptrCd#
+             AND   intfIdSeq = CAST(#intfIdSeq# AS NUMERIC)
+    </statement>
+    
+    <statement id="subDbDelete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIEA03
+        WHERE   adptrCd    = #adptrCd#
+   		AND		INTFID		  = #intfId#
+		AND     intfIdSeq            = CAST(#intfIdSeq# AS NUMERIC)
+		AND 	workGrpCd			  = #workGrpCd#
+    </statement>
+
+    <statement id="insertLayout"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">   
+        INSERT  INTO $schemaId$.TSEAIES06(
+                adptrCd,
+                intfIdSeq,
+                layoutSeq,
+                orderSeq,
+                colSize,
+                colDesc,
+                colDescEng,
+                colType
+                <!-- colKind -->         
+                )
+        VALUES (#adptrCd#,
+                cast(#intfIdSeq# as integer),
+                #layoutSeq#,
+                #layoutSeq#,
+                #colSize#,
+                #colDesc#,
+                #colDescEng#,
+                #colType#
+                <!-- #colKind# -->
+                )
+    </statement>
+
+    <statement id="deleteLayout" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIES06
+        WHERE   adptrCd    = #adptrCd#
+   		<isNotEmpty prepend="AND" property="intfIdSeq">
+	        intfIdSeq = CAST(#intfIdSeq# AS NUMERIC)
+		</isNotEmpty> 
+    </statement>
+
+    <statement id="adapterFileDetail" resultClass="java.util.HashMap">
+   		SELECT
+			EA05.INTFID AS "INTFID" ,
+			EA05.INTFIDSEQ AS "INTFIDSEQ" ,
+			EA05.ADPTRCD AS "ADPTRCD" ,
+			EA05.FTPNAME AS "FTPNAME" ,
+			EA05.FTPNAMEDESC AS "FTPNAMEDESC" ,
+			EA02.CNTNDNS AS "FTPHOSTNAME" ,
+			EA02.APPORT AS "RMTSEVRFTPPORTNONAME" ,
+			EA02.FTPTYPE AS "FTPTYPE" ,
+			EA02.CNTNID AS "RMTSEVRFTPUID" ,
+			<isEqual prepend="" compareValue="admin" property="loginId">
+			EA02.CNTNPW AS "RMTSEVRFTPUSERPWDNAME" ,
+			</isEqual>
+			EA05.FTPARCHIVEDIR AS "FTPARCHIVEDIR" ,
+			EA05.FTPBACKUPDIR AS "FTPBACKUPDIR" ,
+			EA05.FTPSTOREFILEPATTERN AS "FTPSTOREFILEPATTERN" ,
+			EA05.NEXTOPTION AS "NEXTOPTION" ,
+			EA05.CHECKNAME AS "CHECKNAME" ,
+			EA05.FTPCHECKDIR AS "FTPCHECKDIR" ,
+			EA05.SECTIONVAL AS "SECTIONVAL",
+			EA05.LAYOUTKEY AS "LAYOUTKEY",
+			EA05.DELYN AS "DELYN",
+			EA05.CHECKYN AS "CHKYN"
+		FROM
+			$schemaId$.TSEAIEA05 EA05
+		INNER JOIN 
+			$schemaId$.TSEAIEA02 EA02 	ON EA05.ADPTRCD = EA02.ADPTRCD
+		WHERE
+			EA05.adptrCd = #adptrCd#
+		AND INTFIDSEQ = CAST(#intfIdSeq# AS NUMERIC)
+		AND INTFID = #intfId#
+    </statement>
+    
+    <statement id="subFileDelete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE  FROM $schemaId$.TSEAIEA05
+        WHERE   adptrCd    = #adptrCd#
+   		AND		INTFID		  = #intfId#
+		AND     intfIdSeq            = CAST(#intfIdSeq# AS NUMERIC)
+		AND 	workGrpCd			  = #workGrpCd#
+    </statement>
+    
+    <statement id="getProperties" resultClass="java.util.HashMap">
+         SELECT    
+            A.PRPTYGROUPID      AS "PRPTYGROUPID" ,
+            B.PRPTYID    		AS "PRPTYID" ,
+            B.PRPTYDETAIL       AS "PRPTYDETAIL"
+         FROM
+            $schemaId$.TSEAIEA09 A, $schemaId$.TSEAIEA10 B
+         WHERE A.PRPTYGROUPID     = B.PRPTYGROUPID
+         AND   A.PRPTYGROUPID     = #prptyGroupName#
+         AND   B.PRPTYID		  = #prptyName#
+    </statement>
+       		 
+</sqlMap>

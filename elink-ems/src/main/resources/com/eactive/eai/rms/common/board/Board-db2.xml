@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Board">
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			ROWNO AS "ROWNO" , 
+			SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+			READCNT, LVLNO, SORTSEQ, LVL, RDATE, ANSWER, FILENAME,
+			SEQNO AS "id", SORTSEQ AS "parent", LVL AS "level"
+		FROM (
+                SELECT  ROW_NUMBER() OVER (ORDER BY SORTSEQ,LVLNO) AS ROWNO, 
+						SEQNO, TITLE, AUTHOR, AUTHORNAME, LOCATION, REGDATE, 
+						READCNT, LVLNO, SORTSEQ, LVL, RDATE, ANSWER, FILENAME
+				 FROM $schemaId$.$table$
+			WHERE <![CDATA[ SORTSEQ > 0]]>
+			<isNotEmpty prepend="AND" property="searchAuthor">
+				AUTHORNAME LIKE '%' || #searchAuthor# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchDate">
+				REGDATE LIKE '%' || #searchDate# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchTitile">
+				SORTSEQ IN (SELECT SORTSEQ FROM $schemaId$.$table$ WHERE TITLE LIKE '%' || #searchTitile# || '%')
+			</isNotEmpty>
+			ORDER BY  SORTSEQ DESC, LVLNO
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>
+	
+	<statement id="selectSeqNo" resultClass="java.lang.String">
+		SELECT max(SEQNO) AS SEQNO FROM $schemaId$.$table$
+	</statement>
+	
+	<statement id="selectNextLevelNo" resultClass="java.util.HashMap">
+		SELECT substr(KLVLNO, 1, length(KLVLNO)-3) || to_char( substr(KLVLNO, length(KLVLNO)-2, 3)+1, '000') LVLNO
+		FROM (
+			SELECT max(LVLNO) KLVLNO
+			FROM $schemaId$.$table$
+			WHERE LVLNO LIKE #lvlNo# || '%'
+			AND SORTSEQ = #sortSeq#
+			AND LVL = #lvl# + 1
+		)
+	</statement>	
+	
+</sqlMap>

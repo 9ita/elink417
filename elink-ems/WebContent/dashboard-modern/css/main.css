@@ -1,0 +1,16 @@
+/* main.css - 메인 CSS 파일로 모든 모듈을 가져옵니다 */
+
+/* 기본 변수 및 리셋 */
+@import 'variables.css';
+
+/* 공통 컴포넌트 */
+@import 'components.css';
+
+/* 레이아웃 및 구조 */
+@import 'layout.css';
+
+/* 대시보드 섹션별 스타일 */
+@import 'sections.css';
+
+/* 유틸리티 및 반응형 */
+@import 'utils.css';

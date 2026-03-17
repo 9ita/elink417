@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Format id="FDEAI_TST0200101_REQ2" desc="테스트요청2" aplydt="20100125100759" grpcd="KB0" eai_tran_type="REQ2" eai_layout_code="ASCII" eai_app_code="EAI" eai_as_code="TST0200101" appl_name="" sys_intfac_name="" mod_type="U">
+  <Fld no="1" depth="1" id="trancode1" desc="전문종별" type="String" pos="" len="4" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key=""  max_cnt=""/>
+  <Fld no="2" depth="1" id="trancode2" desc="거래구분코드" type="String" pos="" len="6" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key=""  max_cnt=""/>
+  <Fld no="3" depth="1" id="tracekey1" desc="거래key1" type="String" pos="" len="5" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="1" log_key=""  max_cnt=""/>
+  <Fld no="4" depth="1" id="tracekey1" desc="거래key2" type="String" pos="" len="5" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="2" log_key=""  max_cnt=""/>
+  <Fld no="5" depth="1" id="bizkey1" desc="업무key2" type="String" pos="" len="5" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key="1"  max_cnt=""/>
+  <Fld no="6" depth="1" id="bizkey2" desc="업무key2" type="String" pos="" len="5" scale="0" default="" rowcount="" gridinfo="" display="" log_ency_yn="N" convert="" tran_key="" log_key="2"  max_cnt=""/>
+  <Fld no="7" depth="1" id="grid1Count" desc="그리드건수" type="Integer" pos="" len="5" scale="0" default="" rowcount="" gridinfo="grid" display="" log_ency_yn="N" convert="" tran_key="" log_key="" max_cnt=""/>
+  <Grid no="8" depth="1" id="grid1" desc="그리드" type="" pos="" len="0" scale="0" default="" rowcount="grid1Count" gridinfo="" display="" convert="" grid_type="" tran_key="" log_key="" max_cnt="">
+    <Column no="9" depth="2" id="data1" desc="데이터1" type="String" pos="" len="4" scale="0" default="" rowcount="" gridinfo="" display="" convert="" tran_key="" log_key="" max_cnt=""/>
+    <Column no="10" depth="2" id="data2" desc="데이터2" type="String" pos="" len="4" scale="0" default="" rowcount="" gridinfo="" display="" convert="" tran_key="" log_key="" max_cnt=""/>
+  </Grid>
+</Format>

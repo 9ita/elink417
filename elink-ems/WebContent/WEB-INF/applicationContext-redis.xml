@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans
+        xmlns="http://www.springframework.org/schema/beans"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:p="http://www.springframework.org/schema/p"
+        xmlns:aop="http://www.springframework.org/schema/aop"
+        xmlns:context="http://www.springframework.org/schema/context"
+        xmlns:jee="http://www.springframework.org/schema/jee"
+        xmlns:tx="http://www.springframework.org/schema/tx"
+        xmlns:util="http://www.springframework.org/schema/util"
+        xmlns:mvc="http://www.springframework.org/schema/mvc"
+        xsi:schemaLocation="
+			http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+			http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+			http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+			http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.2.xsd
+			http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.2.xsd
+			http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.2.xsd
+			http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-3.2.xsd
+			">
+
+    <!-- DEV -->
+    <beans profile="singleRedis">
+
+        <bean class="org.springframework.session.data.redis.config.annotation.web.http.RedisHttpSessionConfiguration"/>
+
+        <!-- Lettuce Connection Factory -->
+        <bean id="lettuceConnectionFactory"
+              class="org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory"
+              destroy-method="destroy">
+            <constructor-arg ref="redisClusterConfiguration"/>
+            <property name="useSsl" value="true"/>
+        </bean>
+
+        <util:constant static-field="org.springframework.session.data.redis.config.ConfigureRedisAction.NO_OP"/>
+
+        <!-- Redis Template -->
+        <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate">
+            <property name="connectionFactory" ref="lettuceConnectionFactory"/>
+        </bean>
+
+        <!-- Redis Password Bean -->
+        <bean id="redisPassword" class="org.springframework.data.redis.connection.RedisPassword" factory-method="of">
+            <constructor-arg value="${SESSION_PASSWORD}"/>
+        </bean>
+
+        <!-- Redis Cluster Configuration -->
+        <bean id="redisClusterConfiguration"
+              class="org.springframework.data.redis.connection.RedisClusterConfiguration">
+            <constructor-arg>
+                <list>
+                    <value>${REDIS_SESSION_URL}:6379</value>
+                    <!-- 추가 노드가 있으면 여기에 추가 -->
+                </list>
+            </constructor-arg>
+            <property name="username" value="session"/>
+            <property name="password" ref="redisPassword"/>
+        </bean>
+    </beans>
+
+    <!-- TEST, PROD -->
+    <beans profile="multiRedis">
+
+        <bean class="org.springframework.session.data.redis.config.annotation.web.http.RedisHttpSessionConfiguration"/>
+
+        <!-- Lettuce Connection Factory -->
+        <bean id="lettuceConnectionFactory"
+              class="org.springframework.data.redis.connection.lettuce.LettuceConnectionFactory"
+              destroy-method="destroy">
+            <constructor-arg ref="redisClusterConfiguration"/>
+            <property name="useSsl" value="true"/>
+        </bean>
+
+        <util:constant static-field="org.springframework.session.data.redis.config.ConfigureRedisAction.NO_OP"/>
+
+        <!-- Redis Template -->
+        <bean id="redisTemplate" class="org.springframework.data.redis.core.RedisTemplate">
+            <property name="connectionFactory" ref="lettuceConnectionFactory"/>
+        </bean>
+
+        <!-- Redis Password Bean -->
+        <bean id="redisPassword" class="org.springframework.data.redis.connection.RedisPassword" factory-method="of">
+            <constructor-arg value="${SESSION_CACHE_PASSWORD}"/>
+        </bean>
+
+        <!-- Redis Cluster Configuration -->
+        <bean id="redisClusterConfiguration"
+              class="org.springframework.data.redis.connection.RedisClusterConfiguration">
+            <constructor-arg>
+                <list>
+                    <value>${REDIS_CLUSTER_NODE1_HOST}:6379</value>
+                    <value>${REDIS_CLUSTER_NODE2_HOST}:6379</value>
+                    <!-- 추가 노드가 있으면 여기에 추가 -->
+                </list>
+            </constructor-arg>
+            <property name="username" value="session-cache"/>
+            <property name="password" ref="redisPassword"/>
+        </bean>
+    </beans>
+
+</beans>

@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="EaiMsgEasyDelete">
+
+	<statement id="selectListCount" parameterClass="java.util.Map" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(*)
+		FROM
+			(
+			SELECT
+				HE01.EAISVCNAME
+			FROM
+				(
+				SELECT
+					ROW_NUMBER() OVER (ORDER BY EAISVCNAME) ROWNO, 
+					EAISVCNAME, 
+					EAISVCDESC 
+				FROM 
+					$schemaId$.TSEAIHE01
+				<dynamic prepend="WHERE"> 
+					<isNotEmpty prepend="AND" property="searchEaiSvcName">
+						UPPER(EAISVCNAME) LIKE UPPER ('%' || #searchEaiSvcName# || '%')
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+						UPPER(EAISVCDESC) LIKE UPPER ('%' || #searchEaiSvcDesc# || '%')
+					</isNotEmpty>
+				</dynamic>
+				) HE01		LEFT OUTER JOIN $schemaId$.TSEAIHE02 HE02
+							ON 	HE01.EAISVCNAME = HE02.EAISVCNAME
+							LEFT OUTER JOIN $schemaId$.TSEAIHS04 HS04 
+							ON HE01.EAISVCNAME = HS04.EAISVCNAME
+							LEFT OUTER JOIN $schemaId$.TSEAIFR03 FR03
+							ON HE01.EAISVCNAME = FR03.EAISVCNAME
+							LEFT OUTER JOIN $schemaId$.TSEAIFR06 FR06
+							ON HE01.EAISVCNAME = FR06.EAISVCNAME
+			GROUP BY 
+				HE01.EAISVCNAME
+			) TMP
+	</statement>
+
+	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			ROWNO,
+			HE01.EAISVCNAME AS "HE01_EAISVCNAME",
+			HE01.EAISVCDESC AS "HE01_EAISVCDESC",
+			HS04.BZWKSVCKEYNAME AS "HS04_BZWKSVCKEYNAME",
+			ARRAY_TO_STRING(ARRAY_AGG(FR03.BZWKFLDNAME ORDER BY FR03.BZWKFLDNAME),',') AS "FR03_BZWKFLDNAME",
+			FR06.SVCROUTCLSNAME AS "FR06_SVCROUTCLSNAME",
+			FR06.ADPTRROUTCLSNAME AS "FR06_ADPTRROUTCLSNAME",
+			HE02.CHNGMSGIDNAME AS "HE02_CHNGMSGIDNAME",
+			HE02.BASCRSPNSCHNGMSGIDNAME AS "HE02_BASCRSPNSCHNGMSGIDNAME",
+			HE02.ERRRSPNSCHNGMSGIDNAME AS "HE02_ERRRSPNSCHNGMSGIDNAME"
+		FROM
+			(
+			SELECT
+				ROW_NUMBER() OVER (ORDER BY EAISVCNAME) ROWNO, 
+				EAISVCNAME, 
+				EAISVCDESC 
+			FROM 
+				$schemaId$.TSEAIHE01
+			<dynamic prepend="WHERE"> 
+				<isNotEmpty prepend="AND" property="searchEaiSvcName">
+					UPPER(EAISVCNAME) LIKE UPPER ('%' || #searchEaiSvcName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchEaiSvcDesc">
+					UPPER(EAISVCDESC) LIKE UPPER ('%' || #searchEaiSvcDesc# || '%')
+				</isNotEmpty>
+			</dynamic>
+			) HE01		LEFT OUTER JOIN $schemaId$.TSEAIHE02 HE02
+						ON 	HE01.EAISVCNAME = HE02.EAISVCNAME
+						LEFT OUTER JOIN $schemaId$.TSEAIHS04 HS04 
+						ON HE01.EAISVCNAME = HS04.EAISVCNAME
+						LEFT OUTER JOIN $schemaId$.TSEAIFR03 FR03
+						ON HE01.EAISVCNAME = FR03.EAISVCNAME
+						LEFT OUTER JOIN $schemaId$.TSEAIFR06 FR06
+						ON HE01.EAISVCNAME = FR06.EAISVCNAME
+		WHERE
+			ROWNO BETWEEN #startNum# AND #endNum#
+		GROUP BY 
+			ROWNO, HE01.EAISVCNAME, HE01.EAISVCDESC, HS04.BZWKSVCKEYNAME, FR06.SVCROUTCLSNAME, FR06.ADPTRROUTCLSNAME, HE02.CHNGMSGIDNAME, HE02.BASCRSPNSCHNGMSGIDNAME, HE02.ERRRSPNSCHNGMSGIDNAME
+	</statement>
+	
+	<statement id="selectB2bExtList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			EAISVCNAME AS "EAISVCNAME", 
+			SVCPRCSSNO AS "SVCPRCSSNO", 
+			SVCROUTCLSNAME AS "SVCROUTCLSNAME", 
+			ADPTRROUTCLSNAME AS "ADPTRROUTCLSNAME", 
+			EAISEVRDSTCD AS "EAISEVRDSTCD", 
+			MODFIMGTSTUSDSTCD AS "MODFIMGTSTUSDSTCD", 
+			EAILASTAMNDYMS  AS "EAILASTAMNDYMS"
+		FROM
+			$schemaId$.TSEAIFR06
+		WHERE
+			EAISVCNAME = #eaiSvcName#
+	</statement>
+	
+	<statement id="selectBzwkFldList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			BZWKFLDNAME AS "BZWKFLDNAME",
+			ETRACTDSTCD AS "ETRACTDSTCD"
+		FROM
+			$schemaId$.TSEAIFR03
+		WHERE
+			EAISVCNAME = #eaiSvcName#
+	</statement>
+	
+	<statement id="selectLayoutListByTransform" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			CNVSNNAME AS "CNVSNNAME",
+			LOUTNAME AS "LOUTNAME",
+			SOURCRSULTDSTCD AS "SOURCRSULTDSTCD"
+		FROM
+			$schemaId$.TSEAITR02 TR02
+		WHERE
+			CNVSNNAME = #transName#
+	</statement>
+	
+	<statement id="selectLayoutEffects" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT
+			TR.LOUTNAME AS "LOUTNAME",
+			SV.EAISVCNAME AS "EAISVCNAME",
+			SV.EAISVCDESC AS "EAISVCDESC",
+			TR.CNVSNNAME AS "CNVSNNAME",
+			TR.CNVSNDESC AS "CNVSNDESC",
+			TR.SOURCRSULTDSTCD AS "SOURCRSULTDSTCD",
+			TRANSEVRDSTCD AS "TRANSEVRDSTCD",
+			EAISVCSEVRDSTCD AS "EAISVCSEVRDSTCD"
+		FROM
+			(
+			SELECT
+				T1.CNVSNNAME ,
+				T1.CNVSNDESC ,
+				T2.LOUTNAME ,
+				T2.SOURCRSULTDSTCD ,
+				T1.EAISEVRDSTCD AS TRANSEVRDSTCD
+			FROM
+				$schemaId$.TSEAITR01 T1,
+				$schemaId$.TSEAITR02 T2
+			WHERE
+				T1.CNVSNNAME = T2.CNVSNNAME
+			AND	T2.LOUTNAME IN
+				<iterate prepend="" open="(" conjunction="," close=")" property="loutList">
+					 #loutList[]#
+				</iterate>
+				) TR,
+			(
+			SELECT
+				DISTINCT EAISVCNAME,
+				EAISVCDESC,
+				SVCPRCSSNO,
+				CHNGMSGIDNAME,
+				EAISEVRDSTCD AS EAISVCSEVRDSTCD
+			FROM
+				(
+				SELECT
+					A.EAISVCNAME,
+					A.EAISVCDESC,
+					B.SVCPRCSSNO,
+					B.CHNGMSGIDNAME ,
+					A.EAISEVRDSTCD
+				FROM
+					$schemaId$.TSEAIHE01 A,
+					$schemaId$.TSEAIHE02 B
+				WHERE
+					A.EAISVCNAME = B.EAISVCNAME
+			UNION ALL
+				SELECT
+					A.EAISVCNAME,
+					A.EAISVCDESC,
+					B.SVCPRCSSNO,
+					B.BASCRSPNSCHNGMSGIDNAME CHNGMSGIDNAME,
+					A.EAISEVRDSTCD
+				FROM
+					$schemaId$.TSEAIHE01 A,
+					$schemaId$.TSEAIHE02 B
+				WHERE
+					A.EAISVCNAME = B.EAISVCNAME
+			UNION ALL
+				SELECT
+					A.EAISVCNAME,
+					A.EAISVCDESC,
+					B.SVCPRCSSNO,
+					B.ERRRSPNSCHNGMSGIDNAME CHNGMSGIDNAME,
+					A.EAISEVRDSTCD
+				FROM
+					$schemaId$.TSEAIHE01 A,
+					$schemaId$.TSEAIHE02 B
+				WHERE
+					A.EAISVCNAME = B.EAISVCNAME ) TMP ) SV
+		WHERE
+			TR.CNVSNNAME = SV.CHNGMSGIDNAME
+		AND NOT CNVSNNAME = #exceptTransName#
+		ORDER BY
+			TR.LOUTNAME
+	</statement>
+	
+	<statement id="selectEffectConversionNames" parameterClass="java.util.Map" resultClass="java.lang.String">
+		SELECT
+			CNVSNNAME AS "CNVSNNAME"
+		FROM
+			$schemaId$.TSEAITR07 TR07 	LEFT OUTER JOIN $schemaId$.TSEAITR02 TR02
+										ON TR07.LOUTNAME = TR02.LOUTNAME
+		WHERE 
+			TR07.LOUTNAME = #LOUTNAME#
+		AND	NOT TR02.CNVSNNAME = #transName#
+	</statement>
+	
+	<delete id="deleteWithTableName" parameterClass="java.util.Map">
+		DELETE FROM $schemaId$.$tableName$ WHERE $keyColName$ = #keyValue# 
+	</delete>
+	
+</sqlMap>

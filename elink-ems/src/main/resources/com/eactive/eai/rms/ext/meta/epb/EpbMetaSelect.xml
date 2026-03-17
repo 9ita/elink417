@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="MetaSelect">
+	<statement id="selectCdList" parameterClass="java.util.HashMap" resultClass="com.eactive.eai.rms.ext.meta.epb.EpbMetaVo">
+		SELECT	CODE_VALID_VALUE codeValidValue,
+				CODE_VALID_NAME	 codeValidName,
+				CODE_DESC		 codeDesc,
+				USE_YN			 useYn,
+				LAST_MOD_DTM	 lastModDtm
+		FROM 	$schemaId$.SMETA_STD_CODE_INFO 
+		WHERE 	DOM_ID = #domId#
+	</statement>
+	<statement id="selectLastUpdateDate" parameterClass="java.util.HashMap" resultClass="java.sql.Timestamp">
+		SELECT 	MAX(LAST_MOD_DTM) 
+		FROM 	$schemaId$.SMETA_STD_CODE_INFO
+		WHERE 	DOM_ID = #domId#
+	</statement>
+</sqlMap>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<aspectj>
+	<aspects>
+		<aspect
+			name="com.eactive.eai.rms.common.logging.RequestReportAspect"></aspect>
+		<exclude within="org..*" />
+	</aspects>
+<!-- -Xlint:ignore -->
+	<weaver options="-Xreweavable ">
+		<include within="com.eactive.eai..*" />
+		<exclude within="com.eactive.eai..*CGLIB*" />
+		<exclude within="com.ibm..*" />
+		<exclude within="org..*" />
+	</weaver>
+</aspectj>

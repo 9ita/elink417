@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="OsidInsti">
+ 	<statement id="selectList"  parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+ 		SELECT * FROM (
+			SELECT ROW_NUMBER() OVER ( ORDER BY TAB2.PRPTYGROUPNAME ) AS ROWNUM
+					, TAB1.ADPTRBZWKGROUPNAME
+					, TAB1.OSIDINSTINO
+					, TAB1.INSTINAME
+					, TAB1.EAIBZWKDSTCD
+					, TAB1.EAIBZWKHANGLNAME
+					, TAB2.PRPTYGROUPNAME
+					, TAB2.IPNUM
+					, TAB2.PORTNUM
+			FROM
+				( SELECT AD01.ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME"
+								, AD01.OSIDINSTINO AS "OSIDINSTINO"
+								, AD01.ADPTRBZWKGROUPDESC AS "INSTINAME"
+								, AD01.EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+								, CM.BZWKDSTICNAME AS "EAIBZWKHANGLNAME"
+							FROM $schemaId$.TSEAIAD01 AD01 LEFT OUTER JOIN $schemaId$.TSEAICM01 CM
+								ON AD01.EAIBZWKDSTCD = CM.EAIBZWKDSTCD
+				) TAB1,
+				(
+					SELECT ADPTRBZWKGROUPNAME,PRPTYGROUPNAME,MAX(IP) AS IPNUM, MAX(PORT) AS PORTNUM FROM(
+						SELECT
+							AD01.ADPTRBZWKGROUPNAME,
+							AD02.PRPTYGROUPNAME,
+							AD15.PRPTY2VAL,
+							CASE WHEN AD15.PRPTYNAME = 'host.name' THEN AD15.PRPTY2VAL 
+					 			 WHEN ad15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS IP,
+							CASE WHEN AD15.PRPTYNAME = 'port.number' THEN AD15.PRPTY2VAL 
+						 		 WHEN AD15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS PORT
+						FROM
+							$schemaId$.TSEAIAD01 AD01,
+							$schemaId$.TSEAIAD02 AD02,
+							$schemaId$.TSEAIAD15 AD15
+						WHERE
+							AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+							AND AD02.PRPTYGROUPNAME = AD15.PRPTYGROUPNAME
+							AND AD15.PRPTYNAME in('host.name','port.number','URL')
+					)
+					GROUP BY ADPTRBZWKGROUPNAME, PRPTYGROUPNAME
+				)TAB2 
+				WHERE 
+					TAB1.ADPTRBZWKGROUPNAME = TAB2.ADPTRBZWKGROUPNAME
+					<isNotEmpty prepend="AND" property="searchIp">
+						TAB2.IPNUM LIKE '%'||#searchIp#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchPortNum">
+						TAB2.PORTNUM LIKE '%'||#searchPortNum#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+						UPPER(TAB1.ADPTRBZWKGROUPNAME) LIKE UPPER('%'||#searchAdptrBzwkGroupName#||'%')
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchInstiName">
+						UPPER(TAB1.INSTINAME) LIKE UPPER('%'||#searchInstiName#||'%')
+					</isNotEmpty>
+			) TAB3
+			WHERE ROWNUM BETWEEN #startNum# AND #endNum#	
+ 	</statement>
+
+	<statement id="selectListCount"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+				SELECT COUNT(TAB2.PRPTYGROUPNAME) FROM
+				( SELECT AD01.ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME"
+								, AD01.OSIDINSTINO AS "OSIDINSTINO"
+								, AD01.ADPTRBZWKGROUPDESC AS "INSTINAME"
+								, AD01.EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+								, CM.BZWKDSTICNAME AS "EAIBZWKHANGLNAME"
+							FROM $schemaId$.TSEAIAD01 AD01 LEFT OUTER JOIN $schemaId$.TSEAICM01 CM
+								ON AD01.EAIBZWKDSTCD = CM.EAIBZWKDSTCD 
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+					UPPER(AD01.ADPTRBZWKGROUPNAME) LIKE UPPER('%'||#searchAdptrBzwkGroupName#||'%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchInstiName">
+					AD01.ADPTRBZWKGROUPDESC LIKE UPPER('%'||#searchInstiName#||'%')
+				</isNotEmpty>
+			</dynamic>
+				) TAB1,
+				(
+					SELECT ADPTRBZWKGROUPNAME,PRPTYGROUPNAME,MAX(IP) AS IPNUM, MAX(PORT) AS PORTNUM FROM(
+						SELECT
+							AD01.ADPTRBZWKGROUPNAME,
+							AD02.PRPTYGROUPNAME,
+							AD15.PRPTY2VAL,
+							CASE WHEN AD15.PRPTYNAME = 'host.name' THEN AD15.PRPTY2VAL 
+					 			 WHEN ad15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS ip,
+							CASE WHEN AD15.PRPTYNAME = 'port.number' THEN AD15.PRPTY2VAL 
+						 		 WHEN AD15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS port
+						FROM
+							$schemaId$.TSEAIAD01 AD01,
+							$schemaId$.TSEAIAD02 AD02,
+							$schemaId$.TSEAIAD15 AD15
+						WHERE
+							AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+							AND AD02.PRPTYGROUPNAME = AD15.PRPTYGROUPNAME
+							AND AD15.PRPTYNAME in('host.name','port.number','URL')
+					)
+					GROUP BY ADPTRBZWKGROUPNAME, PRPTYGROUPNAME
+				)TAB2 
+				WHERE 
+					TAB1.ADPTRBZWKGROUPNAME = TAB2.ADPTRBZWKGROUPNAME
+					<isNotEmpty prepend="AND" property="searchIp">
+						TAB2.IPNUM LIKE '%'||#searchIp#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchPortNum">
+						TAB2.PORTNUM LIKE '%'||#searchPortNum#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+						UPPER(TAB1.ADPTRBZWKGROUPNAME) LIKE UPPER('%'||#searchAdptrBzwkGroupName#||'%')
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchInstiName">
+						UPPER(TAB1.INSTINAME) LIKE UPPER('%'||#searchInstiName#||'%')
+					</isNotEmpty>
+ 	</statement>
+ 	
+	<statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT DISTINCT
+        	AD01.ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME",
+     	   	AD01.ADPTRBZWKGROUPDESC	AS "INSTINAME",
+			AD01.EAIBZWKDSTCD	AS "EAIBZWKDSTCD"
+		FROM 
+			$schemaId$.TSEAIAD01 AD01,
+			$schemaId$.TSEAIAD02 AD02
+		WHERE 
+			AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+            AND AD01.ADPTRBZWKGROUPNAME= #adptrBzwkGroupName# 
+ 	</statement>
+ 	
+ 	<statement id="selectDetailRsempInfo"  parameterClass="java.util.HashMap"  resultClass="java.util.HashMap">	
+		SELECT DISTINCT
+        	AD01.ADPTRBZWKGROUPNAME,
+        	CM01.TRACKASISKEY2NAME AS KBBZWKDVSNNAME,
+       		CM01.RSEMPNAME AS KBBZWKRSEMPNAME,
+       		AD01.OSIDINSTIBZWKRSEMPNAME AS OSIDINSTIBZWKRSEMPNAME,
+       		AD01.OSIDINSTITELNO AS OSIDINSTITELNO 
+		FROM 
+			$schemaId$.TSEAIAD01 AD01,  $schemaId$.TSEAIAD02 AD02
+            LEFT OUTER JOIN $schemaId$.TSEAICM01 CM01 	ON AD01.EAIBZWKDSTCD = CM01.EAIBZWKDSTCD
+		WHERE 
+			AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+            AND AD01.ADPTRBZWKGROUPNAME= #adptrBzwkGroupName#
+	</statement>
+	
+ 	<statement id="selectListToExcel"  parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+			SELECT $headersStr$ FROM (
+				SELECT    TAB1.ADPTRBZWKGROUPNAME
+						, TAB1.OSIDINSTINO
+						, TAB1.INSTINAME
+						, TAB1.EAIBZWKDSTCD
+						, TAB1.EAIBZWKHANGLNAME
+						, TAB2.PRPTYGROUPNAME
+						, TAB2.IPNUM
+						, TAB2.PORTNUM
+				FROM
+					( SELECT AD01.ADPTRBZWKGROUPNAME AS "ADPTRBZWKGROUPNAME"
+									, AD01.OSIDINSTINO AS "OSIDINSTINO"
+									, AD01.ADPTRBZWKGROUPDESC AS "INSTINAME"
+									, AD01.EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+									, CM.BZWKDSTICNAME AS "EAIBZWKHANGLNAME"
+								FROM $schemaId$.TSEAIAD01 AD01 LEFT OUTER JOIN $schemaId$.TSEAICM01 CM
+									ON AD01.EAIBZWKDSTCD = CM.EAIBZWKDSTCD
+					) TAB1,
+					(
+						SELECT ADPTRBZWKGROUPNAME,PRPTYGROUPNAME,MAX(IP) AS IPNUM, MAX(PORT) AS PORTNUM FROM(
+						SELECT
+							AD01.ADPTRBZWKGROUPNAME,
+							AD02.PRPTYGROUPNAME,
+							AD15.PRPTY2VAL,
+							CASE WHEN AD15.PRPTYNAME = 'host.name' THEN AD15.PRPTY2VAL 
+					 			 WHEN ad15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS ip,
+							CASE WHEN AD15.PRPTYNAME = 'port.number' THEN AD15.PRPTY2VAL 
+						 		 WHEN AD15.PRPTYNAME = 'URL' THEN AD15.PRPTY2VAL
+							END AS port
+						FROM
+							$schemaId$.TSEAIAD01 AD01,
+							$schemaId$.TSEAIAD02 AD02,
+							$schemaId$.TSEAIAD15 AD15
+						WHERE
+							AD01.ADPTRBZWKGROUPNAME = AD02.ADPTRBZWKGROUPNAME
+							AND AD02.PRPTYGROUPNAME = AD15.PRPTYGROUPNAME
+							AND AD15.PRPTYNAME in('host.name','port.number','URL')
+					)
+					GROUP BY ADPTRBZWKGROUPNAME, PRPTYGROUPNAME
+				)TAB2 
+				WHERE 
+					TAB1.ADPTRBZWKGROUPNAME = TAB2.ADPTRBZWKGROUPNAME
+					<isNotEmpty prepend="AND" property="searchIp">
+						TAB2.IPNUM LIKE '%'||#searchIp#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchPortNum">
+						TAB2.PORTNUM LIKE '%'||#searchPortNum#||'%'
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchAdptrBzwkGroupName">
+						UPPER(TAB1.ADPTRBZWKGROUPNAME) LIKE UPPER('%'||#searchAdptrBzwkGroupName#||'%')
+					</isNotEmpty>
+					<isNotEmpty prepend="AND" property="searchInstiName">
+						UPPER(TAB1.INSTINAME) LIKE UPPER('%'||#searchInstiName#||'%')
+					</isNotEmpty>
+					ORDER BY TAB2.PRPTYGROUPNAME
+				)
+ 	</statement>
+</sqlMap>

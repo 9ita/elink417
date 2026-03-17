@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatErrorMonitor">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT 
+			ROWNO          AS "ROWNO" ,
+			workGrpCd      AS "WORKGRPCD" ,
+			intfId         AS "INTFID" ,
+			intfName       AS "INTFNAME" ,
+			BjobDmndMsgID  AS "BJOBDMNDMSGID" ,
+			errGubun       AS "ERRGUBUN" ,
+			sndRcvKind     AS "SNDRCVKIND" ,
+			errRegDate     AS "ERRREGDATE" ,
+			systemKind     AS "SYSTEMKIND" ,
+			batchType	   AS "BATCHTYPE",
+			adptrCd        AS "ADPTRCD" ,
+			adptrCdSeq     AS "ADPTRCDSEQ" ,
+			adptrCdStr	   AS "ADPTRCDSTR" ,
+			errMsg         AS "ERRMSG"
+		FROM ( SELECT ROW_NUMBER() OVER(ORDER BY A.errRegDate DESC, A.intfId) ROWNO,  
+		              B.workGrpCd,
+		              A.intfId,
+		              B.intfName,
+		              A.BjobDmndMsgID,
+		              CASE WHEN SUBSTR(A.BjobDmndMsgID, 1, LENGTH(A.intfId)) = A.intfId THEN '2' ELSE '1' END AS errGubun,
+		              A.sndRcvKind,
+		              A.errRegDate,
+		              A.systemKind,
+		              B.batchType,
+		              A.adptrCd,
+		              A.adptrCdSeq,
+		              A.adptrCd || '[' || CAST(A.adptrCdSeq AS CHAR) || ']' AS adptrCdStr,
+		              A.errMsg AS errMsg
+	           FROM   $schemaId$.TSEAIES05 A,
+	                  $schemaId$.TSEAIEA04 B
+	           WHERE  A.intfId=B.intfId
+	           AND    A.errRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+	           AND    B.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+	           <isNotEmpty prepend="AND" property="searchIntfId">
+	           		  B.intfId =  #searchIntfId#
+               </isNotEmpty>
+	           <isNotEmpty prepend="AND" property="searchIntfName">
+	           		  B.intfName =  #searchIntfName#
+               </isNotEmpty>
+	           <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+	           		  B.workGrpCd =  #searchEaiBzwkDstcd#
+               </isNotEmpty>
+	           <isNotEmpty prepend="AND" property="searchSndRcvKind">
+         	          A.sndRcvKind =  #searchSndRcvKind#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchBatchType">
+         	          A.batchType = #searchBatchType#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchErrMsg">
+         	          A.errMsg LIKE '%' || #searchErrMsg# || '%'
+               </isNotEmpty>
+	           ORDER BY ROWNO
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(A.intfId) AS "TOTALCOUNT"
+	    FROM   $schemaId$.TSEAIES05 A,
+	           $schemaId$.TSEAIEA04 B
+	    WHERE  A.IntfId=B.IntfId
+	    AND    A.errRegDate BETWEEN #searchStartTime# AND #searchEndTime#
+	    AND    B.workGrpCd IN (SELECT EAIBzwkDstcd FROM $schemaId$.TSEAIRM06 WHERE userID = #loginEmpno# )
+	    <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+            B.workGrpCd =  #searchEaiBzwkDstcd#
+        </isNotEmpty>
+	    <isNotEmpty prepend="AND" property="searchSndRcvKind">
+         	A.sndRcvKind =  #searchSndRcvKind#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchSystemKind">
+         	A.SystemKind = #searchSystemKind#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchErrMsg">
+         	A.errMsg LIKE '%' || #searchErrMsg# || '%'
+        </isNotEmpty>
+	</statement>	
+	
+</sqlMap>

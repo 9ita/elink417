@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<interface id="E_TSTIA001_COROA001_00001" name="MMI테스트거래응답" infracode="2" infraname="EAI" interface_desc="" ver=""> 
+  <attrinfo process_cd="1" process_name="온라인(대외)" sync_yn="N" interface_type="3" mapping="Y" app_cd="EAI" sys_inf_cd ="TST0210101" sys_inf_nm="MMI테스트거래" res_inf_cd ="" eai_sys_dstcd="02" src_sys_dstcd="기타" trg_sys_dstcd="Z-KESA" src_sys_id="TSTIA001" trg_sys_id="COROA001" res_src_sys_id="" dev_type="신규" inf_type ="1" mod_id="S010795" mod_dt="20190326132126" mod_type="U"/>
+  <exthe01info eai_svc_name="TST0210101EAIR01" flow_ctrl_rout_name="BASEFC" />
+  <exths01info bzwk_svc_key_name="TST0210101" header_cics_trncd="JNHN" common_telgm_recv_tran_cd="KJN12B82C0" common_osid_insti_cd="1232286" common_ogtran_rstr_yn="O" common_chnl_d_bzwk_dstcd="0" common_tran_brncd="" common_user_empid="" />
+  <msginfo msg_fld_start_situ_val1="21" msg_fld_len1="3" msg_fld_start_situ_val2="" msg_fld_len2="" msg_fld_start_situ_val3="" msg_fld_len3="" />
+</interface>

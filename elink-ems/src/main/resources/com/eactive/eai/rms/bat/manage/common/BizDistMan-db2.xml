@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="bizDist">
+	<statement id="selectList" resultClass="java.util.HashMap">
+	
+		SELECT  ROWNO as "ROWNO",
+				EAIBZWKDSTCD AS "EAIBZWKDSTCD" ,
+				BZWKDSTICNAME AS "BZWKDSTICNAME" ,
+				APPLCD AS "APPLCD" ,
+				BZWKDSTICDESC AS "BZWKDSTICDESC", 
+				TRACKASISKEY1NAME AS "TRACKASISKEY1NAME" ,
+				TRACKASISKEY2NAME AS "TRACKASISKEY2NAME" ,
+				RSEMPNAME AS "RSEMPNAME",
+				RSPBLPSNCNTPCTNT AS "RSPBLPSNCNTPCTNT", 
+				GROUPCOCD AS "GROUPCOCD" 
+		FROM (
+                SELECT  ROW_NUMBER() OVER(ORDER BY EAIBZWKDSTCD) ROWNO,
+						EAIBZWKDSTCD ,
+						BZWKDSTICNAME ,
+						APPLCD ,
+						BZWKDSTICDESC,
+						TRACKASISKEY1NAME ,
+						TRACKASISKEY2NAME , 
+						RSEMPNAME , 
+						RSPBLPSNCNTPCTNT , 
+						GROUPCOCD 
+				FROM $schemaId$.TSEAICM01
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					EAIBZWKDSTCD LIKE UPPER('%' || #searchEaiBzwkDstcd# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchApplCd">
+					APPLCD LIKE UPPER('%' || #searchApplCd# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBzwkDsticName">
+					BZWKDSTICNAME LIKE UPPER('%' || #searchBzwkDsticName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchRsempName">
+					RSEMPNAME LIKE UPPER('%' || #searchRsempName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchRspblpsncntpctnt">
+					RSPBLPSNCNTPCTNT LIKE UPPER(#searchRspblpsncntpctnt# || '%')
+				</isNotEmpty>
+			</dynamic>
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TOTALCOUNT"
+			FROM $schemaId$.TSEAICM01
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					EAIBZWKDSTCD LIKE UPPER('%' || #searchEaiBzwkDstcd# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchApplCd">
+					APPLCD LIKE UPPER('%' || #searchApplCd# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchBzwkDsticName">
+					BZWKDSTICNAME LIKE UPPER('%' || #searchBzwkDsticName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchRsempName">
+					RSEMPNAME LIKE UPPER('%' || #searchRsempName# || '%')
+				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchRspblpsncntpctnt">
+					RSPBLPSNCNTPCTNT LIKE UPPER(#searchRspblpsncntpctnt# || '%')
+				</isNotEmpty>
+			</dynamic>	
+	</statement>	
+</sqlMap>

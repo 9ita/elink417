@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="TranResultExtract">
+
+	<!-- TODO $tableName$ #tranDay# -->
+	<statement id="selectTranResultList" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT 	CONCAT(
+				APPCD , INTERFACEID 
+				, SUBSTR('00000000', LENGTH(success)+1) , success 
+				, SUBSTR('00000000', LENGTH(error)+1) , error 
+				, SUBSTR('00000000', LENGTH(sim_success)+1) , sim_success 
+				, SUBSTR('00000000', LENGTH(sim_error)+1) , sim_error) TRANRESULT
+		FROM 	(SELECT EAIBZWKDSTCD APPCD, 
+						substr(EAISVCNAME,1,15) INTERFACEID, 
+						CONVERT(sum(success), CHAR) AS success, 
+						CONVERT(sum(error), CHAR) AS error,
+						CONVERT(sum(sim_success), CHAR) AS sim_success, 
+						CONVERT(sum(sim_error), CHAR) AS sim_error  
+		 		FROM 	(SELECT L.EAIBZWKDSTCD,
+				 				L.EAISVCNAME, 
+				 				L.EAISVCSERNO, 
+				 				L.LOGPRCSSSERNO AS "SEQ", 
+				 				substr(L.MSGDPSTYMS,1,8)  AS tranday, 
+				 				CASE WHEN NOT (L.GSTATSYSADPTRBZWKGROUPNAME LIKE '_SIM%' OR L.PSVSYSADPTRBZWKGROUPNAME LIKE '_SIM%') AND  TRIM(L.EAIERRCTNT) is null     THEN 1 ELSE 0 END AS success, 
+				 				CASE WHEN NOT (L.GSTATSYSADPTRBZWKGROUPNAME LIKE '_SIM%' OR L.PSVSYSADPTRBZWKGROUPNAME LIKE '_SIM%') AND  TRIM(L.EAIERRCTNT) is not null THEN 1 ELSE 0 END AS error,
+				               	CASE WHEN (L.GSTATSYSADPTRBZWKGROUPNAME LIKE '_SIM%' OR L.PSVSYSADPTRBZWKGROUPNAME LIKE '_SIM%')    AND  TRIM(L.EAIERRCTNT) is null     THEN 1 ELSE 0 END AS sim_success,
+				               	CASE WHEN (L.GSTATSYSADPTRBZWKGROUPNAME LIKE '_SIM%' OR L.PSVSYSADPTRBZWKGROUPNAME LIKE '_SIM%')    AND  TRIM(L.EAIERRCTNT) is not null THEN 1 ELSE 0 END AS sim_error,
+				               	L.EAIERRCTNT,
+				               	L.TRANTYPE 
+						FROM 	(SELECT	EAIBZWKDSTCD, 
+										EAISVCSERNO,
+										max(LOGPRCSSSERNO) LOGPRCSSSERNO 
+								FROM 	$schemaId$.$tableName$
+								WHERE   LOGPRCSSSERNO IN ('200','400','900') 
+								GROUP BY EAIBZWKDSTCD, EAISVCSERNO 
+								) keys, 
+								$schemaId$.$tableName$ L
+						WHERE 	L.EAIBZWKDSTCD = keys.EAIBZWKDSTCD
+				        AND 	L.EAISVCSERNO = keys.EAISVCSERNO
+				        AND 	L.LOGPRCSSSERNO = keys.LOGPRCSSSERNO
+				        AND  	L.MSGDPSTYMS LIKE CONCAT(#tranDay#, '%')
+		 				) TAB1
+		 		GROUP BY EAIBZWKDSTCD, EAISVCNAME  
+		 		ORDER BY EAIBZWKDSTCD, EAISVCNAME
+		 		) TAB2
+	</statement>
+	
+</sqlMap>
+
+

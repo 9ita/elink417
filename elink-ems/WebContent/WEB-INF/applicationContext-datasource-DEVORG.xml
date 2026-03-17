@@ -1,0 +1,147 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans
+  xmlns="http://www.springframework.org/schema/beans"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:p="http://www.springframework.org/schema/p"
+  xmlns:aop="http://www.springframework.org/schema/aop"
+  xmlns:context="http://www.springframework.org/schema/context"
+  xmlns:jee="http://www.springframework.org/schema/jee"
+  xmlns:tx="http://www.springframework.org/schema/tx"
+  xmlns:util="http://www.springframework.org/schema/util"
+  xmlns:mvc="http://www.springframework.org/schema/mvc"
+  xsi:schemaLocation="
+			http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop-3.2.xsd
+			http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-3.2.xsd
+			http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-3.2.xsd
+			http://www.springframework.org/schema/jee http://www.springframework.org/schema/jee/spring-jee-3.2.xsd
+			http://www.springframework.org/schema/tx http://www.springframework.org/schema/tx/spring-tx-3.2.xsd
+			http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util-3.2.xsd
+			http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc-3.2.xsd
+			">    
+  <bean class="com.eactive.eai.rms.common.spring.CustomBeanFactoryPostProcessor" />
+  <!-- 
+  	DSEAIN -내부
+	DSEAID -대외
+	DSEAIK -공동망
+	DSEAIZ -DMZ
+	DSEAIY -일괄
+	DSEAIB -배치
+  
+   -->
+  <bean
+    id="MCI"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="MCI"
+    p:text="MCI"
+    p:schema="IIAPKG"
+    p:dynamic="true"
+    p:online="true"    
+    p:jndiName="jndi/DMCI_IIAAPP_N" 
+    p:render="ONL,COM"
+    p:category="ONL"
+    
+    />
+    
+  <!-- <bean
+    id="MCU"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="MCU"
+    p:text="MCI비대면"
+    p:schema="IIUPKG"
+    p:dynamic="true"
+    p:online="true"    
+    p:jndiName="jndi/DMCU_IIAAPP_N" 
+    p:render="ONL,COM"
+    p:category="ONL"
+    
+    /> -->
+  <bean
+    id="FEP"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="FEP"
+    p:text="FEP"
+    p:schema="IIBPKG"
+    p:dynamic="true"    
+    p:online="true"    
+    p:jndiName="jndi/DFEP_IIBAPP_N" 
+    p:render="ONL,COM"
+    p:category="ONL"
+    
+    />    
+
+  <!-- <bean
+    id="EAI"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="EAI"
+    p:text="EAI"
+    p:schema="IICPKG"
+    p:dynamic="true"    
+    p:online="true"    
+    p:jndiName="jndi/DEAI_IICAPP_N" 
+    p:render="ONL,COM"
+    p:category="ONL"
+    
+    /> -->
+
+  <bean
+    id="BAT"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="BAT"
+    p:text="배치"
+    p:schema="IFTPKG"
+    p:dynamic="true"    
+    p:online="false"    
+    p:jndiName="jndi/DEAI_IICBAT_N" 
+    p:render="BAT,COM"
+    p:category="BAT"
+    
+    />
+
+  <!-- <bean
+    id="BAP"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="BAP"
+    p:text="일괄"
+    p:schema="IFBPKG"
+    p:dynamic="true"    
+    p:online="false"    
+    p:jndiName="jndi/DFEP_IIBBAT_N" 
+    p:render="BAP,COM"
+    p:category="BAP"
+    
+    /> -->
+ 
+  <!-- java:comp/env/ -->
+     
+  <!-- RMS_DEFAULT -->
+  <bean
+    id="MONITORING"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="MONITORING"
+    p:text="MONITORING"
+    p:schema="IFMPKG"
+    p:dynamic="false"
+    p:online="false"    
+    p:jndiName="jndi/DEAI_IFMPKG_N" 
+    p:category="MON"
+    
+    />        
+    
+  <!-- BATCH(EAI)    --> 
+
+
+  <!-- META --> 
+  <bean
+    id="META"
+    class="com.eactive.eai.rms.common.datasource.DataSourceType"
+    p:name="META"
+    p:text="META"
+    p:schema="IFMPKG"
+    p:dynamic="false"
+    p:online="false"    
+    p:jndiName="jndi/DEAI_IICAPP_N" 
+    p:category="META"
+    
+    />   
+    
+</beans>

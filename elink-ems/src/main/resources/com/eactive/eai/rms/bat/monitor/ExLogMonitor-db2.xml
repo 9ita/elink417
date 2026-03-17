@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatExLogMonitor">
+
+	<statement id="selectList" remapResults="true" resultClass="java.util.HashMap">
+		SELECT 
+			EVENT_ID		AS "EVENTID",
+		    DATE_TIME		AS "DATETIME",
+		    PROC_NAME		AS "PROCNAME",
+		    PROC_NUMBER		AS "PROCNUMBER",
+		    SUBMIT_NODE		AS "SUBMITNODE",
+		    SUBMITER		AS "SUBMITER",
+		    PNODE			AS "RCVNODE",
+		    SNODE			AS "SNDNODE",
+		    COND_CODE       AS "COND_CODE",
+			MSG_SHORT_TXT   AS "MSG_SHORT_TXT",
+		    SRC_FILE		AS "SRCFILE",
+		    TARGET_FILE		AS "TARGETFILE"
+		FROM ( SELECT ROW_NUMBER() OVER(ORDER BY DATE_TIME DESC, EVENT_ID ASC ) ROWNO,
+					EVENT_ID,
+					DIRECTION,
+			        DATE_TIME,
+			        PROC_NAME,
+			        PROC_NUMBER,
+			        SUBMIT_NODE,
+			        SUBMITER,
+			        PNODE,
+			        SNODE,
+			        COND_CODE,
+			        MSG_SHORT_TXT,
+				    SRC_FILE,
+				    TARGET_FILE
+	           FROM   $schemaId$.TSEAIEG$tableNum$
+	           WHERE  TO_CHAR(TO_DATE(DATE_TIME,'YYYY/MM/DD HH24:MI:SS.FF3'),'YYYYMMDDHH24MISSFF3') BETWEEN #searchStartTime# AND #searchEndTime# 
+               <isNotEmpty prepend="AND" property="searchProcNumber">
+                      PROC_NUMBER = #searchProcNumber#
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchProcName">
+                      PROC_NAME LIKE '%' || #searchProcName# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchSndNode">
+                      SNODE LIKE '%' || #searchSndNode# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchRcvNode">
+                      PNODE LIKE '%' || #searchRcvNode# || '%'
+               </isNotEmpty>
+               <isEqual prepend="AND" property="searchCondCode" compareValue="0">
+                      COND_CODE =  #searchCondCode# 
+               </isEqual>
+               <isEqual prepend="AND" property="searchCondCode" compareValue="1">
+                      COND_CODE  &lt;&gt;  '0' 
+               </isEqual>
+               <isNotEmpty prepend="AND" property="searchSndFile">
+                      SRC_FILE LIKE '%' || #searchSndFile# || '%'
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchRcvFile">
+                      TARGET_FILE LIKE '%' || #searchRcvFile# || '%'
+               </isNotEmpty>
+	           ORDER BY ROWNO ASC
+			 ) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+<!--         GROUP BY DATE_TIME, PROC_NAME, PROC_NUMBER, SUBMIT_NODE, SUBMITER, PNODE, SNODE, SRC_FILE, TARGET_FILE -->
+	</statement>	
+
+	<statement id="selectListCount" remapResults="true" resultClass="java.lang.Integer">
+		SELECT COUNT(EVENT_ID) AS "TOTALCOUNT"
+		FROM (
+			SELECT EVENT_ID,
+				   DIRECTION,			
+				   DATE_TIME,
+			       PROC_NAME,
+			       PROC_NUMBER,
+			       SUBMIT_NODE,
+			       SUBMITER,
+			       PNODE,
+			       SNODE,
+				   SRC_FILE,
+				   TARGET_FILE,
+			       COND_CODE,
+			       MSG_SHORT_TXT
+	        FROM   $schemaId$.TSEAIEG$tableNum$
+	        WHERE  TO_CHAR(TO_DATE(DATE_TIME,'YYYY/MM/DD HH24:MI:SS.FF3'),'YYYYMMDDHH24MISSFF3') BETWEEN #searchStartTime# AND #searchEndTime#
+	        <isNotEmpty prepend="AND" property="searchProcNumber">
+	               PROC_NUMBER = #searchProcNumber#
+	        </isNotEmpty>
+	        <isNotEmpty prepend="AND" property="searchProcName">
+	               PROC_NAME LIKE '%' || #searchProcName# || '%'
+	        </isNotEmpty>
+	        <isNotEmpty prepend="AND" property="searchSndNode">
+	               SNODE LIKE '%' || #searchSndNode# || '%'
+	        </isNotEmpty>
+	        <isNotEmpty prepend="AND" property="searchRcvNode">
+	               PNODE LIKE '%' || #searchRcvNode# || '%'
+	        </isNotEmpty>
+               <isEqual prepend="AND" property="searchCondCode" compareValue="0">
+                      COND_CODE =  #searchCondCode# 
+               </isEqual>
+               <isEqual prepend="AND" property="searchCondCode" compareValue="1">
+                      COND_CODE  &lt;&gt;  '0' 
+               </isEqual>
+	        <isNotEmpty prepend="AND" property="searchSndFile">
+	               SRC_FILE LIKE '%' || #searchSndFile# || '%'
+	        </isNotEmpty>
+	        <isNotEmpty prepend="AND" property="searchRcvFile">
+	               TARGET_FILE LIKE '%' || #searchRcvFile# || '%'
+	        </isNotEmpty>
+<!-- 			GROUP BY DATE_TIME, PROC_NAME, PROC_NUMBER, SUBMIT_NODE, SUBMITER, PNODE, SNODE, SRC_FILE, TARGET_FILE -->
+        )
+	</statement>	
+	
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		SELECT EVENT_ID			AS "EVENTID",
+			   MSG_ID			AS "MSGID",
+			   DIRECTION		AS "DIRECTION",
+			   NODE_ID			AS "NODEID",
+			   RECORD_ID		AS "RECORDID",
+			   COND_CODE		AS "CONDITION",
+			   MSG_SHORT_TXT	AS "RESULTMSG",
+			   PROC_NAME 		AS "PROCNAME",
+		       PROC_NUMBER 		AS "PROCNUMBER",
+			   SUBMIT_NODE		AS "SUBMITNODE",
+			   PNODE 			AS "RCVNODE",
+		       SNODE 			AS "SNDNODE",
+			   SUBMITER			AS "SUBMITER",
+			   SRC_FILE 		AS "SRCFILE",
+			   TARGET_FILE 		AS "TARGETFILE",			   
+			   BYTES_SENT		AS "BYTESSENT",
+			   BYTES_WRITTEN	AS "BYTESWRITTEN",
+			   DATE_TIME 		AS "DATETIME",
+			   START_TIME		AS "STARTTIME",
+			   STOP_TIME		AS "STOPTIME"
+        FROM   $schemaId$.TSEAIEG$tableNum$
+        WHERE  EVENT_ID = #eventId#
+<!--         GROUP BY PROC_NAME, PROC_NUMBER, SUBMIT_NODE, SUBMITER, PNODE, SNODE, SRC_FILE, TARGET_FILE -->
+	</statement>
+
+	<statement id="exLogDetailList" resultClass="java.util.HashMap">
+		SELECT EVENT_ID			AS "EVENTID",
+			   MSG_ID			AS "MSGID",
+			   DIRECTION		AS "DIRECTION",
+			   NODE_ID			AS "NODEID",
+			   RECORD_ID		AS "RECORDID",
+			   COND_CODE		AS "CONDITION",
+			   MSG_SHORT_TXT	AS "RESULTMSG",
+			   PROC_NAME 		AS "PROCNAME",
+		       PROC_NUMBER 		AS "PROCNUMBER",
+			   SUBMIT_NODE		AS "SUBMITNODE",
+			   PNODE 			AS "RCVNODE",
+		       SNODE 			AS "SNDNODE",
+			   SUBMITER			AS "SUBMITER",
+			   SRC_FILE 		AS "SRCFILE",
+			   TARGET_FILE 		AS "TARGETFILE",	
+			   BYTES_SENT		AS "BYTESSENT",
+			   BYTES_WRITTEN	AS "BYTESWRITTEN",
+			   DATE_TIME 		AS "DATETIME",
+			   START_TIME		AS "STARTTIME",
+			   STOP_TIME		AS "STOPTIME"
+        FROM   $schemaId$.TSEAIEG$tableNum$
+        WHERE  PROC_NUMBER = #procNumber#
+        AND    PROC_NAME = #procName#
+        AND	   EVENT_ID != #eventId#
+	</statement>
+	
+</sqlMap>

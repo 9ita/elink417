@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Context>
+
+    <!-- maxTotal: Maximum number of database connections in pool. Make sure you
+         configure your mysqld max_connections large enough to handle
+         all of your db connections. Set to -1 for no limit.
+         -->
+
+    <!-- maxIdle: Maximum number of idle database connections to retain in pool.
+         Set to -1 for no limit.  See also the DBCP documentation on this
+         and the minEvictableIdleTimeMillis configuration parameter.
+         -->
+
+    <!-- maxWaitMillis: Maximum time to wait for a database connection to become available
+         in ms, in this example 10 seconds. An Exception is thrown if
+         this timeout is exceeded.  Set to -1 to wait indefinitely.
+         -->
+
+    <!-- username and password: MySQL username and password for database connections  -->
+
+    <!-- driverClassName: Class name for the old mm.mysql JDBC driver is
+         org.gjt.mm.mysql.Driver - we recommend using Connector/J though.
+         Class name for the official MySQL Connector/J driver is com.mysql.jdbc.Driver.
+         -->
+
+    <!-- url: The JDBC connection url for connecting to your MySQL database.
+         -->
+
+
+    <!-- maxTotal: Maximum number of database connections in pool. Make sure you
+         configure your mysqld max_connections large enough to handle
+         all of your db connections. Set to -1 for no limit.
+         -->
+
+    <!-- maxIdle: Maximum number of idle database connections to retain in pool.
+         Set to -1 for no limit.  See also the DBCP documentation on this
+         and the minEvictableIdleTimeMillis configuration parameter.
+         -->
+
+    <!-- maxWaitMillis: Maximum time to wait for a database connection to become available
+         in ms, in this example 10 seconds. An Exception is thrown if
+         this timeout is exceeded.  Set to -1 to wait indefinitely.
+         -->
+
+    <!-- username and password: MySQL username and password for database connections  -->
+
+    <!-- driverClassName: Class name for the old mm.mysql JDBC driver is
+         org.gjt.mm.mysql.Driver - we recommend using Connector/J though.
+         Class name for the official MySQL Connector/J driver is com.mysql.jdbc.Driver.
+         -->
+
+    <!-- url: The JDBC connection url for connecting to your MySQL database.
+         -->
+
+<!-- MCC --> 
+  <Resource name="jndi/PMCC_IIAAPP_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IIAAPP" password="iiaapp2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//pmccdb01.pobis.kr:11521/PMCCDB"/>
+<!-- MCU  -->
+  <Resource name="jndi/PMCU_IIAAPP_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IIAAPP" password="iiaapp2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//pmcudb01.pobis.kr:11521/PMCUDB"/>
+                
+ <!-- EAI --> 
+  <Resource name="jndi/PEAI_IICAPP_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IICAPP" password="iicapp2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//peaidb01.pobis.kr:11521/PEAIDB"/>
+
+ <!-- FEP -->
+  <Resource name="jndi/PFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IIBAPP" password="iibapp2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//pfepdb01.pobis.kr:11521/PFEPDB"/>
+
+ <!-- 모니터링 -->
+  <Resource name="jndi/PEAI_IFMPKG_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IICAPP" password="iicapp2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//peaidb01.pobis.kr:11521/PEAIDB"/>
+               
+<!-- BAT --> 
+  <Resource name="jndi/PEAI_IICBAT_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IICBAT" password="iicbat2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//peaidb01.pobis.kr:11521/PEAIDB"/>
+ 
+<!--  BAP  -->
+  <Resource name="jndi/PFEP_IIBBAT_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="IIBBAT" password="iibbat2021!" driverClassName="oracle.jdbc.OracleDriver"
+               url="jdbc:oracle:thin:@//pfepdb01.pobis.kr:11521/PFEPDB"/>
+
+</Context>

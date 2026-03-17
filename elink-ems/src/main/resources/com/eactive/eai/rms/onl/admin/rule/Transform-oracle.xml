@@ -1,0 +1,696 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Transform">
+
+ 	<statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+          SELECT ROWNO AS "ROWNO"
+               , EAISVCNAME AS "EAISVCNAME"
+               , EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+               , EAISVCDESC AS "EAISVCDESC"
+               , CNVSNNAME AS "CNVSNNAME"
+               , CNVSNDESC AS "CNVSNDESC"
+               , SVCPRCSSNO AS "SVCPRCSSNO"
+               , LASTAMNDHMS AS "LASTAMNDHMS" 
+               , EAISEVRDSTCD AS "EAISEVRDSTCD"
+               , MODFIMGTSTUSDSTCD AS "MODFIMGTSTUSDSTCD"
+               , USEYN AS "USEYN"
+               , CASE WHEN EAIBZWKDSTCD IS NOT NULL THEN 'O' ELSE 'X'END  AS "FLAG"
+               , VERINFO AS "VERINFO"
+               , SUBSTR(CHNGMSGIDNAME, -3) AS "CNVSNTYPE"
+             FROM ( 
+                SELECT ROWNUM ROWNO, 
+                T.EAISVCNAME, T.EAISVCDESC, T.EAIBZWKDSTCD, A.CNVSNNAME, A.CNVSNDESC , T.SVCPRCSSNO, A.LASTAMNDHMS, A.EAISEVRDSTCD, A.MODFIMGTSTUSDSTCD ,A.USEYN
+                , A.VERINFO, T.CHNGMSGIDNAME
+                    FROM $schemaId$.TSEAITR01 A  LEFT OUTER JOIN (
+                        SELECT DISTINCT EAISVCNAME, EAISVCDESC, EAIBZWKDSTCD, SVCPRCSSNO, CHNGMSGIDNAME FROM (
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.CHNGMSGIDNAME  FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.BASCRSPNSCHNGMSGIDNAME CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.ERRRSPNSCHNGMSGIDNAME  CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        ) TMP
+                        WHERE TRIM(CHNGMSGIDNAME) IS NOT NULL
+                    ) T
+                    ON  A.CNVSNNAME = T.CHNGMSGIDNAME 
+                    WHERE REGEXP_REPLACE(REGEXP_SUBSTR(CNVSNNAME, '_.*?_'), '_') IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+                    <dynamic>
+	                    <isNotEmpty prepend="AND" property="searchCnvsnName">
+	                            UPPER(A.CNVSNNAME) LIKE UPPER('%'||#searchCnvsnName#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchCnvsnDesc">
+	                            UPPER(A.CNVSNDESC) LIKE UPPER('%'||#searchCnvsnDesc#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchBizCode">
+	                            UPPER(T.EAIBZWKDSTCD) LIKE UPPER('%'||#searchBizCode#||'%')
+	                    </isNotEmpty>  
+	                    <isNotEmpty prepend="AND" property="searchIfSvcCd">
+	                    		UPPER(T.EAISVCNAME) LIKE UPPER('%'||#searchIfSvcCd#||'%')
+	                    </isNotEmpty>
+	                 </dynamic>
+          ) TMP2 WHERE  ROWNO BETWEEN  #startNum# AND #endNum#
+ 	</statement>
+ 	
+ 	<statement id="selectListToExcel" resultClass="java.util.HashMap">
+		SELECT 
+			$headersStr$
+		FROM(SELECT EAISVCNAME AS "EAISVCNAME"
+               , EAIBZWKDSTCD AS "EAIBZWKDSTCD"
+               , EAISVCDESC AS "EAISVCDESC"
+               , CNVSNNAME AS "CNVSNNAME"
+               , CNVSNDESC AS "CNVSNDESC"
+               , SVCPRCSSNO AS "SVCPRCSSNO"
+               , LASTAMNDHMS AS "LASTAMNDHMS" 
+               , EAISEVRDSTCD AS "EAISEVRDSTCD"
+               , MODFIMGTSTUSDSTCD AS "MODFIMGTSTUSDSTCD"
+               , USEYN AS "USEYN"
+               , VERINFO AS "VERINFO"
+             FROM ( 
+                SELECT  
+                T.EAISVCNAME, T.EAISVCDESC, T.EAIBZWKDSTCD, A.CNVSNNAME, A.CNVSNDESC , T.SVCPRCSSNO, A.LASTAMNDHMS, A.EAISEVRDSTCD, A.MODFIMGTSTUSDSTCD 
+                , (SELECT CODENAME FROM $schemaId$.TSEAICM20 WHERE CODEGROUP='USE_YN' AND CODE=A.USEYN) AS "USEYN", A.VERINFO
+                    FROM $schemaId$.TSEAITR01 A  LEFT OUTER JOIN (
+                        SELECT DISTINCT EAISVCNAME, EAISVCDESC, EAIBZWKDSTCD, SVCPRCSSNO, CHNGMSGIDNAME FROM (
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.CHNGMSGIDNAME  FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.BASCRSPNSCHNGMSGIDNAME CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.ERRRSPNSCHNGMSGIDNAME  CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                       ) TMP
+                        WHERE TMP.EAIBZWKDSTCD IN (select EAIBZWKDSTCD from $schemaId$.TSEAIRM06 where userId =#loginId#)
+                    ) T
+                    ON  A.CNVSNNAME = T.CHNGMSGIDNAME 
+                    <dynamic prepend="WHERE">
+	                    <isNotEmpty prepend="AND" property="searchCnvsnName">
+	                            UPPER(A.CNVSNNAME) LIKE UPPER('%'||#searchCnvsnName#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchCnvsnDesc">
+	                            UPPER(A.CNVSNDESC) LIKE UPPER('%'||#searchCnvsnDesc#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchBizCode">
+	                            UPPER(T.EAIBZWKDSTCD) LIKE UPPER('%'||#searchBizCode#||'%')
+	                    </isNotEmpty>  
+	                 </dynamic>
+          ) TMP2
+	     )
+	     ORDER BY EAIBZWKDSTCD, EAISVCNAME, CNVSNNAME
+	</statement>
+	
+ 	<statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+          SELECT COUNT(*)
+             FROM ( 
+                SELECT ROWNUM ROWNO, 
+                T.EAISVCNAME, T.EAISVCDESC, T.EAIBZWKDSTCD, A.CNVSNNAME, A.CNVSNDESC , T.SVCPRCSSNO, A.LASTAMNDHMS, A.EAISEVRDSTCD, A.MODFIMGTSTUSDSTCD ,A.USEYN
+                , A.VERINFO
+                    FROM $schemaId$.TSEAITR01 A  LEFT OUTER JOIN (
+                        SELECT DISTINCT EAISVCNAME, EAISVCDESC, EAIBZWKDSTCD, SVCPRCSSNO, CHNGMSGIDNAME FROM (
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.CHNGMSGIDNAME  FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.BASCRSPNSCHNGMSGIDNAME CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        UNION ALL
+                        SELECT A.EAISVCNAME, A.EAISVCDESC, A.EAIBZWKDSTCD, B.SVCPRCSSNO, B.ERRRSPNSCHNGMSGIDNAME  CHNGMSGIDNAME FROM $schemaId$.TSEAIHE01 A, $schemaId$.TSEAIHE02 B WHERE A.EAISVCNAME = B.EAISVCNAME AND B.SVCPRCSSNO = 1
+                        ) TMP
+                        WHERE TRIM(CHNGMSGIDNAME) IS NOT NULL
+                    ) T
+                    ON  A.CNVSNNAME = T.CHNGMSGIDNAME 
+                    WHERE REGEXP_REPLACE(REGEXP_SUBSTR(CNVSNNAME, '_.*?_'), '_') IN (SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+                    <dynamic>
+	                    <isNotEmpty prepend="AND" property="searchCnvsnName">
+	                            UPPER(A.CNVSNNAME) LIKE UPPER('%'||#searchCnvsnName#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchCnvsnDesc">
+	                            UPPER(A.CNVSNDESC) LIKE UPPER('%'||#searchCnvsnDesc#||'%')
+	                    </isNotEmpty>
+	                    <isNotEmpty prepend="AND" property="searchBizCode">
+	                            UPPER(T.EAIBZWKDSTCD) LIKE UPPER('%'||#searchBizCode#||'%')
+	                    </isNotEmpty>  
+	                    <isNotEmpty prepend="AND" property="searchIfSvcCd">
+	                    		UPPER(T.EAISVCNAME) LIKE UPPER('%'||#searchIfSvcCd#||'%')
+	                    </isNotEmpty>
+	                 </dynamic>
+          ) TMP2
+ 	</statement> 	
+  	<statement id="selectDupCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+          SELECT  COUNT(*) 
+             FROM 	$schemaId$.TSEAITR01
+          WHERE CNVSNNAME = #cnvsnName#
+ 	</statement> 
+ 		
+<!--  	select level - 1 "level" -->
+<!--              , LoutItemIDName "id" -->
+<!--              , ParntLoutItemIDName "parent" -->
+<!--              , 'true' "expanded" -->
+<!--              , decode(LoutItemNodePtrnIDName,2203,'true','false') "isLeaf" -->
+<!-- 		     , substr( SYS_CONNECT_BY_PATH(decode (level,1,LoutName,LoutItemName), '.'),2) LoutItemPath -->
+<!-- 		     , LoutName  -->
+<!-- 		     , LoutItemIDName  -->
+<!-- 		     , LoutItemName  -->
+<!-- 		     , LoutItemDesc  -->
+<!-- 		     , LoutItemSerno  -->
+<!-- 		     , LoutItemLenCnt  -->
+<!-- 		     , LoutItemNodePtrnIDName  -->
+<!-- 		     , LoutItemPtrnIDName  -->
+<!-- 		     , decode(LoutItemNodePtrnIDName -->
+<!-- 					,2201,'MESSAGE' -->
+<!-- 					,2202,'GROUP' -->
+<!-- 					,2203,'FIELD' -->
+<!-- 					,2204,'ATTR' -->
+<!-- 					,'UNKNOWN' -->
+<!-- 		             ) LoutItemNodePtrnIDDesc  -->
+<!-- 		     , decode(LoutItemPtrnIDName  -->
+<!-- 		             ,2100,'UNKNOWN' -->
+<!-- 					 ,2101,'STRING' -->
+<!-- 					 ,2102,'INT' -->
+<!-- 					 ,2103,'LONG' -->
+<!-- 					 ,2104,'SHORT' -->
+<!-- 					 ,2105,'DOUBLE' -->
+<!-- 					 ,2106,'FLOAT' -->
+<!-- 					 ,2107,'CHAR' -->
+<!-- 					 ,2108,'BYTE' -->
+<!-- 					 ,2109,'DATE' -->
+<!-- 					 ,2110,'TIME' -->
+<!-- 					 ,2111,'TIMESTAMP' -->
+<!-- 					 ,2112,'NUMBER' -->
+<!-- 					 ,2113,'BYTEARRAY' -->
+<!-- 					 ,2114,'NUMERIC' -->
+<!-- 					 ,2115,'PACKDECIMAL' -->
+<!-- 					 ,2116,'OBJECT' -->
+<!-- 					 ,2117,'BOOLEAN' -->
+<!-- 					 ,2118,'BIGDECIMAL' -->
+<!-- 					 ,'UNKNOWN' -->
+<!-- 		       )LoutItemPtrnIDDesc  -->
+<!-- 		     , ParntLoutItemIDName  -->
+<!-- 		     , LoutItemOccurPtrnDstcd  -->
+<!--              , LoutItemMinOccurNoitm  -->
+<!--              , LoutItemMaxOccurNoitm  -->
+<!--              , LoutItemRefInfo2  -->
+<!--              , '' CNVSNNAME -->
+<!--              , '' CNVSNRSULTITEMPATHNAME -->
+<!--              , '' CNVSNCMDNAME -->
+<!--              , '' CNVSNITEMBASCVAL -->
+<!--              , '' CNVSNITEMSERNO               -->
+<!-- 		 from (                                                          -->
+<!-- 		    	select *                                                    -->
+<!-- 		    	  from $schemaId$.TSEAITR08 -->
+<!-- 		    	 where LoutName = #loutName#                                  -->
+<!-- 		      )         -->
+<!-- 	    connect by prior LoutItemIDName  = ParntLoutItemIDName  -->
+<!-- 		start with ParntLoutItemIDName = '0'		 -->
+<!-- 		order siblings by LoutItemSerno  -->
+	<statement id="selectLayoutItems" resultClass="java.util.HashMap">
+		select  0 AS "level"
+             , LoutItemIDName "id"
+             , ParntLoutItemIDName "parent"
+             , 'true' AS "expanded"
+             , (case WHEN LoutItemNodePtrnIDName >= 2203 THEN 'true' ELSE 'false' END) AS "isLeaf"
+		     , LoutItemName LOUTITEMPATH
+		     , LOUTNAME 
+		     , LOUTITEMIDNAME 
+		     , LOUTITEMNAME 
+		     , LOUTITEMDESC 
+		     , LOUTITEMSERNO 
+		     , LOUTITEMLENCNT 
+		     , LOUTITEMNODEPTRNIDNAME 
+		     , LOUTITEMPTRNIDNAME 
+		     , (CASE LoutItemNodePtrnIDName
+					WHEN 2201 THEN 'MESSAGE'
+					WHEN 2202 THEN 'GROUP'
+					WHEN 2203 THEN 'FIELD'
+					WHEN 2204 THEN 'ATTR'
+					ELSE 'UNKNOWN' END
+		             ) LOUTITEMNODEPTRNIDDESC 
+		     , (CASE LoutItemPtrnIDName 
+		       WHEN 2100 THEN 'UNKNOWN'
+					 WHEN 2101 THEN 'STRING'
+					 WHEN 2102 THEN 'INT'
+					 WHEN 2103 THEN 'LONG'
+					 WHEN 2104 THEN 'SHORT'
+					 WHEN 2105 THEN 'DOUBLE'
+					 WHEN 2106 THEN 'FLOAT'
+					 WHEN 2107 THEN 'CHAR'
+					 WHEN 2108 THEN 'BYTE'
+					 WHEN 2109 THEN 'DATE'
+					 WHEN 2110 THEN 'TIME'
+					 WHEN 2111 THEN 'TIMESTAMP'
+					 WHEN 2112 THEN 'NUMBER'
+					 WHEN 2113 THEN 'BYTEARRAY'
+					 WHEN 2114 THEN 'NUMERIC'
+					 WHEN 2115 THEN 'PACKDECIMAL'
+					 WHEN 2116 THEN 'OBJECT'
+					 WHEN 2117 THEN 'BOOLEAN'
+					 WHEN 2118 THEN 'BIGDECIMAL'
+					 ELSE 'UNKNOWN' END
+		       ) LOUTITEMPTRNIDDESC 
+		     , PARNTLOUTITEMIDNAME 
+		     , LOUTITEMOCCURPTRNDSTCD 
+             , LOUTITEMMINOCCURNOITM 
+             , LOUTITEMMAXOCCURNOITM 
+             , LOUTITEMREFINFO2 
+             , LOUTDPTCNT
+             , DECPTLENCNT
+             , LOUTITEMREFPTRNIDNAME
+             , LOUTITEMMSKYN 
+             , LOUTITEMREFINFO
+             , '' CNVSNNAME
+             , '' CNVSNRSULTITEMPATHNAME
+             , '' CNVSNCMDNAME
+             , '' CNVSNITEMBASCVAL
+             , '' CNVSNITEMSERNO              
+		 from (                                                         
+		    	select *                                                   
+		    	  from $schemaId$.TSEAITR08
+		    	 where LoutName = #loutName#                                 
+		      )  T     
+	    order by LoutItemSerno
+	</statement>    
+	<statement id="selectLayoutCombo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT *
+		  FROM (
+			        SELECT ROW_NUMBER() OVER (ORDER BY L.LOUTNAME) ROWNO
+			        	 , L.LOUTNAME CODE
+			             , L.LOUTDESC NAME
+			        FROM  $schemaId$.TSEAITR07 L 
+					WHERE L.EAIBZWKDSTCD IN (select EAIBZWKDSTCD from $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)
+					<isNotEmpty prepend="AND" property="loutName">
+						( UPPER(L.LOUTNAME) LIKE UPPER('%'||#loutName#||'%') OR UPPER(L.LOUTDESC) LIKE UPPER('%'||#loutName#||'%') ) 
+					</isNotEmpty>
+			        ORDER BY L.LOUTNAME
+		        )
+		 WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>  
+
+	<statement id="selectLayoutList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+          SELECT FA.*, FB.BZWKDSTICNAME 
+          FROM (
+              SELECT ROWNO, LOUTNAME  , LOUTPTRNNAME , LOUTDESC  , 
+              LOUTPTRNDESC , LASTAMNDHMS , EAIBZWKDSTCD , 
+              UAPPLNAME , SYSINTFACNAME 
+                 FROM ( 
+                   SELECT ROWNUM AS ROWNO, 
+                   LOUTNAME, LOUTPTRNNAME, LOUTDESC , 
+    	           LOUTPTRNDESC , LASTAMNDHMS , EAIBZWKDSTCD , 
+    	           UAPPLNAME , SYSINTFACNAME 
+                   FROM ( 
+                     SELECT A.LOUTNAME, A.LOUTPTRNNAME, A.LOUTDESC, B.LOUTPTRNDESC, 
+    	          			A.LASTAMNDHMS , A.EAIBZWKDSTCD , A.UAPPLNAME , A.SYSINTFACNAME 
+                     FROM $schemaId$.TSEAITR07 A, $schemaId$.TSEAITR06 B
+                     WHERE A.LOUTPTRNNAME = B.LOUTPTRNNAME		 
+    				<isNotEmpty prepend="AND" property="searchLoutName">
+    				    A.LOUTNAME LIKE UPPER('%'||#searchLoutName#||'%')
+    				</isNotEmpty>
+
+                    <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+                        A.EAIBZWKDSTCD LIKE UPPER('%'||#searchEaiBzwkDstcd#||'%')
+                    </isNotEmpty>
+
+                    <isNotEmpty prepend="AND" property="searchLoutDesc">
+                        A.LOUTDESC LIKE UPPER('%'||#searchLoutDesc#||'%')
+                    </isNotEmpty>
+             
+                   ) TMP1 
+              ) TMP2 WHERE ROWNO BETWEEN  #startNum# AND #endNum#
+         ) FA  LEFT OUTER JOIN $schemaId$.TSEAICM01 FB
+         ON FA.EAIBZWKDSTCD = FB.EAIBZWKDSTCD
+         ORDER BY 1
+	</statement>	
+
+	<!--   전체 목록수 얻기 -->
+	<statement id="selectLayoutListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        SELECT COUNT(*) 
+        FROM $schemaId$.TSEAITR07 
+        WHERE 1=1
+		 <isNotEmpty prepend="AND" property="searchLoutName">
+		     LOUTNAME LIKE UPPER('%'||#searchLoutName#||'%')
+		 </isNotEmpty>
+
+         <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+             EAIBZWKDSTCD LIKE UPPER('%'||#searchEaiBzwkDstcd#||'%')
+         </isNotEmpty>
+
+         <isNotEmpty prepend="AND" property="searchLoutDesc">
+             LOUTDESC LIKE UPPER('%'||#searchLoutDesc#||'%')
+         </isNotEmpty>
+           
+	</statement>	
+	<statement id="selectFunctionCombo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		 SELECT	TB.CNVSNFUNTNNAME CODE, 
+				TB.CNVSNFUNTNDESC NAME
+		 FROM $schemaId$.TSEAITR04 TB
+		 ORDER BY TB.CNVSNFUNTNNAME           
+	</statement>	
+	<statement id="selectTransformForEaiSvcNameCombo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT A.CNVSNNAME CODE
+             , A.CNVSNDESC NAME 
+             , A.USEYN USEYN
+             , C.EAISVCDESC EAISVCDESC
+          FROM $schemaId$.TSEAITR01 A
+             , $schemaId$.TSEAIHE02 B
+             , $schemaId$.TSEAIHE01 C
+        WHERE  B.EAISVCNAME = #eaiSvcName#
+        AND	   B.EAISVCNAME = C.EAISVCNAME 
+        AND    B.SVCPRCSSNO = 1
+        AND  ( B.CHNGMSGIDNAME =  A.CNVSNNAME 
+        OR     B.BASCRSPNSCHNGMSGIDNAME =  A.CNVSNNAME 
+        OR     B.ERRRSPNSCHNGMSGIDNAME =  A.CNVSNNAME )
+        ORDER BY A.CNVSNNAME           
+	</statement>  	
+	<statement id="selectTransformSourceResult" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+	    SELECT TR02.*
+	    	 , TR07.LOUTDESC
+	    	 , TR07.EAISEVRDSTCD
+	    	 , TR07.LOUTPTRNNAME
+	      FROM $schemaId$.TSEAITR02 TR02,
+	      	   $schemaId$.TSEAITR07 TR07
+         WHERE TR02.LOUTNAME = TR07.LOUTNAME(+)
+           AND CNVSNNAME=#cnvsnName#
+        	<isNotEmpty prepend="AND" property="layoutType">
+               SOURCRSULTDSTCD = #layoutType#
+            </isNotEmpty>
+	</statement>  		
+	<statement id="selectTransformItems" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+        SELECT T.CNVSNNAME
+             , I.CNVSNRSULTITEMPATHNAME
+             , I.CNVSNCMDNAME
+             , I.CNVSNITEMBASCVAL
+             , I.CNVSNITEMSERNO 
+        FROM $schemaId$.TSEAITR01  T
+           , $schemaId$.TSEAITR03 I 
+        WHERE T.CNVSNNAME = I.CNVSNNAME          
+          AND T.CNVSNNAME = #cnvsnName# 
+        ORDER BY T.CNVSNNAME,  I.CNVSNITEMSERNO
+	</statement>  	
+	<statement id="insertTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR01 ( 
+            CNVSNNAME, CNVSNDESC, LASTAMNDHMS, EAISEVRDSTCD, MODFIMGTSTUSDSTCD, USEYN,	VERINFO
+        ) VALUES (#cnvsnName#, #cnvsnDesc#, TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSFF2') , #eaiSevrDStcd#, #modfimgtStusdstcd#, #useYn#, #verInfo#) 
+	</statement>	
+	<statement id="updateTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        UPDATE $schemaId$.TSEAITR01
+        	 SET 
+        	 	CNVSNDESC = #cnvsnDesc#,
+        	 	LASTAMNDHMS =  TO_CHAR(LOCALTIMESTAMP,'YYYYMMDDHH24MISSFF2')  ,
+        	 	EAISEVRDSTCD = #eaiSevrDStcd#,
+        	 	USEYN	= #useYn#,
+        	 	VERINFO = #verInfo#
+        WHERE  CNVSNNAME = #cnvsnName#
+        
+	</statement>	
+	<statement id="deleteTransform" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR01 
+        WHERE  CNVSNNAME = #cnvsnName#
+	</statement>	
+	
+	<statement id="insertTransformSourceResult" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR02 ( CNVSNNAME, LOUTNAME, SOURCRSULTDSTCD )
+        VALUES ( #cnvsnName#, #loutName#, #sourcRsultDstcd# )    
+	</statement>	
+	<statement id="deleteTransformSourceResult" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR02 
+         WHERE  CNVSNNAME = #cnvsnName#
+         <dynamic prepend="WHERE">
+            <isNotEmpty prepend="AND" property="sourcRsultDstcd">
+               SOURCRSULTDSTCD = #sourcRsultDstcd#
+            </isNotEmpty>
+         </dynamic> 
+	</statement>	
+	<statement id="insertTransformItem" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR03 ( 
+            CNVSNNAME, CNVSNRSULTITEMPATHNAME, CNVSNCMDNAME, CNVSNITEMBASCVAL, CNVSNITEMSERNO
+        ) VALUES (#cnvsnName:VARCHAR#, #cnvsnRsultItemPathName:VARCHAR#, #cnvsnCmdName:VARCHAR#, #cnvsnItemBascVal:VARCHAR#, #cnvsnItemSerno:NUMBER#) 
+	</statement>	
+	<statement id="deleteTransformItem" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAITR03 
+         WHERE  CNVSNNAME = #cnvsnName#
+	</statement>
+		
+	<statement id="updateTransfromEaiSvcName" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        UPDATE $schemaId$.TSEAIHE02
+           SET  
+			<isEqual compareValue="REQ" property="cnvsnType">
+ 				CHNGEONOT = #chngEonot#,
+           		CHNGMSGIDNAME = #cnvsnName#
+           	</isEqual>
+			<isEqual compareValue="RES" property="cnvsnType">
+				BASCRSPNSCHNGEONOT = #chngEonot#,
+           		BASCRSPNSCHNGMSGIDNAME = #cnvsnName#
+           	</isEqual>
+			<isEqual compareValue="ERR" property="cnvsnType">
+				ERRRSPNSCHNGEONOT = #chngEonot#,
+           		ERRRSPNSCHNGMSGIDNAME = #cnvsnName#
+           	</isEqual>
+         WHERE  EAISVCNAME = #eaiSvcName#
+         AND    SVCPRCSSNO = 1
+	</statement>	
+	<statement id="insert" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR01 ( 
+            CNVSNNAME, CNVSNDESC, LASTAMNDHMS, EAISEVRDSTCD, MODFIMGTSTUSDSTCD , AUTHOR
+        ) VALUES (#cnvsnName#, #cnvsnDesc#, to_char(sysdate,'yyyymmddhh24miss'), #eaiSevrDstcd#, #modfiMgtStusDstcd#, #author#) 
+	</statement>		
+	
+    <!--  TransformItemInsert-->
+    <statement id="TransformItemInsert" parameterClass="com.eactive.eai.rms.onl.manage.rule.transform.TransformVo" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAITR03 ( 
+            CNVSNNAME, CNVSNRSULTITEMPATHNAME, CNVSNCMDNAME, CNVSNITEMBASCVAL, CNVSNITEMSERNO
+        ) VALUES (#cnvsnName#, #cnvsnRsultItemPathName#, #cnvsnCmdName#, #cnvsnItemBascVal#, #cnvsnItemSerno#) 
+    </statement>  
+
+    <!--  TransformItemUpdate-->
+    <statement id="TransformItemUpdate" parameterClass="com.eactive.eai.rms.onl.manage.rule.transform.TransformVo" resultClass="java.lang.Integer">
+        UPDATE $schemaId$.TSEAITR03 
+           SET  CNVSNCMDNAME = #cnvsnCmdName#, 
+                CNVSNITEMBASCVAL = #cnvsnItemBascVal#, 
+                CNVSNITEMSERNO = #cnvsnItemSerno#
+         WHERE  CNVSNNAME = #cnvsnName#
+           AND  CNVSNRSULTITEMPATHNAME = #cnvsnRsultItemPathName# 
+    </statement>  
+    
+    <!--  RefMsgIDDelete-->
+    <statement id="RefMsgIDDelete" parameterClass="com.eactive.eai.rms.onl.manage.rule.transform.TransformVo" resultClass="java.lang.Integer">
+        DELETE FROM $schemaId$.TSEAIMS02 
+         WHERE  EAISVCNAME = #eaiSvcName#
+         AND    SVCPRCSSNO = #svcPrcssNo#
+         AND    REFMSGIDNO = #refMsgIDNo#
+    </statement>  
+
+    <!--  RefMsgIDInsert-->
+    <statement id="RefMsgIDInsert" parameterClass="com.eactive.eai.rms.onl.manage.rule.transform.TransformVo" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAIMS02 ( 
+            EAISVCNAME, SVCPRCSSNO, REFMSGIDNO,REFMSGIDNAME
+        ) VALUES (#eaiSvcName#, #svcPrcssNo#, #refMsgIDNo#, #refMsgIDName#) 
+    </statement>  
+    
+      <statement id="LoadLayout" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+     	SELECT L.LOUTNAME "LOUTNAME"
+     		 , L.LOUTDESC "LOUTDESC"
+     		 , L.LOUTPTRNNAME "LOUTPTRNNAME"
+        FROM   $schemaId$.TSEAITR07 L, $schemaId$.TSEAITR06 T, $schemaId$.TSEAITR08 I
+        WHERE  I.LOUTITEMIDNAME = 1000
+        AND    L.LOUTNAME = #loutName#
+        AND    L.LOUTNAME = I.LOUTNAME
+        AND    L.LOUTPTRNNAME = T.LOUTPTRNNAME
+        ORDER BY L.LOUTNAME
+	 </statement>  
+	 
+	 <statement id="LayoutTypeManDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT TB.LOUTPTRNNAME LAYOUT_NAME, 
+			   TB.LOUTPTRNDESC LAYOUT_DESC,
+			   TB.MSGLOUTCRETNCLSNAME GEN_CLASS
+		FROM $schemaId$.TSEAITR06 TB 
+		WHERE TB.LOUTPTRNNAME=#loutName#
+	</statement>  
+	<statement id="getUserBizCode" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+      SELECT 
+		EAIBZWKDSTCD AS "BIZCODE"
+      FROM 
+		 $schemaId$.TSEAIRM06 
+     WHERE USERID = #userId#
+	</statement>
+	
+	<statement id="selectTR01ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+		SELECT CNVSNNAME
+			, CNVSNDESC
+			, LASTAMNDHMS
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+		 FROM $schemaId$.TSEAITR01
+		WHERE CNVSNNAME = #cnvsnName#
+		ORDER BY 1, 2
+	</statement>
+	
+	<statement id="selectTR02ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+		SELECT CNVSNNAME
+			, LOUTNAME
+			, SOURCRSULTDSTCD
+		 FROM $schemaId$.TSEAITR02
+		WHERE CNVSNNAME = #cnvsnName#
+		ORDER BY 1, 2
+	</statement>
+	
+	<statement id="selectTR03ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap">
+		SELECT CNVSNNAME
+			, CNVSNRSULTITEMPATHNAME
+			, CNVSNCMDNAME
+			, CNVSNITEMBASCVAL
+			, CNVSNITEMSERNO
+		 FROM $schemaId$.TSEAITR03
+		WHERE CNVSNNAME = #cnvsnName#
+		ORDER BY 1, 2
+	</statement>
+	 
+	<statement id="selectFR03ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EAISVCNAME
+			, ETRACTDSTCD
+			, FLDPRCSSNO
+			, MSGDSTCD
+			, BZWKFLDNAME
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+			, EAILASTAMNDYMS 
+      	 FROM $schemaId$.TSEAIFR03
+      	WHERE EAISVCNAME = #eaiSvcName#
+      	  AND ETRACTDSTCD = #etractDstCd#
+	</statement>
+	
+	<statement id="selectFR06ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EAISVCNAME
+			, SVCPRCSSNO
+			, SVCROUTCLSNAME
+			, ADPTRROUTCLSNAME
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+			, EAILASTAMNDYMS
+		 FROM $schemaId$.TSEAIFR06
+		WHERE EAISVCNAME = #eaiSvcName#
+    </statement>
+    
+    <statement id="selectHE03ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EXTNLINSTIIDNFINAME
+			, SVCPRCSSNO
+			, PSVINTFACDSTICNAME
+			, PSVSYSBZWKDSTCD
+			, PSVSYSIDNAME
+			, PSVSYSSVCDSTICNAME
+			, PSVSYSADPTRBZWKGROUPNAME
+			, FLOVRYN
+			, CHNGEONOT
+			, CHNGMSGIDNAME
+			, BASCRSPNSMSGCMPRCTNT
+			, BASCRSPNSCHNGEONOT
+			, BASCRSPNSCHNGMSGIDNAME
+			, ERRRSPNSMSGCMPRCTNT
+			, ERRRSPNSCHNGEONOT
+			, ERRRSPNSCHNGMSGIDNAME
+			, NEXTSVCPRCSSNO
+			, OUTBNDROUTNAME
+			, TOUTVAL
+			, CMPENSVCPRCSSDSTICNAME
+			, SUPPLDELYN
+			, HDRCTRLDSTCD
+			, HDRREFCLSNAME
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+			, EAILASTAMNDYMS
+			, ADPTRBZWKGROUPDESC
+		 FROM $schemaId$.TSEAIHE03
+		WHERE EXTNLINSTIIDNFINAME = #extnlInstiIdnfiName#
+		ORDER BY 1,2
+    </statement>
+    
+    <statement id="selectHE04ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT EXTNLINSTIIDNFINAME
+			, SVCPRCSSNO
+			, PSVINTFACDSTICNAME
+			, PSVSYSBZWKDSTCD
+			, PSVSYSIDNAME
+			, PSVSYSSVCDSTICNAME
+			, PSVSYSADPTRBZWKGROUPNAME
+			, FLOVRYN
+			, CHNGEONOT
+			, CHNGMSGIDNAME
+			, BASCRSPNSMSGCMPRCTNT
+			, BASCRSPNSCHNGEONOT
+			, BASCRSPNSCHNGMSGIDNAME
+			, ERRRSPNSMSGCMPRCTNT
+			, ERRRSPNSCHNGEONOT
+			, ERRRSPNSCHNGMSGIDNAME
+			, NEXTSVCPRCSSNO
+			, OUTBNDROUTNAME
+			, TOUTVAL
+			, CMPENSVCPRCSSDSTICNAME
+			, SUPPLDELYN
+			, HDRCTRLDSTCD
+			, HDRREFCLSNAME
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+			, EAILASTAMNDYMS
+			, ADPTRBZWKGROUPDESC
+		 FROM $schemaId$.TSEAIHE04
+		WHERE EXTNLINSTIIDNFINAME = #extnlInstiIdnfiName#
+		ORDER BY 1,2
+    </statement>
+    
+    <statement id="selectHS01ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT BZWKSVCKEYNAME
+			, CICSTRANDSTICIDNFR
+			, SPLIZDMNDDSTCD
+			, GROUPCONO
+			, RECVTRANNAME
+			, PRCSSRSULTRECVTRANNO
+			, SCRENDSTICIDNFR
+			, OSIDINSTINO
+			, WTINEXTNLDSTCD
+			, OGTRANRSTRYN
+			, CMPXTRANDMNDDSTCD
+			, SYSOPEREVIRNDSTCD
+			, TRANSTUSDSTICIDNFR
+			, EAITRANNAME
+			, STNDTELGMWTINEXTNLDSTCD
+			, CHNLDSTCD
+			, CHNLDTALSBZWKDSTCD
+			, MDIADSTCD
+			, TRANBRNCD
+			, USEREMPID
+			, EAISEVRDSTCD
+			, MODFIMGTSTUSDSTCD
+			, EAILASTAMNDYMS
+			, BNKCD
+         FROM $schemaId$.TSEAIHS01
+        WHERE BZWKSVCKEYNAME = #bzwkSvcKeyName#
+    </statement>
+    
+    <statement id="selectHS04ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    	SELECT BZWKSVCKEYNAME
+    		, EAISVCNAME
+    		, EAITRANNAME
+    		, EAISEVRDSTCD
+    		, MODFIMGTSTUSDSTCD
+    		, EAILASTAMNDYMS
+    	 FROM $schemaId$.TSEAIHS04
+    	WHERE BZWKSVCKEYNAME = #bzwkSvcKeyName#
+    </statement>
+    
+    <statement id="selectHS05ForMigration" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+    	SELECT BZWKSVCKEYNAME
+    		, COLUMNNAME
+    		, COLUMNVALUE
+    	 FROM $schemaId$.TSEAIHS05
+    	WHERE BZWKSVCKEYNAME = #bzwkSvcKeyName#
+    </statement>
+	
+	<statement id="selectEAISvrCode" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT EAISEVRDSTCD FROM $schemaId$.TSEAIHE01 WHERE EAISVCNAME = #eaiSvcName#
+	</statement>
+	
+	<statement id="selectTransformListByLayoutList" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT DISTINCT
+			CNVSNNAME
+		FROM
+			$schemaId$.TSEAITR02 TR02
+		WHERE 
+		<dynamic prepend="TR02.LOUTNAME IN" open="(" close=")">
+			<iterate property="layoutList" conjunction=", ">
+                     #layoutList[]#
+			</iterate>
+		</dynamic>
+	</statement>
+	
+</sqlMap>

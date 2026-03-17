@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="InflowControl">
+ 	<statement id="deleteAdapter"  parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIFR09 WHERE NAME = #name# and type='01'
+ 	</statement>
+ 	<statement id="deleteInterface"  parameterClass="java.util.HashMap">
+		DELETE FROM $schemaId$.TSEAIFR09 WHERE NAME = #name# and type='02'
+ 	</statement> 	
+
+</sqlMap>

@@ -1,0 +1,531 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE sqlMap PUBLIC "-//iBATIS.com//DTD SQL Map 2.0//EN" 
+	"http://www.ibatis.com/dtd/sql-map-2.dtd">
+	
+<sqlMap namespace="BapTransactionTrace">
+
+	<sql id="bu03where">
+		<dynamic prepend="WHERE">
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="3">
+				FileTrsmtPtrnDstcd = 'NDM'
+			</isEqual>
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="4">
+				FileTrsmtPtrnDstcd = 'FTP'
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="S">
+				SENDRECVYN = 'S'
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="R">
+				SENDRECVYN = 'R'
+			</isEqual>
+		</dynamic>
+	</sql>
+	
+	<sql id="bu04where">
+		<dynamic prepend="WHERE">
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="5">
+				EAILumpPgmDstcd = 'AX' AND EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )
+			</isEqual>
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="6">
+				EAILumpPgmDstcd = 'AX' AND EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' )
+			</isEqual>
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="7">
+				EAILumpPgmDstcd = 'ND' AND EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )
+			</isEqual>
+			<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="8">
+				EAILumpPgmDstcd = 'ND' AND EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' )
+			</isEqual>
+			<isNotEqual prepend="AND" property="searchSndRcv" compareValue="A">
+				SUBSTR(EAILumpPgmStusDstcd, 2,1) = #searchSndRcv#
+			</isNotEqual>
+		</dynamic>
+	</sql>
+	
+	<sql id="traceFrom">
+			(
+		<isLessEqual property="searchFrameWorkGb" compareValue="2">
+			SELECT 'F/W' AS FrameWorkGb,
+			        BjobMsgDstcd AS BjobMsgDstcd,
+					SndrcvFileName AS SndrcvFileName,
+					ThisStgePrcssRsultCd AS ThisStgePrcssRsultCd,
+					FileTrsmtStartHMS AS FileTrsmtStartHMS,
+					FileTrsmtEndHMS AS FileTrsmtEndHMS,
+					BjobDmndMsgID AS BjobDmndMsgID,
+					BjobDmndSubMsgID AS BjobDmndSubMsgID,
+					' ' AS FileTrsmtLogID,
+					BjobBzwkDstcd,
+					OsidInstiDstcd,
+					RqstRecvFileStorgDirName AS RqstRecvFileStorgDirName,
+					BkupSndRcvFileName AS BkupSndRcvFileName,
+					SUBSTR(BjobPtrnDstcd, 2, 1) AS SndRcv
+			FROM $schemaId$.TSEAIBJ08
+			<isNotEqual prepend="WHERE" property="searchSndRcv" compareValue="A">
+				SUBSTR(BjobPtrnDstcd, 2, 1) = #searchSndRcv#
+			</isNotEqual>
+		</isLessEqual>
+		<isEqual property="searchFrameWorkGb" compareValue="2">
+			UNION 
+		</isEqual>
+		<isGreaterEqual property="searchFrameWorkGb" compareValue="2">
+			<isLessEqual property="searchFrameWorkGb" compareValue="4">
+				SELECT  FILETRSMTPTRNDSTCD||'(F)' AS FrameWorkGb,
+				        BjobMsgDstcd AS BjobMsgDstcd,
+						TrsmtFileName AS SndrcvFileName,
+						NDMRspnsCd AS ThisStgePrcssRsultCd,
+						FileTrsmtStartHMS AS FileTrsmtStartHMS,
+						FileTrsmtEndHMS AS FileTrsmtEndHMS,
+						' ' AS BjobDmndMsgID,
+						' ' AS BjobDmndSubMsgID,
+						FileTrsmtLogID AS FileTrsmtLogID,
+						BjobBzwkDstcd,
+						OsidInstiDstcd,
+						FileTrsmtPathName AS RqstRecvFileStorgDirName,
+						TrsmtFileName AS BkupSndRcvFileName,
+						SendrecvYn AS SndRcv
+				FROM $schemaId$.TSEAIBU03
+				<include refid="bu03where"/>
+			</isLessEqual>
+			<isEqual property="searchFrameWorkGb" compareValue="2">
+				UNION 
+			</isEqual>
+			<isNotEqual property="searchFrameWorkGb" compareValue="3">
+				<isNotEqual property="searchFrameWorkGb" compareValue="4">
+					SELECT CASE WHEN EAILumpPgmDstcd = 'AX' AND EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )              THEN 'AD'
+					            WHEN EAILumpPgmDstcd = 'AX' AND EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' ) THEN 'AN'
+					            WHEN EAILumpPgmDstcd = 'ND' AND EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )              THEN 'ND'
+					            WHEN EAILumpPgmDstcd = 'ND' AND EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' ) THEN 'NN'
+					       END AS FrameWorkGb,
+					       BjobMsgDstcd AS BjobMsgDstcd,
+					       EAILumpLOCALFileName AS SndrcvFileName,
+					       EAILumpPgmNomalDstcd AS ThisStgePrcssRsultCd,
+					       EAILumpFileTrsmtStartYMS AS FileTrsmtStartHMS,
+					       EAILumpFileTrsmtEndYMS AS FileTrsmtEndHMS,
+					       ' ' AS BjobDmndMsgID,
+					       ' ' AS BjobDmndSubMsgID,
+					       EAILumpLogPerEtractName AS FileTrsmtLogID,
+					       BjobBzwkDstcd,
+					       OsidInstiDstcd,
+					       ' ' AS RqstRecvFileStorgDirName,
+						   ' ' AS BkupSndRcvFileName,
+					       SUBSTR(EAILumpPgmStusDstcd, 2,1) AS SndRcv    
+					  FROM $schemaId$.TSEAIBU04
+					  <include refid="bu04where"/>
+				</isNotEqual>
+			</isNotEqual>
+		</isGreaterEqual>
+			) A LEFT OUTER JOIN $schemaId$.TSEAIBJ02 B 
+					ON A.BjobBzwkDstcd = B.BjobBzwkDstcd   
+				LEFT OUTER JOIN $schemaId$.TSEAIBJ06 C 
+					ON A.BjobBzwkDstcd = C.BjobBzwkDstcd    
+					AND A.OsidInstiDstcd = C.OsidInstiDstcd
+				LEFT OUTER JOIN $schemaId$.TSEAIBJ01 D 
+					ON A.BjobMsgDstcd = D.BjobMsgDstcd
+	</sql>
+
+	<sql id="traceWhere">
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchGroupCoCd">
+				( D.GroupCoCd    =  #searchGroupCoCd#
+				<isEqual property="searchGroupCoCd" compareValue="   ">
+				  OR D.GroupCoCd IS NULL
+				</isEqual>
+				) 
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchSndrcvFileName">
+				A.SndrcvFileName    LIKE '%' || #searchSndrcvFileName# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchOsidInstiDstcd">
+				A.OsidInstiDstcd     LIKE '%' || #searchOsidInstiDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchBjobBzwkDstcd">
+				A.BjobBzwkDstcd      LIKE '%' || #searchBjobBzwkDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchStartTime">
+				A.FileTrsmtStartHMS  &gt; #searchStartTime#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchEndTime">
+				A.FileTrsmtEndHMS    &lt; #searchEndTime#
+			</isNotEmpty>
+			<isEqual prepend="AND" property="searchThisStgePrcssRsultCd" compareValue="T">
+				A.ThisStgePrcssRsultCd IN ('T', '0', 'TR')
+			</isEqual>
+			<isEqual prepend="AND" property="searchThisStgePrcssRsultCd" compareValue="P">
+				A.ThisStgePrcssRsultCd = 'P'
+			</isEqual>
+			<isEqual prepend="AND" property="searchThisStgePrcssRsultCd" compareValue="E">
+				A.ThisStgePrcssRsultCd NOT IN ('T', '0', 'P', 'TR')
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="A">
+				A.SndRcv IN ('S','R')
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="S">
+				A.SndRcv = 'S'
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="R">
+				A.SndRcv = 'R'
+			</isEqual>
+		</dynamic>
+	</sql>
+
+	<sql id="traceErrorFrom">
+			(
+		<isLessEqual property="searchFrameWorkGb" compareValue="2">
+                SELECT 'F/W' AS FrameWorkGb,
+                    A.BjobMsgDstcd AS BjobMsgDstcd,
+                    A.SndrcvFileName AS SndrcvFileName,
+                    A.BjobBzwkDstcd AS BjobBzwkDstcd, 
+                    A.OsidInstiDstcd AS OsidInstiDstcd,
+                    SUBSTR(A.BjobPtrnDstcd, 2, 1) AS SndRcv, 
+                    A.FileTrsmtStartHMS AS FileTrsmtStartHMS,
+                    A.FileTrsmtEndHMS AS FileTrsmtEndHMS,
+                    A.BjobDmndMsgID AS BjobDmndMsgID,
+                    A.BjobDmndSubMsgID AS BjobDmndSubMsgID,
+                    ' ' AS FileTrsmtLogID,
+                    A.RqstRecvFileStorgDirName AS RqstRecvFileStorgDirName,
+                    A.BkupSndRcvFileName AS BkupSndRcvFileName,
+                    A.ThisStgePrcssRsultCd AS ThisStgePrcssRsultCd
+                FROM $schemaId$.TSEAIBJ08 A,
+                (
+                    SELECT 
+                        DISTINCT SndrcvFileName, BjobBzwkDstcd, OsidInstiDstcd, BjobPtrnDstcd 
+                    FROM $schemaId$.TSEAIBJ08
+                    WHERE ThisStgePrcssRsultCd != 'T'
+                    AND ThisStgePrcssRsultCd != 'S' 
+                    AND FileTrsmtStartHMS &gt; #searchStartTime#
+                    AND FileTrsmtEndHMS &lt; #searchEndTime#
+                    EXCEPT
+                    (
+                        SELECT 
+                            DISTINCT T1.SndrcvFileName, T1.BjobBzwkDstcd, T1.OsidInstiDstcd, T1.BjobPtrnDstcd
+                        FROM $schemaId$.TSEAIBJ08 T1,
+                                (
+	                                SELECT 
+	                                    SndrcvFileName, BjobBzwkDstcd, OsidInstiDstcd, BjobPtrnDstcd,
+	                                    max(FileTrsmtStartHMS) AS FileTrsmtStartHMS
+	                                FROM $schemaId$.TSEAIBJ08
+	                                WHERE FileTrsmtStartHMS &gt; #searchStartTime#
+	                                    AND FileTrsmtEndHMS &lt; #searchEndTime#
+	                                GROUP BY SndrcvFileName, BjobBzwkDstcd, OsidInstiDstcd, BjobPtrnDstcd
+	                                ORDER BY SndrcvFileName, BjobBzwkDstcd, OsidInstiDstcd, BjobPtrnDstcd
+                                ) T2
+                        WHERE T1.SndrcvFileName 	= T2.SndrcvFileName
+                        AND T1.BjobBzwkDstcd        = T2.BjobBzwkDstcd       
+                        AND T1.OsidInstiDstcd       = T2.OsidInstiDstcd      
+                        AND T1.BjobPtrnDstcd        = T2.BjobPtrnDstcd  
+                        AND T1.FileTrsmtStartHMS    = T2.FileTrsmtStartHMS
+                        AND T1.ThisStgePrcssRsultCd = 'T'
+                    ) 
+                ) F
+            WHERE A.SndrcvFileName = F.SndrcvFileName
+              AND A.BjobBzwkDstcd  = F.BjobBzwkDstcd       
+              AND A.OsidInstiDstcd = F.OsidInstiDstcd      
+              AND A.BjobPtrnDstcd  = F.BjobPtrnDstcd
+              AND A.ThisStgePrcssRsultCd != 'T'
+		</isLessEqual>
+		<isEqual property="searchFrameWorkGb" compareValue="2">
+			UNION 
+		</isEqual>
+		<isGreaterEqual property="searchFrameWorkGb" compareValue="2">
+			<isLessEqual property="searchFrameWorkGb" compareValue="4">
+	            SELECT  A.FILETRSMTPTRNDSTCD||'(F)' AS FrameWorkGb,
+	                    A.BjobMsgDstcd AS BjobMsgDstcd,
+	                    A.TrsmtFileName AS SndrcvFileName,
+	                    A.BjobBzwkDstcd,
+	                    A.OsidInstiDstcd,
+	                    A.SendrecvYn AS SndRcv,
+	                    A.FileTrsmtStartHMS AS FileTrsmtStartHMS,
+	                    A.FileTrsmtEndHMS AS FileTrsmtEndHMS,
+	                    ' ' AS BjobDmndMsgID,
+	                    ' ' AS BjobDmndSubMsgID,
+	                    A.FileTrsmtLogID AS FileTrsmtLogID,
+	                    ' ' AS RqstRecvFileStorgDirName,
+	                    ' ' AS BkupSndRcvFileName,
+	                    A.NDMRspnsCd AS ThisStgePrcssRsultCd
+	            FROM $schemaId$.TSEAIBU03 A,
+                    (
+                        SELECT 
+                            DISTINCT TrsmtFileName, BjobBzwkDstcd, OsidInstiDstcd, SendrecvYn 
+                        FROM $schemaId$.TSEAIBU03
+                        WHERE NDMRspnsCd != '0' AND NDMRspnsCd != 'P'
+                        AND FileTrsmtStartHMS &gt; #searchStartTime#
+                        AND FileTrsmtEndHMS &lt; #searchEndTime#
+                        EXCEPT
+                        (
+                            SELECT 
+                                DISTINCT T1.TrsmtFileName, T1.BjobBzwkDstcd, T1.OsidInstiDstcd, T1.SendrecvYn
+                            FROM $schemaId$.TSEAIBU03 T1,
+                                (
+	                                SELECT 
+	                                    TrsmtFileName, BjobBzwkDstcd, OsidInstiDstcd, SendrecvYn,
+	                                    max(FileTrsmtStartHMS) AS FileTrsmtStartHMS
+	                                FROM $schemaId$.TSEAIBU03
+	                                WHERE FileTrsmtStartHMS &gt; #searchStartTime#
+	                                  AND FileTrsmtEndHMS &lt; #searchEndTime#
+	                                GROUP BY TrsmtFileName, BjobBzwkDstcd, OsidInstiDstcd, SendrecvYn
+	                                ORDER BY TrsmtFileName, BjobBzwkDstcd, OsidInstiDstcd, SendrecvYn
+                                ) T2
+                            WHERE T1.TrsmtFileName   = T2.TrsmtFileName
+                            AND T1.BjobBzwkDstcd     = T2.BjobBzwkDstcd       
+                            AND T1.OsidInstiDstcd    = T2.OsidInstiDstcd      
+                            AND T1.SendrecvYn        = T2.SendrecvYn  
+                            AND T1.FileTrsmtStartHMS = T2.FileTrsmtStartHMS
+                            AND T1.NDMRspnsCd = '0' OR T1.NDMRspnsCd = 'P'
+                        ) 
+                    ) F
+				WHERE A.TrsmtFileName     = F.TrsmtFileName
+                  AND A.BjobBzwkDstcd     = F.BjobBzwkDstcd       
+                  AND A.OsidInstiDstcd    = F.OsidInstiDstcd      
+                  AND A.SendrecvYn        = F.SendrecvYn       
+                  AND A.NDMRspnsCd != '0'
+                  AND A.NDMRspnsCd != 'P'       
+                  AND A.NDMRspnsCd NOT IN ('0','P')
+				<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="3">
+					A.FileTrsmtPtrnDstcd = 'NDM'
+				</isEqual>
+				<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="4">
+					A.FileTrsmtPtrnDstcd = 'FTP'
+				</isEqual>
+			</isLessEqual>
+			<isEqual property="searchFrameWorkGb" compareValue="2">
+				UNION 
+			</isEqual>
+			<isNotEqual property="searchFrameWorkGb" compareValue="3">
+				<isNotEqual property="searchFrameWorkGb" compareValue="4">
+	                SELECT CASE WHEN A.EAILumpPgmDstcd = 'AX' AND A.EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )              THEN 'AD'
+	                            WHEN A.EAILumpPgmDstcd = 'AX' AND A.EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' ) THEN 'AN'
+	                            WHEN A.EAILumpPgmDstcd = 'ND' AND A.EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )              THEN 'ND'
+	                            WHEN A.EAILumpPgmDstcd = 'ND' AND A.EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' ) THEN 'NN'
+	                       END AS FrameWorkGb,
+	                       A.BjobMsgDstcd AS BjobMsgDstcd,
+	                       A.EAILumpLOCALFileName AS SndrcvFileName,
+	                       A.BjobBzwkDstcd,
+	                       A.OsidInstiDstcd,
+	                       SUBSTR(A.EAILumpPgmStusDstcd, 2,1) AS SndRcv,    
+	                       A.EAILumpFileTrsmtStartYMS AS FileTrsmtStartHMS,
+	                       A.EAILumpFileTrsmtEndYMS AS FileTrsmtEndHMS,
+	                       ' ' AS BjobDmndMsgID,
+	                       ' ' AS BjobDmndSubMsgID,
+	                       A.EAILumpLogPerEtractName AS FileTrsmtLogID,
+	                       ' ' AS RqstRecvFileStorgDirName,
+	                       ' ' AS BkupSndRcvFileName,
+	                       A.EAILumpPgmNomalDstcd AS ThisStgePrcssRsultCd
+	                  FROM $schemaId$.TSEAIBU04 A,
+	                            (
+	                            SELECT 
+	                                DISTINCT EAILumpLOCALFileName, BjobBzwkDstcd, OsidInstiDstcd, EAILumpPgmStusDstcd 
+	                            FROM $schemaId$.TSEAIBU04
+	                            WHERE EAILumpPgmNomalDstcd != 'TR' 
+	                            AND EAILumpFileTrsmtStartYMS &gt; #searchStartTime#
+	                            AND EAILumpFileTrsmtStartYMS &lt; #searchEndTime#
+	                            EXCEPT
+	                            (
+	                                SELECT 
+	                                    DISTINCT T1.EAILumpLOCALFileName, T1.BjobBzwkDstcd, T1.OsidInstiDstcd, T1.EAILumpPgmStusDstcd
+	                                FROM $schemaId$.TSEAIBU04 T1,
+                                        (
+	                                        SELECT 
+	                                            EAILumpLOCALFileName, BjobBzwkDstcd, OsidInstiDstcd, EAILumpPgmStusDstcd,
+	                                            max(EAILumpFileTrsmtStartYMS) AS EAILumpFileTrsmtStartYMS
+	                                        FROM $schemaId$.TSEAIBU04
+	                                        WHERE EAILumpFileTrsmtStartYMS &gt; #searchStartTime#
+	                                            AND EAILumpFileTrsmtEndYMS &lt; #searchEndTime#
+	                                        GROUP BY EAILumpLOCALFileName, BjobBzwkDstcd, OsidInstiDstcd, EAILumpPgmStusDstcd
+	                                        ORDER BY EAILumpLOCALFileName, BjobBzwkDstcd, OsidInstiDstcd, EAILumpPgmStusDstcd
+                                        ) T2
+	                                WHERE T1.EAILumpLOCALFileName   = T2.EAILumpLOCALFileName
+	                                AND T1.BjobBzwkDstcd            = T2.BjobBzwkDstcd       
+	                                AND T1.OsidInstiDstcd           = T2.OsidInstiDstcd      
+	                                AND T1.EAILumpPgmStusDstcd      = T2.EAILumpPgmStusDstcd  
+	                                AND T1.EAILumpFileTrsmtStartYMS = T2.EAILumpFileTrsmtStartYMS
+	                                AND T1.EAILumpPgmNomalDstcd = 'TR'
+	                            ) 
+	                        ) F
+	                WHERE A.EAILumpLOCALFileName  = F.EAILumpLOCALFileName
+	                  AND A.BjobBzwkDstcd    	  = F.BjobBzwkDstcd       
+	                  AND A.OsidInstiDstcd   	  = F.OsidInstiDstcd      
+	                  AND A.EAILumpPgmStusDstcd   = F.EAILumpPgmStusDstcd       
+	                  AND A.EAILumpPgmNomalDstcd != 'TR'
+					<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="5">
+						A.EAILumpPgmDstcd = 'AX' AND A.EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )
+					</isEqual>
+					<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="6">
+						A.EAILumpPgmDstcd = 'AX' AND A.EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' )
+					</isEqual>
+					<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="7">
+						A.EAILumpPgmDstcd = 'ND' AND A.EAILumpPgmStusDstcd IN ( 'DS' , 'DR' )
+					</isEqual>
+					<isEqual prepend="AND" property="searchFrameWorkGb" compareValue="8">
+						A.EAILumpPgmDstcd = 'ND' AND A.EAILumpPgmStusDstcd IN ( 'HS' , 'HR', 'SS' , 'SR' )
+					</isEqual>
+				</isNotEqual>
+			</isNotEqual>
+		</isGreaterEqual>
+			) A LEFT OUTER JOIN $schemaId$.TSEAIBJ02 B 
+					ON A.BjobBzwkDstcd = B.BjobBzwkDstcd   
+				LEFT OUTER JOIN $schemaId$.TSEAIBJ06 C 
+					ON A.BjobBzwkDstcd = C.BjobBzwkDstcd    
+					AND A.OsidInstiDstcd = C.OsidInstiDstcd
+				LEFT OUTER JOIN $schemaId$.TSEAIBJ01 D 
+					ON A.BjobMsgDstcd = D.BjobMsgDstcd
+	</sql>
+
+	<sql id="traceErrorWhere">
+		<dynamic prepend="WHERE">
+			<isNotEmpty prepend="AND" property="searchGroupCoCd">
+				( D.GroupCoCd    =  #searchGroupCoCd#
+				<isEqual property="searchGroupCoCd" compareValue="   ">
+				  OR D.GroupCoCd IS NULL
+				</isEqual>
+				) 
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchSndrcvFileName">
+				A.SndrcvFileName    LIKE '%' || #searchSndrcvFileName# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchOsidInstiDstcd">
+				A.OsidInstiDstcd     LIKE '%' || #searchOsidInstiDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchBjobBzwkDstcd">
+				A.BjobBzwkDstcd      LIKE '%' || #searchBjobBzwkDstcd# || '%'
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchStartTime">
+				A.FileTrsmtStartHMS  &gt; #searchStartTime#
+			</isNotEmpty>
+			<isNotEmpty prepend="AND" property="searchEndTime">
+				A.FileTrsmtEndHMS    &lt; #searchEndTime#
+			</isNotEmpty>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="A">
+				A.SndRcv IN ('S','R')
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="S">
+				A.SndRcv = 'S'
+			</isEqual>
+			<isEqual prepend="AND" property="searchSndRcv" compareValue="R">
+				A.SndRcv = 'R'
+			</isEqual>
+		</dynamic>
+	</sql>
+	
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (
+			SELECT ROW_NUMBER() OVER (ORDER BY A.FileTrsmtStartHMS DESC) "ROWNUM", 
+				   A.FrameWorkGb AS FRAMEWORKGB,
+				   COALESCE(D.GroupCoCd, '   ' ) AS GROUPCOCD,
+			       A.SndrcvFileName AS SNDRCVFILENAME,
+			       B.BjobBzwkName AS BJOBBZWKNAME,
+			       C.OsidInstiName AS OSIDINSTINAME,
+			       A.RqstRecvFileStorgDirName AS RQSTRECVFILESTORGDIRNAME,
+			       A.BkupSndRcvFileName AS BKUPSNDRCVFILENAME,
+			       CASE
+			         WHEN A.ThisStgePrcssRsultCd = 'T' THEN 'C'
+			         WHEN A.ThisStgePrcssRsultCd = '0' THEN 'C'
+			         WHEN A.ThisStgePrcssRsultCd = 'TR' THEN 'C'
+			         WHEN A.ThisStgePrcssRsultCd = 'P' THEN 'P'
+			         WHEN A.ThisStgePrcssRsultCd = 'S' THEN 'P'
+			         ELSE 'E'
+			       END AS THISSTGEPRCSSRSULTCD,
+			       A.FileTrsmtStartHMS AS FILETRSMTSTARTHMS,
+			       A.FileTrsmtEndHMS AS FILETRSMTENDHMS,
+			       A.BjobDmndMsgID AS BJOBDMNDMSGID,
+			       A.BjobDmndSubMsgID AS BJOBDMNDSUBMSGID,
+			       A.FileTrsmtLogID AS FILETRSMTLOGID,
+			       A.SndRcv AS SNDRCV
+			FROM
+			<include refid="traceFrom"/>
+			<include refid="traceWhere"/>
+		) AS ORGTABLE
+		WHERE "ROWNUM" BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TotalCount"
+		FROM
+		<include refid="traceFrom"/>
+		<include refid="traceWhere"/>
+	</statement>
+
+	<statement id="errorList" resultClass="java.util.HashMap">
+		SELECT *
+		FROM (	
+			SELECT ROW_NUMBER() OVER (ORDER BY A.FileTrsmtStartHMS DESC) "ROWNUM",
+				   A.FrameWorkGb AS FRAMEWORKGB,
+				   COALESCE(D.GroupCoCd, '   ' ) AS GROUPCOCD,
+			       A.SndrcvFileName AS SNDRCVFILENAME,
+			       B.BjobBzwkName AS BJOBBZWKNAME,
+			       C.OsidInstiName AS OSIDINSTINAME,
+			       A.RqstRecvFileStorgDirName AS RQSTRECVFILESTORGDIRNAME,
+			       A.BkupSndRcvFileName AS BKUPSNDRCVFILENAME,
+			       'E' AS THISSTGEPRCSSRSULTCD,
+			       A.FileTrsmtStartHMS AS FILETRSMTSTARTHMS,
+			       A.FileTrsmtEndHMS AS FILETRSMTENDHMS,
+			       A.BjobDmndMsgID AS BJOBDMNDMSGID,
+			       A.BjobDmndSubMsgID AS BJOBDMNDSUBMSGID,
+			       A.FileTrsmtLogID AS FILETRSMTLOGID,
+			       A.SndRcv AS SNDRCV
+			FROM
+			<include refid="traceErrorFrom"/>
+			<include refid="traceErrorWhere"/>
+			ORDER BY A.FileTrsmtEndHMS DESC
+		) AS ORGTABLE
+		WHERE "ROWNUM" BETWEEN #startNum# AND #endNum#		
+	</statement>
+	
+	<statement id="errorListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TotalCount"
+		FROM
+		<include refid="traceErrorFrom"/>
+		<include refid="traceErrorWhere"/>
+	</statement>
+	
+	<statement id="remoteSvrLogInfo" resultClass="java.util.HashMap">
+		SELECT "FILETRSMTSTARTPTRNDSTCD" AS "FILETRSMTSTARTPTRNDSTCD"
+		    , "FILETRSMTPTRNDSTCD" AS "FILETRSMTPTRNDSTCD"
+		    , "FILETRSMTPATHNAME" AS "FILETRSMTPATHNAME"
+		    , "TRSMTFILENAME" AS "TRSMTFILENAME"
+		    , "RMTFILETRSMTPATHNAME" AS "RMTFILETRSMTPATHNAME"
+		    , "RMTTRSMTFILENAME" AS "RMTTRSMTFILENAME"
+		    , "RMTSEVRID" AS "RMTSEVRID"
+		  FROM $schemaId$.TSEAIBU03
+		 WHERE "FILETRSMTLOGID" = #fileTrsmtLogID#
+	</statement>
+
+	<statement id="remoteTransferLog" resultClass="java.util.HashMap">
+		SELECT A.FileTrsmtLogID AS "fileTrsmtLogID"                                                                 
+			, A.FileTrsmtStartPtrnName AS "fileTrsmtStartPtrnName"           
+			, A.FileTrsmtStartPtrnDstcd AS "fileTrsmtSndrcvPtrnDstcd"         
+			, A.FileTrsmtPtrnDstcd AS "fileTrsmtPtrnDstcd"                     
+			, A.FileTrsmtStartHMS AS "fileTrsmtStartHMS"                       
+			, A.FileTrsmtEndHMS AS "fileTrsmtEndHMS"                          
+			, A.BjobBzwkDstcd AS "bjobBzwkDstcd"                               
+			, C.BjobBzwkName AS "bjobBzwkName"                                 
+			, LTRIM(RTRIM(A.OsidInstiDstcd)) AS "osidInstiDstcd"                                                
+			, D.OsidInstiName AS "osidInstiName"                               
+			, A.TranGroupDsticID AS "tranGroupDsticID"                                           
+			, A.FileTrsmtPathName AS "fileTrsmtPathName"                 
+			, A.TrsmtFileName AS "trsmtFileName"                         
+			, A.RmtFileTrsmtPathName AS "rmtFileTrsmtPathName"                 
+			, A.RmtTrsmtFileName AS "rmtTrsmtFileName"                         
+			, A.FileTrsmtSize AS "fileTrsmtSize"                       
+			, A.NDMRspnsCd AS "ndmRspnsCd"                                     
+			, A.NDMRspnsMsgCtnt AS "ndmRspnsMsgCtnt"                           
+			, A.NDMPrcesNoName AS "ndmPrcesNoName"                             
+			, A.NDMPrcesName AS "ndmPrcesName"                                 
+			, A.ThisMsgRegsntID AS "thisMsgRegsntID"                           
+			, A.ThisMsgRegiHMS AS "thisMsgRegiHMS"                            
+			, B.RmtNodeName AS "rmtNodeName"
+			, A.SendRecvYn AS "sendRecvYn"
+            , B.UAPPLCD || '(' || E.BZWKDSTICNAME || ')' AS "applCd"
+            , B.BZWKRSEMPNAME AS "bzwkRsEmpName"			
+		FROM $schemaId$.TSEAIBU03 A 
+			LEFT OUTER JOIN $schemaId$.TSEAIBJ01 B 
+				ON A.BjobBzwkDstcd = B.BjobBzwkDstcd AND LTRIM(RTRIM(A.BjobMsgDstcd)) = B.BjobMsgDstcd
+			LEFT OUTER JOIN $schemaId$.TSEAIBJ02 C 
+				ON A.BjobBzwkDstcd = C.BjobBzwkDstcd   
+			LEFT OUTER JOIN $schemaId$.TSEAIBJ06 D 
+				ON A.BjobBzwkDstcd = D.BjobBzwkDstcd   
+			    AND LTRIM(RTRIM(A.OsidInstiDstcd)) = LTRIM(RTRIM(D.OsidInstiDstcd))
+      		LEFT OUTER JOIN $schemaId$.TSEAICM01 E
+        		ON B.UAPPLCD = LTRIM(RTRIM(E.EAIBZWKDSTCD))			    
+		WHERE A.FileTrsmtLogID = #fileTrsmtLogID# 
+	</statement>
+</sqlMap>

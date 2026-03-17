@@ -1,0 +1,32 @@
+<STYLE TYPE="text/css">
+
+A:link {FONT-SIZE: 12px; COLOR: #666666; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A:visited {FONT-SIZE: 12px; COLOR: #666666; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A:hover {FONT-SIZE: 12px; COLOR: #FF6633; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A:active {FONT-SIZE: 12px; COLOR: #666666; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+
+INPUT {font-family:"±¼¸²", "Arial",arial; background-color:#FFFFFF; color:#666666; border:1px solid silver; font-size:9pt}
+
+Textarea {
+  font-family:±¼¸²; 
+  font-size:9pt;
+	background-color:#FFFFFF;
+  border: 1 solid silver; 
+  border-bottom: 1 solid silver
+}
+
+.itemtext {FONT-SIZE: 12px; COLOR: #6B5127; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A.kbgo:link {FONT-SIZE: 12px; COLOR: #6B5127; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A.kbgo:visited {FONT-SIZE: 12px; COLOR: #6B5127; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A.kbgo:hover {FONT-SIZE: 12px; COLOR: #FF6633; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+A.kbgo:active {FONT-SIZE: 12px; COLOR: #6B5127; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+
+
+.dottable {
+  border-style: dotted;
+  border-collapse: collapse;
+}
+
+.message {FONT-SIZE: 14px; FONT-WEIGHT: bold; COLOR: #FF4403; LINE-HEIGHT: 20px; FONT-FAMILY: "±¼¸²", "Arial"; TEXT-DECORATION: none}
+
+</STYLE>

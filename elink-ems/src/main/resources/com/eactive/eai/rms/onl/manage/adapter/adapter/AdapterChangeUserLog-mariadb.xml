@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="AdapterChangeUserLog">
+	
+	<statement id="selectChgAdapterUserInfo" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
+		SELECT 
+			@NO := @NO + 1 AS ROWNUM,
+			RM36.SERVICETYPE AS "SERVICETYPE", 
+			RM36.LASTAMNDYMS AS "LASTAMNDYMS", 
+			RM36.MODFIBFEAISEVRNAME AS "MODFIBFEAISEVRNAME", 
+			RM36.MODFIAFEAISEVRNAME AS "MODFIAFEAISEVRNAME", 
+			TRIM(RM36.PAFIARINFOEMPID) AS "USERID",
+			RM02.TEAMNAME AS "TEAMNAME",
+			RM02.USERNAME AS "USERNAME",
+			RM02.OFCTELNO AS "OFCTELNO",
+			RM02.CPHNNO AS "CPHNNO"
+		FROM 
+			$schemaId$.TSEAIRM36 RM36
+		INNER JOIN
+			$schemaId$.TSEAIRM02 RM02
+		ON
+			TRIM(RM36.PAFIARINFOEMPID) = TRIM(RM02.USERID)
+		WHERE 
+			RM36.ADPTRBZWKGROUPNAME = #adptrbzwkgroupname#
+		AND RM36.SERVICETYPE = #serviceType#
+		ORDER BY RM36.LASTAMNDYMS desc
+	</statement>
+	
+</sqlMap>

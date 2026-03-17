@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<interface id="E_KADIS001_CBLIS001_00001" name="자동공부발급가능주소확인" infracode="2" infraname="EAI" interface_desc="" ver=""> 
+  <attrinfo process_cd="1" process_name="온라인(대내)" sync_yn="Y" interface_type="2" mapping="Y" app_cd="KJN" sys_inf_cd ="EBH0700740" sys_inf_nm="자동공부발급가능주소확인" res_inf_cd ="EBH0710740" eai_sys_dstcd="02" src_sys_dstcd="Z-KESA" trg_sys_dstcd="기타" src_sys_id="DAOIA001" trg_sys_id="EBHOA001" res_src_sys_id="" dev_type="신규" inf_type ="1" mod_id="S010797" mod_dt="20190326132126" mod_type="U"/>
+  <exthe01info eai_svc_name="EBH0700740KJNS02" flow_ctrl_rout_name="BASEFC" />
+  <exths01info bzwk_svc_key_name="EBH0700742" header_cics_trncd="JNHN" common_telgm_recv_tran_cd="KJN12B82C0" common_prcss_rtd_tran_cd="0000EBH0710742" common_osid_insti_cd="1232286" common_ogtran_rstr_yn="0" common_chnl_d_bzwk_dstcd="0" common_tran_brncd="" common_user_empid="" />
+  <exths01info bzwk_svc_key_name="EBH07007421" header_cics_trncd="JNHN" common_telgm_recv_tran_cd="KJN12B82C0" common_prcss_rtd_tran_cd="0000EBH0710742" common_osid_insti_cd="1232286" common_ogtran_rstr_yn="0" common_chnl_d_bzwk_dstcd="0" common_tran_brncd="" common_user_empid="" />
+  <msginfo msg_fld_start_situ_val1="21" msg_fld_len1="3" msg_fld_start_situ_val2="24" msg_fld_len2="6" msg_fld_start_situ_val3="" msg_fld_len3="" />
+</interface>

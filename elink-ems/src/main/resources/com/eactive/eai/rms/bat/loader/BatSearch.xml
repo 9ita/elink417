@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatSearch">
+    <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.LinkedHashMap" >
+		SELECT 		intfId        		AS "interfaceName" ,
+         intfDesc            AS "interfaceDesc" ,
+         'interface'         AS "resourceType",
+         REGUSERID || '(' || MODUSERID || ')'   AS "userId",
+         EaiBzwkDstCd        AS "resourceApp"  ,
+         intfId || '.json'   AS "resourceName" ,
+         intfDesc            AS "resourceDesc",
+         'EBT/' || EaiBzwkDstCd || '/interface/' AS "resourcePath",
+         downloadable AS "downloadable"
+      FROM ( 
+                SELECT    B.EaiBzwkDstCd,
+                        B.BzwkDsticName,
+                        '(' || A.workGrpCd || ')' || B.BzwkDsticName AS workGrpCdStr, 
+                        A.batchType    ,
+                        A.intfId       ,
+                        A.intfName     ,
+                        A.intfDesc     ,
+                        A.REGUSERID,
+                        A.MODUSERID,
+                        (A.workgrpcd IN ( SELECT EAIBZWKDSTCD FROM $schemaId$.TSEAIRM06 WHERE USERID = #loginId#)) as downloadable 
+              FROM    $schemaId$.TSEAICM01 B,
+                        $schemaId$.TSEAIEA04 A        
+                WHERE   TRIM(A.workGrpCd) = TRIM(B.EAIBzwkDstcd)) TMP
+        <dynamic prepend="WHERE">
+            <isNotEmpty prepend="AND" property="userId">
+                MODUSERID = #userId#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="resourceApp">
+                EaiBzwkDstCd = #resourceApp#
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchInterfaceName">
+                intfId like '%'||#searchInterfaceName#||'%'
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchInterfaceDesc">
+                intfDesc like '%'||#searchInterfaceDesc#||'%'
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchResourceName">
+                intfId like '%'||#searchResourceName#||'%'
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchResourceDesc">
+                intfDesc like '%'||#searchResourceDesc#||'%'
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchResourceType">
+                'interface' like '%'||#searchResourceType#||'%'
+            </isNotEmpty>
+            <isNotEmpty prepend="AND" property="searchResourceApp">
+                EaiBzwkDstCd like '%'||#searchResourceApp#||'%'
+            </isNotEmpty>
+        </dynamic>
+      ORDER BY 1, 5    
+  </statement>  
+ 
+</sqlMap>

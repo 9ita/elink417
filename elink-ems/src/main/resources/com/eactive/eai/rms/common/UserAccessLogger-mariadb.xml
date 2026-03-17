@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="UserAccessLogger">
+  <statement id="addUserAccessLog">
+    INSERT INTO $schemaId$.TSEAIRM25
+         ( LOGSEQNO         , USERID  , REMOTEADDRESS    , LOGTYPECLASS     , LOGSUBMSG        ,
+		       LOGMSG           , PARAMETERS       , LOGAMNDHMS )
+		VALUES
+		     ( RM15_LOG_SEQ.NEXTVAL, #id#           , #userIp#    , #type#     , #sub#        ,		       
+		       #msg#               , #params#       ,SUBSTR( DATE_FORMAT( NOW(2), '%Y%m%d%H%i%s%f'), 1, 16 ) )
+  </statement>
+</sqlMap>

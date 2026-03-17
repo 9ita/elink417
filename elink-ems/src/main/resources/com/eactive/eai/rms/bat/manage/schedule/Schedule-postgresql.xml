@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="BatSchedule">
+
+	<statement id="selectList" resultClass="java.util.HashMap">
+      SELECT *
+      FROM (SELECT ROW_NUMBER() OVER(ORDER BY ES07.BjobMsgScheID) "ROWNO",  
+                    ES07.BjobMsgScheID "BJOBMSGSCHEID",
+                    EA04.INTFID "INTFID",
+                    ES07.BatchType "BATCHTYPE",
+                     ES07.SndrcvStartHMS "SNDRCVSTARTHMS",
+                     ES07.SndrcvEndHMS "SNDRCVENDHMS",
+                     ES07.DayCycleTime "DAYCYCLETIME",
+                     ES07.ScheKind "SCHEKIND",
+                     ES07.ThisMsgUseYn "THISMSGUSEYN",
+                     ES07.ThisMsgScheDesc "THISMSGSCHEDESC",
+                     ES07.ThisMsgRegsntID "THISMSGREGSNTID",
+                     SUBSTR(ES07.ThisMsgRegiHMS,1,14) AS "THISMSGREGIHMS",
+                     ES07.ThisMsgAmndrID "THISMSGAMNDRID",
+                     SUBSTR(ES07.ThisMsgAmndHMS,1,14) AS "THISMSGAMNDHMS",
+                     ES07.CRONEXP AS "CRONEXP"
+              FROM   
+                      $schemaId$.TSEAIES07 ES07 
+              LEFT OUTER JOIN
+                      $schemaId$.TSEAIES09 ES09 ON ES07.BjobMsgScheID = ES09.BjobMsgScheID
+              LEFT OUTER JOIN
+                      $schemaId$.TSEAIEA04 EA04 ON ES09.IntfId = EA04.IntfId
+               WHERE  1=1
+	           <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+                      SUBSTR(ES07.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd# 
+               </isNotEmpty>
+              <isNotEmpty prepend="AND" property="searchBjobMsgScheId">
+                      UPPER(ES07.BjobMsgScheID) LIKE UPPER('%' || #searchBjobMsgScheId# || '%')  
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchBatchType">
+                    ES07.batchType = #searchBatchType#
+               </isNotEmpty>
+                <isNotEmpty prepend="AND" property="searchIntfId">
+                    UPPER(ES09.INTFID) LIKE UPPER('%' || #searchIntfId# || '%')
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchThisMsgScheDesc">
+                      UPPER(ES07.ThisMsgScheDesc) LIKE UPPER('%' || #searchThisMsgScheDesc# || '%')
+               </isNotEmpty>
+               <isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+                      ES07.THISMSGUSEYN = #searchThisMsgUseYn#
+               </isNotEmpty>
+			 ) ORGTABLE
+      WHERE "ROWNO" BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+      SELECT 
+         COUNT(*)
+      FROM   
+         $schemaId$.TSEAIES07 ES07 
+      LEFT OUTER JOIN
+         $schemaId$.TSEAIES09 ES09 ON ES07.BjobMsgScheID = ES09.BjobMsgScheID
+      LEFT OUTER JOIN
+         $schemaId$.TSEAIEA04 EA04 ON ES09.IntfId = EA04.IntfId
+      WHERE 
+         1=1
+      <isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+         SUBSTR(ES07.BjobMsgScheID, 3,3 ) = #searchEaiBzwkDstcd# 
+        </isNotEmpty>
+       <isNotEmpty prepend="AND" property="searchBjobMsgScheId">
+         UPPER(ES07.BjobMsgScheID) LIKE UPPER('%' || #searchBjobMsgScheId# || '%')  
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchBatchType">
+         ES07.batchType = #searchBatchType#
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchIntfId">
+         UPPER(ES09.INTFID) LIKE UPPER('%' || #searchIntfId# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchThisMsgScheDesc">
+         UPPER(ES07.ThisMsgScheDesc) LIKE UPPER('%' || #searchThisMsgScheDesc# || '%')
+        </isNotEmpty>
+        <isNotEmpty prepend="AND" property="searchThisMsgUseYn">
+         ES07.THISMSGUSEYN = #searchThisMsgUseYn#
+        </isNotEmpty>
+	</statement>	
+	
+	<statement id="selectScheID" resultClass="java.lang.String">
+      SELECT #bjobMsgScheID# || LPAD((COALESCE(MAX((SUBSTR(BjobMsgScheID,14,3))::int),0)+1)::varchar,3,'0') AS BjobMsgScheID
+		FROM   $schemaId$.TSEAIES07
+ 		WHERE  SUBSTR(BjobMsgScheID,1,13)= #bjobMsgScheID#
+	</statement>
+
+	<statement id="insert" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIES07(		
+				    BjobMsgScheID     ,
+				    BatchType         ,				
+				    ThisMsgScheDesc   ,	
+				    SndrcvStartHMS    ,
+				    SndrcvEndHMS      ,
+				    DayCycleTime      ,
+				    ScheKind          ,
+				    ThisMsgUseYn      ,
+				    ThisMsgRegsntID   ,
+				    ThisMsgRegiHMS    ,
+				    ThisMsgAmndrID    ,
+                ThisMsgAmndHMS    ,
+                CronEXP )
+		VALUES	(   #bjobMsgScheID#   ,
+		            #batchType#       , 
+			 	    #thisMsgScheDesc# ,
+				    #sndrcvStartHMS#  ,
+			 	    #sndrcvEndHMS#    ,
+			 	    #dayCycleTime#    ,
+			 	    #scheKind#        ,
+			 	    #thisMsgUseYn#    ,
+			 	    #userid#          ,
+                 TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+			 	    #userid#          ,
+                 TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+                 #cronexp# 
+				)
+	</statement>
+	
+	<statement id="update" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		UPDATE  $schemaId$.TSEAIES07 SET
+				ThisMsgScheDesc = #thisMsgScheDesc#,
+				SndrcvStartHMS  = #sndrcvStartHMS# ,
+				SndrcvEndHMS    = #sndrcvEndHMS#   ,
+				DayCycleTime    = #dayCycleTime#   ,
+				ThisMsgUseYn    = #thisMsgUseYn#   ,
+				ThisMsgAmndrID  = #userid# ,
+            ThisMsgAmndHMS  = TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS'),
+            CronEXP       = #cronexp# 
+		WHERE   BjobMsgScheID   = #bjobMsgScheID#
+
+	</statement>
+
+	<statement id="insertInterface" resultClass="java.lang.Integer">
+		INSERT 	INTO $schemaId$.TSEAIES09(		
+					BjobMsgScheID,
+					IntfId,
+					RegId,
+					RegDate
+				)
+		VALUES	(
+		         #bjobMsgScheID#,
+		         #intfId#,
+		         #userid#,
+               TO_CHAR(LOCALTIMESTAMP, 'YYYYMMDDHH24MISSMS')
+				)
+	</statement>
+   
+   <statement id="selectInterfacesByScheduleId" resultClass="java.lang.String">
+      SELECT
+         INTFID "INTFID"
+      FROM
+         $schemaId$.TSEAIES09
+      WHERE
+         BJOBMSGSCHEID = #bjobMsgScheID#
+   </statement>
+   
+   <statement id="selectSchedulesByInterfaceId" resultClass="java.util.HashMap">
+      SELECT        
+         ES07.BJOBMSGSCHEID "BJOBMSGSCHEID",                                                                                                                                                                                                  
+         ES07.BATCHTYPE "BATCHTYPE", 
+         ES07.SCHEKIND "SCHEKIND",
+         ES07.SNDRCVSTARTHMS "SNDRCVSTARTHMS",                                                                                                                                                                                                 
+         ES07.SNDRCVENDHMS "SNDRCVENDHMS",                                                                                                                                                                                                   
+         ES07.MSGSNDRID "MSGSNDRID", 
+         ES07.SCHEFRSTREGIHMS "SCHEFRSTREGIHMS",                                                                                                                                                                                                
+         ES07.RQSTRECVFILESTORGDIRNAME "RQSTRECVFILESTORGDIRNAME",                                                                                                                                                                                       
+         ES07.THISMSGUSEYN "THISMSGUSEYN",                                                                                                                                                                                                   
+         ES07.THISMSGSCHEDESC "THISMSGSCHEDESC",                                                                                                                                                                                                
+         ES07.THISMSGREGSNTID "THISMSGREGSNTID",                                                                                                                                                                                                
+         ES07.THISMSGREGIHMS "THISMSGREGIHMS",                                                                                                                                                                                                 
+         ES07.THISMSGAMNDRID "THISMSGAMNDRID",                                                                                                                                                                                                 
+         ES07.THISMSGAMNDHMS "THISMSGAMNDHMS",                                                                                                                                                                                                 
+         ES07.CYCLEKIND "CYCLEKIND", 
+         ES07.CYCLECODE "CYCLECODE", 
+         ES07.MONWEEKCODE1 "MONWEEKCODE1",                                                                                                                                                                                                   
+         ES07.MONWEEKCODE2 "MONWEEKCODE2",                                                                                                                                                                                                   
+         ES07.DAYCYCLETIME "DAYCYCLETIME",                                                                                                                                                                                                   
+         ES07.ACTTIME1 "ACTTIME1",
+         ES07.ACTTIME2 "ACTTIME2",
+         ES07.ACTTIME3 "ACTTIME3",
+         ES07.ACTTIME4 "ACTTIME4",
+         ES07.ACTTIME5 "ACTTIME5",
+         ES07.ACTTIME6 "ACTTIME6",
+         ES07.ACTDAY "ACTDAY",
+         ES07.ACTDAY2 "ACTDAY2", 
+         ES07.ACTDAY3 "ACTDAY3", 
+         ES07.ACTDAY4 "ACTDAY4"
+      FROM     
+         $schemaId$.TSEAIES07 ES07
+      INNER JOIN 
+         $schemaId$.TSEAIES09 ES09 ON ES07.BJOBMSGSCHEID = ES09.BJOBMSGSCHEID                                                                                                                                                     
+      WHERE
+         ES09.INTFID = #intfId#
+   </statement>
+
+</sqlMap>

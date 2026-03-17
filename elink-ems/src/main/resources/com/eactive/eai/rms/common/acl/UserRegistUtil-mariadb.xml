@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="UserRegistUtil">
+
+	<statement id="mergeUser" parameterClass="java.util.HashMap">
+		MERGE INTO 	$schemaId$.TSEAIRM02 RM02
+		USING		DUAL
+		ON			(RM02.USERID = #userId#)
+			WHEN NOT MATCHED THEN
+				INSERT (USERID, USERNAME, TEAMNAME, PASSWORD) VALUES (#userId#, #userName#, #teamName#, #password#)
+	</statement>
+	
+	<statement id="mergeRole" parameterClass="java.util.HashMap">
+		MERGE INTO 	$schemaId$.TSEAIRM04 RM04
+		USING		DUAL
+		ON			(RM04.USERID = #userId#)
+			WHEN NOT MATCHED THEN 
+				INSERT (USERID, ROLEID) VALUES (#userId#, 'dept_developer')
+	</statement>
+	
+	<statement id="mergeAuth" parameterClass="java.util.HashMap">
+		MERGE INTO 	$schemaId$.TSEAIRM06 RM06
+		USING		(SELECT * FROM $schemaId$.TSEAICM01 
+					<dynamic prepend="WHERE EAIBZWKDSTCD IN" open="(" close=")">
+						<iterate property="authList" conjunction=", ">
+			                     #authList[]#
+						</iterate>
+					</dynamic>) CM01
+		ON			(RM06.USERID = #userId# AND TRIM(CM01.EAIBZWKDSTCD) = TRIM(RM06.EAIBZWKDSTCD))
+			WHEN NOT MATCHED THEN
+				INSERT (USERID, EAIBZWKDSTCD, SAVETYPE)	VALUES (#userId#, TRIM(CM01.EAIBZWKDSTCD), 'R')
+	</statement>
+	
+	<statement id="mergeAllAuth" parameterClass="java.util.HashMap">
+		MERGE INTO 	$schemaId$.TSEAIRM06 RM06
+		USING 		$schemaId$.TSEAICM01 CM01
+		ON			(RM06.USERID = #userId# AND TRIM(CM01.EAIBZWKDSTCD) = TRIM(RM06.EAIBZWKDSTCD)) 
+			WHEN NOT MATCHED THEN 
+				INSERT (USERID, EAIBZWKDSTCD, SAVETYPE)	VALUES (#userId#, TRIM(CM01.EAIBZWKDSTCD), 'R')
+	</statement>
+	
+	<statement id="isRegisterdUser" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		SELECT
+			COUNT(USERID)
+		FROM
+			$schemaId$.TSEAIRM02
+		WHERE
+			USERID = #userId#
+		AND USERNAME != #userName#
+	</statement>
+
+</sqlMap>

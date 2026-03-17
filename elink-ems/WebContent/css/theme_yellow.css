@@ -1,0 +1,31 @@
+@charset "utf-8";
+
+.gnb .depth1 > li:hover > a{color:#be8200;} /* theme */
+.gnb .depth1 > li > .red_box{background:#be8200;}/* theme */
+.gnb .depth2 > li > a:hover{color:#be8200;}/* theme */
+
+.left_box .title{color:#fff; background:#febd36;}/* theme */
+.left_box .depth3 > li:hover > a, .left_box .depth3 > li.on > a{color:#be8200;}/* theme */
+
+.content_top{background:#febd36;}/* theme */
+.content_top .path > li a{color:#fff;}/* theme */
+.content_top .path > li a:hover{color:rgba(190,130,0,1);}/* theme */
+.content_middle .title{color:#be8200;}/* theme */
+ul.tabs li.active {color:#be8200;}/* 활성중인 탭 */
+.search_condition th{background: rgba(253,189,53,0.1);}
+.table_row th{background: rgba(254,189,54,0.1);}
+
+/* jq grid */
+.popup_box .title {color: #be8200;} /* 팝업창 내 타이틀 */
+
+.ui-widget-header {background: #febd36; color: #fff;} /* 팝업창 header */
+.ui-widget-content .ui-state-default{background: rgba(254,189,54,0.1);}/* table column title */
+.ui-widget-content .ui-state-hover, .ui-widget-content .ui-state-focus{background: rgba(254,189,54,0.1);}/* table cell */
+.ui-state-active, .ui-widget-content .ui-state-active{border:0;  background: #febd36;  color: #ffffff;} /* 조회중 */
+
+.ui-jqgrid-ftable tr {background:rgba(254,189,54,0.2);} /*footer*/
+
+/*w2ui-grid*/
+.w2ui-grid .w2ui-grid-body .w2ui-col-group {background: rgba(254,189,54,0.2);}
+.w2ui-grid .w2ui-grid-body div.w2ui-col-header {background: rgba(254,189,54,0.2);}
+.w2ui-grid-summary table tr {background: rgba(254,189,54,0.2);}

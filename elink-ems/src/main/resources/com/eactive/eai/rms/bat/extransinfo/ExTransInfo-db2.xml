@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="ExTransInfo">
+	<statement id="insert"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+        INSERT INTO $schemaId$.TSEAIBU04 (		 
+			EAILUMPPGMDSTCD,                 
+			EAILUMPPGMSTUSDSTCD,             
+			EAILUMPPGMNOMALDSTCD,            
+			EAILUMPNODENAME,                 
+			EAILUMPLOCALFILENAME,            
+			EAILUMPRMTFILENAME,              
+			EAILUMPFILESIZEVAL,              
+			EAILUMPFILETRSMTSTARTYMS,        
+			EAILUMPFILETRSMTENDYMS,          
+			EAILUMPREQIRYMS,                 
+			BJOBBZWKDSTCD,                   
+			OSIDINSTIDSTCD,                  
+			BJOBMSGDSTCD,                    
+			EAILUMPLOGPERETRACTNAME,         
+			EAILUMPERRMSGNAME                
+		)                                
+		VALUES	                  			 
+		(                                
+			#EAILUMPPGMDSTCD#,                 
+			#EAILUMPPGMSTUSDSTCD#,             
+			#EAILUMPPGMNOMALDSTCD#,            
+			#EAILUMPNODENAME#,                 
+			#EAILUMPLOCALFILENAME#,            
+			#EAILUMPRMTFILENAME#,              
+			#EAILUMPFILESIZEVAL#,              
+			#EAILUMPFILETRSMTSTARTYMS#,        
+			#EAILUMPFILETRSMTENDYMS#,          
+			#EAILUMPREQIRYMS#,                 
+			#BJOBBZWKDSTCD#,                   
+			#OSIDINSTIDSTCD#,                  
+			#BJOBMSGDSTCD#,                    
+			#EAILUMPLOGPERETRACTNAME#,         
+			#EAILUMPERRMSGNAME#     
+		)
+	</statement>
+	
+	<statement id="update"  parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+   		UPDATE $schemaId$.TSEAIBU04
+   		SET 		
+			EAILUMPPGMSTUSDSTCD =      #EAILUMPPGMSTUSDSTCD# ,
+			EAILUMPPGMNOMALDSTCD =     #EAILUMPPGMNOMALDSTCD# ,
+			EAILUMPNODENAME =          #EAILUMPNODENAME# ,
+			EAILUMPLOCALFILENAME =     #EAILUMPLOCALFILENAME# ,
+			EAILUMPRMTFILENAME =       #EAILUMPRMTFILENAME# ,
+			EAILUMPFILESIZEVAL =       #EAILUMPFILESIZEVAL# ,
+			EAILUMPFILETRSMTSTARTYMS = #EAILUMPFILETRSMTSTARTYMS# ,
+			EAILUMPFILETRSMTENDYMS =   #EAILUMPFILETRSMTENDYMS# ,
+			EAILUMPREQIRYMS =          #EAILUMPREQIRYMS# ,
+			BJOBBZWKDSTCD =            #BJOBBZWKDSTCD# ,
+			OSIDINSTIDSTCD =           #OSIDINSTIDSTCD# ,
+			BJOBMSGDSTCD =             #BJOBMSGDSTCD# ,
+			EAILUMPERRMSGNAME =        #EAILUMPERRMSGNAME#
+		WHERE   1 = 1
+		<isNotEmpty prepend="AND" property="EAILUMPPGMDSTCD">
+			EAILUMPPGMDSTCD = #EAILUMPPGMDSTCD#
+		</isNotEmpty>		 
+		<isNotEmpty prepend="AND" property="EAILUMPLOGPERETRACTNAME">
+			EAILUMPLOGPERETRACTNAME = #EAILUMPLOGPERETRACTNAME#
+		</isNotEmpty>			
+			
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
+		DELETE FROM $schemaId$.TSEAIBU04 WHERE EAILUMPPGMDSTCD = #EAILUMPPGMDSTCD#
+	</statement>
+</sqlMap>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="Biz">
+	
+	<statement id="selectList" resultClass="java.util.HashMap">
+		SELECT ROWNO AS "ROWNO", 
+						EAIBzwkDstcd AS "EAIBZWKDSTCD",
+						BzwkDsticName AS "BZWKDSTICNAME",
+						BzwkDsticDesc AS "BZWKDSTICDESC" 
+		FROM (
+				SELECT 	ROW_NUMBER() OVER() ROWNO , 
+						EAIBzwkDstcd,
+						BzwkDsticName,
+						BzwkDsticDesc 
+						FROM $schemaId$.TSEAICM01
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					UPPER(EaiBzwkDstcd) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+			</dynamic>						
+			) ORGTABLE
+		WHERE ROWNO BETWEEN #startNum# AND #endNum#
+	</statement>	
+
+	<statement id="selectListCount" resultClass="java.lang.Integer">
+		SELECT 	COUNT(*) AS "TOTALCOUNT"
+			FROM $schemaId$.TSEAICM01
+			<dynamic prepend="WHERE">
+				<isNotEmpty prepend="AND" property="searchEaiBzwkDstcd">
+					UPPER(EaiBzwkDstcd) LIKE '%' || #searchEaiBzwkDstcd# || '%'
+				</isNotEmpty>
+			</dynamic>				
+	</statement>	
+	
+	<statement id="selectUserBizList" resultClass="java.util.HashMap">
+		SELECT C01.EAIBZWKDSTCD  AS "BIZCODE"
+			 , C01.BZWKDSTICNAME AS "BIZNAME"
+			 , C01.BZWKDSTICDESC "BIZDESC"
+			 , CASE WHEN R06.EAIBZWKDSTCD IS NULL THEN 'false' ELSE 'true' END AS "CHK"
+	      FROM $schemaId$.TSEAICM01 C01
+	      LEFT OUTER JOIN $schemaId$.TSEAIRM06 R06 ON 
+	       ( C01.EAIBZWKDSTCD = R06.EAIBZWKDSTCD	AND R06.USERID = #userId# )
+	       WHERE 1=1
+	       <isNotEmpty prepend ="AND" property="searchBzwkName">
+			<iterate property="searchBzwkName" open="(" close=")" conjunction="OR">
+				   UPPER(C01.EAIBZWKDSTCD) LIKE '%' || UPPER(#searchBzwkName[]#) || '%'
+				OR UPPER(C01.BZWKDSTICNAME) LIKE '%' || UPPER(#searchBzwkName[]#) || '%'
+			</iterate>
+			</isNotEmpty>
+	     order by 1
+	</statement>
+	
+	<statement id="selectGroupCoCdByEAIBzwkDstCd" parameterClass="java.util.HashMap" resultClass="java.lang.String">
+		SELECT GROUPCOCD AS "GROUPCOCD" FROM $schemaId$.TSEAICM01 WHERE EAIBZWKDSTCD = #eaiBzwkDstCd#
+	</statement>
+
+	<statement id="insertMergeRM06" parameterClass="java.util.HashMap">
+	 INSERT INTO $schemaId$.TSEAIRM06
+		SELECT #userId# AS USERID
+			  , EAIBZWKDSTCD
+			  , #SAVETYPE# AS SAVETYPE 
+		FROM $schemaId$.TSEAICM01 
+		WHERE APPLCD = #EAIBZWKDSTCD# AND EAIBZWKDSTCD != #EAIBZWKDSTCD#
+	EXCEPT
+		SELECT USERID
+			 , EAIBZWKDSTCD
+			 , #SAVETYPE# AS SAVETYPE 
+		FROM $schemaId$.TSEAIRM06 
+		WHERE USERID = #userId#
+	</statement>	
+</sqlMap>

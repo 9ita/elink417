@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE sqlMap PUBLIC "-//ibatis.apache.org//DTD SQL Map 2.0//EN" "http://ibatis.apache.org/dtd/sql-map-2.dtd">
+<sqlMap namespace="bizDist">
+	<statement id="selectDetail" resultClass="java.util.HashMap">
+		SELECT 	EAIBZWKDSTCD AS "EAIBZWKDSTCD" , 
+				BZWKDSTICNAME AS "BZWKDSTICNAME" ,
+				APPLCD AS "APPLCD" , 
+				BZWKDSTICDESC AS "BZWKDSTICDESC" ,
+				TRACKASISKEY1NAME AS "TRACKASISKEY1NAME" ,
+				TRACKASISKEY2NAME AS "TRACKASISKEY2NAME" ,				
+				RSEMPNAME AS "RSEMPNAME" ,
+				RSPBLPSNCNTPCTNT AS "RSPBLPSNCNTPCTNT" , 
+				GROUPCOCD AS "GROUPCOCD" ,
+				DISCARDDATE AS "DISCARDDATE" , 
+				INPUTDSTCD AS "INPUTDSTCD"
+	            FROM $schemaId$.TSEAICM01   
+	    WHERE EAIBZWKDSTCD = #eaiBzwkDstcd#
+	</statement>  
+	
+	<statement id="update" parameterClass="java.util.HashMap" >
+		UPDATE 	$schemaId$.TSEAICM01 
+				SET BZWKDSTICNAME = #bzwkDsticName#,
+				APPLCD = #applCd# ,
+				TRACKASISKEY1NAME = #trackAsisKey1Name#, 
+				TRACKASISKEY2NAME = #trackAsisKey2Name#,
+				RSEMPNAME = #rsEmpName#,
+				RSPBLPSNCNTPCTNT = #rsPblpsncntpcTnt#,
+				GROUPCOCD = #groupCoCd#,
+				BZWKDSTICDESC = #bzwkDsticDesc#
+		WHERE 	EAIBZWKDSTCD = #eaiBzwkDstcd#
+	</statement>
+	
+	<statement id="insert" parameterClass="java.util.HashMap" >
+		INSERT 	INTO $schemaId$.TSEAICM01(
+				EAIBZWKDSTCD, BZWKDSTICNAME, APPLCD , 
+				TRACKASISKEY1NAME, TRACKASISKEY2NAME, 
+				RSEMPNAME, RSPBLPSNCNTPCTNT, GROUPCOCD, BZWKDSTICDESC)
+		VALUES (#eaiBzwkDstcd# ,#bzwkDsticName#, #applCd# , 
+			    #trackAsisKey1Name#, #trackAsisKey2Name#,					   
+			    #rsEmpName#, #rsPblpsncntpcTnt#, #groupCoCd#, #bzwkDsticDesc#)
+	</statement>
+	
+	<statement id="delete" parameterClass="java.util.HashMap" >
+		DELETE 	FROM $schemaId$.TSEAICM01 WHERE EAIBZWKDSTCD = #eaiBzwkDstcd#
+	</statement>
+	
+	<statement id="selectCount" resultClass="java.lang.Integer">
+	 SELECT	COUNT(*) AS "TOTALCOUNT"
+		FROM $schemaId$.TSEAICM01
+		WHERE EAIBZWKDSTCD  =  #eaiBzwkDstcd#
+		<isNotEmpty prepend="AND" property="selectType">
+			INPUTDSTCD = #selectType#
+		</isNotEmpty>
+	</statement>
+	
+	<statement id="selectBizCodeList" resultClass="java.util.HashMap">
+		SELECT 	EAIBZWKDSTCD AS "EAIBZWKDSTCD" 
+				,APPLCD AS "APPLCD"
+	     FROM $schemaId$.TSEAICM01   
+	</statement>  
+	
+</sqlMap>

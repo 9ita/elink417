@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<configuration scan="true" scanPeriod="10 seconds">
+	<property name="LOG_PATTERN" value="[%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX}] [%-5level] [%thread] \\(%F:%L\\) %-20M -%msg%n" />
+	<property name="PREFIX" value="${inst.Type:-ems}"></property>
+	<property name="LOG_HOME" value="/log/elink/${PREFIX}/${inst.Name}"></property>
+	<property name="BACKUP_HOME" value="${LOG_HOME}/backup/"></property>
+
+	<appender name="STDOUT"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_stdout.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_stdout.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+
+	<appender name="ACCESS_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_access.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_access.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+	<appender name="SMS_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/sms.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/sms.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>-%msg%n</pattern>
+		</encoder>
+	</appender>
+	<appender name="QUERY_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_query.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_query.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+	<appender name="DYNAMIC_APPENDER"
+		class="ch.qos.logback.core.rolling.RollingFileAppender">
+		<file>${LOG_HOME}/${PREFIX}_dynamic.log</file>
+		<rollingPolicy
+			class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+			<fileNamePattern>
+				${LOG_HOME}/${PREFIX}_dynamic.log-%d{yyyy-MM-dd}
+			</fileNamePattern>
+			<maxHistory>10</maxHistory>
+		</rollingPolicy>		
+		<encoder>
+			<charset>MS949</charset>
+			<pattern>${LOG_PATTERN}</pattern>
+		</encoder>
+	</appender>
+	
+	<logger name="com.eactive.eai.rms.onl.server" level="ERROR" />
+	<logger name="com.eactive.eai.rms.onl.dashboard" level="ERROR" />
+	<logger name="com.eactive.eai.rms.common.acl.user.BizDao" level="ERROR" />
+	
+	<logger name="org.springframework" level="INFO" />
+	<logger name="org.hibernate" level="INFO" />
+	<logger name="org.quartz" level="INFO" />
+	
+	
+	
+
+	<logger name="ACCESS_LOGGER" level="DEBUG" >
+		<appender-ref ref="ACCESS_APPENDER" />
+	</logger>
+	<logger name="SMS_LOGGER" level="DEBUG" >
+		<appender-ref ref="SMS_APPENDER" />
+	</logger>
+	<logger name="DYNAMIC_LOGGER" level="DEBUG" >
+		<appender-ref ref="DYNAMIC_APPENDER" />
+	</logger>
+
+
+<!-- QUERY_APPENDER start -->
+	<logger name="java.sql" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="com.ibatis" level="DEBUG"  additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.SimpleDataSource"	level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.ScriptRunner" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="com.ibatis.common.jdbc.logging" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger	name="com.ibatis.sqlmap.engine.impl.SqlMapClientDelegate" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="java.sql.Connection" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="java.sql.Statement" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="java.sql.PreparedStatement" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="java.sql.ResultSet" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="com.eactive.eai.rms.common.base.SchemaIdConfiguredSqlMapTemplate" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>	
+	<logger name="com.ibatis.sqlmap.engine.builder.xml.XMLSqlSource.parseDynamicTags" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>	
+	<logger name="com.ibatis.common.xml.NodeletParser" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>
+	<logger name="java.util.StringTokenizer.nextToken" level="DEBUG" additivity="false">
+		<appender-ref ref="QUERY_APPENDER" />
+	</logger>	
+
+<!-- QUERY_APPENDER end -->
+
+
+	<root>
+		<level value="DEBUG" />
+		<appender-ref ref="STDOUT" />
+	</root>
+</configuration>
