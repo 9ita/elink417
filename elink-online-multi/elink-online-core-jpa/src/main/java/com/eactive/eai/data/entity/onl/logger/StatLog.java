@@ -1,6 +1,7 @@
 package com.eactive.eai.data.entity.onl.logger;
 
 import java.io.Serializable;
+import java.math.BigDecimal;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
@@ -28,15 +29,15 @@ public class StatLog extends AbstractEntity<StatLogId> implements Serializable {
 
 	@Column(precision = 10, scale = 6)
 	@ColumnDefault("0.000000")
-	private Double eaiprcssttmval;
+	private BigDecimal eaiprcssttmval;
 
 	@Column(precision = 10, scale = 6)
 	@ColumnDefault("0.000000")
-	private Double eaipsvprcssttmval;
+	private BigDecimal eaipsvprcssttmval;
 
 	@Column(precision = 10, scale = 6)
 	@ColumnDefault("0.000000")
-	private Double eaitotalprcssttmval;
+	private BigDecimal eaitotalprcssttmval;
 
 	@Column(precision = 10)
 	@ColumnDefault("0")

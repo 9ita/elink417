@@ -1,7 +1,7 @@
 package model;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * The primary key class for the tseaist03 database table.

@@ -9,7 +9,7 @@ plugins {
 group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
-def queryDslVersion = "6.12"			// Hibernate 6.6 최적화(5.6.1 --> 6.12), 2026.02.19
+def queryDslVersion = "6.12"			// Hibernate 6.6 筌ㅼ뮇???5.6.1 --> 6.12), 2026.02.19
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -21,7 +21,7 @@ repositories {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 버전 변경(8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)	// JDK 甕곌쑴??癰궰野?8 --> 17), 2026.02.19
 	}
 }
 
@@ -71,16 +71,20 @@ compileTestJava {
 dependencies {
 	// project > properties > Java Compiler > Annoation Processing
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
-	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jpa", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:2.0.0"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
+	
+	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 	
 	api project(':elink-online-core')
     
 	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
-
+	
 	api 'commons-collections:commons-collections:3.2.2'
 	
-	//오픈소스 취약점 대응(제외하고, poi-3.17.jar 추가)
+	api 'org.dom4j:dom4j:2.1.4'
+	
+	//??쎈탞???뮞 ?띯뫁鍮????????뽰뇚??랁? poi-3.17.jar ?곕떽?)
 //	api 'org.apache.poi:poi-excelant:3.9'
 	api 'org.apache.poi:poi:3.17'
 
@@ -93,14 +97,14 @@ dependencies {
 	compileOnly group: 'xalan', name: 'xalan', version: '2.6.0'
 	api 'net.sf.j8583:j8583:1.18.0'
 
-	//삼성페이 penta
+	//??깃쉐??륁뵠 penta
 //	api 'com.eactive:scphost:1.0'
 //	api 'com.eactive:xdsp_java:1.0'
 //	api 'com.eactive:jep-4.j18-md:1.0'
 
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-	// 오픈소스 취약점 대응
+	// ??쎈탞???뮞 ?띯뫁鍮??????
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
 	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.2'
@@ -109,9 +113,10 @@ dependencies {
 //	testImplementation files("libs/json-simple-1.1.1-custom-1.2.jar")
 //	testImplementation files("libs/jep-4.j18-md-1.0.jar")
 	testImplementation fileTree(dir: 'libs', include: ['*.jar'])
+	testImplementation fileTree(dir: '../libs', include: ['*.jar'])
 	testImplementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
 	testImplementation 'junit:junit:4.4'
-	testImplementation 'org.postgresql:postgresql:42.6.0' // 최신 버전으로 대체
+	testImplementation 'org.postgresql:postgresql:42.6.0' // 筌ㅼ뮇??甕곌쑴???곗쨮 ??筌?
 	testImplementation 'com.zaxxer:HikariCP:3.4.5'
 }
 
@@ -157,9 +162,9 @@ artifacts {
 
 configurations.all {
 	resolutionStrategy {
-		// 동적 버전 탐색을 10분 캐시
+		// ??덉읅 甕곌쑴???癒?퉳??10??筌?Ŋ??
 		cacheDynamicVersionsFor 10, 'minutes'
-		// 변하는 모듈(Changing Module)을 캐시하지 않음
+		// 癰궰??롫뮉 筌뤴뫀諭?Changing Module)??筌?Ŋ???? ??놁벉
 		cacheChangingModulesFor 0, 'seconds'
 	}
 }

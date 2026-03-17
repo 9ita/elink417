@@ -1,7 +1,7 @@
 package model;
 
 import java.io.Serializable;
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 /**
  * The primary key class for the std_msg_lout_item database table.

@@ -9,11 +9,11 @@ plugins {
 group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
-def springVersion = "6.2.15"			// JDK17 최적화(5.3.39 --> 6.2.15), 2026.02.19
-def quartzVersion = "2.5.2"				// Jakarta 최적화(2.4.0 --> 2.5.2), 2026.02.19
-def undertowVersion = "2.3.20.Final"	// Jakarta EE 9 최적화(1.4.28.Final --> 2.3.20.Final), 2026.02.19
-def queryDslVersion = "6.12"			// Hibernate 6.6 최적화(5.6.1 --> 6.12), 2026.02.19
-def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 최적화(5.6.15.Final --> 6.6.42.Final), 2026.02.19
+def springVersion = "6.2.15"			// JDK17 筌ㅼ뮇???5.3.39 --> 6.2.15), 2026.02.19
+def quartzVersion = "2.5.2"				// Jakarta 筌ㅼ뮇???2.4.0 --> 2.5.2), 2026.02.19
+def undertowVersion = "2.3.20.Final"	// Jakarta EE 9 筌ㅼ뮇???1.4.28.Final --> 2.3.20.Final), 2026.02.19
+def queryDslVersion = "6.12"			// Hibernate 6.6 筌ㅼ뮇???5.6.1 --> 6.12), 2026.02.19
+def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 筌ㅼ뮇???5.6.15.Final --> 6.6.42.Final), 2026.02.19
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -25,7 +25,7 @@ repositories {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 버전 변경(8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)	// JDK 甕곌쑴??癰궰野?8 --> 17), 2026.02.19
 	}
 }
 
@@ -75,7 +75,9 @@ compileTestJava {
 
 dependencies {
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
-	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jpa", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:2.0.0"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
+	
+	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 	
 //	implementation project(':elink-online-core')
 //	implementation project(':elink-online-transformer')
@@ -83,12 +85,17 @@ dependencies {
 
 	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+	
+	api "org.springframework:spring-orm:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
+	api "org.springframework:spring-jdbc:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
+	api "org.springframework:spring-aspects:${springVersion}"			// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
+	api "org.springframework:spring-context-support:${springVersion}"	// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
 
-	api 'javax.resource:javax.resource-api:1.7'		// JTmaxNJGMessageHandler 임시방편, 2026.02.19
+	api 'javax.resource:javax.resource-api:1.7'		// JTmaxNJGMessageHandler ?袁⑸뻻獄쎻뫚?? 2026.02.19
 
-	api 'org.apache.activemq:activemq-spring:6.2.0'	// springframework 6.2 최적화 버전 (5.16.7 --> 6.2.0), 2026.02.19
-	api "commons-net:commons-net:3.11.1"			// activemq-console 이전 버전의 디펜던시에서 신규버전에서는 제외됨, 10/23 추가조치로 추가
-	api "commons-lang:commons-lang:2.6"				// activemq-console 이전 버전의 디펜던시에서 신규버전에서는 제외됨, 10/23 추가조치로 추가
+	api 'org.apache.activemq:activemq-spring:6.2.0'	// springframework 6.2 筌ㅼ뮇???甕곌쑴??(5.16.7 --> 6.2.0), 2026.02.19
+	api "commons-net:commons-net:3.11.1"			// activemq-console ??곸읈 甕곌쑴????酉???뤿뻻?癒?퐣 ?醫됲뇣甕곌쑴??癒?퐣????뽰뇚?? 10/23 ?곕떽?鈺곌퀣?귝에??곕떽?
+	api "commons-lang:commons-lang:2.6"				// activemq-console ??곸읈 甕곌쑴????酉???뤿뻻?癒?퐣 ?醫됲뇣甕곌쑴??癒?퐣????뽰뇚?? 10/23 ?곕떽?鈺곌퀣?귝에??곕떽?
 
 	api 'backport-util-concurrent:backport-util-concurrent:3.0'
 
@@ -105,7 +112,7 @@ dependencies {
 		exclude module: 'mina-core'
 	}
 
-	// spring framework 6.0 이후 RMI 기능 삭제에 따른 의존성 추가, 2026.02.19
+	// spring framework 6.0 ??꾩뜎 RMI 疫꿸퀡????????怨뺚뀲 ??뤵???곕떽?, 2026.02.19
 	api 'org.springframework:spring-remoting:2.0.8'
 
 	api group: 'org.apache.commons', name: 'commons-fileupload2-jakarta-servlet5', version: '2.0.0-M4'
@@ -126,14 +133,14 @@ dependencies {
 	}
 	api 'javax.cache:cache-api:1.1.1'
 
-	// 오픈소스 취약점 대응(신규추가)
+	// ??쎈탞???뮞 ?띯뫁鍮???????醫됲뇣?곕떽?)
 	api 'org.jboss.xnio:xnio-api:3.6.2.Final'
 	api 'org.jboss.xnio:xnio-nio:3.6.2.Final'
 
 	api 'org.apache.ignite:ignite-slf4j:2.16.0'
 	api 'org.apache.ignite:ignite-kubernetes:2.16.0'
 
-	// 오픈소스 취약점 대응(okio-jvm:3.0.0 -> 3.4.0, protobuf-java:3.22.0 -> 3.25.6)
+	// ??쎈탞???뮞 ?띯뫁鍮??????okio-jvm:3.0.0 -> 3.4.0, protobuf-java:3.22.0 -> 3.25.6)
 	api 'com.squareup.okio:okio-jvm:3.4.0'
 	api 'com.google.protobuf:protobuf-java:3.25.6'
 	implementation ('io.kubernetes:client-java:18.0.1') {
@@ -153,14 +160,14 @@ dependencies {
 //	api 'com.eactive:tcseed:1.0'
 //	api "com.eactive:backport-util-concurrent:1.0"
 
-	// 오픈소스 취약점 대응
+	// ??쎈탞???뮞 ?띯뫁鍮??????
 	api "org.quartz-scheduler:quartz:${quartzVersion}"
 
 	api group: 'commons-cli', name: 'commons-cli', version: '1.1'
 	api "org.springframework:spring-web:${springVersion}"
 	api "org.springframework:spring-jms:${springVersion}"
 
-	// 5.8.16 --> 6.5.7 jdk 17 사용에 따른 security version 변경, 2026.02.19
+	// 5.8.16 --> 6.5.7 jdk 17 ??????怨뺚뀲 security version 癰궰野? 2026.02.19
 	api 'org.springframework.security:spring-security-config:6.5.7'
 	api 'org.springframework.security:spring-security-core:6.5.7'
 	api 'org.springframework.security:spring-security-web:6.5.7'
@@ -189,7 +196,7 @@ dependencies {
 
 	compileOnly group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
 
-	// 오픈소스 취약점 대응
+	// ??쎈탞???뮞 ?띯뫁鍮??????
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
@@ -242,9 +249,9 @@ configurations.all {
 	exclude group: 'xml-apis', module: 'xml-apis'
 //	exclude group: 'javax.transaction', module: 'javax.transaction-api'
 	resolutionStrategy {
-		// 동적 버전 탐색을 10분 캐시
+		// ??덉읅 甕곌쑴???癒?퉳??10??筌?Ŋ??
 		cacheDynamicVersionsFor 10, 'minutes'
-		// 변하는 모듈(Changing Module)을 캐시하지 않음
+		// 癰궰??롫뮉 筌뤴뫀諭?Changing Module)??筌?Ŋ???? ??놁벉
 		cacheChangingModulesFor 0, 'seconds'
 	}	
 }

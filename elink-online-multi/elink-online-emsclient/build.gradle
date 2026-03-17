@@ -39,6 +39,11 @@ dependencies {
 
 //	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+	
+	api "org.springframework:spring-orm:${springVersion}"				// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
+	api "org.springframework:spring-jdbc:${springVersion}"				// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
+	api "org.springframework:spring-aspects:${springVersion}"			// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
+	api "org.springframework:spring-context-support:${springVersion}"	// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
 
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'

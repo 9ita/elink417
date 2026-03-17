@@ -1,12 +1,14 @@
 package com.eactive.kakao.rolling.impl;
 
-import java.util.EnumSet;
+import java.io.File;
 
+import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.hibernate.tool.hbm2ddl.SchemaExport;
-import org.hibernate.tool.schema.TargetType;
+import org.hibernate.tool.schema.internal.SchemaCreatorImpl;
+import org.hibernate.tool.schema.internal.exec.GenerationTargetToScript;
+import org.hibernate.tool.schema.internal.exec.ScriptTargetOutputToFile;
 
 import com.eactive.kakao.rolling.CurrentCommitId;
 import com.eactive.kakao.rolling.RollingSuffix;
@@ -15,22 +17,22 @@ public class SchemaGenerator {
 
 	public static void main(String[] args) {
 		StandardServiceRegistry registry = new StandardServiceRegistryBuilder()
-//				.applySetting("hibernate.dialect", "org.hibernate.dialect.Oracle10gDialect")
-				.applySetting("hibernate.dialect", "org.hibernate.dialect.PostgreSQL10Dialect")
+				.applySetting("hibernate.dialect", "org.hibernate.dialect.PostgreSQLDialect")
 				.build();
 
-		MetadataSources metadata = new MetadataSources(registry);
+		try {
+			MetadataSources metadataSources = new MetadataSources(registry);
+			metadataSources.addAnnotatedClass(RollingSuffix.class);
+			metadataSources.addAnnotatedClass(CurrentCommitId.class);
 
-		// 엔티티 클래스 추가
-		metadata.addAnnotatedClass(RollingSuffix.class);
-		// rolling_suffix
-		metadata.addAnnotatedClass(CurrentCommitId.class);
-
-		SchemaExport export = new SchemaExport();
-		export.setFormat(true);
-		export.setOutputFile("build/create.sql");
-		export.createOnly(EnumSet.of(TargetType.SCRIPT), metadata.buildMetadata());
-
-		StandardServiceRegistryBuilder.destroy(registry);
+			Metadata metadata = metadataSources.buildMetadata();
+			GenerationTargetToScript target = new GenerationTargetToScript(
+					new ScriptTargetOutputToFile(new File("build/create.sql"), "UTF-8"),
+					"UTF-8");
+			new SchemaCreatorImpl(registry).doCreation(metadata, false, target);
+		}
+		finally {
+			StandardServiceRegistryBuilder.destroy(registry);
+		}
 	}
 }
