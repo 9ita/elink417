@@ -3,9 +3,9 @@ package com.eactive.eai.rms.common.util;
 import java.util.List;
 
 import org.apache.log4j.Logger;
-import org.jdom2.Attribute;
-import org.jdom2.Document;
-import org.jdom2.Element;
+import org.jdom.Attribute;
+import org.jdom.Document;
+import org.jdom.Element;
 
 public class StringUtils
         extends org.apache.commons.lang.StringUtils {

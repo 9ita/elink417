@@ -65,7 +65,7 @@ public class BapMessageMetaController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/message/messageMetaMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String msgMetaDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msgMetaDstcd", required = false) String msgMetaDstcd) throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(msgMetaDstcd);
 		
@@ -75,7 +75,7 @@ public class BapMessageMetaController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/message/messageMetaMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map,String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map,@RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 
 		
 		String userid = com.eactive.eai.rms.common.login.SessionManager.getUserId(request);
@@ -94,7 +94,7 @@ public class BapMessageMetaController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/message/messageMetaMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> map, String gridData ) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 		
 		String userid = com.eactive.eai.rms.common.login.SessionManager.getUserId(request);
 		map.put("userid", userid );

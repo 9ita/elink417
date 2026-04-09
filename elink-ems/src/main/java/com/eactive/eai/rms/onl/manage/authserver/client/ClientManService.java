@@ -25,7 +25,6 @@ public class ClientManService extends OnlBaseService {
 		this.clientUIMapper = clientUIMapper;
 	}
 
-	
 	public Page<ClientUI> selectList(Pageable pageable, ClientSearch clientSearch) {
 		Page<ClientEntity> page = clientEntityService.findAll(pageable, clientSearch);
 		return page.map(clientUIMapper::toVo);
@@ -38,6 +37,9 @@ public class ClientManService extends OnlBaseService {
 
 	public void insert(ClientUI clientUI) {
 		ClientEntity clientEntity = clientUIMapper.toEntity(clientUI);
+		String clientId = clientUI.getClientId();
+		clientEntity.setId(clientId);
+		clientEntity.setClientid(clientId);
 		clientEntityService.save(clientEntity);
 	}
 
@@ -47,7 +49,7 @@ public class ClientManService extends OnlBaseService {
 		clientEntityService.save(clientEntity);
 	}
 
-	public void delete(String clientId){
+	public void delete(String clientId) {
 		clientEntityService.deleteById(clientId);
 	}
 

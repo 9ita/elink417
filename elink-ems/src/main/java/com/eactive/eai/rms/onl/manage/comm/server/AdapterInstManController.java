@@ -44,7 +44,7 @@ public class AdapterInstManController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/admin/common/adapterInstMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<AdapterInstUI>> selectList(String searchAdptGrpName, String searchPortNum) {
+	public ResponseEntity<GridResponse<AdapterInstUI>> selectList(@RequestParam(name = "searchAdptGrpName", required = false) String searchAdptGrpName, @RequestParam(name = "searchPortNum", required = false) String searchPortNum) {
 		List<AdapterInstUI> adapterInstUIs = new ArrayList<>();
 		if (searchAdptGrpName != null && searchPortNum != null) {
 			adapterInstUIs = adapterInstManService.selectList(searchAdptGrpName, searchPortNum);
@@ -55,21 +55,21 @@ public class AdapterInstManController extends BaseController {
 
 	@RequestMapping(value = "/onl/admin/common/adapterInstMan.json", params = "cmd=LIST_SUB")
 	public ResponseEntity<GridResponse<Map<String, Object>>> selectSubList(HttpServletRequest request,
-			HttpServletResponse response, String searchAdptGrpName) {
+			HttpServletResponse response, @RequestParam(name = "searchAdptGrpName", required = false) String searchAdptGrpName) {
 		List<Map<String, Object>> map = adapterInstManService.selectSubList(searchAdptGrpName);
 		return ResponseEntity.ok(new GridResponse<>(map));
 	}
 
 	@RequestMapping(value = "/onl/admin/common/adapterInstMan.json", params = "cmd=TRANSACTION_STARTSTOP")
-	public ResponseEntity<Map<String, Object>> transactionStartStop(String eaiInstanceName, String control,
-			String adapterGroupName, String adapterName, String level) throws Exception {
+	public ResponseEntity<Map<String, Object>> transactionStartStop(@RequestParam(name = "eaiInstanceName", required = false) String eaiInstanceName, @RequestParam(name = "control", required = false) String control,
+			@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName, @RequestParam(name = "adapterName", required = false) String adapterName, @RequestParam(name = "level", required = false) String level) throws Exception {
 
 		Map<String, Object> resultMap = adapterInstManService
 				.transactionStartStop(eaiInstanceName, control, adapterGroupName, adapterName, level);
 		return ResponseEntity.ok(resultMap);
 	}
 	@RequestMapping(value= "/onl/admin/common/adapterInstMan.json", params = "cmd=POPUP_LIST")
-	public ResponseEntity<String> popupAdapterStatus(String engineUrl, String adptGrp, String adptName) {
+	public ResponseEntity<String> popupAdapterStatus(@RequestParam(name = "engineUrl", required = false) String engineUrl, @RequestParam(name = "adptGrp", required = false) String adptGrp, @RequestParam(name = "adptName", required = false) String adptName) {
 
 		logger.info("POPUP PARAMS: " + adptGrp + "." + adptName);
 

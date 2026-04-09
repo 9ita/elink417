@@ -49,8 +49,8 @@ public class HostHeaderController extends BaseController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/onl/admin/service/hostHeaderMan.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, String searchBizCode,
-			String searchUbmugign) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, @RequestParam(name = "searchBizCode", required = false) String searchBizCode,
+			@RequestParam(name = "searchUbmugign", required = false) String searchUbmugign) throws Exception {
 
 		HashMap map = service.selectList(pageVo.getStartNum(), pageVo.getEndNum(), searchBizCode, searchUbmugign);
 
@@ -81,7 +81,7 @@ public class HostHeaderController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/hostHeaderMan.json", params = "cmd=DETAIL")
-	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, String columnName)
+	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "columnName", required = false) String columnName)
 			throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(columnName);
@@ -117,7 +117,7 @@ public class HostHeaderController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/hostHeaderMan.json", params = "cmd=DELETE")
-	private String delete(HttpServletRequest request, HttpServletResponse response, String eaiBizCode)
+	private String delete(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiBizCode", required = false) String eaiBizCode)
 			throws Exception {
 
 		HashMap paramMap = new HashMap();

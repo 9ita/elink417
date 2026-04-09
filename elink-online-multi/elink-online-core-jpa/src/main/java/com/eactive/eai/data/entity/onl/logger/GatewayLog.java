@@ -55,6 +55,6 @@ public class GatewayLog extends AbstractEntity<GatewayLogId> implements Serializ
 
 	@Comment("데이터내용")
 	@Lob
-	//@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
+	@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
 	private String dataContext;
 }

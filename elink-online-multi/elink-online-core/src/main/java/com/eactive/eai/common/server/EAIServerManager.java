@@ -7,7 +7,6 @@ import java.net.UnknownHostException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.Iterator;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -50,7 +49,6 @@ public class EAIServerManager implements Lifecycle {
 	private String serverIp = "";
 	private String serverMac = "";
 	private String localHostName;
-	private int serverOrder = -1;
 	
 	@Autowired
 	private EAIServerDAO eaiServerDAO;
@@ -107,22 +105,6 @@ public class EAIServerManager implements Lifecycle {
 		}
 		return serverName;
 	}
-	
-	public int getLocalServerOrder() {
-		if (this.serverOrder < 0) {
-			String[] insts = getAllEaiSvrInstNm();
-			if (insts != null) {
-				for (int i = 0; i < insts.length; i++) {
-					if (StringUtils.equalsIgnoreCase(insts[i], getLocalServerName())) {
-						this.serverOrder = i;
-						break;
-					}
-				}
-			}
-		}
-
-		return this.serverOrder;
-	}
 
 	public String getLocalServerHostName() throws java.net.UnknownHostException {
 		return this.localHostName;
@@ -155,12 +137,15 @@ public class EAIServerManager implements Lifecycle {
 		lifecycle.fireLifecycleEvent(STARTING_EVENT, this);
 
 		try {
-			this.servers = eaiServerDAO.getAllServers();
+			init();
 		} catch (DAOException e) {
 			throw new LifecycleException(ExceptionUtil.getErrorCode(e, "RECEAICSM202"), e);
 		}
 		started = true;
 		lifecycle.fireLifecycleEvent(STARTED_EVENT, this);
+	}
+	private void init() throws DAOException {
+		this.servers = eaiServerDAO.getAllServers();
 	}
 
 	public void stop() throws LifecycleException {
@@ -214,7 +199,13 @@ public class EAIServerManager implements Lifecycle {
 		Arrays.sort(eaiIns);
 		return eaiIns;
 	}
-
+	public void reload() throws Exception {
+		try {
+			init();
+		} catch (DAOException e) {
+			throw new LifecycleException(ExceptionUtil.getErrorCode(e, "RECEAICSM202"));
+		}
+	}
 	public void reloadEAIServer(String name) throws Exception {
 		try {
 			EAIServerVO vo = eaiServerDAO.getServer(name);

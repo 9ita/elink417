@@ -74,7 +74,7 @@ public class Transform2RefController extends BaseAnnotationController {
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=LIST_INIT_COMBO")
     public ModelAndView initCombo(HttpServletRequest request, HttpServletResponse response, 
-    		String infId) throws Exception {
+    		@RequestParam(name = "infId", required = false) String infId) throws Exception {
 
         // admin 권한
         String roleId = SessionManager.getRoleIdString(request);
@@ -121,7 +121,7 @@ public class Transform2RefController extends BaseAnnotationController {
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=LIST_LAYOUT_ITEM")
     public ModelAndView listLayoutItem(HttpServletRequest request, HttpServletResponse response, 
-    		String loutIoId, String loutType) throws Exception {
+    		@RequestParam(name = "loutIoId", required = false) String loutIoId, @RequestParam(name = "loutType", required = false) String loutType) throws Exception {
     	
 //        Map<String, Object> map = service.selectLayoutItems(loutIoId, loutType); TODO
 //        ModelAndView modelAndView = new ModelAndView("jsonView", map);
@@ -141,7 +141,7 @@ public class Transform2RefController extends BaseAnnotationController {
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=DELETE")
     private String delete(HttpServletRequest request, HttpServletResponse response, 
-    		String cnvsnName, String infId, String cnvsnType) throws Exception {
+    		@RequestParam(name = "cnvsnName", required = false) String cnvsnName, @RequestParam(name = "infId", required = false) String infId, @RequestParam(name = "cnvsnType", required = false) String cnvsnType) throws Exception {
 
         // service.deleteById(cnvsnName);TODO
         return null;
@@ -172,7 +172,7 @@ public class Transform2RefController extends BaseAnnotationController {
     }
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=LIST_TRANSFORM_SOURCE_RESULT")
-    public ModelAndView transformSourceResult(HttpServletRequest request, HttpServletResponse response, String cnvsnName) throws Exception {
+    public ModelAndView transformSourceResult(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName) throws Exception {
 
         List list = service.selectTransformSourceResult(cnvsnName);
 
@@ -185,7 +185,7 @@ public class Transform2RefController extends BaseAnnotationController {
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=LIST_TRANSFORM_ITEM")
     public ModelAndView transformItem(HttpServletRequest request, HttpServletResponse response, 
-    		String loutIoId, String loutType, String cnvsnName) throws Exception {
+    		@RequestParam(name = "loutIoId", required = false) String loutIoId, @RequestParam(name = "loutType", required = false) String loutType, @RequestParam(name = "cnvsnName", required = false) String cnvsnName) throws Exception {
 //        Map<String, Object> map = service.selectTransformItems(cnvsnName, loutIoId, loutType);
 //        ModelAndView modelAndView = new ModelAndView("jsonView", map);
 //        return modelAndView; TODO
@@ -194,7 +194,7 @@ public class Transform2RefController extends BaseAnnotationController {
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=UPDATE")
     public ResponseEntity<TransformVo> update(HttpServletRequest request, HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap, 
-    		TransformVo transformVo, String srcLayoutName, String tgtLayoutName) throws Exception {
+    		TransformVo transformVo, @RequestParam(name = "srcLayoutName", required = false) String srcLayoutName, @RequestParam(name = "tgtLayoutName", required = false) String tgtLayoutName) throws Exception {
 
         String gridData = (String) paramMap.get("gridData");
         ObjectMapper objectMapper = new ObjectMapper();
@@ -237,7 +237,7 @@ public class Transform2RefController extends BaseAnnotationController {
     }
 
     @RequestMapping(value = "/onl/admin/rule/transform2Man.json", params = "cmd=INITIALIZE")
-    public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String cnvsnName)
+    public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName)
             throws Exception {
         HashMap map = new HashMap();
         ModelAndView modelAndView = new ModelAndView("jsonView", map);

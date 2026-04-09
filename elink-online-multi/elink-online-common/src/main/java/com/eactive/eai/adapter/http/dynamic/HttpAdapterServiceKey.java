@@ -57,14 +57,11 @@ public interface HttpAdapterServiceKey {
 	// API path
 	static final String API_PATH = "API_PATH";
 
-//	// 요청전 수행할 필터(쉼표(,)로 구분)
-//	static final String PRE_FILTERS = "PRE_FILTERS";
-//
-//	// 요청후 수행할 필터(쉼표(,)로 구분)
-//	static final String POST_FILTERS = "POST_FILTERS";
+	// 요청전 수행할 필터(쉼표(,)로 구분)
+	static final String PRE_FILTERS = "PRE_FILTERS";
+
+	// 요청후 수행할 필터(쉼표(,)로 구분)
+	static final String POST_FILTERS = "POST_FILTERS";
 
 	static final String ALLOW_IP = "ALLOW_IP";
-	
-	static final String ADAPTER_REQUEST_FILTERS = "ADAPTER_REQUEST_FILTERS";
-	static final String ADAPTER_RESPONSE_FILTERS = "ADAPTER_RESPONSE_FILTERS";
 }

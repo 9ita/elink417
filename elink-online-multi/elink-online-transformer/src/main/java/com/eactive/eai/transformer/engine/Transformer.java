@@ -352,14 +352,6 @@ public class Transformer {
 			}
 			return;
 		}
-		// 소스메시지 전문을 필드의 값으로 지정하는 함수 (text 기반의 메시지만 지원, 현재 xml 경우 레이아웃명 태그 포함되고 있음)
-		else if (instruction.indexOf("MESSAGECOPY") >= 0 || instruction.indexOf("RAWMESSAGE") >= 0) {
-			// String sourceType = sourceMessages[0].getType();
-			// Object sourceData = sourceMessages[0].getData();
-
-			targetMessage.setObject(transformItem.getResultItemPath(), sourceMessages[0].getData());
-			return;
-		}
     
 		/**
 		 * item[*] 형태일 경우

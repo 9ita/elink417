@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.rms.common.base.BaseAnnotationController;
 import com.eactive.eai.rms.common.vo.GridResponse;
@@ -27,7 +28,7 @@ public class SchedulerStatusHistoryController extends BaseAnnotationController {
     @PostMapping(value = "/common/scheduler/schedulerStatusHistoryMan.json", params = "cmd=LIST")
     public ResponseEntity<GridResponse<JobHistoryUI>> selectList(
             @SortDefault(sort = {"startDate"}, direction = Sort.Direction.DESC) Pageable pageable,
-            String searchStartTime, String searchEndTime, String searchJobName, String searchInstanceName) {
+            @RequestParam(name = "searchStartTime", required = false) String searchStartTime, @RequestParam(name = "searchEndTime", required = false) String searchEndTime, @RequestParam(name = "searchJobName", required = false) String searchJobName, @RequestParam(name = "searchInstanceName", required = false) String searchInstanceName) {
 
         Page<JobHistoryUI> map = service
                 .selectList(pageable, searchStartTime, searchEndTime, searchJobName, searchInstanceName);

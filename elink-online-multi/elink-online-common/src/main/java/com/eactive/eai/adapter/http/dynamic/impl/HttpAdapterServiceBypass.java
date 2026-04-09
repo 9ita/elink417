@@ -1,28 +1,48 @@
 package com.eactive.eai.adapter.http.dynamic.impl;
 
+import java.io.OutputStream;
 import java.net.HttpCookie;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Enumeration;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Properties;
 
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.StopWatch;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
 import org.springframework.util.AntPathMatcher;
 
 import com.eactive.eai.adapter.AdapterManager;
 import com.eactive.eai.adapter.AdapterPropManager;
 import com.eactive.eai.adapter.AdapterVO;
-import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
+import com.eactive.eai.adapter.Keys;
+import com.eactive.eai.adapter.http.HttpMemoryLogger;
+import com.eactive.eai.adapter.http.HttpStatusException;
+import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
 import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceSupport;
+import com.eactive.eai.adapter.http.dynamic.filter.JwtAuthException;
+import com.eactive.eai.common.TransactionContextKeys;
+import com.eactive.eai.common.exception.ExceptionUtil;
+import com.eactive.eai.common.util.CommonLib;
+import com.eactive.eai.common.util.HttpAdapterExtraLogUtil;
 import com.eactive.eai.common.util.Logger;
+import com.eactive.eai.common.util.MessageUtil;
+import com.eactive.eai.env.ElinkConfig;
 import com.eactive.eai.inbound.action.ActionFactory;
 import com.eactive.eai.inbound.action.RequestAction;
 import com.eactive.eai.inbound.processor.Processor;
 import com.eactive.eai.message.StandardMessageUtil;
+import org.springframework.util.StreamUtils;
 
 public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_ADAPTER);
@@ -35,10 +55,6 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 	protected boolean doPreserveCookies = true;
 	protected boolean doPreserveCookiePath = true;
 
-	public HttpAdapterServiceBypass() {
-		super.logNewBody = false; // body 데이터가 조작되는지 여부
-	}
-
 	/**
 	 * 1. 기능 : Header 값과 Body 값을 Bypass 한다.
 	 *
@@ -46,50 +62,215 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 	 * @return response Http Servlet Response
 	 * @exception Exception
 	 **/
-	@Override
-	public Object serviceMain(String adptGrpName, String adptName, HttpServletRequest request,
-			HttpServletResponse response, byte[] dataBytes, Properties prop) throws Exception {
-		AdapterManager adapterManager = AdapterManager.getInstance();
-		AdapterVO adptVO = adapterManager.getAdapterVO(adptGrpName, adptName);
-		if (adptVO == null) {
-			throw new Exception("Adapter not found error");
-		}
-		AdapterPropManager manager = AdapterPropManager.getInstance();
+	public void service(String adptGrpName, String adptName, HttpServletRequest request, HttpServletResponse response) {
+		int traceLevel = 0;
 
-		Properties httpProp = manager.getProperties(adptVO.getPropGroupName());
-		String responseType = httpProp.getProperty(RESPONSE_TYPE, "SYNC");
+		AdapterVO adptVO = null;
+		AdapterPropManager manager = null;
 
-		prop.put(INBOUND_REWRITE_PATH, getRewritePath(prop.getProperty(INBOUND_EXTURI), prop.getProperty(API_PATH)));
-		prop.put(INBOUND_REMOTE_ADDR, request.getRemoteAddr());
-		prop.put(INBOUND_SCHEME, request.getScheme());
+		Properties httpProp = null;
+		String responseType = null;
+		String encode = null;
 
-		Map<String, String> pathVariables = assignPathVariables(request, adptGrpName, adptName, null, prop);
-		if (pathVariables != null) {
-			prop.put(INBOUND_PATH_VARIABLES, pathVariables);
-		}
+		String traceLevelTemp = null;
 
-		if (logger.isDebug()) {
-			logger.debug("HttpAdapterServiceBypass] INBOUND_METHOD= " + prop.getProperty(INBOUND_METHOD));
-			logger.debug("HttpAdapterServiceBypass] INBOUND_URI= " + prop.getProperty(INBOUND_URI));
-			logger.debug("HttpAdapterServiceBypass] INBOUND_EXTURI= " + prop.getProperty(INBOUND_EXTURI));
-			logger.debug("HttpAdapterServiceBypass] INBOUND_QUERY_STRING= " + prop.getProperty(INBOUND_QUERY_STRING));
-		}
+		StopWatch stopWatch = null;
+		Properties prop = null;
+		String errorResponseFormat = null;
 
-		// [해당 class 확장 시 해당메서드 구현]
-		// dataBytes = (byte[]) customizeBeforeService(adptGrpName, adptName, dataBytes,
-		// prop, request);
+		try {
+			AdapterManager adapterManager = AdapterManager.getInstance();
+			adptVO = adapterManager.getAdapterVO(adptGrpName, adptName);
+			if (adptVO == null) {
+				throw new Exception("Adapter not found error");
+			}
 
-		// 로컬 서비스 호출
-		byte[] result = (byte[]) service(adptGrpName, adptName, dataBytes, prop, request, response);
+			manager = AdapterPropManager.getInstance();
 
-		if (RESPONSE_TYPE_ASYNC.equals(responseType)) {
-			return result;
-		} else {
-			assignResponseHeaders(request, response, prop);
+			httpProp = manager.getProperties(adptVO.getPropGroupName());
+			responseType = httpProp.getProperty(RESPONSE_TYPE, "SYNC");
+			encode = StringUtils.defaultIfBlank(adptVO.getAdapterGroupVO().getMessageEncode(), "UTF-8");
+			traceLevelTemp = httpProp.getProperty(TRACE_LEVEL, "0");
+			errorResponseFormat = httpProp.getProperty(ERROR_RESPONSE_FORMAT);
 
-			// [해당 class 확장 시 해당메서드 구현]
-			// return customizeAfterService(adptGrpName, adptName, result, prop, response);
-			return result;
+			try {
+				traceLevel = Integer.parseInt(traceLevelTemp);
+			} catch (Exception e) {
+				logger.warn("traceLevel parsing error - " + traceLevelTemp);
+			}
+
+			stopWatch = new StopWatch();
+			stopWatch.start();
+
+			logger.debug("시작 >> encode = [" + encode + "]");
+
+//			String requestData = "";
+			byte[] dataBytes = null;
+			if (request.getHeader(HttpHeaders.CONTENT_LENGTH) != null
+					|| request.getHeader(HttpHeaders.TRANSFER_ENCODING) != null) {
+				dataBytes = StreamUtils.copyToByteArray(request.getInputStream());
+
+				if (traceLevel >= 3) {
+//					HttpMemoryLogger.txlog(adptGrpName + adptName,
+//							"RECV " + "[Bypass Request..]" + CommonLib.getDumpMessage(requestData));
+					HttpMemoryLogger.txlog(adptGrpName + adptName,
+							"RECV " + "[Bypass Request..]" + CommonLib.getDumpMessage(dataBytes));
+				}
+			}
+
+			prop = new Properties();
+			prop.put(INBOUND_METHOD, request.getMethod());
+			prop.put(INBOUND_URI, request.getRequestURI());
+			prop.put(INBOUND_QUERY_STRING, StringUtils.defaultString(request.getQueryString()));
+			prop.put(INBOUND_HEADER, getHeaders(request));
+			if (StringUtils.equals(adptVO.getAdapterGroupVO().getType(), Keys.TYPE_REST)
+					|| StringUtils.equals(adptVO.getAdapterGroupVO().getType(), Keys.TYPE_HTTP_CUSTOM)) {
+				// /api/v1/public/getUserInfo.svc
+				String extUrl = StringUtils.removeStart(request.getRequestURI(), request.getContextPath());
+				prop.put(INBOUND_EXTURI, extUrl);
+			} else {
+				prop.put(INBOUND_EXTURI, getExtUri(request));
+			}
+			prop.put(Processor.REQUEST_ACTION, adptVO.getAdapterGroupVO().getRefClass());
+			prop.put(API_PATH, httpProp.getProperty(API_PATH, ""));
+			prop.put(INBOUND_REWRITE_PATH,
+					getRewritePath(prop.getProperty(INBOUND_EXTURI), prop.getProperty(API_PATH)));
+			prop.put(INBOUND_REMOTE_ADDR, request.getRemoteAddr());
+			prop.put(INBOUND_SCHEME, request.getScheme());
+			prop.put(PRE_FILTERS, httpProp.getProperty(PRE_FILTERS, ""));
+			prop.put(POST_FILTERS, httpProp.getProperty(POST_FILTERS, ""));
+			prop.put(PROPERTIES_NAME_HTTP_REQUEST_METHOD, request.getMethod());
+			prop.put(ALLOW_IP, httpProp.getProperty(ALLOW_IP, ""));
+			prop.put(Keys.CHARSET_KEY_IN, encode);
+			
+			Map<String, String> pathVariables = assignPathVariables(request, adptGrpName, adptName, null, prop);
+			if (pathVariables != null) {
+				prop.put(INBOUND_PATH_VARIABLES, pathVariables);
+			}
+
+			if (logger.isDebug()) {
+				logger.debug("HttpAdapterServiceBypass] INBOUND_METHOD= " + prop.getProperty(INBOUND_METHOD));
+				logger.debug("HttpAdapterServiceBypass] INBOUND_URI= " + prop.getProperty(INBOUND_URI));
+				logger.debug("HttpAdapterServiceBypass] INBOUND_EXTURI= " + prop.getProperty(INBOUND_EXTURI));
+				logger.debug(
+						"HttpAdapterServiceBypass] INBOUND_QUERY_STRING= " + prop.getProperty(INBOUND_QUERY_STRING));
+			}
+
+//			// check(현재 어댑터 = 서비스정보의 기동어댑터)
+//			if (StringUtils.equals(adptVO.getAdapterGroupVO().getType(), Keys.TYPE_REST)) {
+//				validateServiceAndAdapter(adptGrpName, adptName, message.getBytes(encode), prop);
+//			}
+
+			customizeBeforeService(adptGrpName, adptName, dataBytes, prop, request);
+			
+			// 로컬 서비스 호출
+//			String result = (String) service(adptGrpName, adptName, requestData, prop, request, response);
+//			String result = (String) service(adptGrpName, adptName, dataBytes, prop, request, response);
+			byte[] result = (byte[]) service(adptGrpName, adptName, dataBytes, prop, request, response);
+
+			stopWatch.stop();
+			logger.info("종료 >> encode = [" + encode + "]");
+
+			if (RESPONSE_TYPE_ASYNC.equals(responseType)) {
+				String responseData = "";
+				if (stopWatch.getTime() > slowTranTime) {
+					if (logger.isWarn()) {
+//						logger.warn("HttpAdapterServiceBypass] lazy async response time = " + stopWatch.toString()
+//								+ ", message = " + requestData);
+						logger.warn("HttpAdapterServiceBypass] lazy async response time = " + stopWatch.toString()
+								+ ", message = " + new String(dataBytes, encode));
+					}
+				}
+
+				long contentLength = 0;
+				if (result == null) {
+					responseData = ElinkConfig.getAsyncDummyDataForAdapterGroup(adptGrpName);
+				} else {
+//					responseData = result;
+					responseData = new String(result, encode);
+					contentLength = result.length;
+				}
+
+//				long contentLength = result.getBytes(encode).length;
+				response.setHeader(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength));
+				response.setCharacterEncoding(encode);
+				response.getWriter().print(responseData);
+				if (traceLevel >= 3) {
+					HttpMemoryLogger.txlog(adptGrpName + adptName, "SEND " + "[" + responseData + "]"
+							+ ((responseData == null) ? "" : CommonLib.getDumpMessage(responseData)));
+				}
+			} else {
+				assignResponseHeaders(request, response, prop);
+				result = (byte[]) customizeAfterService(adptGrpName, adptName, result, prop, response);
+
+				if (result != null) {
+
+//					long contentLength = result.getBytes(encode).length;
+					long contentLength = result.length;
+					response.setHeader(HttpHeaders.CONTENT_LENGTH, String.valueOf(contentLength));
+					if (logger.isDebug()) {
+						logger.debug("Response Content Lenght(Reset)=" + contentLength);
+					}
+
+					response.setCharacterEncoding(encode);
+//					response.getWriter().print(result);
+					
+					OutputStream os = response.getOutputStream();
+					try {
+						os.write(result);
+						os.flush();
+					} finally {
+						os.close();
+					}
+				}
+
+				if (traceLevel >= 3) {
+					HttpMemoryLogger.txlog(adptGrpName + adptName,
+							"SEND " + "[Bypass Response..]" + CommonLib.getDumpMessage(result));
+				}
+			}
+		} catch (HttpStatusException e) {
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.warn("HttpAdapter] " + adptGrpName + "-" + adptName + ">>" + e.getMessage());
+			response.setStatus(e.getStatus());
+			try {
+				String errorMsg = MessageUtil.makeErrorMessageByMessageType(adptVO.getAdapterGroupVO().getMessageType(),
+						encode, e.getCode(), e.getMessage(), errorResponseFormat);
+				response.getWriter().println(errorMsg);
+			} catch (Exception ex) {
+				// IGNORE
+			}
+		} catch (JwtAuthException e) {
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.error("HttpAdapterServiceBypass] " + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			response.setStatus(HttpStatus.UNAUTHORIZED.value());
+			try {
+				String errorMsg = MessageUtil.makeErrorMessageByMessageType(adptVO.getAdapterGroupVO().getMessageType(),
+						encode, e.getCode(), e.getMessage(), errorResponseFormat);
+				response.getWriter().println(errorMsg);
+			} catch (Exception ex) {
+				// IGNORE
+			}
+		} catch (Exception e) {
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.error("HttpAdapterServiceBypass] " + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+			try {
+				response.getWriter().println(e.getMessage());
+				String errCode = ExceptionUtil.getErrorCode(e, "RECEAIAHA003");
+				throw new Exception(errCode);
+			} catch (Exception ex) {
+				// IGNORE
+				logger.warn("HttpAdapterServiceBypass] " + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			}
+		} finally {
+			HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog400(response, prop);
 		}
 	}
 
@@ -142,7 +323,7 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 //			throw new JwtAuthException(JwtAuthFilter.ERROR_AUTHORIZATION_FAIL, msg);
 //		}
 //	}
-//
+
 //	private ProcessVO setProcessVO(String apiId, String osidInstiNo, long msgRcvTm, String adptGrpName,
 //			String adptName) {
 //		ProcessVO vo = new ProcessVO();
@@ -157,7 +338,7 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 	private String getRewritePath(String extUri, String basePath) {
 		return StringUtils.removeStart(extUri, StringUtils.removeEnd(basePath, "/"));
 	}
-
+	
 	private Map<String, String> assignPathVariables(HttpServletRequest request, String adptGrpName, String adptName,
 			Object requestBytes, Properties prop) {
 		Map<String, String> variablesMap = null;
@@ -172,10 +353,6 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 
 				// PathVariable 지원 추가
 				String ruledPath = StandardMessageUtil.getMatchedKey(requestPath, actionName);
-				if (StringUtils.isNotBlank(ruledPath)) {
-					prop.put(HttpAdapterServiceSupport.PROPERTIES_NAME_SERVICE_KEY, ruledPath);
-				}
-
 				if (!StringUtils.equals(requestPath, ruledPath) && StringUtils.contains(ruledPath, "{")) {
 					variablesMap = new AntPathMatcher().extractUriTemplateVariables(ruledPath, requestPath);
 				}
@@ -185,6 +362,25 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 		}
 
 		return variablesMap;
+	}
+
+	/**
+	 * request header 를 Properties로 조립
+	 * 
+	 * @param request
+	 * @return
+	 */
+	private Properties getHeaders(HttpServletRequest request) {
+		Properties prop = new Properties();
+
+		Enumeration<String> headerNames = request.getHeaderNames();
+		while (headerNames.hasMoreElements()) {
+			String key = headerNames.nextElement();
+			String value = request.getHeader(key);
+			prop.setProperty(key, value);
+		}
+
+		return prop;
 	}
 
 	@SuppressWarnings("unchecked")
@@ -199,13 +395,10 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 			return;
 		}
 
-		String httpStatus = (String) outboundPropertyMap.get(HttpClient5AdapterServiceSupport.HTTP_STATUS);
-		if (StringUtils.isBlank(httpStatus)) {
-			httpStatus = "200";
-		}
+		String httpStatus = "200";
 		for (Entry<Object, Object> e : headerProp.entrySet()) {
 			String key = (String) e.getKey();
-
+			
 			// multiple Set-Cookie 지원(이외 중복헤더는 덮어써짐)
 			if (StringUtils.equalsIgnoreCase(key, HttpHeaders.SET_COOKIE)) {
 				String[] setCookieValues = (String[]) e.getValue();
@@ -219,7 +412,7 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 				}
 				continue;
 			}
-
+			
 			String value = (String) e.getValue();
 
 			if (StringUtils.equalsAnyIgnoreCase(key, HOP_BY_HOP_HEADERS)) {
@@ -239,6 +432,13 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 					response.addCookie(servletCookie);
 				}
 				continue;
+			}
+
+			if (StringUtils.equalsIgnoreCase(key, HTTP_STATUS)) {
+				if (StringUtils.isNotBlank(value)) {
+					httpStatus = value;
+					continue;
+				}
 			}
 
 			if (StringUtils.equalsIgnoreCase(key, HttpHeaders.LOCATION)) {
@@ -303,5 +503,35 @@ public class HttpAdapterServiceBypass extends HttpAdapterServiceSupport {
 	/** The string prefixing rewritten cookies. */
 	protected String getCookieNamePrefix(String name) {
 		return "!Proxy!eLink";
+	}
+
+	/**
+	 * 어댑터 명 이후를 가져온다.
+	 * 
+	 * @param request
+	 * @return
+	 */
+	private String getExtUri(HttpServletRequest request) {
+		String orgUri = request.getRequestURI().replaceAll(request.getContextPath(), "");
+		String uri = getExtUri(orgUri, 3);
+		if (uri != null && uri.trim().length() > 0) {
+			return "/" + uri;
+		} else {
+			return "";
+		}
+	}
+
+	private static String getExtUri(String url, int length) {
+		String[] urls = url.split("/");
+		List<String> newUrls = new ArrayList<>();
+		Collections.addAll(newUrls, urls);
+		return StringUtils.join(newUrls.subList(length, urls.length).toArray(), "/");
+	}
+
+	public static void main(String[] args) throws Exception {
+		String orgUri = "/HTT/CbsInNetSys/abcd/123456";
+		String result = "";
+		result = getExtUri(orgUri, 3);
+		System.out.println(result);
 	}
 }

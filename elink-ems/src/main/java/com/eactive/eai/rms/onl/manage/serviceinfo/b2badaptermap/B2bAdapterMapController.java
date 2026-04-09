@@ -101,7 +101,7 @@ public class B2bAdapterMapController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bAdapterMapMan.json", params = "cmd=LIST_DYNAMIC_COMBO")
-	public ModelAndView selectListDynamicCombo(String psvSysAdptrBzwkGroupName)  {
+	public ModelAndView selectListDynamicCombo(@RequestParam(name = "psvSysAdptrBzwkGroupName", required = false) String psvSysAdptrBzwkGroupName)  {
 		Map<String, List<?>> map = service.selectListDynamicCombo(psvSysAdptrBzwkGroupName);
 		return new ModelAndView("jsonView", map);
 	}
@@ -117,8 +117,8 @@ public class B2bAdapterMapController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bAdapterMapMan.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String eaiSevrInstncName,
-			String eaiSvcName, String extnlInstiIdnfiName, String dmndDtalsBzwkDsticName) throws Exception {
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName,
+			@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "extnlInstiIdnfiName", required = false) String extnlInstiIdnfiName, @RequestParam(name = "dmndDtalsBzwkDsticName", required = false) String dmndDtalsBzwkDsticName) throws Exception {
 		String reloadKey = eaiSvcName;
 		CommonCommand command = new CommonCommand(ReloadB2BAdapterMapCommand.class.getName(), reloadKey);
 		HashMap<String, Object> returnMap = agentUtilService.broadcast(command);

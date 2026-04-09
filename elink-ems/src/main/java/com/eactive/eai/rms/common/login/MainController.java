@@ -23,6 +23,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.View;
 
 import com.eactive.eai.data.converter.LocalDateTimeFormatters;
@@ -82,10 +83,11 @@ public class MainController implements InterceptorSkipController {
 		try {
 			initializeLoginAndSetDashboardImage(session);
 
-			UserInfo userInfo = authenticateAndVerifyUser(request, session,
-									dto);
+			UserInfo userInfo = authenticateAndVerifyUser(request, session, dto);
 
-			if (userInfo == null) { return REDIRECT_LOGIN_URL; }
+			if (userInfo == null) {
+				return REDIRECT_LOGIN_URL;
+			}
 
 			return loadUserInfoAndSetupSession(request, session, dto, userInfo);
 		} catch (Exception e) {
@@ -97,27 +99,23 @@ public class MainController implements InterceptorSkipController {
 	// 초기 설정 및 대시보드 이미지 설정
 	private void initializeLoginAndSetDashboardImage(HttpSession session) {
 
-		String newTitle = monitoringContext.getStringProperty(
-								MonitoringContext.NEW_DASHBOARD_TITLE,
-								"topLogo.gif");
+		String newTitle = monitoringContext.getStringProperty(MonitoringContext.NEW_DASHBOARD_TITLE, "topLogo.gif");
 		session.setAttribute(MonitoringContext.NEW_DASHBOARD_TITLE, newTitle);
 	}
 
 	// 사용자 인증 및 검증
-	private UserInfo authenticateAndVerifyUser(HttpServletRequest request,
-							HttpSession session, LoginVo dto) throws Exception {
+	private UserInfo authenticateAndVerifyUser(HttpServletRequest request, HttpSession session, LoginVo dto)
+			throws Exception {
 
 		if (dto.getUserId() == null || dto.getPassword() == null) {
 			return null;
 		}
 
 		// UserInfo 체크.
-		Optional<UserInfo> userInfoOptional = userInfoService
-								.findById(dto.getUserId());
+		Optional<UserInfo> userInfoOptional = userInfoService.findById(dto.getUserId());
 
 		if (!userInfoOptional.isPresent()) {
-			setLoginFailure(request, session, USER_NOT_FOUND_KEY_1,
-									USER_NOT_FOUND_KEY_2);
+			setLoginFailure(request, session, USER_NOT_FOUND_KEY_1, USER_NOT_FOUND_KEY_2);
 			return null;
 		}
 
@@ -125,8 +123,7 @@ public class MainController implements InterceptorSkipController {
 
 		if (!passwordEncoder.matches(dto.getPassword(), userInfo.getPassword())) {
 			// password 다름.
-			setLoginFailure(request, session, "login.loginfail1",
-					"login.loginfail2");
+			setLoginFailure(request, session, "login.loginfail1", "login.loginfail2");
 			return null;
 		}
 
@@ -134,13 +131,11 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	// 사용자 정보 로드 및 세션 설정
-	private String loadUserInfoAndSetupSession(HttpServletRequest request,
-							HttpSession session, LoginVo dto, UserInfo userInfo)
-							throws Exception {
+	private String loadUserInfoAndSetupSession(HttpServletRequest request, HttpSession session, LoginVo dto,
+			UserInfo userInfo) throws Exception {
 
 		if (loginService.needChangePassword(userInfo)) {
-			setLoginFailure(request, session, "login.pwdnotchanged1",
-									"login.pwdnotchanged2");
+			setLoginFailure(request, session, "login.pwdnotchanged1", "login.pwdnotchanged2");
 			return REDIRECT_CHANGE_PASSWORD_URL;
 		}
 
@@ -149,18 +144,17 @@ public class MainController implements InterceptorSkipController {
 
 		// 사용자 마지막 로그인 정보 로깅 및 세션 설정
 		logger.debug("사용자 아이디 : " + userInfo.getUserid());
-		logger.info("LastLoginYms : " + userInfo.getLastloginyms()
-								+ ", LastLoginIp : "
-								+ userInfo.getLastloginip());
+		logger.info("LastLoginYms : " + userInfo.getLastloginyms() + ", LastLoginIp : " + userInfo.getLastloginip());
 		session.setAttribute("LastLoginYms",
-								userInfo.getLastloginyms().format(
-														LocalDateTimeFormatters.FORMATTER_YYYYMMDDHHMMSS_14));
+				userInfo.getLastloginyms().format(LocalDateTimeFormatters.FORMATTER_YYYYMMDDHHMMSS_14));
 		session.setAttribute("LastLoginIp", userInfo.getLastloginip());
 
 		// 사용자 역할 설정
 		setUserRolesInSession(dto, userInfo);
 
-		if (!processServiceType(request, dto)) { return REDIRECT_LOGIN_URL; }
+		if (!processServiceType(request, dto)) {
+			return REDIRECT_LOGIN_URL;
+		}
 
 		session.setAttribute(CommonConstants.LOGIN, dto);
 		logger.debug(dto.getUseServiceTypes());
@@ -188,8 +182,7 @@ public class MainController implements InterceptorSkipController {
 
 	// 사용자 역할 정보 세션 설정
 	private void setUserRolesInSession(LoginVo dto, UserInfo userInfo) {
-		List<UserRole> userRoles = userRoleService
-								.findByUserId(userInfo.getUserid());
+		List<UserRole> userRoles = userRoleService.findByUserId(userInfo.getUserid());
 		List<String> roles = new ArrayList<>();
 
 		for (UserRole userRole : userRoles) {
@@ -202,16 +195,12 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	// 사용자 서비스타입 검증, 확인
-	private boolean processServiceType(HttpServletRequest request,
-							LoginVo dto) {
-		String serviceTypeValidationYn = monitoringContext.getStringProperty(
-								MonitoringContext.USER_SERVICETYPE_VALIDATION,
-								"N");
+	private boolean processServiceType(HttpServletRequest request, LoginVo dto) {
+		String serviceTypeValidationYn = monitoringContext
+				.getStringProperty(MonitoringContext.USER_SERVICETYPE_VALIDATION, "N");
 
 		if (serviceTypeValidationYn.equals("Y")) {
-			String useServiceTypes = userServiceTypeService
-									.selectLoginUseServiceTypes(
-															dto.getUserId());
+			String useServiceTypes = userServiceTypeService.selectLoginUseServiceTypes(dto.getUserId());
 
 			if (serviceTypeValidation(useServiceTypes, request)) {
 				dto.setUseServiceTypes(useServiceTypes);
@@ -228,60 +217,45 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	// 예외 처리 및 리다이렉션 결정
-	private String handleExceptionsAndRedirect(HttpServletRequest request,
-							HttpSession session, Exception e) {
-		logger.error(localeMessage.getString("login.grantfail1") + " User="
-								+ SessionManager.getUserId(request), e);
+	private String handleExceptionsAndRedirect(HttpServletRequest request, HttpSession session, Exception e) {
+		logger.error(localeMessage.getString("login.grantfail1") + " User=" + SessionManager.getUserId(request), e);
 		session.setAttribute(MonitoringContext.RMS_LOGON_ERR_TITLE,
-								monitoringContext.getStringProperty(
-														MonitoringContext.RMS_LOGON_ERR_TITLE,
-														"EAI Monitoring System"));
+				monitoringContext.getStringProperty(MonitoringContext.RMS_LOGON_ERR_TITLE, "EAI Monitoring System"));
 		session.setAttribute(MonitoringContext.RMS_LOGON_ERR_BODY,
-								localeMessage.getString("login.grantfail2")
-														+ "<BR><BR>"
-														+ e.getMessage());
+				localeMessage.getString("login.grantfail2") + "<BR><BR>" + e.getMessage());
 		return "redirect:/common/errors/errorLogon.jsp";
 	}
 
 	// 로그인 실패 시 로그 기록, 세션에 실패 메시지 설정
-	private void setLoginFailure(HttpServletRequest request,
-							HttpSession session, String logKey, String msgKey) {
-		UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F",
-								localeMessage.getString(logKey));
+	private void setLoginFailure(HttpServletRequest request, HttpSession session, String logKey, String msgKey) {
+		UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F", localeMessage.getString(logKey));
 		session.setAttribute(RESULT_MSG, localeMessage.getString(msgKey));
 	}
 
 	// 서비스 타입 검증
-	private boolean serviceTypeValidation(String useServiceTypes,
-							HttpServletRequest request) {
+	private boolean serviceTypeValidation(String useServiceTypes, HttpServletRequest request) {
 		HttpSession session = request.getSession();
 
 		if (useServiceTypes == null || useServiceTypes.isEmpty()) {
-			setLoginFailure(request, session, "login.checkUseYnLog",
-									"login.checkUseYn");
+			setLoginFailure(request, session, "login.checkUseYnLog", "login.checkUseYn");
 			return false;
 		}
 
-		String loginPageServiceType = request
-								.getParameter("serviceType");
+		String loginPageServiceType = request.getParameter("serviceType");
 
 		if (loginPageServiceType != null && !loginPageServiceType.isEmpty()
-								&& !useServiceTypes.contains(
-														loginPageServiceType)) {
-			setLoginFailure(request, session, "login.checkGrantLog",
-									"login.checkGrant");
+				&& !useServiceTypes.contains(loginPageServiceType)) {
+			setLoginFailure(request, session, "login.checkGrantLog", "login.checkGrant");
 			return false;
 		}
 
 		String[] serviceTypes = useServiceTypes.split(",");
 
 		for (String serviceType : serviceTypes) {
-			DataSourceType dataSourceType = DataSourceTypeManager
-									.getDataSourceType(serviceType);
+			DataSourceType dataSourceType = DataSourceTypeManager.getDataSourceType(serviceType);
 
 			if (dataSourceType == null) {
-				setLoginFailure(request, session, "login.checkServiceTypeLog",
-										"login.checkServiceType");
+				setLoginFailure(request, session, "login.checkServiceTypeLog", "login.checkServiceType");
 				return false;
 			}
 
@@ -291,21 +265,23 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	@RequestMapping("/dashboard.do")
-	public String goDashboard(HttpServletRequest request, String service) {
+	public String goDashboard(HttpServletRequest request,
+			@RequestParam(name = "service", required = false) String service) {
 
 		if (logger.isDebugEnabled()) {
 			logger.debug("CURRENT SERVICE TYPE => " + service);
-			logger.debug("redirectPage =>"
-									+ request.getSession().getAttribute(
-															"redirectPage"));
+			logger.debug("redirectPage =>" + request.getSession().getAttribute("redirectPage"));
 		}
 
 		return "redirect:/common/jsp/redirect.jsp";
 	}
 
 	@RequestMapping("/main.do")
-	public String goMain(HttpServletRequest request, ModelMap model, String service, String serviceType,
-			String mainPage, String menuId) throws Exception {
+	public String goMain(HttpServletRequest request, ModelMap model,
+			@RequestParam(name = "service", required = false) String service,
+			@RequestParam(name = "serviceType", required = false) String serviceType,
+			@RequestParam(name = "mainPage", required = false) String mainPage,
+			@RequestParam(name = "menuId", required = false) String menuId) throws Exception {
 
 		HttpSession session = request.getSession();
 		if (StringUtils.isNotBlank(serviceType) && !roleMenuAuthService
@@ -316,7 +292,7 @@ public class MainController implements InterceptorSkipController {
 			return REDIRECT_LOGIN_URL;
 		}
 
-		if( StringUtils.isBlank(serviceType)  ){
+		if (StringUtils.isBlank(serviceType)) {
 			List<String> appCodes = roleMenuAuthService.findAllServiceTypeByRoleIds(SessionManager.getRoleId(request));
 			model.put("serviceType", appCodes.get(0));
 		}
@@ -336,22 +312,20 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	@RequestMapping("/changeOwner.do")
-	public View changeOwner(HttpServletRequest request, String service,
-							String serviceType) {
+	public View changeOwner(HttpServletRequest request,
+			@RequestParam(name = "service", required = false) String service,
+			@RequestParam(name = "serviceType", required = false) String serviceType) {
 
 		if (logger.isDebugEnabled()) {
 			logger.debug("CHANGE OWNER : " + service);
 		}
 
-		request.getSession().setAttribute(CommonConstants.SERVICE_TYPE_KEY,
-								serviceType);
+		request.getSession().setAttribute(CommonConstants.SERVICE_TYPE_KEY, serviceType);
 
 		return new View() {
 			@Override
-			public void render(@SuppressWarnings("rawtypes") Map model,
-									HttpServletRequest request,
-									HttpServletResponse response)
-									throws Exception {
+			public void render(@SuppressWarnings("rawtypes") Map model, HttpServletRequest request,
+					HttpServletResponse response) throws Exception {
 				PrintWriter out = new PrintWriter(response.getOutputStream());
 				out.println();
 				out.flush();
@@ -365,11 +339,9 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	@RequestMapping("/rms/logout.do")
-	public String rmsLogout(HttpServletRequest request,
-							HttpServletResponse response) {
+	public String rmsLogout(HttpServletRequest request, HttpServletResponse response) {
 
-		UserAccessLogger.log(request, "Logout", "S",
-								localeMessage.getString("login.logout"));
+		UserAccessLogger.log(request, "Logout", "S", localeMessage.getString("login.logout"));
 
 		// 보안모듈 로그아웃 ( LoginServlet?method=logout )
 		// 이 브라우저가 닫히지 않는 오류 가 있어서 logout 페이지 로 직접 redirect 한다.
@@ -384,8 +356,7 @@ public class MainController implements InterceptorSkipController {
 	}
 
 	@RequestMapping("/checkSession.do")
-	public View checkSession(HttpServletRequest request,
-							HttpServletResponse response) {
+	public View checkSession(HttpServletRequest request, HttpServletResponse response) {
 		UserAccessLogger.log(request, "checkSession", "S", "");
 
 		// 한글처리 관련
@@ -432,8 +403,7 @@ public class MainController implements InterceptorSkipController {
 		// COMMON : 테스트용 ( ZAPA - 192.168.175.54 )
 		// 현재 사용되고 있지 않은곳이 내부(ZADA) 이므로 일단 ALL 데이터는 ZADA 로 WRITE 한다.
 		String targetSvc = "ALL";
-		String target = monitoringContext.getStringProperty(
-								MonitoringContext.RMS_TRADE_COUNT_TARGET, "");
+		String target = monitoringContext.getStringProperty(MonitoringContext.RMS_TRADE_COUNT_TARGET, "");
 		String[] arrTmp = target.split(",");
 
 		if (arrTmp != null && arrTmp.length > 0) {
@@ -441,8 +411,7 @@ public class MainController implements InterceptorSkipController {
 			for (int i = 0; i < arrTmp.length; i++) {
 				String[] arrTmp2 = arrTmp[i].split("=");
 
-				if (arrTmp2 != null && arrTmp2.length == 2
-										&& local.equals(arrTmp2[0])) {
+				if (arrTmp2 != null && arrTmp2.length == 2 && local.equals(arrTmp2[0])) {
 					targetSvc = arrTmp2[1];
 					break;
 				}
@@ -456,22 +425,20 @@ public class MainController implements InterceptorSkipController {
 
 	@RequestMapping("/changePassword.do")
 	public String changePassword(HttpServletRequest request,
-							String changePassword, String confirmPassword,
-							String userId, String password) {
+			@RequestParam(name = "changePassword", required = false) String changePassword,
+			@RequestParam(name = "confirmPassword", required = false) String confirmPassword,
+			@RequestParam(name = "userId", required = false) String userId,
+			@RequestParam(name = "password", required = false) String password) {
 		HttpSession session = request.getSession();
 
 		try {
 
 			// 로그인 User ID 체크.
-			Optional<UserInfo> userInfoOptional = userInfoService
-									.findById(userId);
+			Optional<UserInfo> userInfoOptional = userInfoService.findById(userId);
 
 			if (!userInfoOptional.isPresent()) {
-				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F",
-										localeMessage
-																.getString(USER_NOT_FOUND_KEY_1));
-				session.setAttribute(RESULT_MSG, localeMessage
-										.getString(USER_NOT_FOUND_KEY_1));
+				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F", localeMessage.getString(USER_NOT_FOUND_KEY_1));
+				session.setAttribute(RESULT_MSG, localeMessage.getString(USER_NOT_FOUND_KEY_1));
 				return REDIRECT_LOGIN_URL;
 			}
 
@@ -479,34 +446,22 @@ public class MainController implements InterceptorSkipController {
 
 			// 1. check 변경비밀번호와 확인비밀번호 비교
 			if (!changePassword.equals(confirmPassword)) {
-				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F",
-										localeMessage
-																.getString("login.pwdmismatch1"));
-				session.setAttribute(RESULT_MSG, localeMessage
-										.getString("login.pwdmismatch2"));
+				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F", localeMessage.getString("login.pwdmismatch1"));
+				session.setAttribute(RESULT_MSG, localeMessage.getString("login.pwdmismatch2"));
 				return REDIRECT_CHANGE_PASSWORD_URL;
 			}
 
 			// 2. 비밀번호 Validation
 			if (!isPasswordValid(changePassword)) {
-				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F",
-										localeMessage
-																.getString("login.pwdmismatch3"));
-				session.setAttribute(RESULT_MSG, localeMessage
-										.getString("login.pwdmismatch4"));
+				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F", localeMessage.getString("login.pwdmismatch3"));
+				session.setAttribute(RESULT_MSG, localeMessage.getString("login.pwdmismatch4"));
 				return REDIRECT_CHANGE_PASSWORD_URL;
 			}
 
 			// 3. 비밀번호 체크
-			if (!passwordEncoder.matches(password, userInfo.getPassword())
-					&& !userInfo.getUserid().equals(userId)) {
-				UserAccessLogger
-						.log(request, LOG_CATEGORY_LOGIN, "F",
-								localeMessage
-										.getString("login.pwdmismatch5"));
-				session
-						.setAttribute(RESULT_MSG, localeMessage
-								.getString("login.pwdmismatch6"));
+			if (!passwordEncoder.matches(password, userInfo.getPassword()) && !userInfo.getUserid().equals(userId)) {
+				UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "F", localeMessage.getString("login.pwdmismatch5"));
+				session.setAttribute(RESULT_MSG, localeMessage.getString("login.pwdmismatch6"));
 				return REDIRECT_CHANGE_PASSWORD_URL;
 			}
 
@@ -514,10 +469,8 @@ public class MainController implements InterceptorSkipController {
 			userInfo.setPassword(passwordEncoder.encode(changePassword));
 			userInfoService.save(userInfo);
 
-			UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "S", localeMessage
-									.getString("login.pwdchanged"));
-			session.setAttribute(RESULT_MSG, localeMessage
-									.getString("login.pwdchanged"));
+			UserAccessLogger.log(request, LOG_CATEGORY_LOGIN, "S", localeMessage.getString("login.pwdchanged"));
+			session.setAttribute(RESULT_MSG, localeMessage.getString("login.pwdchanged"));
 			return REDIRECT_LOGIN_URL;
 
 		} catch (Exception e) {
@@ -529,11 +482,8 @@ public class MainController implements InterceptorSkipController {
 
 	private boolean isPasswordValid(String password) {
 
-		return password != null && password.getBytes().length == password
-								.length() && password.getBytes().length >= 7
-								&& isCombination(password)
-								&& !isRepeatPassword(password, 5)
-								&& !isSerialPassword(password, 5);
+		return password != null && password.getBytes().length == password.length() && password.getBytes().length >= 7
+				&& isCombination(password) && !isRepeatPassword(password, 5) && !isSerialPassword(password, 5);
 	}
 
 	private boolean isRepeatPassword(String password, int count) {
@@ -550,7 +500,9 @@ public class MainController implements InterceptorSkipController {
 
 			preData = password.charAt(i);
 
-			if (loopcount == count) { return true; }
+			if (loopcount == count) {
+				return true;
+			}
 
 		}
 
@@ -571,7 +523,9 @@ public class MainController implements InterceptorSkipController {
 
 			preData = password.charAt(i);
 
-			if (serialcount == count) { return true; }
+			if (serialcount == count) {
+				return true;
+			}
 
 		}
 

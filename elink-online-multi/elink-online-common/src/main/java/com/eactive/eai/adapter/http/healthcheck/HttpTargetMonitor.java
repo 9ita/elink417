@@ -12,6 +12,8 @@ public class HttpTargetMonitor extends TimerTask {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
 	private HttpTargetMonitorManager manager;
 
+	private ExecutorService executor = null;
+
 	public void setManager(HttpTargetMonitorManager manager) {
 		this.manager = manager;
 	}
@@ -26,29 +28,30 @@ public class HttpTargetMonitor extends TimerTask {
 
 		Iterator<String> adapterNames = manager.getAllAdapterNames();
 
-		ExecutorService executor = Executors.newFixedThreadPool(20);
-		try {
-			while (adapterNames.hasNext()) {
-				String name = adapterNames.next();
-				HttpHealthChecker checker = manager.getHttpHeacthChecker(name);
-				AdapterVO vo = checker.getAdapter();
-				if (checker == null || vo == null) {
-					logger.warn("Target HealthCheck remove - " + name);
-					manager.removeHttpHeacthChecker(name);
-				} else {
-					executor.submit(() -> {
-						try {
-							vo.setStatus(checker.isAlive());
-						} catch (Exception e) {
-							if (logger.isError()) {
-								logger.error("Target HealthCheck error", e);
-							}
+		while (adapterNames.hasNext()) {
+			String name = adapterNames.next();
+			HttpHealthChecker checker = manager.getHttpHeacthChecker(name);
+			AdapterVO vo = checker.getAdapter();
+			if (checker == null || vo == null) {
+				logger.warn("Target HealthCheck remove - " + name);
+				manager.removeHttpHeacthChecker(name);
+			} else {
+				executor.submit(() -> {
+					try {
+						vo.setStatus(checker.isAlive());
+					} catch (Exception e) {
+						if (logger.isError()) {
+							logger.error("Target HealthCheck error", e);
 						}
-					});
-				}
+					}
+				});
 			}
-		} finally {
-			executor.shutdown();
 		}
+	}
+	public void init() {
+		this.executor = Executors.newFixedThreadPool(10);
+	}
+	public void destory() {
+		this.executor.shutdown();
 	}
 }

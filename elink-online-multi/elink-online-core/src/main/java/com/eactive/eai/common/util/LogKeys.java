@@ -20,7 +20,8 @@ public interface LogKeys
     public static final String APPENDER_DEFAULT	="FileAppender{DEFAULT}";
     public static final String APPENDER_SMS 	="FileAppender{SMS}";
     public static final String APPENDER_SIFT 	="FileAppender{SIFT}";
-    
+    public static final String APPENDER_SENTRY 	="FileAppender{SENTRY}";
+
     // Logger
     public static final String LOGGER_DEFAULT_PREFIX	    ="FileLogger{DEFAULT}";
     public static final String LOGGER_ESBFW_PREFIX	        ="FileLogger{ESBFW}";
@@ -31,15 +32,24 @@ public interface LogKeys
     public static final String LOGGER_CLIENT_PREFIX         ="FileLogger{CLIENT}";
     public static final String LOGGER_ROOT_PREFIX           ="FileLogger{ROOT}";
     public static final String LOGGER_SIFT_PREFIX           ="FileLogger{SIFT}";
-    
+    public static final String LOGGER_SENTRY_PREFIX         ="FileLogger{SENTRY}";
+
     public static final String LOG_DIRECOTRY_PREFIX	="log.directory.prefix";
     public static final String LOG_DIRECOTRY_SUB	="log.directory.sub";
     public static final String PATTERN_LAYOUT	="pattern.layout";
     public static final String LOGGER_LIST		="logger.list";
     public static final String APPENDER_LIST	="appender.list";
+    /*
+       current.filename.pattern.use = true : 현재파일이 log.file + date.pattern 기준으로 생성됨
+       current.filename.pattern.use = false : 현재파일이 log.file 기준으로 생성됨
+       default값은 false
+     */
+    public static final String CURRENT_FILENAME_PATTERN_USE = "current.filename.pattern.use";
     
     public static final String ECS_SERVICENAME = "ecs.service.name";
     public static final String ECS_CONFIG = "elastic.apm.config_file";
+
+    public static final String SENTRY_FILTER_LEVEL = "sentry.filter.level";
     /**
      * FileAppender
      */

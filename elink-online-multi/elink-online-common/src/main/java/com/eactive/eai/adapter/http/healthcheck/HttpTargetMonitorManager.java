@@ -118,6 +118,7 @@ public class HttpTargetMonitorManager implements Lifecycle {
 		}
 		
 		this.runner = new HttpTargetMonitor();
+		this.runner.init();
 		this.runner.setManager(this);
 
 		this.timer = new Timer(threadName);
@@ -137,6 +138,7 @@ public class HttpTargetMonitorManager implements Lifecycle {
 
 		this.timer.cancel();
 		this.timer = null;
+		this.runner.destory();
 		this.runner = null;
 
 		if (this.checkers != null) {

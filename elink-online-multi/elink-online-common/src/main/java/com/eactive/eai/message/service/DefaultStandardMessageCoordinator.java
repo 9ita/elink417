@@ -2,6 +2,7 @@ package com.eactive.eai.message.service;
 
 import java.util.Properties;
 
+import com.eactive.eai.common.logger.MsgType;
 import com.eactive.eai.common.message.EAIMessage;
 import com.eactive.eai.common.message.EAIMessageKeys;
 import com.eactive.eai.common.server.EAIServerManager;
@@ -9,7 +10,6 @@ import com.eactive.eai.common.util.DatetimeUtil;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.util.UUIDGenerator;
 import com.eactive.eai.inbound.processor.ProcessVO;
-import com.eactive.eai.message.StandardItem;
 import com.eactive.eai.message.StandardMessage;
 import com.eactive.eai.message.manager.StandardMessageManager;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
@@ -33,16 +33,10 @@ public class DefaultStandardMessageCoordinator implements StandardMessageCoordin
 
 	@Override
 	public void coordinateInReturnObject(StandardMessage standardMessage) {
-		StandardMessageManager standardManager = StandardMessageManager.getInstance();
-		InterfaceMapper mapper = standardManager.getMapper();
-		mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
 	}
 
 	@Override
 	public void coordinateBeforeInboundErrorResponse(StandardMessage standardMessage) {
-		StandardMessageManager standardManager = StandardMessageManager.getInstance();
-		InterfaceMapper mapper = standardManager.getMapper();
-		mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
 	}
 
 	@Override
@@ -131,7 +125,7 @@ public class DefaultStandardMessageCoordinator implements StandardMessageCoordin
 	}
 
 	@Override
-	public void coordinateTranEnd1(StandardMessage standardMessage, Properties prop) {
+	public void coordinateTranEnd1(EAIMessage eaiMessage) {
 
 	}
 
@@ -153,13 +147,6 @@ public class DefaultStandardMessageCoordinator implements StandardMessageCoordin
 		InterfaceMapper mapper = resEaiMessage.getMapper();
 		StandardMessage standardMessage = resEaiMessage.getStandardMessage();
 		String guidLogPrefix = " GUID[" + mapper.getGuid(standardMessage) + "] UUID[" + reqEaiMessage.getSvcOgNo() + "] ";
-
-//		if ((!(com.eactive.eai.adapter.Keys.IF_STANDARD.equals(outboundAdapterMsgPtrnCd))
-//				&& !(EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp)))
-//				|| ((com.eactive.eai.adapter.Keys.IF_STANDARD.equals(outboundAdapterMsgPtrnCd))
-//				&& (EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp)
-//				&& EAIMessageKeys.SYNC_SVC.equals(psvItfTp)))) {
-//		}
 
 		boolean isOutboundStandardInterface = com.eactive.eai.adapter.Keys.IF_STANDARD.equals(outboundAdapterMsgPtrnCd);
 		boolean isInboundAsync = EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp);
@@ -193,18 +180,17 @@ public class DefaultStandardMessageCoordinator implements StandardMessageCoordin
 			}
 		}
 	}
-	
-	public static void setItemValue(StandardMessage standardMessage, String path, String value) {
-		StandardItem item = standardMessage.findItem(path);
-		if (item != null) {
-			item.setValue(value);
-		}
-	}
-
-	public static void setItemValueIfBlank(StandardMessage standardMessage, String path, String value) {
-		StandardItem item = standardMessage.findItem(path);
-		if (item != null && StringUtils.isBlank(item.getValue())) {
-			item.setValue(value);
+	public MsgType checkStandardLoggingType(String svcTsmtUsgTp, String psvItfTp, MsgType src, MsgType tgt, int logPssSno){
+		//MsgType//JSN/ASC/XML...
+		//MsgEncode//MS949/UTF-8...
+		//MsgPtrnCd//K/N/B//표준구분
+		boolean isAsyncSvc = EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp);
+//		// SOURCE : AA : 100, 300, ELSE: 100, 400
+		if(  (isAsyncSvc && (logPssSno == 100 || logPssSno == 300)) ||
+				(!isAsyncSvc && (logPssSno == 100 || logPssSno == 400)) ) {
+			return src;
+		}else{
+			return tgt;
 		}
 	}
 }

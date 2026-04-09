@@ -116,7 +116,7 @@ public class BatInterfaceFileController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/interface/interfaceFileMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String intfId, String fileNamePtrn) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "intfId", required = false) String intfId, @RequestParam(name = "fileNamePtrn", required = false) String fileNamePtrn) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(intfId, fileNamePtrn);
 		ModelAndView modelAndView = new ModelAndView("jsonView",map);	

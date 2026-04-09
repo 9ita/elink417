@@ -12,6 +12,7 @@ import org.apache.log4j.Logger;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.View;
 
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
@@ -52,7 +53,7 @@ public class AdapterInstanceRecoverController extends OnlBaseAnnotationControlle
      */
 
 	@RequestMapping(value= "/adapterInstanceRecover.do")
-	private View recover(HttpServletRequest request, HttpServletResponse response,String serviceType,String node) throws Exception {
+	private View recover(HttpServletRequest request, HttpServletResponse response,@RequestParam(name = "serviceType", required = false) String serviceType,@RequestParam(name = "node", required = false) String node) throws Exception {
 		
 		CopyOnWriteArrayList<HashMap<String,String>> al = new CopyOnWriteArrayList<HashMap<String,String>>();
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();

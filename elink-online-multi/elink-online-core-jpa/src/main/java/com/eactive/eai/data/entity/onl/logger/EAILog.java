@@ -263,7 +263,7 @@ public class EAILog extends AbstractEntity<EAILogId> implements RollingTable {
 
 	@Comment("EAI 업무 개별부")
 	@Lob
-	//@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
+	@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
 	private String bzwkdatactnt;
 
 	@Column(length = 255)

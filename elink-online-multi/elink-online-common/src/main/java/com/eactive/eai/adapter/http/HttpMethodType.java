@@ -3,7 +3,6 @@ package com.eactive.eai.adapter.http;
 public enum HttpMethodType {
 	POST, 
 	PUT, 
-	PATCH,
 	DELETE, 
 	GET, 
 	UNKNOWN;

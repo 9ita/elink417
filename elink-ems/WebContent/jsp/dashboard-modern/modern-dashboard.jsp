@@ -8,7 +8,7 @@
 <%@ page import="com.eactive.eai.rms.common.datasource.DataSourceType"%>
 <%@ page import="com.eactive.eai.rms.common.datasource.DataSourceTypeManager"%>
 <%@ page import="com.eactive.eai.common.util.SystemUtil"%>
-<%@ page import="jakarta.persistence.criteria.CriteriaBuilder" %>
+<%@ page import="javax.persistence.criteria.CriteriaBuilder" %>
 <%@ page import="java.util.Comparator" %>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 

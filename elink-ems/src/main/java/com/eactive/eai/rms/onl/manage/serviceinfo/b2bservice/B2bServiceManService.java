@@ -144,23 +144,23 @@ public class B2bServiceManService extends BaseService {
 		List<ComboVo> listBiz = comboService.getFromBusinessType();
 
 		// he02
-		List<ComboVo> listPsvItfType = comboService.getFromCode("PSV_ITF_TYPE");// 수동 인터페이스 유형
-		// 수동업무구분 <==같이
-//        List listPsvId             = comboService.selectListComboForTable("TSEAISY01", "SYSDOMNNAME","SYSDOMNDESC");//수동시스템ID
-		List<AdapterGroupUI> listOuAdapter = adapterManService.selectListComboForAdptrIoDstcd("OU");// 수동시스템인터페이스유형
-		List<ComboVo> listFailOverCls = comboService.getFromCode("FAIL_OVER_CLS");// FailOver여부
-		List<ComboVo> listCnvExistNot = comboService.getFromCode("CNV_EXIST_NOT");// 변환유무
-		List<ComboVo> listBsRspCnvExistNot = comboService.getFromCode("BS_RSP_CNV_EXIST_NOT");// 기본응답변환유무
-		List<ComboVo> listErrRspCnvExistNot = comboService.getFromCode("ERR_RSP_CNV_EXIST_NOT");// 오류응답변환유무
-		List<ComboVo> listOutBoundRouting = comboService.getFromRouting(); // Outbound라우팅명
+		List<ComboVo> listPsvItfType = comboService.getFromCode("PSV_ITF_TYPE");// ?섎룞 ?명꽣?섏씠???좏삎
+		// ?섎룞?낅Т援щ텇 <==媛숈씠
+//        List listPsvId             = comboService.selectListComboForTable("TSEAISY01", "SYSDOMNNAME","SYSDOMNDESC");//?섎룞?쒖뒪?쏧D
+		List<AdapterGroupUI> listOuAdapter = adapterManService.selectListComboForAdptrIoDstcd("OU");// ?섎룞?쒖뒪?쒖씤?고럹?댁뒪?좏삎
+		List<ComboVo> listFailOverCls = comboService.getFromCode("FAIL_OVER_CLS");// FailOver?щ?
+		List<ComboVo> listCnvExistNot = comboService.getFromCode("CNV_EXIST_NOT");// 蹂?섏쑀臾?
+		List<ComboVo> listBsRspCnvExistNot = comboService.getFromCode("BS_RSP_CNV_EXIST_NOT");// 湲곕낯?묐떟蹂?섏쑀臾?
+		List<ComboVo> listErrRspCnvExistNot = comboService.getFromCode("ERR_RSP_CNV_EXIST_NOT");// ?ㅻ쪟?묐떟蹂?섏쑀臾?
+		List<ComboVo> listOutBoundRouting = comboService.getFromRouting(); // Outbound?쇱슦?낅챸
 		
-		List<ComboVo> listAddDelYn = comboService.getFromCode("ADD_DEL_YN");// 추가삭제여부
-		List<ComboVo> listHdrCtlCd = comboService.getFromCode("HDR_CTL_CD");// 헤더제어구분코드
+		List<ComboVo> listAddDelYn = comboService.getFromCode("ADD_DEL_YN");// 異붽???젣?щ?
+		List<ComboVo> listHdrCtlCd = comboService.getFromCode("HDR_CTL_CD");// ?ㅻ뜑?쒖뼱援щ텇肄붾뱶
 
-		List<ComboVo> listSvcPrcssNo = comboService.getFromCode("SVC_PRCSS_NO");// 서비스 처리 순서
-		List<ComboVo> listInoutTypeCd = comboService.getFromCode("INOUT_TYPE");// EAI서버구분코드
+		List<ComboVo> listSvcPrcssNo = comboService.getFromCode("SVC_PRCSS_NO");// ?쒕퉬??泥섎━ ?쒖꽌
+		List<ComboVo> listInoutTypeCd = comboService.getFromCode("INOUT_TYPE");// EAI?쒕쾭援щ텇肄붾뱶
 
-		List<ComboVo> listUseYn = comboService.getFromCode("USE_YN");// 사용여부
+		List<ComboVo> listUseYn = comboService.getFromCode("USE_YN");// ?ъ슜?щ?
 		HashMap<String, Object> map = new HashMap<>();
 		map.put("bizRows", listBiz);
 
@@ -182,9 +182,9 @@ public class B2bServiceManService extends BaseService {
 	}
 
 	public Map<String, Object> selectListInitCombo(String userId) throws Exception {
-		List<ComboVo> listFailOverCls = comboService.getFromCode("FAIL_OVER_CLS");// FailOver여부
-		List<ComboVo> listInoutTypeCd = comboService.getFromCode("INOUT_TYPE");// EAI서버구분코드
-		List<ComboVo> listUseYn = comboService.getFromCode("USE_YN");// 사용여부
+		List<ComboVo> listFailOverCls = comboService.getFromCode("FAIL_OVER_CLS");// FailOver?щ?
+		List<ComboVo> listInoutTypeCd = comboService.getFromCode("INOUT_TYPE");// EAI?쒕쾭援щ텇肄붾뱶
+		List<ComboVo> listUseYn = comboService.getFromCode("USE_YN");// ?ъ슜?щ?
 		List<ComboVo> listBiz = comboService.getFromBusinessType();
 
 		HashMap<String, Object> map = new HashMap<>();
@@ -341,7 +341,7 @@ public class B2bServiceManService extends BaseService {
 			if (eaiSystemCode.size() > 1) {
 				throw new BizException("CM대상 자원의 EAI서버구분코드가 통일되지 않았습니다.");
 			}
-			// 플로어라우터 변경 - tobe에서는 필요없을꺼 같음
+			// ?뚮줈?대씪?고꽣 蹂寃?- tobe?먯꽌???꾩슂?놁쓣爰?媛숈쓬
 			// String suffix = eaiSvcName.substring(eaiSvcName.length()-2,
 			// eaiSvcName.length());
 			// String flowControlRoutName =
@@ -363,7 +363,7 @@ public class B2bServiceManService extends BaseService {
 		} catch (Exception e) {
 			logger.error("ERROR: " + e.toString());
 			ret = false;
-			// 스테이징에 복사가 안되었을 경우 after에 생성된 폴더 삭제
+			// ?ㅽ뀒?댁쭠??蹂듭궗媛 ?덈릺?덉쓣 寃쎌슦 after???앹꽦???대뜑 ??젣
 			eaiMsgCmFtpService.deleteFolder(folderName);
 			throw e;
 		}

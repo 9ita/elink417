@@ -60,7 +60,7 @@ public class SpcfTmAdapterController extends OnlBaseAnnotationController{
 	 */
 	@RequestMapping(value = "/onl/admin/adapter/spcfTmAdapterMan.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo, String searchAdptrBzwkGroupName,String searchAdptrMngDstCd)
+			JsonPageVo pageVo, @RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName,@RequestParam(name = "searchAdptrMngDstCd", required = false) String searchAdptrMngDstCd)
 			throws Exception {
 		
 		HashMap map = service.selectList(pageVo.getStartNum(),
@@ -81,7 +81,7 @@ public class SpcfTmAdapterController extends OnlBaseAnnotationController{
 
 	@RequestMapping(value= "/onl/admin/adapter/spcfTmAdapterMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String adptrBzwkGroupName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName) throws Exception {
 		
 		HashMap map = service.selectDetail(adptrBzwkGroupName);
 
@@ -92,7 +92,7 @@ public class SpcfTmAdapterController extends OnlBaseAnnotationController{
     
    @RequestMapping(value= "/onl/admin/adapter/spcfTmAdapterMan.json",params = "cmd=LIST_INIT_COMBO")
     public ModelAndView initCombo( HttpServletRequest request,
-            HttpServletResponse response,String eaiSvcName) {
+            HttpServletResponse response,@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 	    List<ComboVo> listAdapter       = comboService.getFromAdapterGroup();
         List<ComboVo> listAdptrTypes    = comboService.getFromCode("ADTR_DST_CD");
         

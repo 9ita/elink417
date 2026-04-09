@@ -14,7 +14,6 @@ import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.CaseBuilder;
 import com.querydsl.core.types.dsl.EntityPathBase;
 import com.querydsl.core.types.dsl.Expressions;
-import com.querydsl.core.types.dsl.NumberExpression;
 import com.querydsl.core.types.dsl.NumberPath;
 import com.querydsl.core.types.dsl.StringPath;
 import com.querydsl.core.types.dsl.StringTemplate;
@@ -144,8 +143,6 @@ public class EaiSvcNameRealTimeService {
         StringPath guid = Expressions.stringPath("guid");
         StringPath eaiSvcNameExpr = Expressions.stringPath("eaisvcname");
         NumberPath<Long> logSeqSumExpr = Expressions.numberPath(Long.class, "logseqsum");
-        // 2026.03.12 Querydsl 호환성: Querydsl 6 집계 API에 맞춰 합계 expression을 분리한다.
-        NumberExpression<Long> logSeqSumAggregateExpr = qeaiLog.id.logprcssserno.castToNum(Long.class).sumAggregate();
         StringPath eaiErrCdExpr = Expressions.stringPath("eaierrcd");
         StringPath stm = Expressions.stringPath("stm");
         StringPath t2TmExpr = Expressions.stringPath("t2tm");
@@ -181,7 +178,7 @@ public class EaiSvcNameRealTimeService {
                         qeaiLog.id.msgdpstyms.substring(8,searchTime).min().as(tenSec)
                         , groupKey.as(guid)
                         , qeaiLog.eaisvcname.min().as(eaiSvcNameExpr)
-                        , logSeqSumAggregateExpr.as(logSeqSumExpr)
+                        , qeaiLog.id.logprcssserno.castToNum(Long.class).sumLong().as(logSeqSumExpr)
                         , qeaiLog.eaierrcd.max().as(eaiErrCdExpr)
                         , qeaiLog.id.msgdpstyms.min().as(stm)
                         , new CaseBuilder().when(qeaiLog.id.logprcssserno.eq("200")).then(qeaiLog.msgprcssyms).otherwise("00000000000000000").max().as(t2TmExpr)

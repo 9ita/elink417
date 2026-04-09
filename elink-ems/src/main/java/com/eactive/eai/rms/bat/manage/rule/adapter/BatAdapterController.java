@@ -155,7 +155,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=DETAIL")
-	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, String envRdvs)
+	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "envRdvs", required = false) String envRdvs)
 			throws Exception {
 		HashMap<String, Object> map = service.selectDetail(envRdvs);
 		ModelAndView modelAndView = new ModelAndView("jsonView", map);
@@ -163,7 +163,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=DETAIL_REGEX_VALID")
-	public ResponseEntity<String> regexValidation(String regex, String realFileName) {
+	public ResponseEntity<String> regexValidation(@RequestParam(name = "regex", required = false) String regex, @RequestParam(name = "realFileName", required = false) String realFileName) {
 		try {
 			FilenameMatchRule rule = FilenameMatchRuleFactory.create(regex);
 			boolean fileNameMatch = rule.isFileNameMatch(realFileName);
@@ -180,7 +180,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=INSERT")
-	public ResponseEntity<SimpleResponse> insert(HttpServletRequest request, @RequestParam HashMap<String, Object> map, String gridData) throws Exception {
+	public ResponseEntity<SimpleResponse> insert(HttpServletRequest request, @RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 
 		String userid = SessionManager.getUserId(request);
 		map.put("userid", userid);
@@ -273,7 +273,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=UPDATEDB")
 	public ModelAndView updateDB(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String gridData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 
 		Gson gson = new Gson();
 		@SuppressWarnings("unchecked")
@@ -337,7 +337,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=INSERTFILE")
-   public ModelAndView insertFile(@RequestParam HashMap<String, Object> map, String gridData) throws Exception {
+   public ModelAndView insertFile(@RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 
       Gson gson = new Gson();
       @SuppressWarnings("unchecked")
@@ -350,7 +350,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=UPDATEFILE")
 	public ModelAndView updateFile(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String gridData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 
 		Gson gson = new Gson();
 		@SuppressWarnings("unchecked")
@@ -393,8 +393,8 @@ public class BatAdapterController extends BatBaseAnnotationController {
 
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData,
-			String header, String headerTitle, String fileName, String merge) throws Exception {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData,
+			@RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 
 		Gson gson = new Gson();
@@ -455,7 +455,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=GEN_ADAPTER_CODE")
-	public ModelAndView generateAdapterCode(String paramAdapterCode) throws Exception {
+	public ModelAndView generateAdapterCode(@RequestParam(name = "paramAdapterCode", required = false) String paramAdapterCode) throws Exception {
 
 		String adapterCode = service.generateAdapterCode(paramAdapterCode);
 
@@ -479,7 +479,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 	
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=LIST_BAT_CONN")
-	public ResponseEntity<GridResponse<AdapterConnectionInfo>> batConnectionReport(String adapterCode) throws Exception {
+	public ResponseEntity<GridResponse<AdapterConnectionInfo>> batConnectionReport(@RequestParam(name = "adapterCode", required = false) String adapterCode) throws Exception {
 		
 		List<AdapterConnectionInfo> connInfoList = connReportService.getAdapterConnectionReport(adapterCode);
 		
@@ -504,7 +504,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 	
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=LIST_REMOTE_FILES")
-	public ResponseEntity<String> batRemoteFilesList(String modalAdapterCode, String modalDirectory) throws Exception {
+	public ResponseEntity<String> batRemoteFilesList(@RequestParam(name = "modalAdapterCode", required = false) String modalAdapterCode, @RequestParam(name = "modalDirectory", required = false) String modalDirectory) throws Exception {
 		
 		String response = connReportService.getRemoteFilesList(modalAdapterCode, modalDirectory);
 		
@@ -530,7 +530,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	final static Pattern pattern = Pattern.compile("[^/]+$");
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=DETAIL_S3_DOWNLOAD")
-	public ResponseEntity<Object> downloadFile(String bucketName, String objectKey) {
+	public ResponseEntity<Object> downloadFile(@RequestParam(name = "bucketName", required = false) String bucketName, @RequestParam(name = "objectKey", required = false) String objectKey) {
 		try {
 			String fileName = "";
 			Matcher matcher = pattern.matcher(objectKey);
@@ -555,7 +555,7 @@ public class BatAdapterController extends BatBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/bat/admin/adapter/adapterMan.json", params = "cmd=DETAIL_S3_ACL")
-	public ResponseEntity<String> retrieveAcl(String bucketName, String objectKey) {
+	public ResponseEntity<String> retrieveAcl(@RequestParam(name = "bucketName", required = false) String bucketName, @RequestParam(name = "objectKey", required = false) String objectKey) {
 		try {
 			return ResponseEntity.ok()
 					.contentType(new MediaType("text", "plain", StandardCharsets.UTF_8))

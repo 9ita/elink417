@@ -67,7 +67,7 @@ public class UnifbwkController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/unifbwkMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<UnifbwkUI> selectDetail(String eaiBzwkDstcd) {
+	public ResponseEntity<UnifbwkUI> selectDetail(@RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) {
 		UnifbwkUI unifbwkUI = unifbwkManService.selectDetail(eaiBzwkDstcd);
 		return ResponseEntity.ok(unifbwkUI);
 	}
@@ -86,7 +86,7 @@ public class UnifbwkController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/unifbwkMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String eaiBzwkDstcd) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) {
 		unifbwkManService.delete(eaiBzwkDstcd);
 		return ResponseEntity.ok().build();
 	}

@@ -177,7 +177,6 @@ public abstract class DefaultProcess extends Process {
 			prop.setProperty(com.eactive.eai.adapter.Keys.CHARSET_KEY_OUT,
 					StringUtils.defaultIfBlank(outboundAdapterGvo.getMessageEncode(), Charset.defaultCharset().name()));
 			this.outboundCharset = prop.getProperty(com.eactive.eai.adapter.Keys.CHARSET_KEY_OUT);
-			reqEaiMsg.getStandardMessage().setMessagePatternTypeOut(outboundAdapterGvo.getAdptrMsgPtrnCd());
 			flow();
 		} catch (Exception e) {
 			logger.warn("flow", e);
@@ -220,7 +219,7 @@ public abstract class DefaultProcess extends Process {
 			if (!isOutboundSync()) { //async 일경우에만 설정 필요
 				StandardMessageManager standardManager = StandardMessageManager.getInstance();
 				try {
-					standardManager.getMessageCoordinator().coordinateTranEnd1(reqEaiMsg.getStandardMessage(), null);
+					standardManager.getMessageCoordinator().coordinateTranEnd1(reqEaiMsg);
 				}catch(Exception e1){
 					logger.error(guidLogPrefix +" coordinateTranEnd1 error " + e1.getMessage(),e1 );
 				}
@@ -268,7 +267,7 @@ public abstract class DefaultProcess extends Process {
 				try {
 					StandardMessageManager standardManager = StandardMessageManager.getInstance();
 					try {
-						standardManager.getMessageCoordinator().coordinateTranEnd1(reqEaiMsg.getStandardMessage(), null);
+						standardManager.getMessageCoordinator().coordinateTranEnd1(reqEaiMsg);
 					}catch(Exception e){
 						logger.error(guidLogPrefix +" coordinateTranEnd1 error " +e.getMessage(),e);
 					}
@@ -589,8 +588,7 @@ public abstract class DefaultProcess extends Process {
 
 	public void logSenderCtrlSendError() throws Exception {
 		try {
-			// LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
-			LogSender.send(this.logPssSno, this.resEaiMsg, this.tempProp);
+			LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
 		} catch (Exception e) {
 			if (logger.isWarn())
 				logger.warn(guidLogPrefix + " EAI 서비스코드[" + this.resEaiMsg.getEAISvcCd() + "] " + this.logPssSno

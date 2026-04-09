@@ -15,7 +15,7 @@ public class HttpSender {
 	static final long serialVersionUID = 1L;
     static final String HTTP_CONTROL_ERROR1 = "RECEAIOHC001";
     static final String HTTP_CONTROL_ERROR2 = "RECEAIOHC002";
-    static final String HTTP_QUICS = "HTTP_QUICS";			//럭키넘버스 업무를 위한 http adpater 
+    static final String HTTP_QUICS = "HTTP_QUICS";			//럭키넘버스 업무를 위한 http adapter
 
 	public static Object callService(String adapterGroupName, Properties prop, Object inputData, Properties tempProp)
 			throws Exception {

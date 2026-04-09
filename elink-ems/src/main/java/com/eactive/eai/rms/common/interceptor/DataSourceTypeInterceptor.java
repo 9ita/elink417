@@ -45,7 +45,6 @@ public class DataSourceTypeInterceptor implements HandlerInterceptor {
     public void afterCompletion(HttpServletRequest request,
             HttpServletResponse response, Object handler, Exception ex)
             throws Exception {
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptor로 교체한 뒤에도 요청 종료 시 datasource context를 정리한다.
     	//DataSourceType d =DataSourceContextHolder.getDataSourceType();
         DataSourceContextHolder.clearDataSourceType();
     }
@@ -54,7 +53,6 @@ public class DataSourceTypeInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request,
             HttpServletResponse response, Object handler) throws Exception {
     	
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptorAdapter 제거에 맞춰 preHandle 동작만 유지한다.
 		DataSourceType dataSourceType = DataSourceContextHolder.getDataSourceType(request);
 		DataSourceContextHolder.setDataSourceType(dataSourceType);
 		log.trace("dataSourceType : {}", dataSourceType);

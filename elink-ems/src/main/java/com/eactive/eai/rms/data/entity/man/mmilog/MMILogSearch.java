@@ -9,11 +9,15 @@ public class MMILogSearch {
 
 	private String searchEndTime;
 
-	private String searchEaiSvcName;
+	private String searchInterfaceId;
+
+	private String searchLoutName;
+
+	private String searchEaiSevrDstcd;
 
 	private String searchDeployId;
 
-	private String searchActionType;
+	private String searchCnvsnName;
 
-	private String searchResultCd;
+	private String searchEaiSvcName;
 }

@@ -63,7 +63,7 @@ public class BapSysinfoController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/sysinfoMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String sysCd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "sysCd", required = false) String sysCd) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(sysCd);
 

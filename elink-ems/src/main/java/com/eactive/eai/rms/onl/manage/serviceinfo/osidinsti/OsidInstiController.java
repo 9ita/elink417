@@ -269,7 +269,7 @@ public class OsidInstiController extends BaseController {
 	}
 	
 	@PostMapping(value= "/onl/admin/service/osidInstiMan.json",params = "cmd=DETAIL")
-	public ResponseEntity<OsidinstiUI> selectDetail(String adptrBzwkGroupName ) {
+	public ResponseEntity<OsidinstiUI> selectDetail(@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName ) {
 		OsidinstiUI osidinstiUI = osidInstiManService.selectDetail(adptrBzwkGroupName);
 		return ResponseEntity.ok(osidinstiUI);
 	}
@@ -283,13 +283,13 @@ public class OsidInstiController extends BaseController {
 	}
 	
 	@PostMapping(value= "/onl/admin/service/osidInstiMan.json",params = "cmd=DETAIL_RSEMP")
-	public ResponseEntity<Map<String, Object>> detailRsEmp(String adptrBzwkGroupName) {
+	public ResponseEntity<Map<String, Object>> detailRsEmp(@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName) {
 		List<OsidinstiRsEmpUI> osidinstiRsEmpUI = osidInstiManService.selectDetailRsempInfo(adptrBzwkGroupName);
 		return ResponseEntity.ok(Collections.singletonMap("rows" , osidinstiRsEmpUI));
 	}
 	
 	@PostMapping(value= "/onl/admin/service/osidInstiMan.json", params = "cmd=DETAIL_ADPTSTUS")
-	public ResponseEntity<Map<String, Object>> detailAdptStus(HttpServletRequest request, String adptrBzwkGroupName ) {
+	public ResponseEntity<Map<String, Object>> detailAdptStus(HttpServletRequest request, @RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName ) {
 		List<EAIServer> serverList = Optional.ofNullable(eaiServerService.selectEaiServerIpList())
 																	    .filter(list -> !list.isEmpty())
 																	    .orElseThrow(() -> new BizException("서버리스트가 없습니다."));
@@ -319,7 +319,7 @@ public class OsidInstiController extends BaseController {
 	}
 	
 	@PostMapping(value= "/onl/admin/service/osidInstiMan.json", params = "cmd=DETAIL_ADPTCONN")
-	public ResponseEntity<Map<String, Object>> detailAdptConn(HttpServletRequest request, String adptrBzwkGroupName ) {
+	public ResponseEntity<Map<String, Object>> detailAdptConn(HttpServletRequest request, @RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName ) {
 		
 		List<EAIServer> serverList = Optional.ofNullable(eaiServerService.selectEaiServerIpList())
 			    .filter(list -> !list.isEmpty())
@@ -356,8 +356,8 @@ public class OsidInstiController extends BaseController {
 	
 	@PostMapping(value = "/onl/admin/service/osidInstiMan.json", params = "cmd=TRANSACTION_STARTSTOP")
 	public ResponseEntity<Map<String, Object>> transactionStartStop(HttpServletRequest request,
-			String eaiSevrInstncName, String adapterGroupName, String control, String adapterName, String remoteAddress,
-			String localAddress, String session) throws Exception {
+			@RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName, @RequestParam(name = "adapterGroupName", required = false) String adapterGroupName, @RequestParam(name = "control", required = false) String control, @RequestParam(name = "adapterName", required = false) String adapterName, @RequestParam(name = "remoteAddress", required = false) String remoteAddress,
+			@RequestParam(name = "localAddress", required = false) String localAddress, @RequestParam(name = "session", required = false) String session) throws Exception {
 		
 		Optional<EAIServer> selectedServerOptional = eaiServerService.findByEaiSevrInstncName(eaiSevrInstncName);
 		

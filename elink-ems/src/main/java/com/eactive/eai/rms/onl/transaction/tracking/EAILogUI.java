@@ -5,7 +5,6 @@ import java.util.List;
 import org.apache.commons.lang3.StringUtils;
 
 import com.eactive.eai.message.StandardLogItem;
-import com.eactive.eai.rms.onl.transaction.tracking.ui.HttpAdapterExtraLogUI;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import lombok.Data;
@@ -352,5 +351,4 @@ public class EAILogUI {
 	@JsonProperty("CLIPSUBHEADER")
 	private String clipSubHeader;
 
-	private HttpAdapterExtraLogUI httpMeta;
 }

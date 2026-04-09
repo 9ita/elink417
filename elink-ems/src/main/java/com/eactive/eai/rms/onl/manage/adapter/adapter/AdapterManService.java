@@ -4,7 +4,6 @@ import com.eactive.eai.agent.command.CommonCommand;
 import com.eactive.eai.data.entity.onl.adapter.Adapter;
 import com.eactive.eai.data.entity.onl.adapter.AdapterGroup;
 import com.eactive.eai.data.entity.onl.adapter.AdapterPropGroup;
-import com.eactive.eai.data.entity.onl.unifbwk.UnifBwkTp;
 import com.eactive.eai.rms.common.acl.monitoringCode.MonitoringCodeManService;
 import com.eactive.eai.rms.common.base.OnlBaseService;
 import com.eactive.eai.rms.common.comDomain.CommonDomainManService;
@@ -16,7 +15,6 @@ import com.eactive.eai.rms.common.util.CommonUtil;
 import com.eactive.eai.rms.data.entity.onl.adapter.*;
 import com.eactive.eai.rms.data.entity.onl.code.CodeService;
 import com.eactive.eai.rms.data.entity.onl.server.EAIServerService;
-import com.eactive.eai.rms.data.entity.onl.unifbwk.UnifBwkTpService;
 import com.eactive.eai.rms.onl.common.exception.BizException;
 import com.eactive.eai.rms.onl.common.service.AdapterChangeThreadPool;
 import com.eactive.eai.rms.onl.manage.adapter.adapter.mapper.AdapterGroupUIMapper;
@@ -93,9 +91,6 @@ public class AdapterManService extends OnlBaseService {
 	
 	@Autowired
 	private EAIServerService eaiServerService;
-	
-	@Autowired
-	private UnifBwkTpService unifBwkTpService;
 
 	public Page<AdapterGroupUI> selectList(Pageable pageable, AdapterGroupUISearch adapterGroupUISearch) {
 		Page<AdapterGroup> page = adapterGroupService.findPage(pageable, adapterGroupUISearch);
@@ -154,23 +149,9 @@ public class AdapterManService extends OnlBaseService {
 		/*
 		 * DB에는 설정한 property값만 저장 되어 있기 때문에 어댑터에서 사용 하는 모든 프라퍼티의 List 정보를 다시 구성 한다.
 		 */
-		
-		String inputdstcd = findBusinessExt(adapterGroup.getEaibzwkdstcd());
-		adapterGroupUI.setInputdstcd(inputdstcd);
-		
 		setAdapterPropUIs(adapterGroupUI, adapterTypeProperties, domains, adptrBzwkGroupName);
 
 		return adapterGroupUI;
-	}
-	
-	String findBusinessExt(String eaibzwkdstcd){
-		String inputdstcd = "";
-		Optional<UnifBwkTp> unifBwkTpOptional = unifBwkTpService.findBusinessExt(eaibzwkdstcd);
-		if(unifBwkTpOptional.isPresent()) {
-			inputdstcd  = unifBwkTpOptional.get().getInputdstcd();
-		}
-		
-		return inputdstcd;
 	}
 
 	private Map<String, Object> fetchDomains(Iterable<AdapterTypeProperty> adapterTypeProperties) {
@@ -243,24 +224,15 @@ public class AdapterManService extends OnlBaseService {
 			throw new BizException("이미 존재하는 어댑터 그룹명 입니다.");
 		}
 
-		// [추가 2026-01-02] 어댑터 그룹명 명명규칙 검증
-		validateAdapterGroupName(adapterGroupUI.getAdptrbzwkgroupname());
-
-		// [추가 2026-01-02] 대외기관여부에 따른 벨리데이션
-		validateOsidinstiynCondition(adapterGroupUI);
-
 		// 어댑터 별칭 중복체크
-		/* checkAdapterNickName(adapterGroupUI); */
+		checkAdapterNickName(adapterGroupUI);
 		AdapterGroup adapterGroup = adapterGroupUIMapper.toEntity(adapterGroupUI);
 		adapterGroupService.save(adapterGroup);
 	}
 
 	public void update(AdapterGroupUI adapterGroupUI) {
 		// 어댑터 별칭 중복체크
-		//checkAdapterNickName(adapterGroupUI);
-
-		// [추가 2026-01-02] 대외기관여부에 따른 벨리데이션
-		validateOsidinstiynCondition(adapterGroupUI);
+		checkAdapterNickName(adapterGroupUI);
 
 		AdapterGroup adapterGroup = adapterGroupService.getById(adapterGroupUI.getAdptrbzwkgroupname());
 		adapterGroupUIMapper.updateEntity(adapterGroupUI, adapterGroup);
@@ -279,12 +251,6 @@ public class AdapterManService extends OnlBaseService {
 		if (adapterGroupService.existsById(newAdptrBzwkGroupName)) {
 			throw new BizException("중복된 어댑터그룹명이 존재합니다.");
 		}
-
-		// [추가 2026-01-02] 복제할 어댑터 그룹명 명명규칙 검증
-		validateAdapterGroupName(newAdptrBzwkGroupName);
-
-		// [추가 2026-01-02] 대외기관여부에 따른 벨리데이션
-		validateOsidinstiynCondition(adapterGroupUI);
 
 		AdapterGroup adapterGroup = adapterGroupUIMapper.toEntity(adapterGroupUI);
 
@@ -416,11 +382,6 @@ public class AdapterManService extends OnlBaseService {
 	}
 
 	public List<AdapterGroupUI> selectListComboForAdptrIoDstcd(String adptrIoDstcd) {
-		if("OU".equals(adptrIoDstcd)) {
-			adptrIoDstcd = "O";
-		}else if("IN".equals(adptrIoDstcd)) {
-			adptrIoDstcd = "I";
-		};
 		Iterable<AdapterGroup> adapterGroups = adapterGroupService.findByAdptrIoDstcd(adptrIoDstcd);
 		return StreamSupport
 				.stream(adapterGroups.spliterator(), false)
@@ -670,95 +631,5 @@ public class AdapterManService extends OnlBaseService {
 		byte[] jsonBytes = writer.writeValueAsBytes(adapterGroupUI);
 
 		return new AdapterExportData(adapterGroupUI, jsonBytes);
-	}
-
-	/**
-	 * [수정 2026-01-06] 대외기관여부 조건 제거 - OSIDINSTINO와 SYSCD 자유롭게 입력 가능
-	 *
-	 * @param adapterGroupUI 어댑터 그룹 UI 데이터
-	 */
-	private void validateOsidinstiynCondition(AdapterGroupUI adapterGroupUI) {
-		// 벨리데이션 로직 제거
-		// 사용자가 대외기관여부와 관계없이 OSIDINSTINO, SYSCD를 자유롭게 입력 가능
-	}
-
-	/**
-	 * [추가 2026-01-02] 어댑터 그룹명 명명규칙 검증 (서버 측)
-	 *
-	 * @param adapterGroupName 어댑터 그룹명
-	 * @throws BizException 명명규칙 위반 시
-	 */
-	private void validateAdapterGroupName(String adapterGroupName) {
-		if (StringUtils.isBlank(adapterGroupName)) {
-			return;
-		}
-
-		String[] parts = adapterGroupName.split("_");
-
-		// 최소 6개 파트 필요: [EX/IN]_[코드]_[프로토콜/업무코드]_[C/S]_[포트]_[시퀀스]
-		if (parts.length < 6) {
-			throw new BizException("어댑터 그룹명 형식이 올바르지 않습니다. 최소 6개 파트가 필요합니다.\n" +
-					"형식: [EX/IN]_[코드]_[프로토콜/업무코드]_[C/S]_[포트]_[시퀀스]");
-		}
-
-		// 1. 대내외 구분 검증
-		if (!"EX".equals(parts[0]) && !"IN".equals(parts[0])) {
-			throw new BizException("대내외 구분코드는 EX 또는 IN이어야 합니다. (입력값: " + parts[0] + ")");
-		}
-
-		// 2. IN으로 시작하는 경우 (내부 백엔드)
-		if ("IN".equals(parts[0])) {
-			// 시스템코드는 3자리
-			if (parts[1].length() != 3) {
-				throw new BizException("내부 백엔드 시스템코드는 3자리여야 합니다. (입력값: " + parts[1] + ", 길이: " + parts[1].length() + ")");
-			}
-
-			// 프로토콜은 3자리이고 HTT/NET/RST/WBT 중 하나
-			if (parts[2].length() != 3 ||
-				(!"HTT".equals(parts[2]) && !"NET".equals(parts[2]) &&
-				 !"RST".equals(parts[2]) && !"WBT".equals(parts[2]))) {
-				throw new BizException("프로토콜은 HTT, NET, RST, WBT 중 하나여야 합니다. (입력값: " + parts[2] + ")");
-			}
-		}
-		// 3. EX로 시작하는 경우 (대외기관)
-		else if ("EX".equals(parts[0])) {
-			// 기관코드는 4자리
-			if (parts[1].length() != 4) {
-				throw new BizException("대외기관 기관코드는 4자리여야 합니다. (입력값: " + parts[1] + ", 길이: " + parts[1].length() + ")");
-			}
-
-			// 대외업무코드는 4자리
-			if (parts[2].length() != 4) {
-				throw new BizException("대외업무코드는 4자리여야 합니다. (입력값: " + parts[2] + ", 길이: " + parts[2].length() + ")");
-			}
-		}
-
-		// 4. C/S 구분 검증 (공통)
-		if (parts[3].length() != 1 || (!"C".equals(parts[3]) && !"S".equals(parts[3]))) {
-			throw new BizException("클라이언트/서버 구분은 C 또는 S여야 합니다. (입력값: " + parts[3] + ")");
-		}
-
-		// 5. 포트번호 검증 (공통)
-		try {
-			int port = Integer.parseInt(parts[4]);
-			if (port < 0 || port > 65535) {
-				throw new BizException("포트번호는 0~65535 범위여야 합니다. (입력값: " + parts[4] + ")");
-			}
-		} catch (NumberFormatException e) {
-			throw new BizException("포트번호는 숫자여야 합니다. (입력값: " + parts[4] + ")");
-		}
-
-		// 6. 시퀀스 검증 (공통)
-		if (parts[5].length() != 2) {
-			throw new BizException("시퀀스는 2자리여야 합니다. (입력값: " + parts[5] + ", 길이: " + parts[5].length() + ")");
-		}
-		try {
-			int seq = Integer.parseInt(parts[5]);
-			if (seq < 0 || seq > 99) {
-				throw new BizException("시퀀스는 00~99 범위여야 합니다. (입력값: " + parts[5] + ")");
-			}
-		} catch (NumberFormatException e) {
-			throw new BizException("시퀀스는 숫자여야 합니다. (입력값: " + parts[5] + ")");
-		}
 	}
 }

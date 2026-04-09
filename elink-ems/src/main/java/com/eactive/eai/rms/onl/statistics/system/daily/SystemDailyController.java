@@ -64,7 +64,7 @@ public class SystemDailyController extends BaseController  {
 	}
 	
 	@RequestMapping(value= "/onl/statistics/system/systemDailyMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-	 public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName) throws Exception {
+	 public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 		
 	   	Gson gson = new Gson();

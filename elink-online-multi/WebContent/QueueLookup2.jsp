@@ -1,10 +1,10 @@
-<%@page import="javax.jms.*"%>
-<%@page import="javax.jms.TextMessage"%>
-<%@page import="javax.jms.MessageProducer"%>
-<%@page import="javax.jms.Session"%>
-<%@page import="javax.jms.Connection"%>
-<%@page import="javax.jms.Queue"%>
-<%@page import="javax.jms.ConnectionFactory"%>
+﻿<%@page import="jakarta.jms.*"%>
+<%@page import="jakarta.jms.TextMessage"%>
+<%@page import="jakarta.jms.MessageProducer"%>
+<%@page import="jakarta.jms.Session"%>
+<%@page import="jakarta.jms.Connection"%>
+<%@page import="jakarta.jms.Queue"%>
+<%@page import="jakarta.jms.ConnectionFactory"%>
 <%@page import="javax.naming.Context"%>
 <%@page import="java.util.Hashtable"%>
 <%@page import="javax.naming.InitialContext"%>

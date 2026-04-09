@@ -2,8 +2,8 @@
 <%@ page import="java.io.*"%>
 <%@ page import="com.eactive.eai.rms.common.login.SessionManager"%>
 <%@ page import="com.eactive.eai.common.util.SystemUtil"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
-<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
+<%@ taglib prefix="fn" uri="jakarta.tags.functions"%>
 <%
 	response.setHeader("Pragma", "No-cache");
 	response.setHeader("Cache-Control", "no-cache");

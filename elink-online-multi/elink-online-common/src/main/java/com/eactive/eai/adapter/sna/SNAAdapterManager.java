@@ -11,11 +11,11 @@ import com.eactive.eai.common.lifecycle.LifecycleSupport;
 import com.eactive.eai.common.util.Logger;
 
 /** 
-* 1. 기능 : Softlink 및 SNAAdpaterManager(WCA) 관리
+* 1. 기능 : Softlink 및 SNAAdapterManager(WCA) 관리
 * 2. 처리 개요 : 
 *          - start 할 경우 
 *               1. Softman에게 명령어를 전송하여 Softlink 구동한다.
-*               2. SNAAdpaterManager(WCA) instance 생성한다.
+*               2. SNAAdapterManager(WCA) instance 생성한다.
 *                  (DB에서 SNA Adapter 정보를 메모리에 로딩 관리한다.)
 *          - stop 할 경우 
 *               1. Softman에게 명령어를 전송하여 Softlink 종료한다. -> 제거

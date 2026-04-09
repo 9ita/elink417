@@ -66,7 +66,7 @@ public class RESTProcess extends HTTPProcess {
 			String[] msgArgs = new String[2];
 			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
 			msgArgs[1] = Integer.toString(hse.getStatus());
-			String rspErrorCode = hse.getCode();
+			String rspErrorCode = STATUS_ERROR;
 			String rspErrorMsg = ExceptionUtil.make(hse, rspErrorCode, msgArgs);
 			if (logger.isError())
 				logger.error(guidLogPrefix + rspErrorMsg, hse);
@@ -123,7 +123,7 @@ public class RESTProcess extends HTTPProcess {
 			String[] msgArgs = new String[2];
 			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
 			msgArgs[1] = Integer.toString(hse.getStatus());
-			String rspErrorCode = hse.getCode();
+			String rspErrorCode = STATUS_ERROR;
 			String rspErrorMsg = ExceptionUtil.make(hse, rspErrorCode, msgArgs);
 			if (logger.isError())
 				logger.error(guidLogPrefix + rspErrorMsg, hse);
@@ -141,31 +141,31 @@ public class RESTProcess extends HTTPProcess {
 		}
 	}
 
-//	public void logSenderCtrlSendRes() throws Exception {
-//		try {
-//			LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
-//		} catch (Exception e) {
-//			String[] msgArgs = new String[1];
-//			msgArgs[0] = this.resEaiMsg.getEAISvcCd();
-//			String rspErrorCode = "RECEAIOHP021";
-//			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
-//			if (logger.isWarn())
-//				logger.warn(rspErrorMsg);
-//		}
-//	}
-//
-//	public void logSenderCtrlSendReq() throws Exception {
-//		try {
-//			LogSender.send(this.logPssSno, this.reqEaiMsg, this.prop);
-//		} catch (Exception e) {
-//			String[] msgArgs = new String[1];
-//			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
-//			String rspErrorCode = "RECEAIOHP021";
-//			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
-//			if (logger.isWarn())
-//				logger.warn(rspErrorMsg);
-//		}
-//	}
+	public void logSenderCtrlSendRes() throws Exception {
+		try {
+			LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
+		} catch (Exception e) {
+			String[] msgArgs = new String[1];
+			msgArgs[0] = this.resEaiMsg.getEAISvcCd();
+			String rspErrorCode = "RECEAIOHP021";
+			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
+			if (logger.isWarn())
+				logger.warn(rspErrorMsg);
+		}
+	}
+
+	public void logSenderCtrlSendReq() throws Exception {
+		try {
+			LogSender.send(this.logPssSno, this.reqEaiMsg, this.prop);
+		} catch (Exception e) {
+			String[] msgArgs = new String[1];
+			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
+			String rspErrorCode = "RECEAIOHP021";
+			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
+			if (logger.isWarn())
+				logger.warn(rspErrorMsg);
+		}
+	}
 
 	public void transControlTransformSingleRes() throws Exception {
 		try {
@@ -259,7 +259,7 @@ public class RESTProcess extends HTTPProcess {
 				if (!standardManager.getMessageCoordinator().coordinateValidation(resEaiMsg.getStandardMessage(), vo)){
 					if (logger.isError()) logger.error(vo.getRspErrorMsg());
 					String rspErrorCode = vo.getRspErrorCode();
-					String rspErrorMsg = vo.getRspErrorMsg();
+					String rspErrorMsg = this.reqEaiMsg.getEAISvcCd()+vo.getRspErrorMsg();
 					if (logger.isError())
 						logger.error(guidLogPrefix + rspErrorMsg);
 					this.resEaiMsg.setRspErr(rspErrorCode,rspErrorMsg);

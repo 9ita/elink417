@@ -42,7 +42,7 @@ public class BatSearchController implements InterceptorSkipController {
      */
     @RequestMapping(value="/searchBAT.json",params="cmd=LIST")
     public ModelAndView search(HttpServletRequest request, HttpServletResponse response 
-    		, String serviceType , @RequestParam HashMap<String,Object> paramMap  ) throws Exception {
+    		, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam HashMap<String,Object> paramMap  ) throws Exception {
         
         if (!serviceType.equals("EBT")){
         	HashMap<String,String> result = new HashMap<String,String>();

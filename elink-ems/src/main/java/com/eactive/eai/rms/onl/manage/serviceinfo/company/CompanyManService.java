@@ -5,24 +5,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 import jakarta.servlet.http.HttpServletRequest;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.eactive.eai.data.entity.onl.message.EAIMessageEntity;
 import com.eactive.eai.rms.common.base.BaseService;
 import com.eactive.eai.rms.data.entity.onl.company.Company;
 import com.eactive.eai.rms.data.entity.onl.company.CompanyId;
 import com.eactive.eai.rms.data.entity.onl.company.CompanyService;
-import com.eactive.eai.rms.onl.transaction.extnl.ui.InterfaceUI;
 import com.eactive.eai.transformer.dao.excel.ArraySheet;
 
 @Service
@@ -76,8 +72,9 @@ public class CompanyManService extends BaseService {
 	public Map<String, Object>[] selectListToExcel() {
 		@SuppressWarnings("unchecked")
 		Map<String, Object>[] mapArray = companyService
-				.findAll(Sort.by("id.companyCode", "companyName")).stream().map(e -> {
+				.findAll(Sort.by("id.groupCoCd", "id.appCode", "id.companyCode", "companyName")).stream().map(e -> {
 					Map<String, Object> map = new HashMap<>();
+					map.put("APPCODE", e.getId().getAppCode());
 					map.put("COMPANYCODE", "\t" + e.getId().getCompanyCode());
 					map.put("COMPANYNAME", e.getCompanyName());
 					String bzwkName = "[" + e.getId().getBzwkDstCode() + "] " + e.getBzwkName();
@@ -91,21 +88,24 @@ public class CompanyManService extends BaseService {
 		return mapArray;
 	}
 
-	public Page<CompanyUI> selectPopList(Pageable pageable, CompanyUISearch companyUISearch) {
-		Page<Company> page = companyService.findAll(pageable, companyUISearch);
-		List<CompanyUI> companyUIs = page.getContent().stream()
-				.map(entity -> {
-						CompanyUI companyUI = new CompanyUI();
-						companyUI.setBzwkDstcode(entity.getId().getBzwkDstCode());
-						companyUI.setCompanyCode(entity.getId().getCompanyCode());
-						companyUI.setCompanyName(entity.getCompanyName());
-						companyUI.setCompanyItContactName(entity.getCompanyItContactName());
-						companyUI.setCompanyItContactTelNo(entity.getCompanyItContactTelNo());
-						
-						return companyUI;
-				}).collect(Collectors.toList());
+	// FIXME : 필요시 추후 개발
+	public HashMap<String, Object> selectPopList(int startNum, int endNum, String eaiSvcName) throws Exception {
 
-		return new PageImpl<>(companyUIs, pageable, page.getTotalElements());
+		HashMap<String, Object> paramMap = new HashMap<>();
+		paramMap.put("eaiSvcName", eaiSvcName);
+		// 전체 목록수 얻기
+		int totalCount = dao.selectPopListCount(paramMap);
+
+		paramMap.put("startNum", startNum);// 시작 record
+		paramMap.put("endNum", endNum);// 끝 record
+
+		List<Map<String, Object>> list = dao.selectPopList(paramMap);
+		HashMap<String, Object> map = new HashMap<>();
+
+		map.put("totalCount", totalCount);
+		map.put("list", list);
+
+		return map;
 	}
 
 	public List<HashMap<String, Object>> uploadFull(String data[][], HttpServletRequest request, String sheetName)

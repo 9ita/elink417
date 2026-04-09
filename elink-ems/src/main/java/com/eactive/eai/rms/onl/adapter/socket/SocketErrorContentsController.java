@@ -69,8 +69,8 @@ public class SocketErrorContentsController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/adapter/socket/socketErrorContents.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, String searchEaiSevrInstncName,
-			String searchText) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, @RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName,
+			@RequestParam(name = "searchText", required = false) String searchText) throws Exception {
 
 		EAIServer selectedServer = eaiServerService.getByEaiSevrInstncName(searchEaiSevrInstncName);
 

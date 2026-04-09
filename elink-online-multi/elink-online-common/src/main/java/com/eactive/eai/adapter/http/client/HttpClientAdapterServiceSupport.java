@@ -4,8 +4,7 @@ package com.eactive.eai.adapter.http.client;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 import java.nio.charset.UnsupportedCharsetException;
-import java.util.HashMap;
-import java.util.Properties;
+import java.util.*;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -121,8 +120,32 @@ public abstract class HttpClientAdapterServiceSupport implements HttpClientAdapt
 			logger.warn("HttpClientAdapterSupport] slowTranTime not long", e);
 		}
 
+
+
 		// client 중 BODY,POST,GET,NexCore 방식만 적용
 		HashMap<String, String> adapterHeaders = new HashMap<>();
+
+		Properties inboundHeader = (Properties)tempProp.get(INBOUND_HEADER);
+		if (inboundHeader != null){
+			String inboundHEaderTransKeys = prop.getProperty(INBOUND_HEADER_TRANS_KEYS,"");
+
+			String [] keys = inboundHEaderTransKeys.toUpperCase().split(",");
+			if (keys != null && keys.length >0 ) {
+				HashSet hKeys = new HashSet<>(Arrays.asList(keys));
+
+				Enumeration<?> headerNames = inboundHeader.propertyNames();
+				while (headerNames.hasMoreElements()) {
+					String key = (String) headerNames.nextElement();
+					if (hKeys.contains(key.toUpperCase())) {
+						String value = (String) inboundHeader.get(key);
+						adapterHeaders.put(key, value);
+					} else {
+						continue;
+					}
+				}
+			}
+		}
+
 		try {
 			Matcher matcher = Pattern
 					.compile("\\{[ ]*\"[ ]*([a-zA-Z0-9_-]+)[ ]*\"[ ]*,[ ]*\"[ ]*([a-zA-Z0-9/;,\\*=_ -]+)[ ]*\"[ ]*\\}[ ]*")

@@ -8,7 +8,7 @@ plugins {
 group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
-def springVersion = "6.2.15"			// JDK17 최적화(5.3.39-wso2v1 --> 6.2.15), 2026.02.19
+def springVersion = "6.2.15"
 
 def nexusUrl = "https://nexus.eactive.synology.me:8090"
 
@@ -18,7 +18,7 @@ repositories {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 버전 변경(8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -30,20 +30,15 @@ tasks.withType(JavaCompile) {
 	options.encoding = 'UTF-8'
 }
 
-
 dependencies {
-//	implementation project(':elink-online-core')
-//	implementation project(':elink-online-transformer')
-//	implementation project(':elink-online-common')
 	implementation project(':elink-online-common')
 
-//	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
-	
-	api "org.springframework:spring-orm:${springVersion}"				// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
-	api "org.springframework:spring-jdbc:${springVersion}"				// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
-	api "org.springframework:spring-aspects:${springVersion}"			// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
-	api "org.springframework:spring-context-support:${springVersion}"	// 기존 libs에 수동으로 들어있던 spring 5 버전을 삭제하며 사라짐 --> 추가 2026.03.09
+
+	api "org.springframework:spring-orm:${springVersion}"
+	api "org.springframework:spring-jdbc:${springVersion}"
+	api "org.springframework:spring-aspects:${springVersion}"
+	api "org.springframework:spring-context-support:${springVersion}"
 
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
@@ -91,9 +86,7 @@ artifacts {
 
 configurations.all {
 	resolutionStrategy {
-		// 동적 버전 탐색을 10분 캐시
 		cacheDynamicVersionsFor 10, 'minutes'
-		// 변하는 모듈(Changing Module)을 캐시하지 않음
 		cacheChangingModulesFor 0, 'seconds'
 	}
 }
@@ -105,8 +98,6 @@ task settingEclipseEncoding {
 		f.append('encoding/<project>=utf-8')
 	}
 }
-
-//eclipseJdt.finalizedBy settingEclipseEncoding
 
 eclipse {
 	synchronizationTasks settingEclipseEncoding

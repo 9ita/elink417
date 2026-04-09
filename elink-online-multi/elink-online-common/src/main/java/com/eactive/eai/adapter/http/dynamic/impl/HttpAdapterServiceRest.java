@@ -1,547 +1,693 @@
 package com.eactive.eai.adapter.http.dynamic.impl;
 
-import java.io.StringReader;
-import java.io.StringWriter;
-import java.io.UnsupportedEncodingException;
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.InputStream;
 import java.net.URLDecoder;
-import java.nio.charset.Charset;
-import java.util.Enumeration;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Properties;
+import java.util.*;
 
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import javax.xml.parsers.DocumentBuilder;
-import javax.xml.parsers.DocumentBuilderFactory;
-import javax.xml.transform.OutputKeys;
-import javax.xml.transform.Transformer;
-import javax.xml.transform.TransformerException;
-import javax.xml.transform.TransformerFactory;
-import javax.xml.transform.dom.DOMSource;
-import javax.xml.transform.stream.StreamResult;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathConstants;
-import javax.xml.xpath.XPathFactory;
 
+import com.eactive.eai.adapter.*;
+import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
+import com.eactive.eai.common.TransactionContextKeys;
+import com.eactive.eai.common.util.HttpAdapterExtraLogUtil;
+import org.apache.commons.fileupload2.core.DiskFileItem;
+import org.apache.commons.fileupload2.core.DiskFileItemFactory;
+import org.apache.commons.fileupload2.jakarta.servlet5.JakartaServletDiskFileUpload;
+import org.apache.commons.fileupload2.jakarta.servlet5.JakartaServletFileUpload;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.commons.lang3.time.StopWatch;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
-import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
 import org.springframework.util.AntPathMatcher;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-import org.xml.sax.InputSource;
 
-import com.eactive.eai.adapter.AdapterErrorCodeThreadLocal;
-import com.eactive.eai.adapter.AdapterManager;
-import com.eactive.eai.adapter.AdapterPropManager;
-import com.eactive.eai.adapter.AdapterVO;
 import com.eactive.eai.adapter.http.HttpMemoryLogger;
-import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
+import com.eactive.eai.adapter.http.HttpMethodType;
+import com.eactive.eai.adapter.http.HttpStatusException;
 import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceSupport;
+import com.eactive.eai.adapter.http.dynamic.filter.JwtAuthException;
+import com.eactive.eai.common.exception.ExceptionUtil;
 import com.eactive.eai.common.message.MessageType;
 import com.eactive.eai.common.util.CommonLib;
+import com.eactive.eai.common.util.Logger;
+import com.eactive.eai.common.util.MessageUtil;
+import com.eactive.eai.env.ElinkConfig;
 import com.eactive.eai.inbound.action.ActionFactory;
 import com.eactive.eai.inbound.action.RequestAction;
 import com.eactive.eai.inbound.processor.Processor;
 import com.eactive.eai.message.StandardMessageUtil;
+import org.springframework.util.StreamUtils;
 
 public class HttpAdapterServiceRest extends HttpAdapterServiceSupport {
 	public static final String HEADER_GROUP = "HEADER_GROUP";
-	// HEADER_GROUP JSON에 추가할 항목 정의
+	// HEADER_GROUP JSON에 추가할 항목 정의, 없으면 전체 header 추가
 	public static final String HEADER_KEYS = "HEADER_KEYS";
-	public static final String RELAY_RESPONSE_HEADER_KEYS = "RELAY_RESPONSE_HEADER_KEYS";
+	public static final String HTTP_STATUS = "HTTP_STATUS";
 	public static final String PROPERTIES_NAME_HTTP_REQUEST_METHOD = "httpRequestMethod";
 
+	static Logger logger = Logger.getLogger(Logger.LOGGER_ADAPTER);
+	private String logPrefix = "HttpAdapterServiceRest] ";
+
 	private static final String JSON_CONTENT_TYPE = "application/json";
-	private static final String XML_CONTENT_TYPE = "application/xml";
-	public static final String TEMP_XML_ROOT = "XML_ROOT_TEMPLATE";
-	public static final String QUERY_PARAM = "HTTP_QUERY_PARAM";
-	public static final String PATH_VAR = "HTTP_PATH_PARAM";
+	private static final String JSON_FIELD_NAME = "json-body";
+	private static final String FILE_GROUP_NAME = "image-file";
+	private static final String UPLOAD_ROOT_PATH = "UPLOAD_ROOT_PATH";
 
-	public HttpAdapterServiceRest() {
-		super.logNewBody = true; // body 데이터가 조작되는지 여부
-	}
+	private String readMultipartBody(HttpServletRequest request) throws Exception {
+		String jsonString = null;
+		// Create a factory for disk-based file items
+		File tempDir = (File) request.getSession().getServletContext().getAttribute("jakarta.servlet.context.tempdir");
+		DiskFileItemFactory factory = DiskFileItemFactory.builder()
+				.setBufferSize(1024 * 1024)
+				.setPath(tempDir.toPath())
+				.get();
 
-	@SuppressWarnings("deprecation")
-	@Override
-	public Object serviceMain(String adptGrpName, String adptName, HttpServletRequest request,
-			HttpServletResponse response, byte[] bodyBytes, Properties prop) throws Exception {
-		AdapterManager adapterManager = AdapterManager.getInstance();
-		AdapterPropManager manager = AdapterPropManager.getInstance();
-		AdapterVO adptVO = adapterManager.getAdapterVO(adptGrpName, adptName);
+		JakartaServletDiskFileUpload upload = new JakartaServletDiskFileUpload(factory);
+		Map<String, String> fileMap = new HashMap<>();
 
-		Properties httpProp = manager.getProperties(adptVO.getPropGroupName());
-		int traceLevel = NumberUtils.toInt(httpProp.getProperty(TRACE_LEVEL), 0);
-		String responseType = httpProp.getProperty(RESPONSE_TYPE, "SYNC");
-		String encode = StringUtils.defaultIfBlank(adapterManager.getAdapterGroupVO(adptGrpName).getMessageEncode(),
-				Charset.defaultCharset().name());
-		String headerGroupName = httpProp.getProperty(HEADER_GROUP);
-		String relayResponseHeaderKeys = httpProp.getProperty(RELAY_RESPONSE_HEADER_KEYS);
-		String adptMsgType = adptVO.getAdapterGroupVO().getMessageType();
-
-		Object dataObject = null;
-		if (bodyBytes != null && bodyBytes.length > 0) {
-			String dataStr = new String(bodyBytes, encode);
-			if (MessageType.JSON.equals(adptMsgType)) {
-				if (StringUtils.contains(request.getContentType(), "application/x-www-form-urlencoded")) {
-					dataObject = convertQueryStringToJson(dataStr, encode);
-				} else {
-					dataObject = JSONValue.parse(dataStr);
-				}
-			} else if (MessageType.XML.equals(adptMsgType)) {
-				if (StringUtils.contains(request.getContentType(), "application/x-www-form-urlencoded")) {
-					dataObject = convertXmlDocument(String.format("<%s></%s>", TEMP_XML_ROOT, TEMP_XML_ROOT));
-					for (String pair : dataStr.split("&")) {
-						String[] keyValue = pair.split("=", 2);
-						if (keyValue.length == 2) {
-							Node paramNode = ((Document) dataObject)
-									.createElement(URLDecoder.decode(keyValue[0], encode));
-							paramNode.setTextContent(URLDecoder.decode(keyValue[1], encode));
-							((Document) dataObject).appendChild(paramNode);
-						}
-					}
-				} else {
-					dataObject = convertXmlDocument(dataStr);
-				}
-			}
-		}
-
-		dataObject = assignRequestHeaders(dataObject, request, httpProp, adptMsgType, encode);
-		dataObject = assignQueryString(dataObject, request, httpProp, adptMsgType, encode);
-		dataObject = assignPathVariables(dataObject, request, adptMsgType, adptGrpName, adptName, prop, encode);
-
-		String message = "";
-		if (MessageType.JSON.equals(adptMsgType)) {
-			if (dataObject != null) {
-				message = ((JSONObject) dataObject).toJSONString();
-			}
-		} else if (MessageType.XML.equals(adptMsgType)) {
-			message = documentToString((Document) dataObject, encode, true);
-		}
-
-		if (traceLevel >= 3) {
-			HttpMemoryLogger.txlog(adptGrpName + adptName,
-					"RECV " + "[" + message + "]" + CommonLib.getDumpMessage(message));
-		}
-
-		if (logger.isTrace()) {
-			logger.debug("HttpAdapterServiceRest] RECV (" + adptGrpName + ") = [" + message + "]\n"
-					+ CommonLib.getDumpMessage(message));
-		}
-
-		if (StringUtils.equals(adptMsgType, MessageType.JSON)) {
-			response.setContentType(JSON_CONTENT_TYPE + "; charset=" + encode);
-		} else if (StringUtils.equals(adptMsgType, MessageType.XML)) {
-			response.setContentType(XML_CONTENT_TYPE + "; charset=" + encode);
-		}
-
-		// [해당 class 확장 시 해당메서드 구현]
-		// message = (String) customizeBeforeService(adptGrpName, adptName, message,
-		// prop, request);
-
-		// 로컬 서비스 호출
-		Object result = service(adptGrpName, adptName, message, prop, request, response);
-		String responseData = "";
-		if (result instanceof byte[]) {
-			responseData = new String((byte[]) result, encode);
-		} else if (result instanceof String) {
-			responseData = (String) result;
-		}
-
-		if (logger.isTrace()) {
-			logger.debug(
-					"HttpAdapterServiceRest] result " + encode + " (" + adptGrpName + ") = [" + responseData + "]");
-		}
-
-		if (RESPONSE_TYPE_ASYNC.equals(responseType)) {
-			return responseData;
-		} else {
-			logger.info("종료 >> encode = [" + encode + "]");
-
-			Object responseObject = null;
-			if (MessageType.JSON.equals(adptMsgType)) {
-				responseObject = JSONValue.parse(responseData);
-			} else if (MessageType.XML.equals(adptMsgType)) {
-				responseObject = convertXmlDocument(responseData);
-			}
-
-			// HEADER_GROUP 하위 필드를 response Header에 세팅한다.
-			HashMap<String, String> header = new HashMap<>();
-			boolean redirect1 = assignRelayResponseHeaders(header, prop, relayResponseHeaderKeys);
-			boolean redirect2 = assignHttpHeaders(header, responseObject, headerGroupName, encode);
-
-			if (MessageType.XML.equals(adptMsgType) && responseObject != null) {
-				Element rootElement = ((Document) responseObject).getDocumentElement();
-				if (rootElement.getNodeName().equals(TEMP_XML_ROOT)) {
-					responseObject = null;
-				}
-			}
-
-			if (logger.isDebug()) {
-				logger.debug("HttpAdapterServiceRest] response header field (" + adptGrpName + ") = ["
-						+ header.toString() + "]");
-			}
-
-			if (redirect1 || redirect2) {
-				response.setStatus(302);
-				logger.debug("HttpAdapterServiceRest] set response status_code: 302");
-			} else {
-				String httpStatus = header.get(HttpClient5AdapterServiceSupport.HTTP_STATUS);
-				if (StringUtils.isNotBlank(httpStatus)) {
-					response.setStatus(Integer.parseInt(httpStatus));
-					header.remove(HttpClient5AdapterServiceSupport.HTTP_STATUS);
-				}
-			}
-
-			// response header 셋팅
-			for (Map.Entry<String, String> entry : header.entrySet()) {
-				response.setHeader(entry.getKey(), entry.getValue());
-			}
-
-			AdapterErrorCodeThreadLocal.setHeader(response);
-
-			// [해당 class 확장 시 해당메서드 구현]
-			// return customizeAfterService(adptGrpName, adptName, responseData, prop,
-			// response);
-			return getBodyString(responseObject, encode);
-		}
-	}
-
-	@SuppressWarnings("unchecked")
-	private Object assignRequestHeaders(Object dataObject, HttpServletRequest request, Properties adapterProp,
-			String adptMsgType, String encode) throws Exception {
-		String relayRequestHeaderKeys = adapterProp.getProperty(HEADER_KEYS);
-		String headerGroupName = adapterProp.getProperty(HEADER_GROUP);
-		if (StringUtils.isBlank(headerGroupName) || StringUtils.isBlank(relayRequestHeaderKeys)) {
-			return dataObject;
-		}
-
-		if (MessageType.JSON.equals(adptMsgType)) {
-			JSONObject headerJson = new JSONObject();
-			if (StringUtils.equalsIgnoreCase(relayRequestHeaderKeys, "ALL")) {
-				for (Enumeration<String> e = request.getHeaderNames(); e.hasMoreElements();) {
-					String key = e.nextElement();
-					String value = request.getHeader(key);
-					if (StringUtils.equalsAnyIgnoreCase(key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-							|| StringUtils.equalsIgnoreCase(key, HttpHeaders.CONTENT_LENGTH)) {
-						continue;
-					}
-					if (StringUtils.isNotBlank(value)) {
-						headerJson.put(key, value);
-					}
-				}
-			} else {
-				String[] relayKeyArr = org.springframework.util.StringUtils
-						.tokenizeToStringArray(relayRequestHeaderKeys, ",");
-				for (String key : relayKeyArr) {
-					String headerValue = request.getHeader(key);
-					if (StringUtils.isNotBlank(headerValue)) {
-						headerJson.put(key, headerValue);
-					}
-				}
-			}
-
-			if (headerJson.size() > 0) {
-				JSONObject jsonObject = (JSONObject) dataObject;
-				if (jsonObject == null) {
-					jsonObject = new JSONObject();
-				}
-				jsonObject.put(headerGroupName, headerJson);
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(100): {}", headerGroupName, headerJson.toJSONString());
-				}
-				return jsonObject;
-			}
-		} else if (MessageType.XML.equals(adptMsgType)) {
-			Document doc = (Document) dataObject;
-			if (doc == null) {
-				doc = convertXmlDocument(String.format("<%s></%s>", TEMP_XML_ROOT, TEMP_XML_ROOT));
-			}
-
-			Node headerGroupNode = doc.createElement(headerGroupName);
-			if (StringUtils.equalsIgnoreCase(relayRequestHeaderKeys, "ALL")) {
-				for (Enumeration<String> e = request.getHeaderNames(); e.hasMoreElements();) {
-					String key = e.nextElement();
-					String value = request.getHeader(key);
-					if (StringUtils.equalsAnyIgnoreCase(key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-							|| StringUtils.equalsIgnoreCase(key, HttpHeaders.CONTENT_LENGTH)) {
-						continue;
-					}
-					if (StringUtils.isNotBlank(value)) {
-						Node headerNode = doc.createElement(key);
-						headerNode.setTextContent(value);
-						headerGroupNode.appendChild(headerNode);
-					}
-				}
-			} else {
-				String[] relayKeyArr = org.springframework.util.StringUtils
-						.tokenizeToStringArray(relayRequestHeaderKeys, ",");
-				for (String key : relayKeyArr) {
-					String value = request.getHeader(key);
-					if (StringUtils.isNotBlank(value)) {
-						Node headerNode = doc.createElement(key);
-						headerNode.setTextContent(value);
-						headerGroupNode.appendChild(headerNode);
-					}
-				}
-			}
-
-			if (headerGroupNode.getChildNodes().getLength() > 0) {
-				Element rootElement = doc.getDocumentElement();
-				if (rootElement != null) {
-					rootElement.appendChild(headerGroupNode);
-				}
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(100): {}", headerGroupName, nodeToString(headerGroupNode, encode));
-				}
-				return doc;
-			}
-		}
-
-		return dataObject;
-	}
-
-	@SuppressWarnings("unchecked")
-	private Object assignQueryString(Object dataObject, HttpServletRequest request, Properties adapterProp,
-			String adptMsgType, String encode) throws Exception {
-		String queryStr = request.getQueryString();
-		if (StringUtils.startsWith(queryStr, "?")) {
-			queryStr = queryStr.substring(1);
-		}
-
-		if (StringUtils.isBlank(queryStr)) {
-			return dataObject;
-		}
-
-		if (MessageType.JSON.equals(adptMsgType)) {
-			JSONObject queryStringObject = convertQueryStringToJson(queryStr, encode);
-			if (queryStringObject != null && queryStringObject.size() > 0) {
-				JSONObject jsonObject = (JSONObject) dataObject;
-				if (jsonObject == null) {
-					jsonObject = new JSONObject();
-				}
-				jsonObject.put(QUERY_PARAM, queryStringObject);
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(100): {}", QUERY_PARAM, queryStringObject.toJSONString());
-				}
-				return jsonObject;
-			}
-		} else if (MessageType.XML.equals(adptMsgType)) {
-			Document doc = (Document) dataObject;
-			if (doc == null) {
-				doc = convertXmlDocument(String.format("<%s></%s>", TEMP_XML_ROOT, TEMP_XML_ROOT));
-			}
-
-			Node queryGroupNode = doc.createElement(QUERY_PARAM);
-			for (String pair : queryStr.split("&")) {
-				String[] keyValue = pair.split("=", 2);
-				if (keyValue.length == 2) {
-					Node paramNode = doc.createElement(URLDecoder.decode(keyValue[0], encode));
-					paramNode.setTextContent(URLDecoder.decode(keyValue[1], encode));
-					queryGroupNode.appendChild(paramNode);
-				}
-			}
-
-			if (queryGroupNode.getChildNodes().getLength() > 0) {
-				Element rootElement = doc.getDocumentElement();
-				if (rootElement != null) {
-					rootElement.appendChild(queryGroupNode);
-				}
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(100): {}", QUERY_PARAM, nodeToString(queryGroupNode, encode));
-				}
-				return doc;
-			}
-		}
-
-		return dataObject;
-	}
-
-	@SuppressWarnings("unchecked")
-	private Object assignPathVariables(Object dataObject, HttpServletRequest request, String adptMsgType,
-			String adptGrpName, String adptName, Properties prop, String encode) throws Exception {
-		Map<String, String> pathVarMap = getPathVariablesMap(request, adptGrpName, adptName, null, prop);
-		if (pathVarMap == null || pathVarMap.size() == 0) {
-			return dataObject;
-		}
-
-		if (MessageType.JSON.equals(adptMsgType)) {
-			JSONObject jsonObject = (JSONObject) dataObject;
-			if (jsonObject == null) {
-				jsonObject = new JSONObject();
-			}
-			JSONObject pathObject = new JSONObject();
-			for (Map.Entry<String, String> entry : pathVarMap.entrySet()) {
-				pathObject.put(entry.getKey(), entry.getValue());
-			}
-			jsonObject.put(PATH_VAR, pathObject);
-			if (logger.isDebugEnabled()) {
-				logger.debug("- {}(100): {}", PATH_VAR, pathObject.toJSONString());
-			}
-			return jsonObject;
-		} else if (MessageType.XML.equals(adptMsgType)) {
-			Document doc = (Document) dataObject;
-			if (doc == null) {
-				doc = convertXmlDocument(String.format("<%s></%s>", TEMP_XML_ROOT, TEMP_XML_ROOT));
-			}
-
-			Node pathGroupNode = doc.createElement(PATH_VAR);
-			for (Map.Entry<String, String> entry : pathVarMap.entrySet()) {
-				Node pathNode = doc.createElement(entry.getKey());
-				pathNode.setTextContent(entry.getValue());
-				pathGroupNode.appendChild(pathNode);
-			}
-
-			if (pathGroupNode.getChildNodes().getLength() > 0) {
-				Element rootElement = doc.getDocumentElement();
-				if (rootElement != null) {
-					rootElement.appendChild(pathGroupNode);
-				}
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(100): {}", PATH_VAR, nodeToString(pathGroupNode, encode));
-				}
-			}
-		}
-
-		return dataObject;
-	}
-
-	private Map<String, String> getPathVariablesMap(HttpServletRequest request, String adptGrpName, String adptName,
-			Object requestBytes, Properties prop) {
-		Map<String, String> returnMap = null;
+		InputStream fin = null;
 		try {
-			String actionName = prop.getProperty(Processor.REQUEST_ACTION);
-			RequestAction action = ActionFactory.createAction(actionName);
-			action.setAdapterInfo(adptGrpName, adptName, prop);
-			String[] keys = action.perform(requestBytes);
-			String requestPath = keys[0];
+			byte[] buffer = new byte[1024];
+			int read = 0;
 
-			// PathVariable 지원 추가
-			String ruledPath = StandardMessageUtil.getMatchedKey(requestPath, actionName);
-			if (StringUtils.isNotBlank(ruledPath)) {
-				prop.put(HttpAdapterServiceSupport.PROPERTIES_NAME_SERVICE_KEY, ruledPath);
-			}
-
-			if (!StringUtils.equals(requestPath, ruledPath) && StringUtils.contains(ruledPath, "{")) {
-				Map<String, String> variablesMap = new AntPathMatcher().extractUriTemplateVariables(ruledPath,
-						requestPath);
-				if (variablesMap != null && variablesMap.size() > 0) {
-					returnMap = new HashMap<>();
-					for (String key : variablesMap.keySet()) {
-						if (StringUtils.equalsIgnoreCase(key, "method")) {
-							continue;
-						}
-						returnMap.put(key, variablesMap.get(key));
+			List<DiskFileItem> items = upload.parseRequest(request);
+			for (DiskFileItem item : items) {
+				if (!item.isFormField()) {
+					// file
+					String fieldName = item.getFieldName();
+					String fileName = item.getName();
+					fin = item.getInputStream();
+					ByteArrayOutputStream fo = new ByteArrayOutputStream();
+					while ((read = fin.read(buffer)) > 0) {
+						fo.write(buffer, 0, read);
+					}
+					int fileSize = fo.size();
+					byte[] fileBytes = fo.toByteArray();
+					String fileContents = new String(fileBytes);
+					if (logger.isInfo()) {
+						logger.info("[FILE]-------------------------------------------------->");
+						logger.info("Field name = " + fieldName);
+						logger.info("File name = " + fileName + " contents length = " + fileSize);
+						logger.info("File Contents [" + fileContents + "]");
+						logger.info("[FILE]<--------------------------------------------------");
+					}
+					fileMap.put(fileName, fileContents);
+					fin.close();
+				} else {
+					// regular form field
+					String fieldName = item.getFieldName();
+					String fieldValue = item.getString();
+					if (logger.isInfo()) {
+						logger.info("[FIELD] " + fieldName + " [" + fieldValue + "]");
+					}
+					if (JSON_CONTENT_TYPE.equalsIgnoreCase(item.getContentType())
+							|| JSON_FIELD_NAME.equals(fieldName)) {
+						jsonString = fieldValue;
 					}
 				}
+			}
+
+			if (logger.isInfo()) {
+				logger.info("Json body [" + jsonString + "]");
+			}
+
+			if (jsonString == null) {
+				jsonString = "{}";
+			} else {
+				// parsing json & add file contents
+				JSONObject jsonObject = (JSONObject) JSONValue.parse(jsonString);
+				if (jsonObject == null) {
+					jsonString = "{}";
+				} else {
+					JSONObject fileGroup = new JSONObject();
+
+					for (Map.Entry<String, String> entry : fileMap.entrySet()) {
+						fileGroup.put("fileName", entry.getKey());
+						fileGroup.put("fileContents", entry.getValue());
+					}
+					jsonObject.put(FILE_GROUP_NAME, fileGroup);
+					jsonString = jsonObject.toJSONString();
+				}
+			}
+
+			if (logger.isInfo()) {
+				logger.info("Json with file [" + jsonString + "]");
+			}
+			return jsonString;
+		} catch (Exception e) {
+			logger.error("Read multipart body error.", e);
+			throw e;
+		} finally {
+			if (fin != null) {
+				try {
+					fin.close();
+				} catch (Exception ex) {
+					// empty
+				}
+			}
+		}
+	}
+
+	private String checkRootPath(String path) {
+		if (StringUtils.isEmpty(path)) {
+			logger.info("upload dir not set(UPLOAD_ROOT_PATH), use system temp " + path);
+			return System.getProperty("java.io.tmpdir");
+		}
+		File file = new File(path);
+		if (!file.exists()) {
+			file.mkdirs();
+		}
+		return path;
+	}
+
+	private String uploadMultipartBody(HttpServletRequest request, String uploadRootPath) throws Exception {
+		String jsonString = null;
+		// Create a factory for disk-based file items
+		File tempDir = (File) request.getSession().getServletContext().getAttribute("jakarta.servlet.context.tempdir");
+		DiskFileItemFactory factory = DiskFileItemFactory.builder()
+				.setBufferSize(1024 * 1024)
+				.setPath(tempDir.toPath())
+				.get();
+
+		JakartaServletDiskFileUpload upload = new JakartaServletDiskFileUpload(factory);
+		try {
+			// if not exist, create folders
+			String uploadDir = checkRootPath(uploadRootPath);
+			List<DiskFileItem> items = upload.parseRequest(request);
+			for (DiskFileItem item : items) {
+				if (!item.isFormField()) {
+					// file
+					String fieldName = item.getFieldName();
+					String fileName = item.getName();
+					String uploadFilePath = uploadDir + File.separator + fileName;
+					File uploadFile = new File(uploadFilePath);
+					item.write(uploadFile.toPath());
+
+					if (logger.isInfo()) {
+						logger.info("[FILE]-------------------------------------------------->");
+						logger.info("Field name = " + fieldName);
+						logger.info("File name = " + fileName + " path = " + uploadFile.getAbsolutePath());
+						logger.info("[FILE]<--------------------------------------------------");
+					}
+				} else {
+					// regular form field
+					String fieldName = item.getFieldName();
+					String fieldValue = item.getString();
+					if (logger.isInfo()) {
+						logger.info("[FIELD] " + fieldName + " [" + fieldValue + "]");
+					}
+					if (JSON_CONTENT_TYPE.equalsIgnoreCase(item.getContentType())
+							|| JSON_FIELD_NAME.equals(fieldName)) {
+						jsonString = fieldValue;
+					}
+				}
+			}
+
+			if (logger.isInfo()) {
+				logger.info("Json body [" + jsonString + "]");
+			}
+			return jsonString;
+		} catch (Exception e) {
+			logger.error("Read multipart body error.", e);
+			throw e;
+		}
+	}
+
+	@SuppressWarnings({ "unchecked", "deprecation" })
+	public void service(String adptGrpName, String adptName, HttpServletRequest request, HttpServletResponse response) {
+		int traceLevel = 0;
+
+		AdapterVO adptVO = null;
+		AdapterPropManager manager = null;
+
+		Properties httpProp = null;
+		String responseType = null;
+		String urlDecodeYn = null;
+		String encode = null;
+
+		String traceLevelTemp = null;
+		String relayRequestHeaderKeys = null;
+		String headerGroupName = null;
+
+		boolean isParameterType = false;
+		String message = null;
+
+		StopWatch stopWatch = null;
+		Properties prop = null;
+		String paramValue = null;
+		String adptMsgType = null;
+		String errorResponseFormat = null;
+		String uploadRootPath = null;
+		try {
+			AdapterManager adapterManager = AdapterManager.getInstance();
+			adptVO = adapterManager.getAdapterVO(adptGrpName, adptName);
+			if (adptVO == null) {
+				throw new Exception("Adapter not found error");
+			}
+
+			manager = AdapterPropManager.getInstance();
+
+			httpProp = manager.getProperties(adptVO.getPropGroupName());
+			responseType = httpProp.getProperty(RESPONSE_TYPE, "SYNC");
+			urlDecodeYn = httpProp.getProperty(URL_DECODE_YN, "N");
+			// encode = httpProp.getProperty(ENCODE, "UTF-8");
+			encode = StringUtils.defaultIfBlank(adapterManager.getAdapterGroupVO(adptGrpName).getMessageEncode(),
+					"UTF-8");
+			traceLevelTemp = httpProp.getProperty(TRACE_LEVEL, "0");
+			relayRequestHeaderKeys = httpProp.getProperty(HEADER_KEYS);
+			headerGroupName = httpProp.getProperty(HEADER_GROUP);
+			errorResponseFormat = httpProp.getProperty(ERROR_RESPONSE_FORMAT);
+			uploadRootPath = httpProp.getProperty(UPLOAD_ROOT_PATH);
+			prop = new Properties();
+			prop.put(INBOUND_METHOD, request.getMethod());
+			prop.put(INBOUND_URI, request.getRequestURI());
+			prop.put(INBOUND_HEADER, getHeaders(request));
+			if (StringUtils.equals(adptVO.getAdapterGroupVO().getType(), Keys.TYPE_REST)
+					|| StringUtils.equals(adptVO.getAdapterGroupVO().getType(), Keys.TYPE_HTTP_CUSTOM)) {
+				// /api/v1/public/getUserInfo.svc
+				String extUrl = StringUtils.removeStart(request.getRequestURI(), request.getContextPath());
+				prop.put(INBOUND_EXTURI, extUrl);
+			} else {
+				prop.put(INBOUND_EXTURI, getExtUri(request));
+			}
+			prop.put(Processor.REQUEST_ACTION, adptVO.getAdapterGroupVO().getRefClass());
+			prop.put(API_PATH, httpProp.getProperty(API_PATH, ""));
+			prop.put(PRE_FILTERS, httpProp.getProperty(PRE_FILTERS, ""));
+			prop.put(POST_FILTERS, httpProp.getProperty(POST_FILTERS, ""));
+			prop.put(PROPERTIES_NAME_HTTP_REQUEST_METHOD, request.getMethod());
+			prop.put(ALLOW_IP, httpProp.getProperty(ALLOW_IP, ""));
+
+			isParameterType = false;
+			try {
+				traceLevel = Integer.parseInt(traceLevelTemp);
+			} catch (Exception e) {
+				traceLevel = 0;
+			}
+
+			stopWatch = new StopWatch();
+			stopWatch.start();
+
+			logger.debug("시작 >> encode = [" + encode + "]");
+
+			switch (HttpMethodType.getValue(request.getMethod())) {
+			case GET:
+			case DELETE:
+				isParameterType = true;
+				break;
+			case POST:
+			case PUT:
+				if (StringUtils.contains(request.getContentType(), "application/x-www-form-urlencoded")) {
+					isParameterType = true;
+				} else {
+					isParameterType = false;
+				}
+				break;
+			default:
+				break;
+			}
+
+			if (isParameterType) {
+				paramValue = request.getQueryString();
+				if (paramValue == null)
+					paramValue = "";
+				if (traceLevel >= 3) {
+					HttpMemoryLogger.txlog(adptGrpName + adptName,
+							"RECV " + "[" + paramValue + "]" + CommonLib.getDumpMessage(paramValue));
+				}
+
+				// json으로 변환
+				StringBuilder sb = new StringBuilder();
+				sb.append("{");
+				Map<String, String[]> paramMap = assignParameterMap(request, adptGrpName, adptName, null, prop);
+				int i = 0;
+				for (Map.Entry<String, String[]> entry : paramMap.entrySet()) {
+					if (i > 0) {
+						sb.append(",");
+					}
+					sb.append("\"").append(entry.getKey()).append("\":");
+					String[] values = entry.getValue();
+					if (values.length > 1) {
+						// ["111", "222"]
+						sb.append("[");
+						for (int j = 0; j < values.length; j++) {
+							if (j > 0) {
+								sb.append(",");
+							}
+							sb.append("\"").append(JSONValue.escape(values[j])).append("\"");
+						}
+						sb.append("]");
+					} else {
+						sb.append("\"").append(JSONValue.escape(values[0])).append("\"");
+					}
+
+					i++;
+				}
+
+				sb.append("}");
+
+				paramValue = sb.toString();
+			} else {
+				if (JakartaServletFileUpload.isMultipartContent(request)) {
+					// TODO : 아래의 로직은 업무에 맞게 수정이 필요함.
+					// 불필요할 경우 제거
+//					if(StringUtils.isEmpty(uploadRootPath)) {
+//						uploadRootPath = System.getProperty("java.io.tmpdir");
+//					}
+
+					// 임시로직 : UPLOAD_ROOT_PATH 가 없는 경우에는 JSON에 추가
+					if (StringUtils.isEmpty(uploadRootPath)) {
+						paramValue = readMultipartBody(request);
+					} else {
+						paramValue = uploadMultipartBody(request, uploadRootPath);
+					}
+					// TEST : 테스트용 임시코드
+//					response.setCharacterEncoding(encode);
+//					response.getWriter().print(paramValue);
+//					return;
+				} else {
+					byte[] data = StreamUtils.copyToByteArray(request.getInputStream());
+					paramValue = new String(data, encode);
+
+					if (traceLevel >= 3) {
+						HttpMemoryLogger.txlog(adptGrpName + adptName,
+								"RECV " + "[" + paramValue + "]" + CommonLib.getDumpMessage(paramValue));
+					}
+				}
+			}
+
+			if (paramValue == null) { // parameter가 없는 경우때문에 처리
+				paramValue = "";
+			}
+
+			if (logger.isTrace()) {
+				logger.debug("HttpAdapterServiceRest] RECV (" + adptGrpName + ") = [" + paramValue + "]\n"
+						+ CommonLib.getDumpMessage(paramValue));
+			}
+
+			if ("Y".equals(urlDecodeYn) && isParameterType) {
+				message = URLDecoder.decode(paramValue);
+			} else {
+				message = paramValue;
+			}
+
+			if (logger.isTrace()) {
+				String[] msgArgs = new String[2];
+				msgArgs[0] = adptGrpName;
+				msgArgs[1] = message;
+				String resMsg = ExceptionUtil.make("RICEAIAHA005", msgArgs);
+				logger.debug(logPrefix + resMsg);
+			}
+
+			adptMsgType = adptVO.getAdapterGroupVO().getMessageType();
+			if (StringUtils.equals(adptMsgType, MessageType.JSON)) {
+				response.setContentType(JSON_CONTENT_TYPE+"; charset="+encode);
+			}
+
+			// HEADER_GROUP 셋팅
+			if (MessageType.JSON.equals(adptMsgType) && StringUtils.isNotBlank(headerGroupName)
+					&& StringUtils.isNotBlank(relayRequestHeaderKeys)) {
+				JSONObject jsonMessage = (JSONObject) JSONValue.parse(message);
+				JSONObject headerJson = new JSONObject();
+				if (StringUtils.equalsIgnoreCase(relayRequestHeaderKeys, "ALL")) {
+					for (Enumeration<String> e = request.getHeaderNames(); e.hasMoreElements();) {
+						String key = e.nextElement();
+						headerJson.put(key, request.getHeader(key));
+					}
+				} else {
+					String[] relayKeyArr = org.springframework.util.StringUtils
+							.tokenizeToStringArray(relayRequestHeaderKeys, ",");
+
+					for (String key : relayKeyArr) {
+						String headerValue = request.getHeader(key);
+						if (StringUtils.isNotBlank(headerValue)) {
+							headerJson.put(key, headerValue);
+						}
+					}
+				}
+
+				if (headerJson.size() > 0) {
+					jsonMessage.put(headerGroupName, headerJson);
+					message = jsonMessage.toJSONString();
+				}
+			}
+
+			if (message == null) {
+				message = "";
+			}
+
+			// 로컬 서비스 호출 ,encoding 처리 추가
+////			String result = (String) service(adptGrpName, adptName, message, prop, request, response);
+			Object result = service(adptGrpName, adptName, message, prop, request, response);
+			String responseData = "";
+			if (result instanceof byte[]) {
+				responseData = new String((byte[])result, encode);
+			} else if (result instanceof String) {
+				responseData = (String) result;
+			}
+
+			if (logger.isTrace()) {
+				logger.debug("HttpAdapterServiceRest] result " + encode + " (" + adptGrpName + ") = [" + responseData + "]");
+			}
+
+			stopWatch.stop();
+
+			////String responseData = "";
+			if (RESPONSE_TYPE_ASYNC.equals(responseType)) {
+				if (stopWatch.getTime() > slowTranTime && (logger.isInfo())) {
+					logger.info("HttpAdapterServiceRest] dummy response time = " + stopWatch.toString() + ", message = "
+							+ message);
+
+				}
+				if (result == null) {
+					responseData = ElinkConfig.getAsyncDummyDataForAdapterGroup(adptGrpName);
+				}
+				response.setCharacterEncoding(encode);
+				response.getWriter().print(responseData);
+				if (traceLevel >= 3) {
+					HttpMemoryLogger.txlog(adptGrpName + adptName,
+							"SEND " + "[" + responseData + "]" + CommonLib.getDumpMessage(responseData));
+				}
+			} else {
+				logger.info("종료 >> encode = [" + encode + "]");
+
+				JSONObject dataObject = null;
+				if (MessageType.JSON.equals(adptMsgType)) {
+					dataObject = (JSONObject) JSONValue.parse(responseData);
+				}
+
+				// HEADER_GROUP 하위 필드를 response Header에 세팅한다.
+				HashMap<String, String> header = new HashMap<>();
+				boolean redirect = assignHttpHeaders(header, dataObject, headerGroupName);
+
+				if (logger.isDebug()) {
+					logger.debug("HttpAdapterServiceRest] response header field (" + adptGrpName + ") = ["
+							+ header.toString() + "]");
+				}
+
+				if (redirect) {
+					response.setStatus(302);
+					logger.debug("HttpAdapterServiceRest] set response status_code: 302");
+				} else {
+					String httpStatus = header.get(HTTP_STATUS);
+					if (httpStatus != null && !"".equals(httpStatus))
+						response.setStatus(Integer.parseInt(httpStatus));
+					header.remove(HTTP_STATUS);
+				}
+
+				// response header 셋팅
+				for (Map.Entry<String, String> entry : header.entrySet()) {
+					response.setHeader(entry.getKey(), entry.getValue());
+				}
+
+				if (dataObject != null) {
+					responseData = dataObject.toJSONString();
+				}
+				AdapterErrorCodeThreadLocal.setHeader(response);
+				// UI와 통신시(UTF-8) 변환오류로 ENCODE 제거
+				response.setCharacterEncoding(encode);
+				response.getWriter().print(responseData);
+				if (logger.isTrace()) {
+					logger.debug("HttpAdapterServiceRest] SEND (" + adptGrpName + ") = [" + responseData + "]");
+					logger.debug("HttpAdapterServiceRest] SEND (" + adptGrpName + ") = "
+							+ CommonLib.getDumpMessage(responseData));
+				}
+				if (traceLevel >= 3) {
+					HttpMemoryLogger.txlog(adptGrpName + adptName,
+							"SEND " + "[" + responseData + "]" + CommonLib.getDumpMessage(responseData));
+				}
+			}
+		} catch (HttpStatusException e) {
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.warn("HttpAdapter] " + adptGrpName + "-" + adptName + ">>" + e.getMessage());
+			response.setStatus(e.getStatus());
+			try {
+				String errorMsg = MessageUtil.makeErrorMessageByMessageType(adptMsgType, encode, e.getCode(),
+						e.getMessage(), errorResponseFormat);
+				response.getWriter().println(errorMsg);
+			} catch (Exception ex) {
+				// IGNORE
+			}
+		} catch (JwtAuthException e) {
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.error(logPrefix + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			response.setStatus(HttpStatus.UNAUTHORIZED.value());
+			try {
+				String errorMsg = MessageUtil.makeErrorMessageByMessageType(adptMsgType, encode, e.getCode(),
+						e.getMessage(), errorResponseFormat);
+				response.getWriter().println(errorMsg);
+			} catch (Exception ex) {
+				// IGNORE
 			}
 		} catch (Exception e) {
-			logger.error(e.getMessage());
+			if (traceLevel >= 3) {
+				HttpMemoryLogger.error(adptGrpName + adptName, e.toString(), e);
+			}
+			logger.error(logPrefix + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			response.setStatus(HttpStatus.INTERNAL_SERVER_ERROR.value());
+			try {
+				response.getWriter().println(e.getMessage());
+				String errCode = ExceptionUtil.getErrorCode(e, "RECEAIAHA003");
+				throw new Exception(errCode);
+			} catch (Exception ex) {
+				// IGNORE
+				logger.warn(logPrefix + adptGrpName + "-" + adptName + ">>" + e.getMessage(), e);
+			}
+		} finally {
+			String uuid = prop.getProperty(TransactionContextKeys.TRANSACTION_UUID);
+			String url = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_EXTURI);
+			String method = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_METHOD);
+			String adapterGroupName = prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
+			String adapterName = prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_NAME);
+			int httpStatusCode = response.getStatus();
+			HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, 400, adapterGroupName, adapterName, new HashMap<>(), url, method, httpStatusCode);
 		}
-
-		return returnMap;
 	}
 
-	@SuppressWarnings("unchecked")
-	public static JSONObject convertQueryStringToJson(String queryStr, String encode)
-			throws UnsupportedEncodingException {
-		if (StringUtils.startsWith(queryStr, "?")) {
-			queryStr = queryStr.substring(1);
-		}
+	private Map<String, String[]> assignParameterMap(HttpServletRequest request, String adptGrpName, String adptName,
+			Object requestBytes, Properties prop) {
+		// PathVariable 체크
+		if (StringUtils.equalsAnyIgnoreCase(request.getMethod(), HttpMethod.GET.name(), HttpMethod.DELETE.name())
+				&& StringUtils.isBlank(request.getQueryString())) {
+			try {
+				String actionName = prop.getProperty(Processor.REQUEST_ACTION);
+				RequestAction action = ActionFactory.createAction(actionName);
+				action.setAdapterInfo(adptGrpName, adptName, prop);
+				String[] keys = action.perform(requestBytes);
+				String requestPath = keys[0];
 
-		if (StringUtils.isBlank(queryStr)) {
-			return null;
-		}
+				// PathVariable 지원 추가
+				String ruledPath = StandardMessageUtil.getMatchedKey(requestPath, actionName);
+				if (!StringUtils.equals(requestPath, ruledPath) && StringUtils.contains(ruledPath, "{")) {
+					Map<String, String> paramMap = new AntPathMatcher().extractUriTemplateVariables(ruledPath,
+							requestPath);
+					if (paramMap != null && paramMap.size() > 0) {
+						Map<String, String[]> returnMap = new HashMap<>();
+						for (String key : paramMap.keySet()) {
+							if (StringUtils.equalsIgnoreCase(key, "method")) {
+								continue;
+							}
+							returnMap.put(key, new String[] { paramMap.get(key) });
+						}
 
-		JSONObject queryObject = new JSONObject();
-		for (String pair : queryStr.split("&")) {
-			String[] keyValue = pair.split("=", 2);
-			if (keyValue.length == 2) {
-				String key = URLDecoder.decode(keyValue[0], encode);
-				String value = URLDecoder.decode(keyValue[1], encode);
-				Object existing = queryObject.get(key);
-				if (existing == null) {
-					queryObject.put(key, value);
-				} else if (existing instanceof JSONArray) {
-					((JSONArray) existing).add(value);
-				} else {
-					JSONArray arr = new JSONArray();
-					arr.add(existing);
-					arr.add(value);
-					queryObject.put(key, arr);
+						return returnMap;
+					}
 				}
+			} catch (Exception e) {
+				logger.error(e.getMessage());
 			}
 		}
-		return queryObject;
+
+		return request.getParameterMap();
 	}
 
-	public static String getBodyString(Object dataObject, String encode) throws TransformerException {
-		if (dataObject == null) {
-			return "";
-		}
-
-		if (dataObject instanceof JSONObject) {
-			return dataObject.toString();
-		} else if (dataObject instanceof Document) {
-			return documentToString((Document) dataObject, encode, false);
-		} else {
-			return dataObject.toString();
-		}
+	private void validateServiceAndAdapter(String adptGrpName, String adptName, byte[] requestBytes, Properties prop)
+			throws JwtAuthException {
+//		try {
+//			String actionName = prop.getProperty(Processor.REQUEST_ACTION);
+//			RequestAction action = ActionFactory.createAction(actionName);
+//			action.setAdapterInfo(adptGrpName, adptName, prop);
+//			String[] keys = action.perform(requestBytes);
+//			String apiId = keys[0];
+//
+//			// PathVariable 지원 추가
+//			apiId = StandardMessageUtil.getMatchedKey(apiId, actionName);
+//			if (apiId == null) {
+//				throw new Exception("apiId");
+//			}
+//
+////			STDMessageManager stdheaderManager = STDMessageManager.getInstance();
+////			STDMessage stdmessage = stdheaderManager.getSTDMessage(apiId);
+////			if (stdmessage == null) {
+////				throw new Exception("stdMsg");
+////			}
+//
+//			long msgRcvTm = System.currentTimeMillis();
+//			AdapterManager adapterManager = AdapterManager.getInstance();
+//			AdapterGroupVO adptGrpVO = adapterManager.getAdapterGroupVO(adptGrpName);
+//			ProcessVO processVO = setProcessVO(apiId, adptGrpVO.getOsidInstiNo(), msgRcvTm, adptGrpName, adptName);
+//			ExtMessage extMessage = ExtMessageConverter.getExtMessageForNonStandard(requestBytes, requestBytes, processVO);
+//
+//			EAIMessageManager eaiMsgManager = EAIMessageManager.getInstance();
+////			String eaiSvcCd = stdmessage.getEAITranName() + stdmessage.getSTDHeader().getMesgDvcd();
+//			String eaiSvcCd = extMessage.getEAIServiceCode();
+//			if (eaiSvcCd == null) {
+//				eaiSvcCd = extMessage.getInterfaceId() + extMessage.getSendRecv() + extMessage.getDirection();
+//			}
+//			EAIMessage eaiMsg = eaiMsgManager.getEAIMessage(eaiSvcCd);
+//			logger.warn("adptGrpName=[" + adptGrpName + "],eaiSvcCd=[" + eaiSvcCd + "],eaiMsg=[" + eaiMsg
+//					+ "],getSngSysItfTp=[" + "]");
+//			if (eaiMsg == null) {
+//				throw new Exception("eaiMsg");
+//			}
+//
+//			if (!StringUtils.equals(eaiMsg.getSngSysItfTp(), adptGrpName)) {
+//				throw new Exception("adapter");
+//			}
+//		} catch (Exception e) {
+//			String msg = String.format("The resource does not exist or does not have permissions(%s): %s",
+//					e.getMessage(), prop.get(INBOUND_EXTURI));
+//			throw new JwtAuthException(JwtAuthFilter.ERROR_AUTHORIZATION_FAIL, msg);
+//		}
 	}
 
-	public static Document convertXmlDocument(String message) throws Exception {
-		DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
-		DocumentBuilder builder = factory.newDocumentBuilder();
-		if (StringUtils.isBlank(message)) {
-			// return builder.newDocument();
-			return null;
-		} else {
-			InputSource is = new InputSource(new StringReader(message));
-			return builder.parse(is);
-		}
-	}
+//	private ProcessVO setProcessVO(String apiId, String osidInstiNo, long msgRcvTm, String adptGrpName,
+//			String adptName) {
+//		ProcessVO vo = new ProcessVO();
+//		vo.setSelectedKey(apiId);
+//		vo.setAdapterGroupName(adptGrpName);
+//		vo.setAdapterName(adptName);
+//		vo.setInAdapterOsidInstiNo(osidInstiNo);
+//		vo.setErrTm(msgRcvTm);
+//		return vo;
+//	}
 
-	public static String documentToString(Document doc, String encode, boolean omitXmlDeclaration)
-			throws TransformerException {
-		if (doc == null) {
-			return "";
-		}
+	/**
+	 * request header 를 hashmap으로 조립
+	 * 
+	 * @param request
+	 * @return
+	 */
+	private Properties getHeaders(HttpServletRequest request) {
+		Properties prop = new Properties();
 
-		TransformerFactory tf = TransformerFactory.newInstance();
-		Transformer transformer = tf.newTransformer();
-
-		// 출력 옵션 설정
-		transformer.setOutputProperty(OutputKeys.ENCODING, encode); // 인코딩
-		transformer.setOutputProperty(OutputKeys.OMIT_XML_DECLARATION, omitXmlDeclaration ? "yes" : "no"); // XML 선언 생략
-
-		StringWriter writer = new StringWriter();
-		transformer.transform(new DOMSource(doc), new StreamResult(writer));
-
-		return writer.toString();
-	}
-
-	public static String nodeToString(Node node, String encode) throws TransformerException {
-		if (node == null) {
-			return "";
+		Enumeration<String> headerNames = request.getHeaderNames();
+		while (headerNames.hasMoreElements()) {
+			String key = headerNames.nextElement();
+			String value = request.getHeader(key);
+			prop.setProperty(key, value);
 		}
 
-		TransformerFactory tf = TransformerFactory.newInstance();
-		Transformer transformer = tf.newTransformer();
-
-		// 출력 옵션 설정
-		transformer.setOutputProperty(OutputKeys.ENCODING, encode); // 인코딩
-
-		StringWriter writer = new StringWriter();
-		transformer.transform(new DOMSource(node), new StreamResult(writer));
-
-		return writer.toString();
+		return prop;
 	}
 
 	/**
@@ -550,10 +696,8 @@ public class HttpAdapterServiceRest extends HttpAdapterServiceSupport {
 	 * 
 	 * @param header
 	 * @param object
-	 * @throws Exception
 	 */
-	private boolean assignHttpHeaders(HashMap<String, String> header, Object msg, String headerGroupName, String encode)
-			throws Exception {
+	private boolean assignHttpHeaders(HashMap<String, String> header, Object msg, String headerGroupName) {
 		boolean redirect = false;
 
 		if (msg == null || StringUtils.isBlank(headerGroupName)) {
@@ -567,19 +711,11 @@ public class HttpAdapterServiceRest extends HttpAdapterServiceSupport {
 				return false;
 			}
 
-			if (logger.isDebugEnabled()) {
-				logger.debug("- {}(400): {}", headerGroupName, headerObject.toJSONString());
-			}
-
+			// List<String> headerKeys = new ArrayList<>();
 			for (Object key : headerObject.keySet()) {
 
 				Object obj = headerObject.get(key);
 				if ((obj instanceof JSONObject) || (obj instanceof JSONArray)) {
-					continue;
-				}
-
-				if (StringUtils.equalsAnyIgnoreCase((String) key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-						|| StringUtils.equalsIgnoreCase((String) key, HttpHeaders.CONTENT_LENGTH)) {
 					continue;
 				}
 
@@ -591,103 +727,38 @@ public class HttpAdapterServiceRest extends HttpAdapterServiceSupport {
 			}
 
 			((JSONObject) msg).remove(headerGroupName);
-		} else if (msg instanceof Document) {
-			XPath xpath = XPathFactory.newInstance().newXPath();
-
-			// root 밑에서 찾음(2 depth 에서)
-			Node headerGroupNode = (Node) xpath.evaluate("/*/" + headerGroupName, (Document) msg, XPathConstants.NODE);
-			if (headerGroupNode != null) {
-				if (logger.isDebugEnabled()) {
-					logger.debug("- {}(400): {}", headerGroupName, nodeToString(headerGroupNode, encode));
-				}
-
-				NodeList headerNodeList = headerGroupNode.getChildNodes();
-				if (headerNodeList != null) {
-					for (int i = 0; i < headerNodeList.getLength(); i++) {
-						Node headerNode = headerNodeList.item(i);
-						String key = headerNode.getNodeName();
-						String value = headerNode.getTextContent();
-
-						if (StringUtils.isBlank(value)
-								|| StringUtils.equalsAnyIgnoreCase(key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-								|| StringUtils.equalsIgnoreCase(key, HttpHeaders.CONTENT_LENGTH)) {
-							continue;
-						}
-
-						header.put(key, value);
-
-						if (StringUtils.equalsIgnoreCase(key, "Location")) {
-							redirect = true;
-						}
-					}
-
-					headerGroupNode.getParentNode().removeChild(headerGroupNode);
-				}
-			}
 		}
 
 		return redirect;
 	}
 
 	/**
-	 * 아웃바운드에서 전달된 응답 헤더 중 인바운드 응답헤더에 전달한다(HEADER_GROUP 과는 무관)
+	 * 어댑터 명 이후의 URI값을 가져온다.
 	 * 
-	 * @param header
-	 * @param prop
-	 * @param relayResponseHeaderKeys
+	 * @param request
 	 * @return
 	 */
-	@SuppressWarnings("unchecked")
-	private boolean assignRelayResponseHeaders(HashMap<String, String> header, Properties prop,
-			String relayResponseHeaderKeys) {
-		Map<String, Object> outboundPropertyMap = (Map<String, Object>) prop.get(OUTBOUND_PROPERTY_MAP);
-		if (outboundPropertyMap == null) {
-			return false;
-		}
-
-		String httpStatus = (String) outboundPropertyMap.get(HttpClient5AdapterServiceSupport.HTTP_STATUS);
-		Properties headerProp = (Properties) outboundPropertyMap.get(OUTBOUND_RESPONSE_HEADERS);
-		if (headerProp == null && StringUtils.isBlank(httpStatus)) {
-			return false;
-		}
-
-		header.put(HttpClient5AdapterServiceSupport.HTTP_STATUS, httpStatus);
-
-		if (StringUtils.isBlank(relayResponseHeaderKeys)) {
-			return false;
-		}
-
-		boolean redirect = false;
-
-		if (StringUtils.equalsIgnoreCase(relayResponseHeaderKeys, "ALL")) {
-			for (Entry<Object, Object> e : headerProp.entrySet()) {
-				String key = (String) e.getKey();
-				if (StringUtils.equalsAnyIgnoreCase((String) key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-						|| StringUtils.equalsIgnoreCase((String) key, HttpHeaders.CONTENT_LENGTH)) {
-					continue;
-				}
-
-				header.put((String) key, (String) e.getValue());
-
-				if (StringUtils.equalsIgnoreCase((String) key, "Location")) {
-					redirect = true;
-				}
-			}
+	private String getExtUri(HttpServletRequest request) {
+		String orgUri = request.getRequestURI().replaceAll(request.getContextPath(), "");
+		String uri = getExtUri(orgUri, 3);
+		if (uri != null && uri.trim().length() > 0) {
+			return "/" + uri;
 		} else {
-			String[] relayKeyArr = org.springframework.util.StringUtils.tokenizeToStringArray(relayResponseHeaderKeys,
-					",");
-			for (String key : relayKeyArr) {
-				String headerValue = headerProp.getProperty(key);
-				if (StringUtils.isNotBlank(headerValue)) {
-					header.put(key, headerValue);
-
-					if (StringUtils.equalsIgnoreCase(key, "Location")) {
-						redirect = true;
-					}
-				}
-			}
+			return "";
 		}
-
-		return redirect;
 	}
+
+	private static String getExtUri(String url, int length) {
+		String[] urls = url.split("/");
+		List<String> newUrls = new ArrayList<>();
+		Collections.addAll(newUrls, urls);
+		return StringUtils.join(newUrls.subList(length, urls.length).toArray(), "/");
+	}
+
+//	public static void main(String[] args) throws Exception {
+//		String orgUri = "/HTT/CbsInNetSys/abcd/123456";
+//		String result = "";
+//		result = getExtUri(orgUri, 3);
+//		System.out.println(result);
+//	}
 }

@@ -1,7 +1,7 @@
-<%@page import="org.apache.commons.io.FilenameUtils"%>
+﻿<%@page import="org.apache.commons.io.FilenameUtils"%>
 <%@ page language="java" contentType="application/json; charset=utf-8"%>
 <%@ page
-	import="java.io.*,java.util.*,javax.servlet.*,javax.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
+	import="java.io.*,java.util.*,jakarta.servlet.*,jakarta.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
 <%
 final String MOCK_FILE_DIR="/tmp/mock/";
 File mockDir = new File(MOCK_FILE_DIR);

@@ -17,6 +17,7 @@ import lombok.EqualsAndHashCode;
 
 @Entity
 @Table(name = "duplication_guid_log")
+@org.hibernate.annotations.Table(appliesTo = "duplication_guid_log", comment = "guid 중복 체크로그")
 public class DuplicationGuidLog extends AbstractEntity<DuplicationGuidLogId> {
 
 	private static final long serialVersionUID = 1L;

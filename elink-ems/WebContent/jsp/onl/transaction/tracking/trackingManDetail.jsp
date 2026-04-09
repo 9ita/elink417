@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
 	response.setHeader("Pragma", "No-cache");
@@ -149,23 +149,6 @@
 		defaultEditGrid($('#'+gridName), columns, '', 'level', layoutData, 93, ['value']);
 	}
 
-	function displayHttpMeta(httpMeta) {
-		if (httpMeta != null) {
-			$('#labelHttpMethod').text(httpMeta.httpMethod);
-			$('#labelUrl').text(httpMeta.url);
-			if(httpMeta.httpStatus > 0){
-				$('#httpStatusGroup').css('display', 'inline');
-				if(httpMeta.httpStatus >= 400){
-					$('#labelHttpStatus').css('color', '#d70000');
-				}
-				$('#labelHttpStatus').text(httpMeta.httpStatus);
-			}
-			httpMeta.headerList.forEach(header => {
-				$('#sectionHttpHeaders').append('<div><spen>'+header.name+':</spen> <spen style="color: #136fd9">'+header.value.replace(/\\\//g, '/')+'</spen></div>');
-			});
-		}
-	}
-	
 	function selectHttpLog(url, dayOfWeekNumber, guid, serviceProcessNumber){
 		$.ajax({
 			type : "GET",
@@ -218,8 +201,7 @@
 				const isOutboundWithoutNet = !json.PSVSYSADPTRBZWKGROUPNAME.includes('NET');
 
 				if((isInboundPart && isInboundWithoutNet) || (isOutboundPart && isOutboundWithoutNet)){
-					//selectHttpLog(url, logDayOfWeek, json.EAISVCSERNO.trim(), logPrcssSerno);
-					displayHttpMeta(json.httpMeta);
+					selectHttpLog(url, logDayOfWeek, json.EAISVCSERNO.trim(), logPrcssSerno);
 				}else{
 					$("#tab4Button").hide();
 				}

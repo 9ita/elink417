@@ -57,27 +57,4 @@ public class AdapterPropService extends AbstractDataService<AdapterProp, Adapter
 		return repository.findById(adapterPropId);
 	}
 
-	/**
-	 * [추가 2025-12-28] JPA 마이그레이션 - 프로퍼티 그룹명으로 프로퍼티 조회
-	 */
-	public List<Map<String, String>> findByPropertyGroupName(String prptyGroupName) {
-		QAdapterProp qAdapterProp = QAdapterProp.adapterProp;
-
-		JPAQuery<Tuple> query = getJPAQueryFactory()
-				.select(qAdapterProp.id.prptygroupname, qAdapterProp.id.prptyname, qAdapterProp.prpty2val)
-				.from(qAdapterProp)
-				.where(qAdapterProp.id.prptygroupname.eq(prptyGroupName))
-				.orderBy(qAdapterProp.id.prptyname.asc());
-
-		List<Tuple> result = query.fetch();
-
-		return result.stream().map(t -> {
-			Map<String, String> map = new HashMap<>();
-			map.put("PRPTYGROUPNAME", t.get(qAdapterProp.id.prptygroupname));
-			map.put("PRPTYNAME", t.get(qAdapterProp.id.prptyname));
-			map.put("PRPTY2VAL", t.get(qAdapterProp.prpty2val));
-			return map;
-		}).collect(Collectors.toList());
-	}
-
 }

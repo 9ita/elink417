@@ -9,7 +9,7 @@ import com.eactive.eai.data.entity.custom.stderrorcode.StdErrorCode;
 import com.eactive.eai.data.jpa.BaseRepository;
 
 public interface StdErrorCodeLoaderRepository extends BaseRepository<StdErrorCode, String> {
-	   
-	   @Query("from StdErrorCode where std_err_cd_yn ='Y' and  err_tlg_lan_dscd ='KOR' and err_cd_us_yn ='Y' and err_cd_apl_dt <= :pNow and del_yn = 'N' order by err_cd ")
-	   List<StdErrorCode> selectAll(@Param("pNow")String now);
+
+	@Query("select s from StdErrorCode s where s.STD_ERR_CD_YN = 'Y' and s.ERR_TLG_LAN_DSCD = 'KOR' and s.ERR_CD_US_YN = 'Y' and s.ERR_CD_APL_DT <= :pNow and s.DEL_YN = 'N' order by s.ERR_CD")
+	List<StdErrorCode> selectAll(@Param("pNow") String now);
 }

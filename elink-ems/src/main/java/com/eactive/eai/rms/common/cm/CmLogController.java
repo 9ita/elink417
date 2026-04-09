@@ -115,7 +115,7 @@ public class CmLogController extends BaseController {
    final static Pattern pattern = Pattern.compile("[^/]+$");
 
    @RequestMapping(value = "/common/acl/cmLog/cmLog.json", params = "cmd=DETAIL_S3_DOWNLOAD")
-   public ResponseEntity<Object> downloadFile(String objectKey) {
+   public ResponseEntity<Object> downloadFile(@RequestParam(name = "objectKey", required = false) String objectKey) {
 
       String bucketName = monitoringContext.getStringProperty(MonitoringContext.AWS_S3_CM_BUCKET_NAME);
 

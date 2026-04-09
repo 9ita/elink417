@@ -2,15 +2,15 @@ package com.eactive.eai.inbound.processor;
 
 public class GWErrorVO {
     String eaiBizCode;
-    String adpater;
+    String adapter;
     String io;
     String encode;
     String errMsg;
     public GWErrorVO() {
     }
-    public GWErrorVO(String eaiBizCode, String adpater, String io, String encode, String errMsg) {
+    public GWErrorVO(String eaiBizCode, String adapter, String io, String encode, String errMsg) {
         this.eaiBizCode = eaiBizCode;
-        this.adpater = adpater;
+        this.adapter = adapter;
         this.io = io;
         this.encode = encode;
         this.errMsg = errMsg;
@@ -25,12 +25,12 @@ public class GWErrorVO {
     }
 
 
-    public String getAdpater() {
-        return adpater;
+    public String getAdapter() {
+        return adapter;
     }
 
-    public void setAdpater(String adpater) {
-        this.adpater = adpater;
+    public void setAdapter(String adapter) {
+        this.adapter = adapter;
     }
 
     public String getIo() {

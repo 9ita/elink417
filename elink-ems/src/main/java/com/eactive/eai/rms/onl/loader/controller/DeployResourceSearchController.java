@@ -59,7 +59,7 @@ public class DeployResourceSearchController {
 
 	@RequestMapping(value = "/common/acl/deploy/deployResourceSearchMan.json", params = "cmd=LIST")
 	public ModelAndView search(HttpServletRequest request, @RequestParam HashMap<String, Object> paramMap,
-			String serviceType) throws Exception {
+			@RequestParam(name = "serviceType", required = false) String serviceType) throws Exception {
 
 		if (!DataSourceTypeManager.getDataSourceTypeNames().contains(serviceType.toUpperCase()))
 			throw new Exception("Invalid ServiceType:" + serviceType);
@@ -81,7 +81,7 @@ public class DeployResourceSearchController {
 	}
 
 	@PostMapping(value = "/common/acl/deploy/deployResourceSearchMan.json", params = "cmd=DOWNLOAD_RESOURCES_ZIP")
-	public ResponseEntity<Object> downloadZip(String serviceType, String gridData) {
+	public ResponseEntity<Object> downloadZip(@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "gridData", required = false) String gridData) {
 
 		DataSourceContextHolder.setDataSourceType(DataSourceTypeManager.getDataSourceType(serviceType));
 

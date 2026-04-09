@@ -40,7 +40,7 @@ class MonitoringContextImpl implements MonitoringContext {
 
 	@Autowired
 	private MonitoringPropertyService monitoringPropertyService;
-
+	
 	public void refresh() {
 		init();
 	}

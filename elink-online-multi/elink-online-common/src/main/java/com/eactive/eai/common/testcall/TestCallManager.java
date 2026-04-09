@@ -13,6 +13,7 @@ import com.eactive.eai.common.lifecycle.LifecycleException;
 import com.eactive.eai.common.lifecycle.LifecycleListener;
 import com.eactive.eai.common.lifecycle.LifecycleSupport;
 import com.eactive.eai.common.property.PropManager;
+import com.eactive.eai.common.server.Keys;
 import com.eactive.eai.common.util.Logger;
 
 public class TestCallManager implements Lifecycle {
@@ -77,6 +78,7 @@ public class TestCallManager implements Lifecycle {
 		}
 
 		this.runner = new TestCallRunner();
+		this.runner.init();
 		this.runner.setTestCallManager(this);
 
 		this.timer = new Timer("TestCallTimer");
@@ -95,6 +97,7 @@ public class TestCallManager implements Lifecycle {
 
 		this.timer.cancel();
 		this.timer = null;
+		this.runner.destory();
 		this.runner = null;
 
 		if (this.testers != null) {

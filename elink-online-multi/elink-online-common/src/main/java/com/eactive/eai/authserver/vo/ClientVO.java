@@ -10,6 +10,6 @@ public class ClientVO {
 	private String allowedIps;
 	private String cryptoKey;
 	private RegisteredClient registeredClient;
-	private String osidInstiNo; // for woori-ofep
-	private String eaiBizCode; // for woori-ofep
+	private String osidInstiNo;
+	private String eaiBizCode;
 }

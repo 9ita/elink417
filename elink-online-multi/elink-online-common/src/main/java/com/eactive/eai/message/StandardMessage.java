@@ -34,69 +34,6 @@ public class StandardMessage extends DefaultStandardItem {
 	@JsonIgnore
 	private MessageFilter flatFilter = null;
 	
-	// 표준전문 레이아웃에 등록되지 않으나 로직에 필요시 활용
-	private Properties extProperties = null;
-	
-	private String httpStatus;
-	private String siteResCode;
-	private String siteResMsg;
-	private String messagePatternTypeIn; // 표준|비표준
-	private String messagePatternTypeOut; // 표준|비표준
-	
-	public String getMessagePatternTypeOut() {
-		return messagePatternTypeOut;
-	}
-
-	public void setMessagePatternTypeOut(String messagePatternTypeOut) {
-		this.messagePatternTypeOut = messagePatternTypeOut;
-	}
-
-	public String getMessagePatternTypeIn() {
-		return messagePatternTypeIn;
-	}
-
-	public void setMessagePatternTypeIn(String messagePatternTypeIn) {
-		this.messagePatternTypeIn = messagePatternTypeIn;
-	}
-	
-	public String getHttpStatus() {
-		return httpStatus;
-	}
-
-	public void setHttpStatus(String httpStatus) {
-		this.httpStatus = httpStatus;
-	}
-	
-	public String getSiteResCode() {
-		return siteResCode;
-	}
-
-	public void setSiteResCode(String siteResCode) {
-		this.siteResCode = siteResCode;
-	}
-
-	public String getSiteResMsg() {
-		return siteResMsg;
-	}
-
-	public void setSiteResMsg(String siteResMsg) {
-		this.siteResMsg = siteResMsg;
-	}
-	
-	public Object getExtProperty(String key) {
-		if (extProperties == null) {
-			return null;
-		}
-		return extProperties.get(key);
-	}
-	
-	public void setExtProperty(String key, Object value) {
-		if (extProperties == null) {
-			extProperties = new Properties();
-		}
-		extProperties.put(key, value);
-	}
-	
 	public String getBizDataCharset() {
 		return bizDataCharset;
 	}
@@ -241,9 +178,10 @@ public class StandardMessage extends DefaultStandardItem {
 				item.setBytesValue(null);
 			}
 			else{
+				// StandardItem.setValue()에서 this.bytesValue = null 회피 하기위해 순서 변경
 				// item.setBytesValue(data);
-		        item.setValue(new String(data, charset));
-		        item.setBytesValue(data);
+				item.setValue(new String(data, charset));
+				item.setBytesValue(data);
 			}
 			setBizDataCharset(charset);
 		}
@@ -345,7 +283,17 @@ public class StandardMessage extends DefaultStandardItem {
 			bizItem.setValue(Integer.toString(llDataSize));
 		}
 	}
-	
+	@JsonIgnore
+	public void setLlBytesData(byte[] llData) throws Exception {
+		if(llDataPath == null) {
+			throw new Exception("llDataPath path not configured, check layout definition.");
+		}
+		StandardItem item = findItem(llDataPath);
+		if(item != null) {
+			item.setBytesValue(llData);
+		}
+	}
+
 	@JsonIgnore
 	public String getZzData() throws Exception {
 		if(zzDataPath == null) {
@@ -612,13 +560,11 @@ public class StandardMessage extends DefaultStandardItem {
 		int totalSize = 0;
 		try {
 			StandardItem find = findItem(path);
-			if (find != null) {
-				keyIter = find.childs.keySet().iterator();
-				while (keyIter.hasNext()) {
-					String key = keyIter.next();
-					StandardItem item = find.childs.get(key);
-					totalSize += item.getBytesDataLength(this.bizDataCharset);
-				}
+			keyIter = find.childs.keySet().iterator();
+			while (keyIter.hasNext()) {
+				String key = keyIter.next();
+				StandardItem item = find.childs.get(key);
+				totalSize += item.getBytesDataLength(this.bizDataCharset);
 			}
 			return totalSize;
 		} catch (Exception e) {

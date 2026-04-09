@@ -31,15 +31,12 @@ import com.eactive.eai.common.util.UUID;
 import com.eactive.eai.rms.common.combo.ComboService;
 import com.eactive.eai.rms.common.combo.ComboVo;
 import com.eactive.eai.rms.common.context.MonitoringContext;
-import com.eactive.eai.rms.common.datasource.DataSourceContextHolder;
 import com.eactive.eai.rms.common.excel.ExcelSheet;
 import com.eactive.eai.rms.common.excel.ExcelUtil;
 import com.eactive.eai.rms.common.spring.BaseController;
-import com.eactive.eai.rms.common.util.CamelCaseUtil;
 import com.eactive.eai.rms.common.util.ContainerUtil;
 import com.eactive.eai.rms.common.vo.GridResponse;
 import com.eactive.eai.rms.common.vo.JsonPageVo;
-import com.eactive.eai.rms.onl.transaction.extnl.ui.InterfaceUI;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -59,36 +56,25 @@ public class CompanyManController extends BaseController {
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	/*
-	 * @GetMapping(value = "/onl/admin/service/companyMan.view") public void view()
-	 * { // view }
-	 */
-	
-	@RequestMapping(value= "/onl/admin/service/companyMan.view")
-	private String viewList(HttpServletRequest request, @RequestParam(value = "cmd", required = false ) String cmd ) throws Exception {
-		if (cmd == null || "LIST".equals(cmd.toUpperCase())){
-			cmd = "";
-		}else {
-			cmd = CamelCaseUtil.converCamelCase(cmd);
-		}
-		String path = request.getServletPath();
-		return path.split("[.]")[0]+cmd;
+	@GetMapping(value = "/onl/admin/service/companyMan.view")
+	public void view() {
+		// view
 	}
 
-//	@GetMapping(value = "/onl/admin/service/companyMan.view", params = "cmd=DETAIL")
-//	public String detailView() {
-//		return "/onl/admin/service/companyManDetail";
-//	}
+	@GetMapping(value = "/onl/admin/service/companyMan.view", params = "cmd=DETAIL")
+	public String detailView() {
+		return "/onl/admin/service/companyManDetail";
+	}
 
 	@PostMapping(value = "/onl/admin/service/companyMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<CompanyUI>> selectList(@SortDefault(sort = { "id.companyCode","companyName" })Pageable pageable, CompanyUISearch companyUISearch) {
+	public ResponseEntity<GridResponse<CompanyUI>> selectList(@SortDefault(sort = { "id.groupCoCd", "id.appCode", "id.companyCode","companyName" })Pageable pageable, CompanyUISearch companyUISearch) {
 		Page<CompanyUI> page = companyManService.selectList(pageable, companyUISearch);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@PostMapping(value = "/onl/admin/service/companyMan.json", params = "cmd=LIST_INIT_COMBO")
 	public ResponseEntity<Map<String, Object>> selectCombo() {
-		List<ComboVo> listBiz = comboService.getFromExtBusiness();
+		List<ComboVo> listBiz = comboService.getFromBusinessType();
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("listBiz", listBiz);
 		return ResponseEntity.ok(resultMap);
@@ -104,7 +90,7 @@ public class CompanyManController extends BaseController {
 	public ResponseEntity<Map<String, Object>> selectDetailCombo() {
 
 		List<ComboVo> listYn = comboService.getFromCode("USE_YN");
-		List<ComboVo> listBiz = comboService.getFromExtBusiness();// 업무구분코드
+		List<ComboVo> listBiz = comboService.getFromBusinessType();// 업무구분코드
 
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("ynList", listYn);
@@ -155,22 +141,24 @@ public class CompanyManController extends BaseController {
 		return new ModelAndView("excelView", resultMap);
 	}
 
-	@PostMapping(value = "/onl/admin/service/companyMan.json", params = "cmd=LIST_POP")
-	public ResponseEntity<GridResponse<CompanyUI>> selectPopList(@SortDefault("id.bzwkDstCode") Pageable pageable, CompanyUISearch companyUISearch) {
+	@RequestMapping(value = "/onl/admin/service/companyMan.json", params = "cmd=LIST_POP")
+	public ModelAndView selectPopList(HttpServletRequest request, HttpServletResponse response, JsonPageVo pageVo,
+			@RequestParam HashMap<String, Object> paramMap) throws Exception {
 
-		Page<CompanyUI> page = companyManService.selectPopList(pageable, companyUISearch);
-		return ResponseEntity.ok(new GridResponse<>(page));
+		Map<String, Object> map = companyManService.selectPopList(pageVo.getStartNum(), pageVo.getEndNum(),
+				(String) paramMap.get("companyName"));
+
+		pageVo.setTotalCount((Integer) map.get("totalCount"));
+
+		Map<String, Object> resultMap = new HashMap<>();
+		resultMap.put("total", pageVo.getTotal()); // 전체 페이지수
+		resultMap.put("page", pageVo.getPage()); // 현재 페이지수
+		resultMap.put("records", pageVo.getTotalCount());// 전체 레코드건수
+		resultMap.put("rows", map.get("list"));
+
+		return new ModelAndView("jsonView", resultMap);
+
 	}
-	
-	@PostMapping(value = "/onl/admin/service/companyMan.json", params = "cmd=DETAIL_POP")
-	public ResponseEntity<CompanyUI> selectDetailPop(@RequestParam("companyCode") String companyCode,@RequestParam("bzwkDstcode") String bzwkDstcode) {
-		CompanyUI vo = new CompanyUI();
-		vo.setBzwkDstcode(bzwkDstcode);
-		vo.setCompanyCode(companyCode);
-		CompanyUI companyUI = companyManService.selectDetail(vo);
-		return ResponseEntity.ok(companyUI);
-	}
-	
 
 	public HashMap<String, Object> upload(HttpServletRequest request, MultipartFile file) throws Exception {
 		String srcFilePath = "";

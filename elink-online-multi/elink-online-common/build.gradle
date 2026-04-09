@@ -9,11 +9,12 @@ plugins {
 group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
-def springVersion = "6.2.15"			// JDK17 筌ㅼ뮇???5.3.39 --> 6.2.15), 2026.02.19
-def quartzVersion = "2.5.2"				// Jakarta 筌ㅼ뮇???2.4.0 --> 2.5.2), 2026.02.19
-def undertowVersion = "2.3.20.Final"	// Jakarta EE 9 筌ㅼ뮇???1.4.28.Final --> 2.3.20.Final), 2026.02.19
-def queryDslVersion = "6.12"			// Hibernate 6.6 筌ㅼ뮇???5.6.1 --> 6.12), 2026.02.19
-def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 筌ㅼ뮇???5.6.15.Final --> 6.6.42.Final), 2026.02.19
+def springVersion = "6.2.15"
+def springWebVersion = "6.2.16"
+def quartzVersion = "2.5.2"
+def undertowVersion = "2.3.20.Final"
+def queryDslVersion = "6.12"
+def hibernateVersion = "6.6.42.Final"
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -25,7 +26,7 @@ repositories {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 甕곌쑴??癰궰野?8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -72,30 +73,29 @@ compileTestJava {
 	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedTestJavaDir)
 }
 
-
 dependencies {
+	compileOnly "org.projectlombok:lombok:1.18.28"
+	compileOnly "org.mapstruct:mapstruct:1.5.5.Final"
+
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
-	
+
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
-	
-//	implementation project(':elink-online-core')
-//	implementation project(':elink-online-transformer')
 	api project(':elink-online-transformer')
 
 	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
-	
-	api "org.springframework:spring-orm:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-jdbc:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-aspects:${springVersion}"			// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-context-support:${springVersion}"	// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
 
-	api 'javax.resource:javax.resource-api:1.7'		// JTmaxNJGMessageHandler ?袁⑸뻻獄쎻뫚?? 2026.02.19
+	api "org.springframework:spring-orm:${springVersion}"
+	api "org.springframework:spring-jdbc:${springVersion}"
+	api "org.springframework:spring-aspects:${springVersion}"
+	api "org.springframework:spring-context-support:${springVersion}"
 
-	api 'org.apache.activemq:activemq-spring:6.2.0'	// springframework 6.2 筌ㅼ뮇???甕곌쑴??(5.16.7 --> 6.2.0), 2026.02.19
-	api "commons-net:commons-net:3.11.1"			// activemq-console ??곸읈 甕곌쑴????酉???뤿뻻?癒?퐣 ?醫됲뇣甕곌쑴??癒?퐣????뽰뇚?? 10/23 ?곕떽?鈺곌퀣?귝에??곕떽?
-	api "commons-lang:commons-lang:2.6"				// activemq-console ??곸읈 甕곌쑴????酉???뤿뻻?癒?퐣 ?醫됲뇣甕곌쑴??癒?퐣????뽰뇚?? 10/23 ?곕떽?鈺곌퀣?귝에??곕떽?
+	api 'jakarta.resource:jakarta.resource-api:2.0.0'
+
+	api 'org.apache.activemq:activemq-spring:6.2.0'
+	api "commons-net:commons-net:3.11.1"
+	api "commons-lang:commons-lang:2.6"
 
 	api 'backport-util-concurrent:backport-util-concurrent:3.0'
 
@@ -107,22 +107,16 @@ dependencies {
 	api 'io.micrometer:micrometer-core:1.5.17'
 	api 'io.micrometer:micrometer-registry-prometheus:1.5.17'
 
-//	api "com.eactive:mina-core-1.0.10-custom:1.0:custom@jar"
 	api ("org.apache.mina:mina-filter-ssl:1.0.10") {
 		exclude module: 'mina-core'
 	}
-
-	// spring framework 6.0 ??꾩뜎 RMI 疫꿸퀡????????怨뺚뀲 ??뤵???곕떽?, 2026.02.19
-	api 'org.springframework:spring-remoting:2.0.8'
-
-	api group: 'org.apache.commons', name: 'commons-fileupload2-jakarta-servlet5', version: '2.0.0-M4'
+	api 'org.apache.commons:commons-fileupload2-jakarta-servlet5:2.0.0-M4'
 
 	api ("org.snmp4j:snmp4j:1.9.1f") {
 		exclude group: 'log4j'
 	}
 	api group: 'com.lmax', name: 'disruptor', version: '3.4.4'
 	api group: 'commons-httpclient', name: 'commons-httpclient', version: '3.1'
-//	api group: 'log4j', name: 'log4j', version: '1.2.17'
 
 	api 'com.jayway.jsonpath:json-path:2.8.0'
 	api 'com.nimbusds:nimbus-jose-jwt:9.40'
@@ -133,14 +127,12 @@ dependencies {
 	}
 	api 'javax.cache:cache-api:1.1.1'
 
-	// ??쎈탞???뮞 ?띯뫁鍮???????醫됲뇣?곕떽?)
 	api 'org.jboss.xnio:xnio-api:3.6.2.Final'
 	api 'org.jboss.xnio:xnio-nio:3.6.2.Final'
 
 	api 'org.apache.ignite:ignite-slf4j:2.16.0'
 	api 'org.apache.ignite:ignite-kubernetes:2.16.0'
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????okio-jvm:3.0.0 -> 3.4.0, protobuf-java:3.22.0 -> 3.25.6)
 	api 'com.squareup.okio:okio-jvm:3.4.0'
 	api 'com.google.protobuf:protobuf-java:3.25.6'
 	implementation ('io.kubernetes:client-java:18.0.1') {
@@ -148,30 +140,16 @@ dependencies {
 		exclude group: 'org.slf4j', module: 'logback-classic'
 	}
 
-//	api 'com.eactive:xc3:1.0'
-//	api 'com.eactive:xc2:1.0'
-//	api 'com.eactive:INICrypto:v4.1.22'
-//	api 'com.eactive:INISAFECore:v2.2.28'
-//	api 'com.eactive:INISAFENet:v7.2.51_NS'
-//	api 'com.eactive:INISAFEPKI:v1.1.33'
-
-//	api 'com.eactive:Egloan_aes:1.0'
-//	api 'com.eactive:ExafeiE2E:1.0'
-//	api 'com.eactive:tcseed:1.0'
-//	api "com.eactive:backport-util-concurrent:1.0"
-
-	// ??쎈탞???뮞 ?띯뫁鍮??????
 	api "org.quartz-scheduler:quartz:${quartzVersion}"
 
 	api group: 'commons-cli', name: 'commons-cli', version: '1.1'
-	api "org.springframework:spring-web:${springVersion}"
+	api "org.springframework:spring-web:${springWebVersion}"
 	api "org.springframework:spring-jms:${springVersion}"
 
-	// 5.8.16 --> 6.5.7 jdk 17 ??????怨뺚뀲 security version 癰궰野? 2026.02.19
 	api 'org.springframework.security:spring-security-config:6.5.7'
 	api 'org.springframework.security:spring-security-core:6.5.7'
 	api 'org.springframework.security:spring-security-web:6.5.7'
-	api 'org.springframework.security:spring-security-oauth2-authorization-server:1.5.6'	// 0.4.5 --> 1.5.6, 2026.02.19
+	api 'org.springframework.security:spring-security-oauth2-authorization-server:1.5.6'
 	api 'org.springframework.security:spring-security-oauth2-jose:6.5.7'
 	api 'org.springframework.security:spring-security-oauth2-resource-server:6.5.7'
 
@@ -183,20 +161,19 @@ dependencies {
 	api 'org.slf4j:log4j-over-slf4j:1.7.35'
 	api 'org.slf4j:slf4j-api:1.7.35'
 
-//	compileOnly "tmax:webt:7.0.2.0-r11661-forJEUS8.0"
-//	compileOnly "tmax:webtasync:2.0.3.1-r11801-forJEUS8.1"
-//	compileOnly "tmax:jeus:1.0"
-
 	api 'org.apache.httpcomponents.client5:httpclient5:5.4.4'
 
 	compileOnly group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '5.0.0'
 	compileOnly group: 'jakarta.servlet.jsp', name: 'jakarta.servlet.jsp-api', version: '3.0.0'
-	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
+	compileOnly 'jakarta.persistence:jakarta.persistence-api:3.0.0'
+	compileOnly 'jakarta.annotation:jakarta.annotation-api:3.0.0'
 	compileOnly 'jakarta.jms:jakarta.jms-api:3.0.0'
+	compileOnly 'jakarta.transaction:jakarta.transaction-api:2.0.1'
+	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
+	compileOnly 'javax.resource:javax.resource-api:1.7'
 
 	compileOnly group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
@@ -247,13 +224,10 @@ artifacts {
 configurations.all {
 	exclude group: 'org.apache.geronimo.specs', module: 'geronimo-jta_1.0.1B_spec'
 	exclude group: 'xml-apis', module: 'xml-apis'
-//	exclude group: 'javax.transaction', module: 'javax.transaction-api'
 	resolutionStrategy {
-		// ??덉읅 甕곌쑴???癒?퉳??10??筌?Ŋ??
 		cacheDynamicVersionsFor 10, 'minutes'
-		// 癰궰??롫뮉 筌뤴뫀諭?Changing Module)??筌?Ŋ???? ??놁벉
 		cacheChangingModulesFor 0, 'seconds'
-	}	
+	}
 }
 
 jar {

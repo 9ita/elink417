@@ -44,10 +44,10 @@ public class AdapterService extends AbstractDataService<Adapter, AdapterId, Adap
 		long total = getJPAQueryFactory()
 				.select(qAdapter.countDistinct())
 				.from(qAdapter)
+				.where(predicate)
 				.join(qAdapter.adapterPropGroup, qAdapterPropGroup)
 				.join(qAdapter.adapterPropGroup.adapterProps, qAdapterProp)
 				.join(qAdapter.adapterGroup, qAdapterGroup)
-				.where(predicate)
 				.fetchOne();
 
 		return new PageImpl<>(content, pageable, total);

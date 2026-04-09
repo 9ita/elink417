@@ -3,10 +3,15 @@
 
 <sqlMap namespace="company">
   <statement id="selectDetail" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
-	SELECT   COMPANYCODE
+	SELECT   GROUPCOCD
+		    ,COMPANYCODE
+		    ,APPCODE
 		    ,BZWKDSTCODE || ' ' AS BZWKDSTCODE
 		    ,BZWKNAME
 		    ,COMPANYNAME
+		    ,CONNETINSTICODE
+		    ,CONNETINSTICODENAME
+		    ,ONLINEYN
 		    ,COMPANYITCONTACTNAME
 		    ,COMPANYITCONTACTTELNO
 		    ,BZWKCONTACTNAME
@@ -15,7 +20,9 @@
 		    ,ITCONTACTPOINTPERSON1
 		    ,ITCONTACTPOINTPERSON2
 	  FROM $schemaId$.TSEAIIF03
-      WHERE  COMPANYCODE = #companyCode# AND
+      WHERE  GROUPCOCD = #groupCoCd# AND
+			 COMPANYCODE = #companyCode# AND
+			 APPCODE = #appCode# AND
 			 BZWKDSTCODE = #bzwkDstcode#
   </statement>
   <statement id="selectListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
@@ -28,6 +35,9 @@
 		<isNotEmpty prepend="AND" property="searchCompanyCode">
 			UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
 		</isNotEmpty>
+		<isNotEmpty prepend="AND" property="searchAppCode">
+			UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+		</isNotEmpty>
 		<isNotEmpty prepend="AND" property="searchBzwkDstcode">
 			UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
 		</isNotEmpty>
@@ -36,6 +46,8 @@
 
   <statement id="selectList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
 	SELECT  ROWNO AS "ROWNO"
+				,   GROUPCOCD 	AS "GROUPCOCD"
+			    ,	APPCODE		AS "APPCODE"
 			    ,	COMPANYCODE	AS "COMPANYCODE"
 			    ,	COMPANYNAME	AS "COMPANYNAME"
 			    ,	BZWKDSTCODE AS "BZWKDSTCODE"
@@ -45,6 +57,8 @@
 			    ,	ITCONTACTPOINTPERSON1	AS "ITCONTACTPOINTPERSON1"
 	  FROM (
 			SELECT rownum ROWNO
+				,   GROUPCOCD
+			    ,	APPCODE
 			    ,	COMPANYCODE
 			    ,	COMPANYNAME
 			    ,	BZWKDSTCODE AS BZWKDSTCODE
@@ -60,11 +74,14 @@
 				<isNotEmpty prepend="AND" property="searchCompanyCode">
 					UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
 				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAppCode">
+					UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+				</isNotEmpty>
 				<isNotEmpty prepend="AND" property="searchBzwkDstcode">
 					UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
 				</isNotEmpty>
 			</dynamic>
-			ORDER BY COMPANYCODE ,COMPANYNAME 
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME 
 		   ) TB
 	 WHERE ROWNO BETWEEN #startNum# AND #endNum#
   </statement>
@@ -72,6 +89,8 @@
 	SELECT  $headersStr$
 	  FROM (
 			SELECT rownum ROWNO
+				,   GROUPCOCD
+			    ,	APPCODE
 			    ,	COMPANYCODE
 			    ,	COMPANYNAME
 			    ,	'['||BZWKDSTCODE||'] '|| BZWKNAME AS BZWKNAME
@@ -86,11 +105,14 @@
 				<isNotEmpty prepend="AND" property="searchCompanyCode">
 					UPPER(COMPANYCODE) LIKE UPPER('%' || #searchCompanyCode# || '%')
 				</isNotEmpty>
+				<isNotEmpty prepend="AND" property="searchAppCode">
+					UPPER(APPCODE) LIKE UPPER('%' || #searchAppCode# || '%')
+				</isNotEmpty>
 				<isNotEmpty prepend="AND" property="searchBzwkDstcode">
 					UPPER(BZWKDSTCODE) LIKE UPPER('%' || #searchBzwkDstcode# || '%')
 				</isNotEmpty>
 			</dynamic>
-			ORDER BY COMPANYCODE ,COMPANYNAME
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME
 		   ) TB
   </statement>
   <statement id="selectPopListCount" parameterClass="java.util.HashMap" resultClass="java.lang.Integer">
@@ -105,6 +127,8 @@
 	
 	<statement id="selectPopList" parameterClass="java.util.HashMap" resultClass="java.util.HashMap">
 		SELECT  ROWNO AS "ROWNO"
+				,   GROUPCOCD 	AS "GROUPCOCD"
+			    ,	APPCODE		AS "APPCODE"
 			    ,	COMPANYCODE	AS "COMPANYCODE"
 			    ,	COMPANYNAME	AS "COMPANYNAME"
 			    ,	BZWKDSTCODE AS "BZWKDSTCODE"
@@ -114,6 +138,8 @@
 			    ,	ITCONTACTPOINTPERSON1	AS "ITCONTACTPOINTPERSON1"
 	  FROM (
 			SELECT rounum ROWNO
+				,   GROUPCOCD
+			    ,	APPCODE
 			    ,	COMPANYCODE
 			    ,	COMPANYNAME
 			    ,	BZWKDSTCODE || ' ' AS BZWKDSTCODE
@@ -127,7 +153,7 @@
 					UPPER(COMPANYNAME) LIKE UPPER('%' || #searchCompanyName# || '%')
 				</isNotEmpty>
 			</dynamic>
-			ORDER BY COMPANYCODE ,COMPANYNAME 
+			ORDER BY GROUPCOCD ,APPCODE ,COMPANYCODE ,COMPANYNAME 
 		   ) TB
 	 WHERE ROWNO BETWEEN #startNum# AND #endNum#
 	</statement>

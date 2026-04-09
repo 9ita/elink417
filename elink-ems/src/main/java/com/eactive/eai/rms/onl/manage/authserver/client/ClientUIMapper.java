@@ -29,7 +29,10 @@ public interface ClientUIMapper extends GenericMapper<ClientUI, ClientEntity> {
 	@Mapping(target = "resourceIds", ignore = true)
 	@Mapping(target = "autoApprove", ignore = true)
 	@Mapping(target = "authorities", ignore = true)
-	@Mapping(target = "scope", ignore = true)
+	@Mapping(source = "scopes", target = "scope")
+	@Mapping(source = "eaibzwkdstcd", target = "eaibzwkdstcd")
+	@Mapping(source = "osidinstino", target = "osidinstino")
+	
 	ClientUI toVo(ClientEntity entity);
 
 	@Override

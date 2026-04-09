@@ -8,8 +8,6 @@ import java.time.LocalDateTime;
 @Data
 public class OutboundOAuthCredentialUI {
     private String adapterGroupName;
-    
-    private String tokenIssuanceClass;
 
     private String grantType;
 

@@ -100,7 +100,7 @@ public class AsyncLoggingPoolManager implements Lifecycle {
 		config.setMaxTotal(maxPoolSize);
 		//config.setMinIdle(maxPoolSize); // default: 0
 		//config.setMaxIdle(maxPoolSize); // default: 8
-        config.setMaxWait(Duration.ofSeconds(1));        
+        config.setMaxWait(Duration.ofSeconds(5));        
         // add proper config options
 //        config.setLifo(true);
         pool = new GenericObjectPool<LoggingPoolObject>(factory, config);

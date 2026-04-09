@@ -31,6 +31,12 @@ public class FileLoggerPropertyChangeListener implements PropertyChangeListener 
 			}
 			Logger.setLoggerLevel(propGroupVO.getName());
 		}
+		if (propGroupVO.getName().equals(LogKeys.APPENDER_SENTRY)){
+			if ( logger.isDebugEnabled() ) {
+				logger.debug("FileLoggerPropertyChangeListener propertyChange() " + propGroupVO.getName() );
+			}
+			Logger.setSentryFilterLevel(propGroupVO.getName());
+		}
 	}
 
 	@Override

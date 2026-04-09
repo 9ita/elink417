@@ -89,10 +89,8 @@ public class WebTClientAdapterListener extends AdapterListenerSupport {
 				throw new Exception("WebTClientAdapterListener | AdapterVO가 NULL입니다.");
 
 			String name = info.getAdapterGroupName() + "." + info.getName();
-			WebtConnectionPool.stopMonitor(); // 20251107 추가
 			WebtConnectionPool.destroyGroup(name);
 			WebtConnectionPool.removeGroup(new String[] { name });
-			WebtConnectionPool.startMonitor(5, true, false); // 20251107 추가
 		} catch (Exception e) {
 			String errCode = ExceptionUtil.getErrorCode(e, "RECEAIOIA009");
 			throw new AdapterException(errCode);

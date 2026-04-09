@@ -37,7 +37,7 @@
 		<property name="jpaProperties" ref="hibernateProperties"></property>
 		<property name="jpaPropertyMap">
 			<map>
-				<entry key="hibernate.ejb.interceptor">
+				<entry key="hibernate.session_factory.statement_inspector">
 					<bean class="com.eactive.kakao.rolling.impl.RollingTableInterceptorImpl" />
 				</entry>
 			</map>

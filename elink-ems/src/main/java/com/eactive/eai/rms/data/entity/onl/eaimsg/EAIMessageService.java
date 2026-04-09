@@ -210,11 +210,10 @@ public class EAIMessageService extends AbstractDataService<EAIMessageEntity, Str
 
 	public Map<Pair<String, String>, Integer> getRunCounts(String baseYmd) {
 		QStatLog qStatLog = QStatLog.statLog;
-		// 2026.03.12 Querydsl 호환성: Querydsl 6에서 제거된 sum() 대신 sumAggregate()를 사용한다.
-		NumberExpression<Long> runCountExpr = qStatLog.wholprcssnoitm.sumAggregate();
+		NumberExpression<Long> totalExpr = qStatLog.wholprcssnoitm.sumLong();
 
 		List<Tuple> results = getJPAQueryFactory()
-				.select(qStatLog.id.eaisvcname, qStatLog.id.eaisevrinstncname, runCountExpr)
+				.select(qStatLog.id.eaisvcname, qStatLog.id.eaisevrinstncname, totalExpr)
 				.from(qStatLog)
 				.where(qStatLog.id.baseymd.eq(baseYmd))
 				.groupBy(qStatLog.id.eaisvcname, qStatLog.id.eaisevrinstncname)
@@ -222,7 +221,7 @@ public class EAIMessageService extends AbstractDataService<EAIMessageEntity, Str
 
 		return results.stream().collect(Collectors.toMap(
 				result -> Pair.of(result.get(qStatLog.id.eaisvcname), result.get(qStatLog.id.eaisevrinstncname)), // key
-				result -> result.get(runCountExpr).intValue()
+				result -> result.get(totalExpr).intValue()
 		));
 	}
 

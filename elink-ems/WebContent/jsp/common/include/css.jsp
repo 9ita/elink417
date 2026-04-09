@@ -1,5 +1,5 @@
 <%@ page language="java" contentType="text/html; charset=utf-8" pageEncoding="utf-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <% String systemColor = System.getProperty("theme.color"); %>
 <c:set var="themeColor" value="<%= systemColor %>" scope="application" />
 <meta http-equiv="X-UA-Compatible" content="IE=edge" />

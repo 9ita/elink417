@@ -6,61 +6,44 @@ import com.eactive.eai.common.util.Logger;
 
 public class HttpAdapterFilterFactory {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_ADAPTER);
+	static private ConcurrentHashMap<String, HttpAdapterFilter> h = new ConcurrentHashMap<String, HttpAdapterFilter>();
 
-	static private ConcurrentHashMap<String, HttpAdapterRequestFilter> requestFilters = new ConcurrentHashMap<String, HttpAdapterRequestFilter>();
-	static private ConcurrentHashMap<String, HttpAdapterResponseFilter> responseFilters = new ConcurrentHashMap<String, HttpAdapterResponseFilter>();
-
-	/**
-	 * 공통코드 HTTP_ADAPTER_REQUEST_FILTER_CLASS 에 정의된 구현체를 생성 한다.
-	 * 
-	 * @param className
-	 * @return
-	 */
-	@SuppressWarnings("rawtypes")
-	public static HttpAdapterRequestFilter createRequestFilter(String type) {
-		if (requestFilters.containsKey(type)) {
-			return (HttpAdapterRequestFilter) requestFilters.get(type);
-		}
-
-		HttpAdapterRequestFilter filter = null;
-
-		try {
-			Class cl = Class.forName(type);
-			filter = (HttpAdapterRequestFilter) cl.newInstance();
-			if (filter != null) {
-				requestFilters.put(type, filter);
-			}
-		} catch (Exception e) {
-			logger.error("Cannot create a HttpAdapterRequestFilter. - {}", type);
-		}
-
-		return filter;
+	public HttpAdapterFilterFactory() {
+		super();
 	}
 
-	/**
-	 * 공통코드 HTTP_ADAPTER_RESPONSE_FILTER_CLASS 에 정의된 구현체를 생성 한다.
-	 * 
-	 * @param className
-	 * @return
-	 */
 	@SuppressWarnings("rawtypes")
-	public static HttpAdapterResponseFilter createResponseFilter(String type) {
-		if (responseFilters.containsKey(type)) {
-			return (HttpAdapterResponseFilter) responseFilters.get(type);
+	public static HttpAdapterFilter createFilter(String type) {
+		if (h.containsKey(type)) {
+			return (HttpAdapterFilter) h.get(type);
 		}
 
-		HttpAdapterResponseFilter filter = null;
-
-		try {
-			Class cl = Class.forName(type);
-			filter = (HttpAdapterResponseFilter) cl.newInstance();
-			if (filter != null) {
-				responseFilters.put(type, filter);
+		HttpAdapterFilter filter = null;
+		switch (HttpAdapterFilterType.getValue(type)) {
+		case JWTAUTHFILTER:
+			filter = new JwtAuthFilter();
+			break;
+		case IPWHITELISTFILTER:
+			filter = new IpWhiteListFilter();
+			break;
+		case ADAPTERALLOWIPLISTFILTER:
+			filter = new AdapterAllowIPListFilter();
+			break;
+		default:
+			try {
+				Class cl = Class.forName(type);
+				filter = (HttpAdapterFilter) cl.newInstance();
+			} catch (Exception e) {
+				logger.error("Cannot create a HttpAdapterFilter. - {}", type);
 			}
-		} catch (Exception e) {
-			logger.error("Cannot create a HttpAdapterResponseFilter. - {}", type);
+			break;
 		}
 
-		return filter;
+		if (filter != null) {
+			h.put(type, filter);
+			return filter;
+		} else {
+			return null;
+		}
 	}
 }

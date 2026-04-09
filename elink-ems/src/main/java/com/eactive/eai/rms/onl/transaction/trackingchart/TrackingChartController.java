@@ -79,7 +79,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, String searchName) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, @RequestParam(name = "searchName", required = false) String searchName) throws Exception {
 
 		HashMap map = service.selectCodeGroupList(searchName);
 
@@ -123,7 +123,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=DETAIL")
-	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, String key)
+	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "key", required = false) String key)
 			throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(key);
@@ -134,8 +134,8 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST_CHK_CNT")
-	public ModelAndView selectCntList(HttpServletRequest request, HttpServletResponse response, String transformData,
-			String eaiSvcName) throws Exception {
+	public ModelAndView selectCntList(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "transformData", required = false) String transformData,
+			@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		List mList = service.selectCntList(transformData, eaiSvcName);
 
 		HashMap map = new HashMap();
@@ -156,14 +156,14 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST_FIELD")
-	public ResponseEntity<Map<String, Object>> selectDetailLauout(String loutName) {
+	public ResponseEntity<Map<String, Object>> selectDetailLauout(@RequestParam(name = "loutName", required = false) String loutName) {
 		Map<String, Object> layoutDetailMap = layoutManService.selectDetail(loutName);
 		return ResponseEntity.ok(layoutDetailMap);
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST_TRANSFORM_ITEM")
-	public ModelAndView transformItem(HttpServletRequest request, HttpServletResponse response, String cnvsnName,
-			String loutName) throws Exception {
+	public ModelAndView transformItem(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName,
+			@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
 		List list = transformManService.selectTransformItems(cnvsnName, loutName);
 
 		HashMap map = new HashMap();
@@ -174,7 +174,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST_LAYOUT_ITEM")
-	public ModelAndView listLayoutItem(HttpServletRequest request, HttpServletResponse response, String loutName)
+	public ModelAndView listLayoutItem(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "loutName", required = false) String loutName)
 			throws Exception {
 
 		List list = transformManService.selectLayoutItems(loutName);
@@ -186,7 +186,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=INSERT")
 	private String insert(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String transformData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "transformData", required = false) String transformData) throws Exception {
 
 		List forRld = service.insert(map, transformData);
 
@@ -204,7 +204,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=UPDATE")
 	private String update(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String transformData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "transformData", required = false) String transformData) throws Exception {
 
 		HashMap syncCnvsn = service.update(map, transformData);
 		List forRmv = (List) syncCnvsn.get("forRmv");
@@ -227,7 +227,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=DELETE")
 	private String delete(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String eaiSvcName, String transformData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "transformData", required = false) String transformData) throws Exception {
 
 		Gson gson = new Gson();
 		HashMap[] list = gson.fromJson(transformData, HashMap[].class);
@@ -293,7 +293,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=LIST_INIT_COMBO")
-	public ModelAndView initCombo(HttpServletRequest request, HttpServletResponse response, String eaiSvcName)
+	public ModelAndView initCombo(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName)
 			throws Exception {
 
 		List<ComboVo> listFunction = comboService.getFromFunction();
@@ -309,7 +309,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=MAPPING")
 	private String mapping(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String gridData, String cnvsnName, String eaiSvcName)
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "cnvsnName", required = false) String cnvsnName, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName)
 			throws Exception {
 
 		service.insertMapping(map, gridData, cnvsnName);
@@ -322,8 +322,8 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=UNMAPPING")
-	private String unmapping(HttpServletRequest request, HttpServletResponse response, String cnvsnName,
-			String eaiSvcName) throws Exception {
+	private String unmapping(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName,
+			@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 
 		service.deleteMapping(cnvsnName);
 
@@ -337,7 +337,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=CLONE")
 	private String clone(HttpServletRequest request, HttpServletResponse response,
-			@RequestParam HashMap<String, Object> map, String transformData) throws Exception {
+			@RequestParam HashMap<String, Object> map, @RequestParam(name = "transformData", required = false) String transformData) throws Exception {
 
 		service.clone(map, transformData);
 
@@ -443,7 +443,7 @@ public class TrackingChartController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/tracking/dbTrackingChartMan.json", params = "cmd=CHK_IF")
-	private String checkInterface(HttpServletRequest request, HttpServletResponse response, String eaiSvcName)
+	private String checkInterface(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName)
 			throws Exception {
 
 		String chk = service.checkInterface(eaiSvcName);

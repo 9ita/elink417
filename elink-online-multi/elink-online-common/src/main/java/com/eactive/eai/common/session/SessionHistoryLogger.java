@@ -30,8 +30,7 @@ public class SessionHistoryLogger {
 
 	public void log(SessionHistoryDTO sessionHistoryDTO) {
 		try {
-			if (!"Y".equals(PropManager.getInstance().getProperty(PropertyLoginKeys.LOGIN,
-					PropertyLoginKeys.LOGIN_LOGGING_YN, "Y"))) {
+			if (!PropertyLoginKeys.isLoginLogging()){
 				logger.debug("LOGIN_LOGGING_YN option is \"N\". SessionHistory not logged.");
 				return;
 			}

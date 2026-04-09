@@ -14,6 +14,7 @@ public class TestCallRunner extends TimerTask {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
 
 	private TestCallManager manager;
+	private ExecutorService executor = null;
 
 	// TestCallRunner 동작 시 INFO 메시지에 대한 코드
 	private static final String START_MSGCODE = "RICEAICTR001";
@@ -35,39 +36,39 @@ public class TestCallRunner extends TimerTask {
 		
 		Iterator<String> adapterNames = manager.getAllAdapterNames();
 		
-		ExecutorService executor = Executors.newFixedThreadPool(10);
-		try {
-			while (adapterNames.hasNext()) {			
-				String name = adapterNames.next();
-				TestCall testObj = manager.getTestCall(name);
-				AdapterVO vo = testObj.getAdapterInfo();
-				if (testObj == null || (vo.isStatus() && !testObj.isAlwaysCheck())) {
-					manager.removeTestCall(name);
-					continue;
-				}
+		while (adapterNames.hasNext()) {
+			String name = adapterNames.next();
+			TestCall testObj = manager.getTestCall(name);
+			AdapterVO vo = testObj.getAdapterInfo();
+			if (testObj == null || (vo.isStatus() && !testObj.isAlwaysCheck())) {
+				manager.removeTestCall(name);
+				continue;
+			}
 
-				executor.submit(() -> {
-					try {
-						boolean isAlive = testObj.isAlive();
-						if (testObj.isAlwaysCheck()){
-							vo.setStatus(isAlive);
-						}else{
-							if (isAlive){
-								manager.removeTestCall(name);
-								vo.setStatus(true);
-							}
-						}
-					} catch (Exception e) {
-						String[] args = { testObj.getAdapterInfo().toString(), e.getMessage() };
-						if (logger.isError()) {
-							logger.error(ExceptionUtil.make(ERROR_MSGCODE, args), e);
+			executor.submit(() -> {
+				try {
+					boolean isAlive = testObj.isAlive();
+					if (testObj.isAlwaysCheck()){
+						vo.setStatus(isAlive);
+					}else{
+						if (isAlive){
+							manager.removeTestCall(name);
+							vo.setStatus(true);
 						}
 					}
-		        });
-			}
+				} catch (Exception e) {
+					String[] args = { testObj.getAdapterInfo().toString(), e.getMessage() };
+					if (logger.isError()) {
+						logger.error(ExceptionUtil.make(ERROR_MSGCODE, args), e);
+					}
+				}
+			});
 		}
-		finally {
-			executor.shutdown();
-		}
+	}
+	public void init() {
+		this.executor = Executors.newFixedThreadPool(10);
+	}
+	public void destory() {
+		this.executor.shutdown();
 	}
 }

@@ -97,7 +97,7 @@ public class BatMessageMonitorController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/transaction/message/messageMonitorMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String bjobDmndMsgID) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "bjobDmndMsgID", required = false) String bjobDmndMsgID) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(bjobDmndMsgID);
 

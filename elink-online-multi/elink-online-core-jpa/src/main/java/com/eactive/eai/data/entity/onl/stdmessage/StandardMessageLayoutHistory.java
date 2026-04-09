@@ -29,6 +29,7 @@ import lombok.NonNull;
 @DynamicInsert
 @DynamicUpdate
 @Table(name = "std_msg_lout_hist")
+@org.hibernate.annotations.Table(appliesTo = "std_msg_lout_hist", comment = "표준전문 레이아웃 히스토리")
 public class StandardMessageLayoutHistory extends AbstractEntity<Integer> {
 
 	private static final long serialVersionUID = 1L;
@@ -54,9 +55,9 @@ public class StandardMessageLayoutHistory extends AbstractEntity<Integer> {
 	@Column(name = "operation_datetime", nullable = false)
 	private LocalDateTime operationDatetime;
 	
-	@Lob
-	@Column(name = "item_list_data") // for oracle
-	//@Column(name = "item_list_data", columnDefinition = "TEXT")
+//	@Lob
+	//@Column(name = "item_list_data") // for oracle
+	@Column(name = "item_list_data", columnDefinition = "TEXT")
 	private String itemListData;
 
 	@Override

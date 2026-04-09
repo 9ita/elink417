@@ -1,4 +1,4 @@
-<%@ page import="javax.jms.*,com.eactive.eai.flowcontrol.jms.*"%>
+﻿<%@ page import="jakarta.jms.*,com.eactive.eai.flowcontrol.jms.*"%>
 <%@ page language="java" contentType="text/html;charset=utf-8"%>
 <%
 	String receiverName = request.getParameter("receiverName");

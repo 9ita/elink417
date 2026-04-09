@@ -53,7 +53,7 @@ public class AdapterTypeController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/adapterTypeMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<AdapterTypeUI> selectDetail(String adptrCd) {
+	public ResponseEntity<AdapterTypeUI> selectDetail(@RequestParam(name = "adptrCd", required = false) String adptrCd) {
 		AdapterTypeUI adapterTypeUI = adapterTypeManService.selectDetail(adptrCd);
 		return ResponseEntity.ok(adapterTypeUI);
 	}
@@ -82,7 +82,7 @@ public class AdapterTypeController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/adapterTypeMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String adptrCd) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "adptrCd", required = false) String adptrCd) {
 		adapterTypeManService.delete(adptrCd);
 		return ResponseEntity.ok().build();
 	}

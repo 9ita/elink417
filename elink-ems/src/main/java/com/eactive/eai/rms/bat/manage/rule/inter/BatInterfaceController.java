@@ -122,7 +122,7 @@ public class BatInterfaceController extends BatBaseAnnotationController  {
     }   
 
 	@RequestMapping(value= "/bat/admin/interface/interfaceMan.json",params = "cmd=DETAIL")
-	public ModelAndView selectDetail(String intfId) throws Exception {
+	public ModelAndView selectDetail(@RequestParam(name = "intfId", required = false) String intfId) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(intfId);
 
@@ -132,7 +132,7 @@ public class BatInterfaceController extends BatBaseAnnotationController  {
 	}
 	
 	@RequestMapping(value= "/bat/admin/interface/interfaceMan.json",params = "cmd=DETAIL_INTF_SCHEDULE")
-	public ModelAndView selectDetailIntfSchedule(String intfId) throws Exception {
+	public ModelAndView selectDetailIntfSchedule(@RequestParam(name = "intfId", required = false) String intfId) throws Exception {
 		
 		HashMap<String, Object> map = scheService.selectSchedulesByInterfaceId(intfId);
 		
@@ -208,7 +208,7 @@ public class BatInterfaceController extends BatBaseAnnotationController  {
 		return null;
 	}
 	@RequestMapping(value= "/bat/admin/interface/interfaceMan.json",params = "cmd=LIST_DOWNLOAD_SQL")
-	public ModelAndView downloadSql(HttpServletRequest request, HttpServletResponse response, String intfId) throws Exception {
+	public ModelAndView downloadSql(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "intfId", required = false) String intfId) throws Exception {
 		
 		String sql = sqlService.batInterfaceSql(intfId);
 		

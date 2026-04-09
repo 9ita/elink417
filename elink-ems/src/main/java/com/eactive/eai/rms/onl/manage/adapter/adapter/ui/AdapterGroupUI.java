@@ -162,12 +162,6 @@ public class AdapterGroupUI {
 	@JsonProperty("responseType")
 	private String responseType;
 
-	@JsonProperty("INPUTDSTCD")
-	private String inputdstcd;
-
-	@JsonProperty("SYSCD")
-	private String syscd;
-
 	public void setNewadptrbzwkgroupname(String newadptrbzwkgroupname) {
 		this.newadptrbzwkgroupname = newadptrbzwkgroupname;
 	}
@@ -310,10 +304,6 @@ public class AdapterGroupUI {
 
 	public void setPairAdapterYn(String pairAdapterYn) {
 		this.pairAdapterYn = pairAdapterYn;
-	}
-
-	public void setSyscd(String syscd) {
-		this.syscd = syscd;
 	}
 
 	/////////////////////////////////////////////////////////////////
@@ -459,10 +449,6 @@ public class AdapterGroupUI {
 
 	public void setPAIRADAPTERYN(String pairAdapterYn) {
 		this.pairAdapterYn = pairAdapterYn;
-	}
-
-	public void setSYSCD(String syscd) {
-		this.syscd = syscd;
 	}
 
 }

@@ -54,7 +54,7 @@ public class BapConnSessionController extends BapBaseAnnotationController  {
 	}
 
 	@RequestMapping(value= "/bap/adapter/socket/connStatus.json", params = "cmd=TRANSACTION")
-	public ModelAndView control(HttpServletRequest request, String startStop, String uuid) throws Exception {
+	public ModelAndView control(HttpServletRequest request, @RequestParam(name = "startStop", required = false) String startStop, @RequestParam(name = "uuid", required = false) String uuid) throws Exception {
 		
 		String[] args = new String[4];
 		args[0] = startStop;

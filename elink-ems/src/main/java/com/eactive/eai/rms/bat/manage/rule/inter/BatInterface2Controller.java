@@ -101,7 +101,7 @@ public class BatInterface2Controller extends BatBaseAnnotationController  {
    }
 
    @RequestMapping(value = "/bat/admin/interface/interfaceMan2.json", params = "cmd=DETAIL_REGEX_VALID")
-   public ResponseEntity<String> regexValidation(String regex, String realFileName) {
+   public ResponseEntity<String> regexValidation(@RequestParam(name = "regex", required = false) String regex, @RequestParam(name = "realFileName", required = false) String realFileName) {
       try {
          FilenameMatchRule rule = FilenameMatchRuleFactory.create(regex);
          boolean fileNameMatch = rule.isFileNameMatch(realFileName);
@@ -249,7 +249,7 @@ public class BatInterface2Controller extends BatBaseAnnotationController  {
    }
    
    @RequestMapping(value= "/bat/admin/interface/interfaceMan2.json",params = "cmd=LIST_DOWNLOAD_SQL")
-   public ModelAndView downloadSql(HttpServletRequest request, HttpServletResponse response, String intfId) throws Exception {
+   public ModelAndView downloadSql(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "intfId", required = false) String intfId) throws Exception {
       
       String sql = sqlService.batInterfaceSql(intfId);
       
@@ -261,7 +261,7 @@ public class BatInterface2Controller extends BatBaseAnnotationController  {
    }
    
    @RequestMapping(value= "/bat/admin/interface/interfaceMan2.json",params = "cmd=DETAIL")
-   public ModelAndView selectDetail(String intfId) throws Exception {
+   public ModelAndView selectDetail(@RequestParam(name = "intfId", required = false) String intfId) throws Exception {
       
       HashMap<String, Object> map = service.selectDetail(intfId);
 

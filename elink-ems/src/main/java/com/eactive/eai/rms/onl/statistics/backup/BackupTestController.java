@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.rms.common.spring.BaseController;
@@ -41,7 +42,7 @@ public class BackupTestController extends BaseController {
 
 	@RequestMapping("/backup/excute/day.do")
 	public ModelAndView DayHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String day,String service) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "day", required = false) String day,@RequestParam(name = "service", required = false) String service) throws Exception {
 
 		try {
 			//DataSourceType d = DataSourceTypeManager.getDataSourceType(service);
@@ -60,7 +61,7 @@ public class BackupTestController extends BaseController {
 	}
 	@RequestMapping("/backup/excute/month.do")
 	public ModelAndView monthHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String month) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "month", required = false) String month) throws Exception {
 		try {
 			if (month == null){
 //				monthlyBackupService.backup(DateUtil.getDate());
@@ -76,7 +77,7 @@ public class BackupTestController extends BaseController {
 	}	
 	@RequestMapping("/backup/excute/dayForNewLog.do")
 	public ModelAndView DayForNewLogHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String day,String service) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "day", required = false) String day,@RequestParam(name = "service", required = false) String service) throws Exception {
 
 		try {
 			if (day == null){

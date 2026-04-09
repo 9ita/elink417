@@ -151,7 +151,7 @@ public class BapSystemIDController extends BapBaseAnnotationController  {
     }     
 	@RequestMapping(value= "/bap/admin/work/systemIDMan.json",params = "cmd=LIST_FILTER_COMBO")
     public ModelAndView initFilterCombo( HttpServletRequest request,
-            HttpServletResponse response, String bJobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bJobBzwkDstcd", required = false) String bJobBzwkDstcd) throws Exception {
 		List<Map<String, Object>> osidInstiRows     
 			= ibatisComboService.selectListComboForTable("TSEAIBJ06", "OSIDINSTIDSTCD", "OSIDINSTINAME", "BJOBBZWKDSTCD='"+bJobBzwkDstcd+"'");
 		Map<String, Object> resultMap = new HashMap<String, Object>();

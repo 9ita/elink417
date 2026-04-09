@@ -16,7 +16,9 @@ import com.eactive.eai.rms.data.entity.onl.company.CompanyId;
 public interface CompanyUIMapper extends GenericMapper<CompanyUI, Company> {
 
 	@Override
+	@Mapping(source = "id.groupCoCd", target = "groupCoCd")
 	@Mapping(source = "id.companyCode", target = "companyCode")
+	@Mapping(source = "id.appCode", target = "appCode")
 	@Mapping(source = "id.bzwkDstCode", target = "bzwkDstcode")
 	CompanyUI toVo(Company entity);
 

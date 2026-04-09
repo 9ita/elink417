@@ -16,33 +16,33 @@ import lombok.Data;
 @Validated
 public class TransformFuncUI {
 	/**
-	 * 볌환함수 명
+	 * 蹂뚰솚?⑥닔 紐?
 	 */
 	@JsonProperty("CNVSNFUNTNNAME")
 	@NotEmpty
 	private String cnvsnFuntnName;
 
 	/**
-	 * 볌환함수 설명
+	 * 蹂뚰솚?⑥닔 ?ㅻ챸
 	 */
 	@JsonProperty("CNVSNFUNTNDESC")
 	private String cnvsnFuntnDesc;
 
 	/**
-	 * 변환함수 클래스 명
+	 * 蹂?섑븿???대옒??紐?
 	 */
 	@JsonProperty("CNVSNFUNTNCLSNAME")
 	private String cnvsnFuntnClsName;
 
 	/**
-	 * 변환함수 반환유형 ID명
+	 * 蹂?섑븿??諛섑솚?좏삎 ID紐?
 	 */
 	@JsonProperty("CNVSNFUNTNRETUNPTRNIDNAME")
 	@Min(value = 0, message = "변환함수 반환유형 ID명은 0보다 커야 합니다.")
     private Integer cnvsnFuntnRetunPtrnIdName;
 
 	/**
-	 * 변환함수 유형ID명
+	 * 蹂?섑븿???좏삎ID紐?
 	 */
 	@JsonProperty("CNVSNFUNTNPTRNIDNAME")
 	@Min(value = 0, message = "변환함수 유형ID명은 0보다 커야 합니다.")

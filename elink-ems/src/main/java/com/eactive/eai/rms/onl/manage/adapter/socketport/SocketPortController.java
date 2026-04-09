@@ -66,8 +66,8 @@ public class SocketPortController extends OnlBaseAnnotationController {
 
 	@PostMapping(value = "/onl/admin/adapter/socketPortMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo,
-			@RequestParam HashMap<String, Object> paramMap, String searchOrderType, String searchAdptrPort,
-			String searchEaiSevrDstCd, String searchAdptrBzwkNameDesc, String searchAdptrBzwkName, Pageable pageable)
+			@RequestParam HashMap<String, Object> paramMap, @RequestParam(name = "searchOrderType", required = false) String searchOrderType, @RequestParam(name = "searchAdptrPort", required = false) String searchAdptrPort,
+			@RequestParam(name = "searchEaiSevrDstCd", required = false) String searchEaiSevrDstCd, @RequestParam(name = "searchAdptrBzwkNameDesc", required = false) String searchAdptrBzwkNameDesc, @RequestParam(name = "searchAdptrBzwkName", required = false) String searchAdptrBzwkName, Pageable pageable)
 			throws Exception {
 
 		HashMap map = service
@@ -92,8 +92,8 @@ public class SocketPortController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/socketPortMan.json", params = "cmd=DETAIL")
-	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, String eaiSevrDstCd,
-			String recvTestPort) throws Exception {
+	public ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSevrDstCd", required = false) String eaiSevrDstCd,
+			@RequestParam(name = "recvTestPort", required = false) String recvTestPort) throws Exception {
 
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("eaiSevrDstCd", eaiSevrDstCd);
@@ -169,7 +169,7 @@ public class SocketPortController extends OnlBaseAnnotationController {
 
 	// EAI 결재 승인
 	@PostMapping(value = "/onl/admin/adapter/socketPortMan.json", params = "cmd=DELETE_LIST")
-	public ModelAndView deleteList(HttpServletRequest request, HttpServletResponse response, String gridData)
+	public ModelAndView deleteList(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData)
 			throws Exception {
 		String message = "success";
 

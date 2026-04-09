@@ -71,7 +71,7 @@ public class BapProcPeriodController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/schedule/procPeriodMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String bJobMsgScheId) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "bJobMsgScheId", required = false) String bJobMsgScheId) throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(bJobMsgScheId);
 
@@ -129,7 +129,7 @@ public class BapProcPeriodController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/schedule/procPeriodMan.json",params = "cmd=DETAIL_OSID_FILE_COMBO")
     public ModelAndView initOrganFileCombo( HttpServletRequest request,
-            HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
 		
 		// where
     	String strBjobBzwkDstcd = "LTRIM(RTRIM(BJOBBZWKDSTCD)) LIKE '" + bjobBzwkDstcd + "%'";

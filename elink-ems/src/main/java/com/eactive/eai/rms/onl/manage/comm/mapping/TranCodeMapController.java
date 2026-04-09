@@ -40,7 +40,7 @@ public class TranCodeMapController extends BaseController {
 	 */
 	@RequestMapping(value= "/onl/admin/common/tranCodeMapMan.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchTranCode, String searchEaiSvcCode , String searchEaiSvcCodeDesc) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchTranCode", required = false) String searchTranCode, @RequestParam(name = "searchEaiSvcCode", required = false) String searchEaiSvcCode , @RequestParam(name = "searchEaiSvcCodeDesc", required = false) String searchEaiSvcCodeDesc) throws Exception {
 		
 		HashMap map = new HashMap();
 		if (searchTranCode != null && searchEaiSvcCode != null && searchEaiSvcCodeDesc != null) {

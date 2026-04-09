@@ -25,7 +25,10 @@ public class IgniteEventDataBundle {
         }
         else if (oldValue instanceof BinaryObjectImpl) {
             BinaryObjectImpl b = (BinaryObjectImpl) oldValue;
-            sessionVO = (SessionVO) b.deserialize();
+            Object obj = b.deserialize();
+            if (obj instanceof SessionVO){
+                sessionVO = (SessionVO) obj;
+            }
         }
     }
 

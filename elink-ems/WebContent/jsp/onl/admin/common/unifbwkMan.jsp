@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
@@ -67,22 +67,28 @@ $(document).ready(function() {
                   '<%= localeMessage.getString("unifbwk.search3") %>',
                   '<%= localeMessage.getString("unifbwk.applCd") %>',
                   '<%= localeMessage.getString("unifbwk.description") %>',
+                  '<%= localeMessage.getString("unifbwk.trackAsisKey1") %>',
+                  '<%= localeMessage.getString("unifbwk.trackAsisKey2") %>',
                   '<%= localeMessage.getString("unifbwk.rsempName") %>',
                   '<%= localeMessage.getString("unifbwk.rspblpsncntpctnt") %>',
-                  '<%= localeMessage.getString("unifbwk.trackAsisKey1") %>',
+                  '<%= localeMessage.getString("unifbwk.groupCoCd") %>', 
                   '<%= localeMessage.getString("unifbwk.lastModDtm") %>',
+                  '<%= localeMessage.getString("unifbwk.discardDate") %>',
                   '<%= localeMessage.getString("unifbwk.inputdstcd") %>'
                   
                   ],
 		colModel:[
 				{ name : 'EAIBZWKDSTCD'      , align:'center'	,sortable:false ,width:50},
-				{ name : 'BZWKDSTICNAME'     , align:'left'  , width:150  },
-				{ name : 'APPLCD'     		 , align:'center',width:50 },
-				{ name : 'BZWKDSTICDESC'     , align:'left'  , width:150 },
-				{ name : 'RSEMPNAME'  		 , align:'center', width:80 },
-				{ name : 'RSPBLPSNCNTPCTNT'  , align:'left'  , width:80 },
+				{ name : 'BZWKDSTICNAME'     , align:'left'   },
+				{ name : 'APPLCD'     		 , align:'center'   ,width:50 },
+				{ name : 'BZWKDSTICDESC'     , align:'left'  , width:200 },
 				{ name : 'TRACKASISKEY1NAME' , align:'left'  , width:80 },
+				{ name : 'TRACKASISKEY2NAME' , align:'left'  , width:80 },
+				{ name : 'RSEMPNAME'  		 , align:'center', width:50 },
+				{ name : 'RSPBLPSNCNTPCTNT'  , align:'left'  , width:80 },
+				{ name : 'GROUPCOCD'  		 , align:'center', width:50 },
 				{ name : 'LAST_MOD_DTM' 	 , align:'center', width:100 },	
+				{ name : 'DISCARDDATE'  	 , align:'center', width:50 , formatter: dateFormater},
 				{ name : 'INPUTDSTCD'  		 , align:'center', width:50 }
 				],
         jsonReader: {
@@ -194,12 +200,22 @@ $(document).ready(function() {
 							<td>
 								<input type="text" name="searchBzwkDsticName" value="${param.searchBzwkDsticName}">
 							</td>
+						</tr>
+						<tr>
 							<th><%= localeMessage.getString("unifbwk.inputdstcd") %></th>
 							<td><div class="select-style">	
 									<select name="searchInputDstCd" value="${param.searchInputDstCd}"> 
 									</select>
+								</div></td>
+							<th><%= localeMessage.getString("unifbwk.search4") %></th>
+							<td>
+								<div class="select-style">	
+									<select name="searchDiscardYn" value="${param.searchDiscardYn}"> 
+									</select>
 								</div>
 							</td>
+							<th></th>
+							<td></td>
 						</tr>
 					</tbody>
 				</table>

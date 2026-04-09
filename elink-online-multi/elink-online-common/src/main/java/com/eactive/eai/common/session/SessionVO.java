@@ -1,5 +1,7 @@
 package com.eactive.eai.common.session; 
 
+import com.eactive.eai.common.util.DatetimeUtil;
+
 import java.io.Serializable;
 
 /** 
@@ -33,10 +35,12 @@ public class SessionVO implements Serializable
 //	private String sessionAES;
 //	private String httpSessionId;
 	private String terminalId;
+
+	private String lastTime;
 	
 	public SessionVO() {
 		super();
-		
+		this.lastTime = DatetimeUtil.getCurrentDateTime();
 	}
 
 	public SessionVO(String loginUserId, String loginInstId, String uuid) {
@@ -44,6 +48,7 @@ public class SessionVO implements Serializable
 		this.loginUserId = loginUserId;
 		this.loginInstId = loginInstId;
 		this.uuid = uuid;
+		this.lastTime = DatetimeUtil.getCurrentDateTime();
 	}
 	
 	public String getLoginUserId() {
@@ -122,11 +127,19 @@ public class SessionVO implements Serializable
 		this.primaryInst = primaryInst;
 	}
 
+	public String getLastTime() {
+		return lastTime;
+	}
+
+	public void setLastTime(String lastTime) {
+		this.lastTime = lastTime;
+	}
+
 	@Override
 	public String toString() {
 		return "SessionVO [loginUserId=" + loginUserId + ", loginInstId=" + loginInstId + ", wsInstId=" + wsInstId
 				+ ", wsAdapterGroupName=" + wsAdapterGroupName + ", uuid=" + uuid + ", brncd=" + brncd + ", terminalId="
-				+ terminalId + ", primaryInst="+ primaryInst  +"]";
+				+ terminalId + ", primaryInst="+ primaryInst + ", lastTime="+ lastTime +"]";
 	}
 
 

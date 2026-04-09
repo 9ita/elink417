@@ -51,7 +51,7 @@
 			<property name="rmiServicePort" value="${eai.rmiserviceport}" />
 			<property name="shutdownWaitSecs" value="${shutdown.wait.secs:60}" />
 			<property name="shutdownWaitIntervalMs" value="${shutdown.wait.intervalms:500}" />
-			<property name="eaiServerExtractor" value="${eai.server.extractor:[0,3],[0,3],[-2]}" />
+			<property name="eaiServerExtractor" value="${eai.server.extractor:[0,3],[0,3],[6]}" />
 			<property name="jndiName" value="${eai.jdbc.Name}"/>
 			<property name="systemType" value="${eai.systemtype}"/>
 		</bean>

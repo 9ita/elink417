@@ -75,9 +75,6 @@
 		base-package="com.eactive.eai.rms">
 		<context:include-filter type="annotation"
 			expression="org.springframework.stereotype.Controller" />
-		<!-- 2026.03.13 캐시 비활성화: 캐시 관리 화면 컨트롤러는 현재 등록하지 않는다. -->
-		<context:exclude-filter type="aspectj"
-			expression="com.eactive.eai.rms.common.cache..*" />
 		<context:exclude-filter type="aspectj"
 			expression="!com.eactive.eai.rms..*Controller" />
 	</context:component-scan>

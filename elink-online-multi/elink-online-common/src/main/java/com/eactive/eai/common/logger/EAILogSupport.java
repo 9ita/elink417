@@ -1,19 +1,7 @@
 package com.eactive.eai.common.logger;
 
-import java.nio.charset.Charset;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.time.temporal.TemporalField;
-import java.time.temporal.WeekFields;
-import java.util.Locale;
-import java.util.Properties;
-
-import org.apache.commons.lang3.StringUtils;
-
 import com.eactive.eai.adapter.AdapterGroupVO;
 import com.eactive.eai.adapter.AdapterManager;
-import com.eactive.eai.adapter.Keys;
 import com.eactive.eai.agent.encryption.EncryptionManager;
 import com.eactive.eai.common.dao.DAOException;
 import com.eactive.eai.common.dbcryto.DBLogCrypto;
@@ -29,33 +17,31 @@ import com.eactive.eai.common.util.DatetimeUtil;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.util.MessageUtil;
 import com.eactive.eai.common.util.StringUtil;
-import com.eactive.eai.common.util.TranLogUtil;
 import com.eactive.eai.data.RollingTable;
-import com.eactive.eai.data.entity.onl.logger.EAIErrorLog;
-import com.eactive.eai.data.entity.onl.logger.EAIErrorLogId;
-import com.eactive.eai.data.entity.onl.logger.EAILog;
-import com.eactive.eai.data.entity.onl.logger.EAILogId;
-import com.eactive.eai.data.entity.onl.logger.SubMessageLog;
-import com.eactive.eai.data.entity.onl.logger.SubMessageLogId;
-import com.eactive.eai.inbound.processor.Processor;
+import com.eactive.eai.data.entity.onl.logger.*;
 import com.eactive.eai.message.StandardMessage;
 import com.eactive.eai.message.manager.StandardMessageManager;
 import com.eactive.eai.message.parser.ReaderType;
-import com.eactive.eai.message.parser.StandardReader;
 import com.eactive.eai.transformer.layout.Item;
 import com.eactive.eai.transformer.layout.Layout;
 import com.eactive.eai.transformer.transform.Transform;
 import com.eactive.eai.transformer.transform.TransformManager;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
 import com.fasterxml.jackson.core.JsonProcessingException;
+import org.apache.commons.lang3.StringUtils;
+
+import java.nio.charset.Charset;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
+import java.time.temporal.TemporalField;
+import java.time.temporal.WeekFields;
+import java.util.Locale;
+import java.util.Properties;
 
 
 public abstract class EAILogSupport {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
-	
-	public static final String BIZ_DATA_DELIMITER = "|:|";
-	public static final String PROP_BIZ_LOG_TYPE = "log.bizLogType";
-	public static final String PROP_ENABLE_FIELD_MASK = "log.enableFieldMask";
 
 	public EAILogSupport() {
 		// empty
@@ -71,34 +57,8 @@ public abstract class EAILogSupport {
 	public void setLog(EAIMessage message, Properties prop) throws Exception {
 		String apndBwkDataYn = "N"; // 추가업무데이터 여부
 
-		AdapterManager adapterManager = AdapterManager.getInstance();
-		
 		// 개별메시지
-//		String bizMsg = message.getStandardMessage().getBizData();
-		String bizMsg = null;
-		if (TranLogUtil.requiredBodyLogging()) {
-			if (prop != null && prop.getProperty("LOGGING_HTTP_BODY") != null) {
-				bizMsg = prop.getProperty("LOGGING_HTTP_BODY");
-				String adapterGroupName = prop.getProperty(Processor.ADAPTER_GROUP_NAME);
-				if (StringUtils.isNotBlank(adapterGroupName)) {
-					AdapterGroupVO vo = adapterManager.getAdapterGroup(adapterGroupName);
-					if (StringUtils.equals(vo.getAdptrMsgPtrnCd(), Keys.IF_STANDARD)) {
-						try {
-							StandardMessageManager standardManager = StandardMessageManager.getInstance();
-							StandardMessage tempMessage = standardManager.getStandardMessage();
-							StandardReader reader = standardManager.getReader(vo.getMessageType());
-							reader.parse(tempMessage, bizMsg);
-							tempMessage.setBizDataCharset(vo.getMessageEncode());
-							bizMsg = tempMessage.getBizData();
-						} catch (Exception e) {
-							logger.error(e.getMessage());
-						}
-					}
-				}
-			} else {
-				bizMsg = message.getStandardMessage().getBizData();
-			}
-		}
+		String bizMsg = message.getStandardMessage().getBizData();
 
 		ServiceMessage svcMsg = message.getCurrentSvcMsg();
 		String bizMsgStr = "";
@@ -138,13 +98,14 @@ public abstract class EAILogSupport {
 		String tgtAdapterGroupName = message.getCurrentSvcMsg().getPsvSysItfTp();
 
 		// 2. Get Source, Target Adapter GroupVO
+		AdapterManager adapterManager = AdapterManager.getInstance();
 		AdapterGroupVO srcAdapterGrpVO = adapterManager.getAdapterGroupVO(srcAdapterGroupName);
 		AdapterGroupVO tgtAdapterGrpVO = adapterManager.getAdapterGroupVO(tgtAdapterGroupName);
 
 		// 3. Get Source, Target Adapter Message Type
 
-		SubMsgType src = new SubMsgType();
-		SubMsgType tgt = new SubMsgType();
+		MsgType src = new MsgType();
+		MsgType tgt = new MsgType();
 
 
 		if (srcAdapterGrpVO == null) {
@@ -172,10 +133,10 @@ public abstract class EAILogSupport {
 			tgt.setMsgEncode(StringUtils.defaultIfBlank(tgtAdapterGrpVO.getMessageEncode(),
 					Charset.defaultCharset().name()));
 		}
-
+		MsgType msgType  = checkSubLogging(svcTsmtUsgTp, psvItfTp, src, tgt, logPssSno);
 		// SUBSTANDARD Logging
 		StandardMessage subMessage = message.getSubMessage();
-		SubMsgType subMsgType = null;
+		MsgType subMsgType = null;
 		if(subMessage != null) {
 			subMsgType = checkSubLogging(svcTsmtUsgTp, psvItfTp, src, tgt, logPssSno);
 			if (logger.isDebug()) {
@@ -234,6 +195,7 @@ public abstract class EAILogSupport {
 		}
 
 		String bwkData = "";
+		String addBwkData = "";
 		String refMsgID = "";
 
 		if (loggingBizData) {
@@ -242,93 +204,90 @@ public abstract class EAILogSupport {
 			// 변환을 통해 처리하도록 수정
 			// ---------------------------------------------------
 			boolean isMasked = false;
-			if (StringUtils.equalsIgnoreCase(PropManager.getInstance()
-					.getProperty(com.eactive.eai.common.logger.Keys.EAI_LOGINFO, PROP_ENABLE_FIELD_MASK), "Y")) {
-				boolean isMasking = false;
+			boolean isMasking = false;
 
-				// 변환이 등록된 경우
-				if ("1".equals(svcMsg.getCnvEn())) {
-					TransformManager manager = TransformManager.getManager();
-					Transform info = null;
-					Layout l = null;
+			// 변환이 등록된 경우
+			if ("1".equals(svcMsg.getCnvEn())) {
+				TransformManager manager = TransformManager.getManager();
+				Transform info = null;
+				Layout l = null;
 
-					// AA - 요청변환에서
-					if (EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp)) {
+				// AA - 요청변환에서
+				if (EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp)) {
+					info = manager.getTransform(svcMsg.getCnvMsgID()); // 요청변환메시지ID명
+				}
+				// AA이 아닌 경우
+				// - 100, 200 요청변환에서
+				// - 300, 400 응답변환에서
+				else {
+					if (logPssSno == 100 || logPssSno == 200) {
 						info = manager.getTransform(svcMsg.getCnvMsgID()); // 요청변환메시지ID명
-					}
-					// AA이 아닌 경우
-					// - 100, 200 요청변환에서
-					// - 300, 400 응답변환에서
-					else {
-						if (logPssSno == 100 || logPssSno == 200) {
-							info = manager.getTransform(svcMsg.getCnvMsgID()); // 요청변환메시지ID명
-						} else {
-							if (rspErrCd.equals(EAIMessageKeys.BWK_ERRMSG_CODE)) { // 업무에러(RIBEAI999999)
-								info = manager.getTransform(svcMsg.getErrRspCnvMsgID()); // 오류응답변환메시지ID명
-								if (info == null) {
-									info = manager.getTransform(svcMsg.getBsRspCnvMsgID()); // 기본응답변환메시지ID명
-								}
-							} else if (MessageUtil.checkRspErrCd(rspErrCd)) {
+					} else {
+						if (rspErrCd.equals(EAIMessageKeys.BWK_ERRMSG_CODE)) { // 업무에러(RIBEAI999999)
+							info = manager.getTransform(svcMsg.getErrRspCnvMsgID()); // 오류응답변환메시지ID명
+							if (info == null) {
 								info = manager.getTransform(svcMsg.getBsRspCnvMsgID()); // 기본응답변환메시지ID명
 							}
+						} else if (MessageUtil.checkRspErrCd(rspErrCd)) {
+							info = manager.getTransform(svcMsg.getBsRspCnvMsgID()); // 기본응답변환메시지ID명
 						}
 					}
+				}
 
-					// 등록된 변환이 있는 경우
-					if (info != null) {
+				// 등록된 변환이 있는 경우
+				if (info != null) {
+					if (logger.isInfo())
+						logger.info("EAILogDAO] Masking Log Message - " + message.getEAISvcCd());
+
+					// 변환은 등록되어 있으나 레이아웃정보가 삭제된 경우
+					// 정삭적인 Case 가 아님.
+					try {
+						if (logPssSno == 100 || logPssSno == 300 || logPssSno == 900)
+							l = info.getSourceLayout(0);
+						else
+							l = info.getTargetLayout();
+					} catch (Exception e) {
 						if (logger.isInfo())
-							logger.info("EAILogDAO] Masking Log Message - " + message.getEAISvcCd());
+							logger.info("EAILogDAO] Layout not set");
+					}
 
-						// 변환은 등록되어 있으나 레이아웃정보가 삭제된 경우
-						// 정삭적인 Case 가 아님.
+					// Layout 에 Mask 필드가 없는 경우 SKIP 하도록 한다.
+					if (l != null) {
 						try {
-							if (logPssSno == 100 || logPssSno == 300 || logPssSno == 900)
-								l = info.getSourceLayout(0);
-							else
-								l = info.getTargetLayout();
+							Item root = l.getRootItem();
+							isMasking = root.existMask();
 						} catch (Exception e) {
-							if (logger.isInfo())
-								logger.info("EAILogDAO] Layout not set");
+							if (logger.isWarn())
+								logger.info("EAILogDAO] Check Masking field Error - " + e.getMessage());
+							isMasking = false;
 						}
+						if (logger.isInfo())
+							logger.info(
+									"EAILogDAO] Message has Masking field [" + l.getName() + "][ " + isMasking + "]");
+					}
 
-						// Layout 에 Mask 필드가 없는 경우 SKIP 하도록 한다.
-						if (l != null) {
-							try {
-								Item root = l.getRootItem();
-								isMasking = root.existMask();
-							} catch (Exception e) {
-								if (logger.isWarn())
-									logger.info("EAILogDAO] Check Masking field Error - " + e.getMessage());
-								isMasking = false;
-							}
-							if (logger.isInfo())
-								logger.info("EAILogDAO] Message has Masking field [" + l.getName() + "][ " + isMasking
-										+ "]");
-						}
-
-						if (isMasking && StringUtils.isNotBlank(bizMsg)) {
-							try {
-								bizMsgStr = LogMessageUtil.makeMaskData(message, bizMsg, l, logPssSno,
-										tgt.getMsgPtrnCd(), svcTsmtUsgTp, psvItfTp);
-								isMasked = true;
-							} catch (Exception e) {
-								if (logger.isWarn())
-									logger.warn("EAILogDAO] LogMasking Error - " + e.getMessage(), e);
-								isMasked = false;
-							}
-						} else {
-							if (logger.isInfo())
-								logger.info("EAILogDAO] Masking is unnecessary - Skip Masking ");
-
+					if (isMasking) {
+						try {
+							bizMsgStr = LogMessageUtil.makeMaskData(message, bizMsg, l, logPssSno, tgt.getMsgPtrnCd(),
+									svcTsmtUsgTp, psvItfTp);
+							isMasked = true;
+						} catch (Exception e) {
+							if (logger.isWarn())
+								logger.warn("EAILogDAO] LogMasking Error - " + e.getMessage(), e);
 							isMasked = false;
 						}
 					} else {
 						if (logger.isInfo())
-							logger.info("EAILogDAO]  Transform Not Found - Masking Unable");
+							logger.info("EAILogDAO] Masking is unnecessary - Skip Masking ");
+
 						isMasked = false;
 					}
-					// Masking check END
+				} else {
+					if (logger.isInfo())
+						logger.info("EAILogDAO]  Transform Not Found - Masking Unable");
+					isMasked = false;
 				}
+				// Masking check END
 			}
 
 //			boolean isUtf8 = isUTF8(svcTsmtUsgTp, psvItfTp, logPssSno, srcAdapterMsgEncode, tgtAdapterMsgEncode);
@@ -353,33 +312,32 @@ public abstract class EAILogSupport {
 			String biz = "";
 			String header = message.getStandardMessage().toJson(false, false);
 
-//			String mdclData = "";
-			String httpMeta = "";
-			if (prop != null && prop.getProperty("LOGGING_HTTP_META") != null) {
-				httpMeta = prop.getProperty("LOGGING_HTTP_META");
+			String mdclData = "";
+			if (bizMsgStr == null) {
+				bizMsgStr = "";
 			}
 
 			// 암호화
-			Charset hexaCharset = Charset.forName("euc-kr");
+			//표준전문 과 BIZ 의 엔코드및 메시지 타입을 셋팅
+			MsgType bizMsgType = checkLogging(svcTsmtUsgTp, psvItfTp, src, tgt, logPssSno);
+			Charset bizCharset = Charset.forName(bizMsgType.getMsgEncode());
+			MsgType standardMsgType = StandardMessageManager.getInstance().getMessageCoordinator().checkStandardLoggingType(svcTsmtUsgTp, psvItfTp, src, tgt, logPssSno);
+			Charset standardCharset = Charset.forName(standardMsgType.getMsgEncode());
 			DBLogCrypto crypto = DBLogCryptoFactory.createCrypto();
 
 			if ("Y".equalsIgnoreCase(EncryptionManager.getInstance().getEncryptYN())) {
 				try {
-//					biz = HexaConverter.bytesToHexa(bizMsgStr.getBytes(hexaCharset));
-					biz = crypto.encrypt(bizMsgStr,hexaCharset);
+					biz = crypto.encrypt(bizMsgStr,bizCharset);
 				} catch (Exception e) {
 					logger.error("EAIFileLogger] bizMsgStr encryption Error - " + e.getMessage());
 				}
 				try {
-//					header = HexaConverter.bytesToHexa(header.getBytes(hexaCharset));
-					header = crypto.encrypt(header,hexaCharset);
-
+					header = crypto.encrypt(header,standardCharset);
 				} catch (Exception e) {
 					logger.error("EAIFileLogger] header encryption Error - " + e.getMessage());
 				}
 				try {
-//					mdclData = HexaConverter.bytesToHexa(mdclData.getBytes(hexaCharset));
-					httpMeta = crypto.encrypt(httpMeta,hexaCharset);
+					mdclData = crypto.encrypt(mdclData,standardCharset);
 				} catch (Exception e) {
 					logger.error("EAIFileLogger] mdclData encryption Error - " + e.getMessage());
 				}
@@ -387,21 +345,25 @@ public abstract class EAILogSupport {
 				biz = bizMsgStr;
 			}
 
-			String logType = PropManager.getInstance().getProperty(com.eactive.eai.common.logger.Keys.EAI_LOGINFO,
-					PROP_BIZ_LOG_TYPE);
-			if (StringUtils.isNotBlank(logType)) {
+			biz = "["+bizMsgType.getMsgType()+","+ bizMsgType.getMsgEncode()+"]" + biz;
+			header = "["+standardMsgType.getMsgType()+","+ standardMsgType.getMsgEncode()+"]" + header;
+			mdclData = "["+standardMsgType.getMsgType()+","+ standardMsgType.getMsgEncode()+"]" + mdclData;
+
+
+			// 임시코드 시작
+			String logType = PropManager.getInstance().getProperty("BIZ_LOG_TYPE");
+			if (!StringUtils.isBlank(logType)) {
 				if ("ALL".equals(logType)) {
-					sb.append(header).append(BIZ_DATA_DELIMITER).append(biz).append(BIZ_DATA_DELIMITER)
-							.append(httpMeta);
+					sb.append(header).append("|").append(biz).append("|").append(mdclData);
 				} else if ("HEADER".equals(logType)) {
-					sb.append(header).append(BIZ_DATA_DELIMITER).append(BIZ_DATA_DELIMITER).append(httpMeta);
+					sb.append(header).append("|").append("|");
 				} else if ("BODY".equals(logType)) {
-					sb.append(BIZ_DATA_DELIMITER).append(biz).append(BIZ_DATA_DELIMITER).append(httpMeta);
+					sb.append("|").append(biz).append("|");
 				} else if ("NONE".equals(logType)) {
-					sb.append(BIZ_DATA_DELIMITER).append(BIZ_DATA_DELIMITER);
+					sb.append("|").append("|");
 				}
 			} else {
-				sb.append(header).append(BIZ_DATA_DELIMITER).append(biz).append(BIZ_DATA_DELIMITER).append(httpMeta);
+				sb.append(header).append("|").append(biz).append("|").append(mdclData);
 			}
 			// 임시코드 종료
 
@@ -694,7 +656,7 @@ public abstract class EAILogSupport {
 			throw new DAOException(ExceptionUtil.getErrorCode(e, "RECEAICLG003"));
 		}
 	}
-	private SubMsgType checkSubLogging(String svcTsmtUsgTp, String psvItfTp, SubMsgType src, SubMsgType tgt, int logPssSno) {
+	private MsgType checkSubLogging(String svcTsmtUsgTp, String psvItfTp, MsgType src, MsgType tgt, int logPssSno) {
 		boolean isAsyncSvc = EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp);
 		boolean isSrcStandard = com.eactive.eai.adapter.Keys.IF_SUBSTANDARD.equals(src.getMsgPtrnCd());
 
@@ -711,6 +673,16 @@ public abstract class EAILogSupport {
 			return tgt;
 		}
 		return null;
+	}
+	private MsgType checkLogging(String svcTsmtUsgTp, String psvItfTp, MsgType src, MsgType tgt, int logPssSno) {
+		boolean isAsyncSvc = EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && EAIMessageKeys.ASYNC_SVC.equals(psvItfTp);
+//		// SOURCE : AA : 100, 300, ELSE: 100, 400
+		if(  (isAsyncSvc && (logPssSno == 100 || logPssSno == 300)) ||
+				(!isAsyncSvc && (logPssSno == 100 || logPssSno == 400)) ) {
+			return src;
+		}else{
+			return tgt;
+		}
 	}
 	/**
 	 * 1. 기능 : 메시지의 Type이 EBCDIC인지 판단 2. 처리 개요 : - 로그시퀀스에 맞는 Adapter의 메시지 type을 비교 -
@@ -821,28 +793,4 @@ public abstract class EAILogSupport {
 		TemporalField filedISO = WeekFields.of(Locale.KOREA).dayOfWeek();
 		return zdt.getDayOfWeek().get(filedISO);
 	}
-	static class SubMsgType {
-		String msgType = null;
-		String msgPtrnCd = null;
-		String msgEncode = null;
-		public String getMsgType() {
-			return msgType;
-		}
-		public void setMsgType(String msgType) {
-			this.msgType = msgType;
-		}
-		public String getMsgPtrnCd() {
-			return msgPtrnCd;
-		}
-		public void setMsgPtrnCd(String msgPtrnCd) {
-			this.msgPtrnCd = msgPtrnCd;
-		}
-		public String getMsgEncode() {
-			return msgEncode;
-		}
-		public void setMsgEncode(String msgEncode) {
-			this.msgEncode = msgEncode;
-		}
-	}
-
 }

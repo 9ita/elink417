@@ -10,7 +10,8 @@ import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.transformer.transform.Transform;
 import com.eactive.eai.transformer.transform.TransformManager;
 
-public class TransformServlet extends HttpServlet {
+public class
+TransformServlet extends HttpServlet {
 	final static SocketAdapterManager manager = SocketAdapterManager.getInstance();
     static Logger logger = SocketLoggerManager.getInstance().getLogger("FileLogger{NET}_HTTP");
 

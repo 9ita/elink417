@@ -27,6 +27,7 @@ import lombok.ToString;
 @DynamicInsert
 @DynamicUpdate
 @Table(name = "std_msg_lout_item")
+@org.hibernate.annotations.Table(appliesTo = "std_msg_lout_item", comment = "표준전문 레이아웃 항목")
 public class StandardMessageLayoutItem extends AbstractEntity<StandardMessageLayoutItemId> implements Serializable {
 
 	private static final long serialVersionUID = 1L;

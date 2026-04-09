@@ -70,7 +70,7 @@ public class TransactionOnlineManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/transaction/online/transactionStatus.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<TransactionOnlineUI>> selectList(String recentYn,
+	public ResponseEntity<GridResponse<TransactionOnlineUI>> selectList(@RequestParam(name = "recentYn", required = false) String recentYn,
 			@SessionAttribute(CommonConstants.LOGIN) LoginVo loginVo) {
 		String userId = loginVo.getUserId();
 		List<TransactionOnlineUI> list = service.selectList(userId, recentYn);
@@ -81,7 +81,7 @@ public class TransactionOnlineManController extends BaseController {
 	@SuppressWarnings("unchecked")
 	@PostMapping(value = "/onl/transaction/online/transactionStatus.json", params = "cmd=DETAIL")
 	public ResponseEntity<Map<String, Object>> detailList(@SessionAttribute(CommonConstants.LOGIN) LoginVo loginVo,
-			Pageable pageable, String recentYn, String onlySum, String searchEaiBzwkDstcd, String searchFilter)
+			Pageable pageable, @RequestParam(name = "recentYn", required = false) String recentYn, @RequestParam(name = "onlySum", required = false) String onlySum, @RequestParam(name = "searchEaiBzwkDstcd", required = false) String searchEaiBzwkDstcd, @RequestParam(name = "searchFilter", required = false) String searchFilter)
 			throws Exception {
 
 		String userId = loginVo.getUserId();
@@ -143,7 +143,7 @@ public class TransactionOnlineManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/transaction/online/transactionStatus.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String recentYn)
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "recentYn", required = false) String recentYn)
 			  {
 		String errMsg = callAgentInitPage(recentYn);
 
@@ -210,8 +210,8 @@ public class TransactionOnlineManController extends BaseController {
 
 	@SuppressWarnings("unchecked")
 	@PostMapping(value = "/onl/transaction/online/transactionStatus.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(String gridData, String header, String headerTitle, String fileName,
-			String merge) {
+	public ModelAndView listGridToExcel(@RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName,
+			@RequestParam(name = "merge", required = false) String merge) {
 		HashMap<String, Object> resultMap = new HashMap<>();
 
 		Gson gson = new Gson();

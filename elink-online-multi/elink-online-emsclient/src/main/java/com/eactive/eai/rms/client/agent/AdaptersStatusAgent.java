@@ -19,6 +19,7 @@ public class AdaptersStatusAgent extends AbstractScheduledAgent {
 		AdaptersStatusVO adaptersStatusVO = (AdaptersStatusVO) applicationContext.getBean("adaptersStatusVO");
 		setAdapters(adaptersStatusVO);
 		socketClient.send(adaptersStatusVO);
+		logger.debug("SEND AdaptersStatusAgent : " + adaptersStatusVO );
 	}
 
 	public void setSocketClient(SocketClient socketClient) {

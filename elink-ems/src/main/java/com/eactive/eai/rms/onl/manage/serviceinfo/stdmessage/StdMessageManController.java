@@ -53,8 +53,8 @@ public class StdMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<StdMessageUI>> selectList(Pageable pageable, String searchBzwkSvcKeyName,
-																 String searchEaiSvcCode, String searchEaiSvcDesc, String searchEaiSendRecv, String searchEaiDirection) {
+	public ResponseEntity<GridResponse<StdMessageUI>> selectList(Pageable pageable, @RequestParam(name = "searchBzwkSvcKeyName", required = false) String searchBzwkSvcKeyName,
+																 @RequestParam(name = "searchEaiSvcCode", required = false) String searchEaiSvcCode, @RequestParam(name = "searchEaiSvcDesc", required = false) String searchEaiSvcDesc, @RequestParam(name = "searchEaiSendRecv", required = false) String searchEaiSendRecv, @RequestParam(name = "searchEaiDirection", required = false) String searchEaiDirection) {
 		Page<StdMessageUI> map = service
 				.selectList(pageable, searchBzwkSvcKeyName, searchEaiSvcCode, searchEaiSvcDesc, searchEaiSendRecv, searchEaiDirection);
 
@@ -62,7 +62,7 @@ public class StdMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<Map<String, Object>> selectDetail(String bzwkSvcKeyName) {
+	public ResponseEntity<Map<String, Object>> selectDetail(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName) {
 
 		StdMessageUI stdMessageUI = service.selectDetail(bzwkSvcKeyName);
 		List<ExtendedColumnDefinitionUI> keyList = service.selectDetailForKey();
@@ -102,7 +102,7 @@ public class StdMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(HttpServletRequest request, HttpServletResponse response, String bzwkSvcKeyName)
+	public ResponseEntity<Void> delete(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName)
 			throws Exception {
 
 		service.delete(bzwkSvcKeyName);
@@ -138,7 +138,7 @@ public class StdMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<Map<String, Object>> initialize(String bzwkSvcKeyName) throws Exception {
+	public ResponseEntity<Map<String, Object>> initialize(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName) throws Exception {
 
 		// 메모리 정보 Reload
 		Command command = new CommonCommand(ReloadSTDMessageCommand.class.getName(), bzwkSvcKeyName);
@@ -149,7 +149,7 @@ public class StdMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.json", params = "cmd=LIST_INITIALIZE")
-	public ResponseEntity<Map<String, Object>> listInitialize(String bzwkSvcKeyNameArray) throws Exception {
+	public ResponseEntity<Map<String, Object>> listInitialize(@RequestParam(name = "bzwkSvcKeyNameArray", required = false) String bzwkSvcKeyNameArray) throws Exception {
 
 		Vector<String> arg = new Vector<>();
 		arg.addAll(Arrays.stream(bzwkSvcKeyNameArray.split(",")).filter(StringUtils::isNotBlank).collect(Collectors.toList()));
@@ -167,8 +167,8 @@ public class StdMessageManController extends BaseController {
 
 
 	@PostMapping(value = "/onl/admin/service/stdMessageMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(String searchBzwkSvcKeyName, String searchEaiSvcCode, String searchEaiSendRecv,
-			String searchEaiDirection) {
+	public ModelAndView listGridToExcel(@RequestParam(name = "searchBzwkSvcKeyName", required = false) String searchBzwkSvcKeyName, @RequestParam(name = "searchEaiSvcCode", required = false) String searchEaiSvcCode, @RequestParam(name = "searchEaiSendRecv", required = false) String searchEaiSendRecv,
+			@RequestParam(name = "searchEaiDirection", required = false) String searchEaiDirection) {
 		HashMap<String, Object> resultMap = new HashMap<>();
 		List<Map<String, Object>> datas = service
 				.selectListToExcel(searchBzwkSvcKeyName, searchEaiSvcCode, searchEaiSendRecv, searchEaiDirection);

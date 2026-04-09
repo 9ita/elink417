@@ -2,13 +2,13 @@ package com.eactive.eai.adapter.http.async;
 
 import com.eactive.eai.adapter.RequestDispatcher;
 import com.eactive.eai.common.util.Logger;
+import org.springframework.util.StreamUtils;
 
 import jakarta.servlet.AsyncContext;
 import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.ServletRequest;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.nio.ByteBuffer;
 import java.util.Properties;
 
 public class AsyncRequestProcessor implements Runnable {
@@ -41,23 +41,7 @@ public class AsyncRequestProcessor implements Runnable {
 		byte[] requestBytes = null;
 		byte[] result = null;
 		try {
-			sis = request.getInputStream();
-		
-	    	ByteBuffer bb = ByteBuffer.allocate(1024);
-		    int i=0;
-		    byte[] cbuf = new byte[1024];
-		    while( ( i = sis.read(cbuf, 0, 1024) ) != -1 ) {
-		    	if (i==1024){
-		    		bb.put(cbuf);
-		    	}else{
-		    		byte[] tail = new byte[i];
-		    		System.arraycopy(cbuf, 0, tail, 0, i);
-		    		bb.put(tail);
-		    	}
-		    }
-		    requestBytes = new byte[bb.position()];
-		    bb.position(0);
-		    bb.get(requestBytes);
+			requestBytes = StreamUtils.copyToByteArray(request.getInputStream());
 		    
             Properties prop = new Properties();
             // call Inbound Proxy

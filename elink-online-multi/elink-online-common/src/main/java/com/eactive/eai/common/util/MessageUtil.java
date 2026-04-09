@@ -14,8 +14,6 @@ import org.slf4j.LoggerFactory;
 import com.eactive.eai.common.EAIKeys;
 import com.eactive.eai.common.message.MessageType;
 import com.eactive.eai.common.monitor.EAIServiceMonitor;
-import com.eactive.eai.common.property.PropManager;
-import com.eactive.eai.message.StandardMessage;
 import com.eactive.eai.transformer.message.ISO8583Message;
 import com.eactive.eai.transformer.message.ISO8583MessageFactory;
 import com.eactive.eai.transformer.util.IConv;
@@ -372,12 +370,8 @@ public final class MessageUtil {
 		}
 		return isEmpty;
 	}
-	
-	public static String getTobeCode(String oldErrCode){
-		return getTobeCode(oldErrCode, false);
-	}
 
-    public static String getTobeCode(String oldErrCode, boolean nullable){
+    public static String getTobeCode(String oldErrCode){
     	if ("".equals(oldErrCode)){
     		return STDMessageErrorKeys.SYSTEM_ERROR_CODE_VALUE;
     	}
@@ -401,34 +395,17 @@ public final class MessageUtil {
 		}
 		if ("RECEAIAHA022".equals(oldErrCode)) { // UUID가 같지 않은 에러
 			return STDMessageErrorKeys.UUID_MISMATCH_ERROR_CODE_VALUE;
-		}
-		if ("RECEAIIRP070".equals(oldErrCode)) { // 거래통제
-			return STDMessageErrorKeys.BLOCKED_ERROR_CODE_VALUE;
-		}
-		if ("RECEAIIRP072".equals(oldErrCode)) { // 유량제어
-			return STDMessageErrorKeys.INFLOW_BLOCKED_ERROR_CODE_VALUE;
-		}
+		}   	
     	if (EAIServiceMonitor.getInstance().isTimeOutCodes(oldErrCode)){  //TIMEOUT일경우
     		return STDMessageErrorKeys.TIMEOUT_ERROR_CODE_VALUE;
     	}else if (EAIServiceMonitor.getInstance().isBizErrorCodes(oldErrCode)){  //업무오류일경우
 //    		return STDMessageErrorKeys.BIZ_ERROR_CODE_VALUE;
     		return STDMessageErrorKeys.TRANSFORM_ERROR_CODE_VALUE;
     	}else{
-//    		return STDMessageErrorKeys.SYSTEM_ERROR_CODE_VALUE;
-			if (nullable) {
-				return getRestCode(oldErrCode);
-			} else {
-				String restCode = getRestCode(oldErrCode);
-				if (StringUtils.isNotBlank(restCode)) {
-					return restCode;
-				} else {
-					return STDMessageErrorKeys.SYSTEM_ERROR_CODE_VALUE;
-				}
-			}
+    		return STDMessageErrorKeys.SYSTEM_ERROR_CODE_VALUE;
     	}
     }
-
-	public static String getTobeMessage(String oldErrCode){
+    public static String getTobeMessage(String oldErrCode){
     	if ("".equals(oldErrCode)){
     		return STDMessageErrorKeys.SYSTEM_ERROR_MSG_VALUE;
     	}
@@ -453,38 +430,15 @@ public final class MessageUtil {
 		if ("RECEAIAHA022".equals(oldErrCode)) { // UUID가 같지 않은 에러
 			return STDMessageErrorKeys.UUID_MISMATCH_ERROR_MSG_VALUE;
 		}
-		if ("RECEAIIRP070".equals(oldErrCode)) { // 거래통제
-			return STDMessageErrorKeys.BLOCKED_ERROR_MSG_VALUE;
-		}
-		if ("RECEAIIRP072".equals(oldErrCode)) { // 유량제어
-			return STDMessageErrorKeys.INFLOW_BLOCKED_ERROR_MSG_VALUE;
-		}
     	if (EAIServiceMonitor.getInstance().isTimeOutCodes(oldErrCode) ){  //TIMEOUT일경우
     		return STDMessageErrorKeys.TIMEOUT_ERROR_MSG_VALUE;
     	}else if (EAIServiceMonitor.getInstance().isBizErrorCodes(oldErrCode)){  //업무오류일경우
 //    		return STDMessageErrorKeys.BIZ_ERROR_MSG_VALUE;
     		return STDMessageErrorKeys.TRANSFORM_ERROR_MSG_VALUE;
     	}else{
-    		//return STDMessageErrorKeys.SYSTEM_ERROR_MSG_VALUE;
-    		return getRestMessage(oldErrCode);
+    		return STDMessageErrorKeys.SYSTEM_ERROR_MSG_VALUE;
     	}
-    }
-	
-	public static String getRestCode(String oldErrCode) {
-		String restCodeMsg = PropManager.getInstance().getProperty("RESTErrorMapping", oldErrCode);
-		if (StringUtils.isBlank(restCodeMsg)) {
-			return null;
-		}
-		return StringUtils.substringBefore(restCodeMsg, "=");
-	}
-	
-	public static String getRestMessage(String oldErrCode) {
-		String restCodeMsg = PropManager.getInstance().getProperty("RESTErrorMapping", oldErrCode);
-		if (StringUtils.isBlank(restCodeMsg)) {
-			return null;
-		}
-		return StringUtils.substringAfter(restCodeMsg, "=");
-	}
+    }  
 
 	// TODO json tunning 요소 다시 확인해봐야됨(불필요한 파싱)
 	public static String addJsonRootItem(String jsonString, String rootItemName) {
@@ -546,80 +500,28 @@ public final class MessageUtil {
 	public static String makeXmlErrorMessage(String code, String msg, String charset) {
 		return makeXmlErrorMessage(code, msg, charset, null);
 	}
-	
+
 	public static String makeJsonErrorMessage(String code, String msg, String errorFormat) {
-		String siteCode = getTobeCode(code);
-		String siteMsg = getTobeMessage(code);
-		if (StringUtils.isBlank(siteMsg)) {
-			siteMsg = msg;
-		}
 		if (StringUtils.isNotBlank(errorFormat)) {
 			try {
-				return String.format(errorFormat, siteCode, JSONValue.escape(siteMsg));
+				return String.format(errorFormat, code, JSONValue.escape(msg));
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 			}
 		}
-		
-		// for woori-ofep
-		//return String.format("{\"error\":\"%s\",\"error_description\":\"%s\"}", siteCode, JSONValue.escape(msg));
-		return String.format("{\"res_code\":\"%s\",\"res_msg\":\"%s\"}", siteCode, JSONValue.escape(siteMsg));
+		return String.format("{\"error\":\"%s\",\"error_description\":\"%s\"}", code, JSONValue.escape(msg));
 	}
 
 	public static String makeXmlErrorMessage(String code, String msg, String charset, String errorFormat) {
-		String siteCode = getTobeCode(code);
-		String siteMsg = getTobeMessage(code);
-		if (StringUtils.isBlank(siteMsg)) {
-			siteMsg = msg;
-		}
 		if (StringUtils.isNotBlank(errorFormat)) {
 			try {
-				return String.format(errorFormat, StringUtils.defaultIfBlank(charset, "UTF-8"), siteCode, siteMsg);
+				return String.format(errorFormat, StringUtils.defaultIfBlank(charset, "UTF-8"), code, msg);
 			} catch (Exception e) {
 				logger.error(e.getMessage());
 			}
 		}
 		return String.format(
-				// for woori-ofep
-				//"<?xml version=\"1.0\" encoding=\"%s\"?><error>%s</error><error_description>%s</error_description>",
-				"<?xml version=\"1.0\" encoding=\"%s\"?><res_code>%s</res_code><res_msg>%s</res_msg>",
-				StringUtils.defaultIfBlank(charset, "UTF-8"), siteCode, siteMsg);
-	}
-	
-	// for woori-ofep
-	public static String makeJsonErrorMessageForOfep(String code, String msg, StandardMessage standardMessage) {
-		String siteCode = standardMessage.getSiteResCode();
-		String siteMsg = standardMessage.getSiteResMsg();
-
-		if (siteCode == null || siteCode.isEmpty()) {
-			siteCode = getTobeCode(code);
-		}
-		if (siteMsg == null || siteMsg.isEmpty()) {
-			siteCode = getTobeMessage(code);
-		}
-		if (siteMsg == null || siteMsg.isEmpty()) {
-			siteMsg = msg;
-		}
-
-		return String.format("{\"res_code\":\"%s\",\"res_msg\":\"%s\"}", siteCode, JSONValue.escape(siteMsg));
-	}
-
-	// for woori-ofep
-	public static String makeXmlErrorMessageForOfep(String code, String msg, String charset,
-			StandardMessage standardMessage) {
-		String siteCode = standardMessage.getSiteResCode();
-		String siteMsg = standardMessage.getSiteResMsg();
-
-		if (siteCode == null || siteCode.isEmpty()) {
-			siteCode = getTobeCode(code);
-		}
-		if (siteMsg == null || siteMsg.isEmpty()) {
-			siteCode = getTobeMessage(code);
-		}
-		if (siteMsg == null || siteMsg.isEmpty()) {
-			siteMsg = msg;
-		}
-
-		return String.format("<res_code>%s</res_code><res_msg>%s</res_msg>", siteCode, siteMsg);
+				"<?xml version=\"1.0\" encoding=\"%s\"?><error>%s</error><error_description>%s</error_description>",
+				StringUtils.defaultIfBlank(charset, "UTF-8"), code, msg);
 	}
 }

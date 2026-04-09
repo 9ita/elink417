@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=utf-8"%>
 <%@ page language="java" buffer="8kb"%>
 <%@ page autoFlush="true" isErrorPage="false"%>
-<%@ taglib uri="/WEB-INF/tld/c.tld" prefix="c"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
 
 <c:url value="/common/image" var="imageUrl" />
 

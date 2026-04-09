@@ -1,7 +1,7 @@
 <%@ page language="java"%>
 <%@ page contentType="text/html; charset=utf-8"%>
 <%@page import="org.apache.log4j.Level"%>
-<%@ taglib uri="/WEB-INF/tld/c.tld" prefix="c"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 

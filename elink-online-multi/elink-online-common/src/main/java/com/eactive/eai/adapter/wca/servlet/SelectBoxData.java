@@ -276,7 +276,7 @@ public class SelectBoxData extends BaseDAO
 		StringBuffer sb_result = new StringBuffer();
         
         int     nRsltCnt ;
-        String sAdpaterGrpName = "";
+        String sAdapterGrpName = "";
         String sSelected = "";
         
         if (value == null) value ="";
@@ -287,16 +287,16 @@ public class SelectBoxData extends BaseDAO
             SQLData     data = common.select(sb_query.toString());           
             
 	        nRsltCnt 	 = data.getDispDatasCount();
-            sAdpaterGrpName = "";
+            sAdapterGrpName = "";
             
             //sb_result.append("<option value =\"ALL\" " + sSelected + " >전체</option>" );
             for (int nIndx = 0 ; nIndx < nRsltCnt; nIndx++)
             {
-                sAdpaterGrpName = data.getSQLStringData("AdptrBzwkGroupName" + nIndx);
-                if (sAdpaterGrpName.equals(value))
+                sAdapterGrpName = data.getSQLStringData("AdptrBzwkGroupName" + nIndx);
+                if (sAdapterGrpName.equals(value))
                     sSelected = "selected";
                 else sSelected ="";
-                sb_result.append("<option value =\"" + sAdpaterGrpName + "\" " + sSelected + " > " + sAdpaterGrpName + "</option>" );
+                sb_result.append("<option value =\"" + sAdapterGrpName + "\" " + sSelected + " > " + sAdapterGrpName + "</option>" );
             }
             
 	        return sb_result.toString();
@@ -347,7 +347,7 @@ public class SelectBoxData extends BaseDAO
     *
     * @return   selectbox script 데이타 (String)반환
     **/
-	public String getLUGrpName(String sNodeName, String sAdpaterGrpName, String value) throws DAOException {
+	public String getLUGrpName(String sNodeName, String sAdapterGrpName, String value) throws DAOException {
 		StringBuffer sbQuery = new StringBuffer();
 		StringBuffer sbResult = new StringBuffer();
         
@@ -360,7 +360,7 @@ public class SelectBoxData extends BaseDAO
         
         if (sNodeName == null) sNodeName = "";
         if (value == null) value ="";
-        if (sAdpaterGrpName == null) sAdpaterGrpName ="";
+        if (sAdapterGrpName == null) sAdapterGrpName ="";
         
 		try {
 			sbQuery.append("SELECT DISTINCT \"LUGroupName\" FROM " + TableInfoEx.T_LU_GROUP + " WHERE 1=1 " );
@@ -368,8 +368,8 @@ public class SelectBoxData extends BaseDAO
             if (!sNodeName.equals("") && !sNodeName.equals("ALL")){
                 sbQuery.append(" AND \"AdptrGstatSevrName\" = '" + sNodeName + "' ");
             }            
-            if (!sAdpaterGrpName.equals("") && !sAdpaterGrpName.equals("ALL")){
-                sbQuery.append(" AND \"AdptrGroupName\" = '" + sAdpaterGrpName + "' ");
+            if (!sAdapterGrpName.equals("") && !sAdapterGrpName.equals("ALL")){
+                sbQuery.append(" AND \"AdptrGroupName\" = '" + sAdapterGrpName + "' ");
             }
             sbQuery.append(" ORDER BY \"LUGroupName\" ");
             

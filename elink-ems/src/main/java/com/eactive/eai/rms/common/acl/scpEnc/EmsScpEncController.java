@@ -35,7 +35,7 @@ public class EmsScpEncController {
 	}
 
 	@RequestMapping(value = "/common/acl/scpEnc/emsScpEnc.json", params = "cmd=UPDATE_ENCODE")
-	public ModelAndView detail(HttpServletRequest request, String command, String orgText, String module)
+	public ModelAndView detail(HttpServletRequest request, @RequestParam(name = "command", required = false) String command, @RequestParam(name = "orgText", required = false) String orgText, @RequestParam(name = "module", required = false) String module)
 			throws Exception {
 
 		String resultTxt = "";

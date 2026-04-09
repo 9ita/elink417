@@ -53,7 +53,7 @@ public class EaiEngineStatusHandler implements IMessageHandler {
             DataSourceContextHolder.setDataSourceType(DataSourceTypeManager.getDataSourceType(vo.getService().toUpperCase()));
             List<String> instances =  dashboard2RepositoryService.getInstNames(vo.getHostName());
             String agentMode = propertyService.getPrpty2valById("RMIInfo", "agent.mode");
-            if( agentMode == null ){
+            if( agentMode.isEmpty() ){
                 agentMode = "";
             }
 

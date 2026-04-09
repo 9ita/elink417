@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
 	response.setHeader("Pragma", "No-cache");
@@ -15,56 +15,39 @@
 <jsp:include page="/jsp/common/include/css.jsp"/>
 <jsp:include page="/jsp/common/include/script.jsp"/>
 <script language="javascript" >
-var bzwkdstcd = window.dialogArguments["eaibzwkdstcd"];
+var companyName = window.dialogArguments["companyName"];
 
 var url ='<c:url value="/onl/admin/service/companyMan.json" />';
 
 
-function init(){
-	$.ajax({
-		type : "POST",
-		url:url,
-		dataType:"json",
-		data:{cmd: 'LIST_INIT_COMBO'},
-		success:function(json){
-			new makeOptions("CODE","NAME").setObj($("select[name=searchBzwkDstcode]")).setNoValueInclude(true).setData(json.listBiz).setFormat(codeName3OptionFormat).rendering();
-			$('select[name=searchBzwkDstcode]').val(bzwkdstcd);
-			if (typeof callback === 'function') {
-				callback();
-			}
-		},
-		error:function(e){
-			alert(e.responseText);
-		}
-	});
-}
-
 $(document).ready(function() {	
-	init();
 	
+	$('input[name=searchCompanyName]').val(companyName);
 
 	$('#grid').jqGrid({
 		datatype : "json",
 		mtype : 'POST',
 		url : url,
-		postData : {cmd : "LIST_POP",
-					searchBzwkDstcode : bzwkdstcd,
-					searchCompanyCode : $('input[name=searchCompanyCode]').val(),
-					searchCompanyName : $('input[name=searchCompanyName]').val()
-		},
+		postData : {cmd : "LIST_POP",companyName : companyName },
 		colNames : [ 
-            		'<%=localeMessage.getString("company.bzwkDstcd")%>',
+		            '<%=localeMessage.getString("company.appCode")%>',
 			 		'<%=localeMessage.getString("company.compCd")%>',
             		'<%=localeMessage.getString("company.compName")%>',
+            		'<%=localeMessage.getString("company.bzwkDstcd")%>',
+			  		'<%=localeMessage.getString("company.bzwkDstcd")%>',
             		'<%=localeMessage.getString("company.compItcontName")%>',
-            		'<%=localeMessage.getString("company.compItContTelNo")%>'
+            		'<%=localeMessage.getString("company.bzwkContPrsnName")%>',
+            		'<%=localeMessage.getString("company.itContPrsnName1")%>'
 		              ],
 		colModel : [ 
-					{ name : 'BZWKDSTCODE'				, align:'left'	},
+					{ name : 'APPCODE'					, align:'center'	},
 					{ name : 'COMPANYCODE'				, align:'left'		},
 					{ name : 'COMPANYNAME'				, align:'left'		},
-					{ name : 'COMPANYITCONTACTNAME'		, hidden : true		},
-					{ name : 'COMPANYITCONTACTTELNO'	, hidden : true		}
+					{ name : 'BZWKNAME'					, align:'left'	},
+					{ name : 'BZWKDSTCODE'				, hidden:true	},
+					{ name : 'COMPANYITCONTACTNAME'		, align:'left'		},
+					{ name : 'BZWKCONTACTPERSON'		, align:'left'	},
+					{ name : 'ITCONTACTPOINTPERSON1'	, align:'left'		}
  					],
 		jsonReader : {
 			repeatitems : false
@@ -78,7 +61,6 @@ $(document).ready(function() {
 		viewrecords : true,
 		rowList : eval('[${rmsDefaultRowList}]'),
 		loadComplete:function (d){
-			
 			var colModel = $(this).getGridParam("colModel");
 			for(var i = 0 ; i< colModel.length; i++){
 				$(this).setColProp(colModel[i].name, {sortable : false});
@@ -92,17 +74,11 @@ $(document).ready(function() {
     	},		
 		ondblClickRow: function(rowId) {
 			var rowData = $(this).getRowData(rowId);
-			var key = rowData['COMPANYCODE'];
-			var companyName = rowData['COMPANYNAME'];
-			var bzwkdstcode = rowData['BZWKDSTCODE'];
-			var companyItContactName = rowData['COMPANYITCONTACTNAME'];
-			var companyItContactTelno = rowData['COMPANYITCONTACTTELNO'];
+			var key = rowData['COMPANYNAME'];
+			var companyCode = rowData['COMPANYCODE'];
 			var retData=new Object() ;
 			retData['key'] = key;
-			retData['companyName'] = companyName;
-			retData['bzwkdstcode'] = bzwkdstcode;
-			retData['companyItContactName'] = companyItContactName;
-			retData['companyItContactTelno'] = companyItContactTelno;
+			retData['companyCode'] = companyCode;
 			
 			window.returnValue = retData;
 			$("#btn_close").trigger("click");
@@ -114,12 +90,11 @@ $(document).ready(function() {
 	resizeJqGridWidth('grid','title','1000');
 
 	$("#btn_search").click(function(){
-		
-	   var _bzwkdstcd = $('select[name=searchBzwkDstcode]').val();
-	   var _companyCd = $('input[name=searchCompanyCode]').val();
+	   
 	   var _companyName = $('input[name=searchCompanyName]').val();
 
-		$("#grid").setGridParam({ postData:{cmd:"LIST_POP",searchBzwkDstcode:_bzwkdstcd,searchCompanyCode:_companyCd,searchCompanyName:_companyName} ,page : "1" }).trigger("reloadGrid");
+
+		$("#grid").setGridParam({ postData:{cmd:"LIST_POP",companyName:_companyName} ,page : "1" }).trigger("reloadGrid");
 	});
 	$("#btn_close").click(function(){
 		window.close();
@@ -150,23 +125,8 @@ $(document).ready(function() {
 			<table class="search_condition" cellspacing=0;>
 				<tbody>
 					<tr>
-						
-								<th style="width:180px;"><%=localeMessage.getString("company.bzwkDstcd")%> </th>
-								<td>
-									<div class="select-style">
-										<select name="searchBzwkDstcode" value="${param.searchBzwkDstcode}" disabled="disabled"></select>
-									</div>
-							</td>
-							<th style="width:180px;"><%=localeMessage.getString("company.compCd")%> </th>
-							<td>
-								<input type="text" name="searchCompanyCode" value="${param.searchCompanyCode}">
-							</td>					
-					</tr>
-					<tr>
-							<th style="width:180px;"><%=localeMessage.getString("company.compName")%> </th>
-							<td>
-								<input type="text" name="searchCompanyName" value="${param.searchCompanyName}">
-							</td>
+						<th style="width:180px;"><%=localeMessage.getString("company.compName")%></th>
+						<td><input type="text" name="searchCompanyName" value=""></td>							
 					</tr>
 				</tbody>
 			</table>

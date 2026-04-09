@@ -12,6 +12,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import jakarta.servlet.http.HttpServletRequest;
@@ -36,7 +37,7 @@ public class SchedulerReloadController implements InterceptorSkipController {
 	private AdapterSchedulerUtil adapterSchedulerUtil;
 
 	@RequestMapping("/schedulerReload.do")
-	public ResponseEntity<Map<String, Object>> rmsSchedulerReload(String jobName) {
+	public ResponseEntity<Map<String, Object>> rmsSchedulerReload(@RequestParam(name = "jobName", required = false) String jobName) {
 		Map<String, Object> result = new HashMap<>();
 		try {
 			emsScheduler.refreshJob(jobName);

@@ -52,7 +52,7 @@ public class InboundErrorInfo extends AbstractEntity<String> implements Serializ
 	
 	@Comment("업무메시지 내용")
 	@Lob
-	//@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
+	@Column(columnDefinition = "TEXT") // oracle 적용시 주석 처리
 	private String bzwkdatactnt;
 
 	@Column(nullable = false, length = 300)

@@ -1,16 +1,14 @@
 package com.eactive.eai.message;
 
+import com.eactive.eai.data.entity.onl.stdmessage.StandardMessageLayoutItem;
+import com.eactive.eai.transformer.util.ByteUtil;
+import org.apache.commons.lang3.StringUtils;
+
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
-
-import org.apache.commons.lang3.StringUtils;
-
-import com.eactive.eai.data.entity.onl.stdmessage.StandardMessageLayoutItem;
-import com.eactive.eai.message.service.DefaultStandardMessageCoordinator;
-import com.eactive.eai.transformer.util.ByteUtil;
 
 public class DefaultStandardItem extends StandardItem{
 
@@ -45,10 +43,6 @@ public class DefaultStandardItem extends StandardItem{
         super(entityItem);
     }
     protected String toJsonCustom(boolean showPretty, boolean withBizData) {
-		if (this instanceof StandardMessage) {
-			setMessageLengthFields((StandardMessage) this);
-		}
-		
         StringBuilder sb = new StringBuilder();
         Iterator<String> keyIter = null;
         switch(getType())  {
@@ -77,7 +71,6 @@ public class DefaultStandardItem extends StandardItem{
                 sb.append("}");
                 break;
             case StandardType.FIELD :
-            	if (getDataType() == StandardDataType.ZZ_STRING) break;
                 if(showPretty) sb.append(getLevelIndent());
                 sb.append("\"").append(name).append("\":").append(toJsonValue());
                 break;
@@ -112,8 +105,7 @@ public class DefaultStandardItem extends StandardItem{
                     sb.append(getLevelIndent());
                 }
                 // 배열이 없을때 group title만 설정
-//                if( list.size() == 0) {
-				if (getSize() == 0) {
+                if( list.size() == 0) {
                     sb.append("\"").append(name).append("\":[]");
                     break;
                 }
@@ -237,7 +229,6 @@ public class DefaultStandardItem extends StandardItem{
                 sb.append(toEndTag(name));
                 break;
             case StandardType.FIELD :
-            	if (getDataType() == StandardDataType.ZZ_STRING) break;
                 if(fieldType == StandardFieldType.ELEMENT) {
                     if(showPretty) {
                         sb.append("\n");
@@ -702,33 +693,4 @@ public class DefaultStandardItem extends StandardItem{
         return sb.toString();
     }
 
-	public static void setMessageLengthFields(StandardMessage message) {
-		// 전체 길이 설정
-		int totalSize = 0;
-		try {
-			totalSize = message.getBytesDataLength();
-			message.setLlData(String.valueOf(totalSize - 8));
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-		}
-
-		// DATA 부 길이 설정
-		int dataSize = 0;
-		try {
-			dataSize = message.getBizDataBytes().length;
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-		}
-		DefaultStandardMessageCoordinator.setItemValue(message, "STD_Message.DATA.DAT_LEN", String.valueOf(dataSize));
-
-		// MSG 부 길이 설정
-		int msgSize = 371;
-		try {
-			msgSize = message.getBytesDataLengthForPath("STD_Message.MSG");
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-		}
-		DefaultStandardMessageCoordinator.setItemValue(message, "STD_Message.MSG.DAT_LEN",
-				String.valueOf(msgSize - 10));
-	}
 }

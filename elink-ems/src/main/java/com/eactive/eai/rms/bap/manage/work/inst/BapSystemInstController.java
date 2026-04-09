@@ -88,7 +88,7 @@ public class BapSystemInstController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/work/systemInstMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData, String sysConnList ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "sysConnList", required = false) String sysConnList ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -128,7 +128,7 @@ public class BapSystemInstController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/work/systemInstMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData, String sysConnList ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "sysConnList", required = false) String sysConnList ) throws Exception {
 
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
@@ -271,7 +271,7 @@ public class BapSystemInstController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/work/systemInstMan.json",params = "cmd=LIST_ADPTR_BZWK_NAME_COMBO")
     public ModelAndView initAdptrBzwkName( HttpServletRequest request,
-            HttpServletResponse response, @RequestParam  String adptrBzwkGroupName, String rqstRspnsDstcd ) throws Exception {
+            HttpServletResponse response, @RequestParam  String adptrBzwkGroupName, @RequestParam(name = "rqstRspnsDstcd", required = false) String rqstRspnsDstcd ) throws Exception {
     	
 		logger.debug("adptrBzwkGroupName--->" + adptrBzwkGroupName);
 		logger.debug("rqstRspnsDstcd--->" + rqstRspnsDstcd);
@@ -307,7 +307,7 @@ public class BapSystemInstController extends BapBaseAnnotationController  {
 	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/bap/admin/work/systemInstMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 		
     	Gson gson = new Gson();
@@ -332,7 +332,7 @@ public class BapSystemInstController extends BapBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bap/admin/work/systemInstMan.json",params = "cmd=CLONE")
 	public ModelAndView clone(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);

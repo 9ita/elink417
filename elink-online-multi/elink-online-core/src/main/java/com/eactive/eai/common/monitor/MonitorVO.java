@@ -5,8 +5,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Iterator;
 
-import org.apache.commons.lang3.StringUtils;
-
 import com.eactive.eai.common.dao.DAOFactory;
 import com.eactive.eai.common.errorcode.ErrorCodeHandler;
 import com.eactive.eai.common.exception.ExceptionUtil;
@@ -517,30 +515,55 @@ public class MonitorVO implements Serializable
  
     public String toString() {
         StringBuffer sb = new StringBuffer();
-        sb.append("eaiServiceCode = ["+eaiServiceCode+"]\n");
+        sb.append("eaiServiceCode ["+eaiServiceCode+"] : ");
         
         String key[] = this.getAllPssCntKey();
         String mkey[] = this.getAllmPsvCntKey();
-        
         if(key !=null){
-            for(int i=0; i< key.length; i++){
-                sb.append("pssCount [ "+ key[i]+" ] "+ this.pssCnt.get(key[i])+"\n");
-                sb.append("errCount [ "+ key[i]+" ] "+ this.errPssCnt.get(key[i])+"\n");
-                sb.append("pssCountInPeriod [ " + key[i]+" ] "+this.pssCntInPeriod.get(key[i])+"\n");
-                sb.append("errCountInPeriod [ "+ key[i]+" ] "+ this.errPssCntInPeriod.get(key[i])+"\n");      
+            sb.append("pssCount" + "[");
+            for(int i=0; i< key.length; i++) {
+                if (i!=0) sb.append(",");
+                sb.append(key[i]).append(":").append(this.pssCnt.get(key[i]));
             }
-            
-            sb.append("sumOfprocessTime :" +this.sumOfprocessTime+"\n");
-            sb.append("sumOfProcessTimeInPeriod : "+this.sumOfProcessTimeInPeriod+"\n");
-            sb.append("psvSumOfPssTime : "+this.psvSumOfPssTime+"\n");
-            sb.append("psvSumOfPssTimeInPeriod : "+this.psvSumOfPssTimeInPeriod+"\n");
+            sb.append("]").append(",");
+            sb.append("errCount" + "[");
+            for(int i=0; i< key.length; i++) {
+                if (i!=0) sb.append(",");
+                sb.append(key[i]).append(":").append(this.errPssCnt.get(key[i]) );
+            }
+            sb.append("]").append(",");
+            sb.append("pssCountInPeriod" + "[");
+            for(int i=0; i< key.length; i++) {
+                if (i!=0) sb.append(",");
+                sb.append(key[i]).append(":").append( this.pssCntInPeriod.get(key[i]) );
+            }
+            sb.append("]").append(",");
+            sb.append("errCountInPeriod" + "[");
+            for(int i=0; i< key.length; i++){
+                if (i!=0) sb.append(",");
+                sb.append(key[i]).append(":").append( this.errPssCntInPeriod.get(key[i]));
+            }
+            sb.append("]").append(",");
+
+            sb.append("sumOfprocessTime ["+this.sumOfprocessTime+"]").append(",");
+            sb.append("sumOfProcessTimeInPeriod ["+this.sumOfProcessTimeInPeriod+"]").append(",");
+            sb.append("psvSumOfPssTime ["+this.psvSumOfPssTime+"]").append(",");
+            sb.append("psvSumOfPssTimeInPeriod ["+this.psvSumOfPssTimeInPeriod+"]").append(",");
         }
             
         if(mkey != null) {
+            sb.append("mPsvPssTm" + "[");
+            for(int i=0; i < mkey.length; i++) {
+                if (i!=0) sb.append(",");
+                sb.append(mkey[i]).append(":").append(this.mPsvPssTm.get(mkey[i]) );
+            }
+            sb.append("]").append(",");
+            sb.append("mPsvPssTmInPeriod [ ");
             for(int i=0; i < mkey.length; i++){
-              sb.append("mPsvPssTm [ "+ mkey[i]+" ] "+this.mPsvPssTm.get(mkey[i])+"\n");
-              sb.append("mPsvPssTmInPeriod [ "+ mkey[i]+" ] "+this.mPsvPssTmInPeriod.get(mkey[i])+"\n");
-            }   
+                if (i!=0) sb.append(",");
+                sb.append(mkey[i]).append(":").append(this.mPsvPssTmInPeriod.get(mkey[i]));
+            }
+            sb.append("]");
         }
         return sb.toString();
     }
@@ -1276,9 +1299,8 @@ public class MonitorVO implements Serializable
 			screnNo = screnNo.trim(); 
 		}
 		
-		//if(intfacSendTranCd == null) {
-		if(StringUtils.isBlank(intfacSendTranCd)) {
-			intfacSendTranCd = " "; // 오라클 입력 안되는 문제 수정
+		if(intfacSendTranCd == null) {
+			intfacSendTranCd = "";
 		}
 		else {
 			intfacSendTranCd = intfacSendTranCd.trim(); 

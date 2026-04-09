@@ -86,7 +86,7 @@ public abstract class ProtocolHandler extends IoHandlerAdapter {
 			isXCInclude = true;
 			logger.warn("XCException include");
 		} catch (Throwable e) {
-			logger.error("XCException not include");
+			logger.warn("XCException not include");
 		}
 	}
 
@@ -171,7 +171,20 @@ public abstract class ProtocolHandler extends IoHandlerAdapter {
 
 		StringBuilder sb = new StringBuilder();
 		sb.append("idle:" + TimeUtil.elapsedTime(session.getLastIoTime()));
-		if (System.currentTimeMillis() - session.getLastIoTime() < (context.getTimeout() + 1) * 1000L) {
+
+		long elapseTime = System.currentTimeMillis() - session.getLastIoTime();
+    	// sessionIdle 호출 후 IO가 발생하는 케이스에는 세션 유지
+    	// 현재 시간과 lastIOTime 차이가 idle time의 1/2보다 작은 경우는 계속 유지: 실 환경에서는 idle: 00.00.00 으로 나옴
+		if (elapseTime < session.getIdleTime(IdleStatus.BOTH_IDLE) * 500L) {
+			sb.append(" < session idletime:" + session.getIdleTime(IdleStatus.BOTH_IDLE) + "/2");
+	    	if (logger.isError()) {
+	    		logger.error(context.getAdapterName() + " | session keep (" + session + ") " + sb.toString());
+	    	}
+			adapter.addRecentError(context.getAdapterName() + " | session keep (" + session + ") " + sb.toString() );
+			return;
+		}
+
+		if (elapseTime < (context.getTimeout() + 1) * 1000L) {
 			sb.append(", timeout:" + context.getTimeout());
 			sb.append(", protocol:" + context.getProtocol());
 			if (handlerState != null) {

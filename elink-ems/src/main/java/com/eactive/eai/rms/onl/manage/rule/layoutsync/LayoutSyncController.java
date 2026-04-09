@@ -21,14 +21,15 @@ import javax.xml.transform.dom.DOMSource;
 import javax.xml.transform.stream.StreamResult;
 
 import org.apache.log4j.Logger;
-import org.jdom2.Document;
-import org.jdom2.Element;
-import org.jdom2.input.SAXBuilder;
+import org.jdom.Document;
+import org.jdom.Element;
+import org.jdom.input.SAXBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.View;
 import org.xml.sax.InputSource;
 
@@ -192,7 +193,7 @@ public class LayoutSyncController extends OnlBaseAnnotationController implements
      * @throws Exception
      */
     @RequestMapping(params = "cmd=Message")
-    public View parseMessage(HttpServletRequest request, HttpServletResponse response, String schema) throws Exception {
+    public View parseMessage(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "schema", required = false) String schema) throws Exception {
         UserAccessLogger.log(request, "Layout", "L", "cmd=Message");
         Document rDoc = null;
         Element results = null;
@@ -410,7 +411,7 @@ public class LayoutSyncController extends OnlBaseAnnotationController implements
      * @throws Exception
      */
     @RequestMapping(params = "cmd=M_LAYOUT")
-    public String migrationLayout(HttpServletRequest request, HttpServletResponse response, ModelMap model, String schema) throws Exception {
+    public String migrationLayout(HttpServletRequest request, HttpServletResponse response, ModelMap model, @RequestParam(name = "schema", required = false) String schema) throws Exception {
 
         UserAccessLogger.log(request, "Layout", "M", "cmd=SYNC");
 
@@ -498,7 +499,7 @@ public class LayoutSyncController extends OnlBaseAnnotationController implements
     
 
     @RequestMapping(params = "cmd=M_LAYOUT_MAPPING")
-    public String migrationLayoutMapping(HttpServletRequest request, HttpServletResponse response, ModelMap model, String schema) throws Exception {
+    public String migrationLayoutMapping(HttpServletRequest request, HttpServletResponse response, ModelMap model, @RequestParam(name = "schema", required = false) String schema) throws Exception {
 
         UserAccessLogger.log(request, "Layout", "M", "cmd=SYNC");
 

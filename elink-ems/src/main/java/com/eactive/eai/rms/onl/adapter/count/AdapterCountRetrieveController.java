@@ -31,7 +31,7 @@ public class AdapterCountRetrieveController {
    }
    
    @RequestMapping(value= "/onl/adapter/retrieve/adapterCountRetrieve.json", params = "cmd=LIST")
-   public ResponseEntity<List<Map<String, Object>>> list(String searchAdapterGroup, String searchInstanceName) {
+   public ResponseEntity<List<Map<String, Object>>> list(@RequestParam(name = "searchAdapterGroup", required = false) String searchAdapterGroup, @RequestParam(name = "searchInstanceName", required = false) String searchInstanceName) {
       
       List<Map<String, Object>> selectList = service.selectList(searchAdapterGroup, searchInstanceName);
       

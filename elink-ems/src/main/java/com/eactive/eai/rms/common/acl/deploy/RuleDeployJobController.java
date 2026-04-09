@@ -36,8 +36,8 @@ public class RuleDeployJobController extends BaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/common/acl/deploy/ruleDeployJobMan.json", params = "cmd=LIST")
-	public ModelAndView selectList(JsonPageVo pageVo, String searchJobTitle, String searchStatus, String sortName,
-			String sortOrder) throws Exception {
+	public ModelAndView selectList(JsonPageVo pageVo, @RequestParam(name = "searchJobTitle", required = false) String searchJobTitle, @RequestParam(name = "searchStatus", required = false) String searchStatus, @RequestParam(name = "sortName", required = false) String sortName,
+			@RequestParam(name = "sortOrder", required = false) String sortOrder) throws Exception {
 		HashMap<String, Object> map = ruleDeployJobService.selectList(pageVo.getStartNum(), pageVo.getEndNum(),
 				searchJobTitle, searchStatus, sortName, sortOrder);
 
@@ -55,7 +55,7 @@ public class RuleDeployJobController extends BaseAnnotationController {
 
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@RequestMapping(value = "/common/acl/deploy/ruleDeployJobMan.json", params = "cmd=DETAIL")
-	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, String jobId)
+	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "jobId", required = false) String jobId)
 			throws Exception {
 		HashMap map = ruleDeployJobService.selectJobDetail(jobId);
 		ModelAndView modelAndView = new ModelAndView("jsonView", map);
@@ -64,7 +64,7 @@ public class RuleDeployJobController extends BaseAnnotationController {
 
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@RequestMapping(value = "/common/acl/deploy/ruleDeployJobMan.json", params = "cmd=DELETE")
-	private String delete(HttpServletRequest request, HttpServletResponse response, String jobId) throws Exception {
+	private String delete(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "jobId", required = false) String jobId) throws Exception {
 		HashMap paramMap = new HashMap();
 		paramMap.put("jobId", jobId);
 		ruleDeployJobService.delete(paramMap);

@@ -64,7 +64,7 @@ public class BapMessageItemController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/message/messageItemMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String MsgItemDsticName) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "MsgItemDsticName", required = false) String MsgItemDsticName) throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(MsgItemDsticName);
 		

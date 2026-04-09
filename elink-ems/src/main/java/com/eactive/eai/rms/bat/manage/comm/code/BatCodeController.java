@@ -44,7 +44,7 @@ public class BatCodeController extends BatBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bat/admin/common/codeMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchMsg, String searchDesc) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchMsg", required = false) String searchMsg, @RequestParam(name = "searchDesc", required = false) String searchDesc) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if (searchMsg != null && searchDesc != null) {
@@ -66,7 +66,7 @@ public class BatCodeController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/common/codeMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String msgId) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "msgId", required = false) String msgId) throws Exception {
 		
 		HashMap<String, Object> map = batCodeService.selectDetail(msgId);
 
@@ -76,7 +76,7 @@ public class BatCodeController extends BatBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bat/admin/common/codeMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response, String msgId, String msgCtnt, String treatMatrCtnt ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msgId", required = false) String msgId, @RequestParam(name = "msgCtnt", required = false) String msgCtnt, @RequestParam(name = "treatMatrCtnt", required = false) String treatMatrCtnt ) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("msgCtnt", msgCtnt);
 		paramMap.put("msgId", msgId);		
@@ -88,7 +88,7 @@ public class BatCodeController extends BatBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bat/admin/common/codeMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, String msgId, String msgCtnt, String treatMatrCtnt ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msgId", required = false) String msgId, @RequestParam(name = "msgCtnt", required = false) String msgCtnt, @RequestParam(name = "treatMatrCtnt", required = false) String treatMatrCtnt ) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("msgCtnt", msgCtnt);
 		paramMap.put("treatMatrCtnt", treatMatrCtnt);
@@ -103,7 +103,7 @@ public class BatCodeController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/common/codeMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, String msgId ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msgId", required = false) String msgId ) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("msgId", msgId);		
 		batCodeService.delete(paramMap);

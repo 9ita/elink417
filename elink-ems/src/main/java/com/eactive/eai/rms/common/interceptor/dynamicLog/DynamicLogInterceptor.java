@@ -30,7 +30,6 @@ public class DynamicLogInterceptor implements HandlerInterceptor {
 	
 	@Override 
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptorAdapter 제거 후에도 동적 로그 appender 생성 흐름을 유지한다.
 		org.springframework.web.method.HandlerMethod h = (org.springframework.web.method.HandlerMethod)handler;
     	String fullName = h.getBeanType().getName();
 		Object obj = null;
@@ -91,7 +90,6 @@ public class DynamicLogInterceptor implements HandlerInterceptor {
 	 
 	@Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object controller, Exception ex) throws Exception {
-		// 2026.03.12 Spring 6 호환성: 요청 종료 후 동적으로 붙인 appender를 반드시 해제한다.
 		FileAppender appender = DynamicLogContext.getAppender();
 		if(appender != null){
             StringBuilder buf = new StringBuilder();

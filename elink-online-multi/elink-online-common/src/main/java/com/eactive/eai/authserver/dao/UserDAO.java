@@ -30,16 +30,11 @@ public class UserDAO extends BaseDAO {
 
 	public UserDetails getUserByUserId(String userId) throws DAOException {
 		try {
-//			UserEntity userEntity = userLoader.getById(userId);
-//
-//			if (userEntity != null) {
-//				return new User(userId, userEntity.getPassword(), assignAuthorities(userEntity.getAuthorities()));
-//			}
-			
-			Optional<UserEntity> userEntity = userLoader.findById(userId);
-			if (userEntity.isPresent()) {
-				return new User(userId, userEntity.get().getPassword(),
-						assignAuthorities(userEntity.get().getAuthorities()));
+			Optional<UserEntity> userEntityOptional = userLoader.findById(userId);
+			UserEntity userEntity = userEntityOptional.orElse(null);
+
+			if (userEntity != null) {
+				return new User(userId, userEntity.getPassword(), assignAuthorities(userEntity.getAuthorities()));
 			}
 			return null;
 

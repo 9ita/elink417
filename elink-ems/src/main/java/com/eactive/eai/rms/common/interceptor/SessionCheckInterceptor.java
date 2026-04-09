@@ -27,7 +27,6 @@ public class SessionCheckInterceptor implements HandlerInterceptor {
 							HttpServletResponse response, Object handler)
 							throws Exception {
 
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptorAdapter 제거 후에도 세션 검증 규칙은 변경하지 않는다.
 		boolean valid = false;
 
 		LoginVo loginVo = SessionManager.getLoginVo(request);
@@ -64,7 +63,6 @@ public class SessionCheckInterceptor implements HandlerInterceptor {
 
 	@Override
 	public void afterCompletion(HttpServletRequest request, HttpServletResponse response, Object handler, Exception ex) throws Exception {
-		// 2026.03.12 Spring 6 호환성: 요청 종료 시 ThreadLocal 로그인 정보를 정리한다.
 		SessionManager.clearLoginVo();
 	}
 

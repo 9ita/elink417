@@ -275,6 +275,12 @@ public class MonitoringUtil {
 			}
 		}
 	}
+	public static void adapterClear(String adapterGroupName, String adapterName) throws Exception {
+		ISocketAdapter adapter = manager.getSocketAdapter(adapterGroupName,adapterName);
+		if (adapter == null)
+			throw new Exception("adapter does not exist");
+		adapter.clearStat();
+	}
 
 	private static boolean getAdapterStatus(String adapterGroupName, String adapterName) {
 		AdapterManager manager = AdapterManager.getInstance();

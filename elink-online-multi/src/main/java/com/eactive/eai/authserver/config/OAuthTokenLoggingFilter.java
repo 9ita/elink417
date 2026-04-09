@@ -41,7 +41,6 @@ public class OAuthTokenLoggingFilter implements Filter {
 			return;
 		}
 
-		// 응답 캐싱 래퍼 생성
 		ContentCachingResponseWrapper responseWrapper = new ContentCachingResponseWrapper(httpResponse);
 
 		try {
@@ -68,11 +67,8 @@ public class OAuthTokenLoggingFilter implements Filter {
 			vo.setHttpstatus(String.valueOf(response.getStatus()));
 			vo.setIssuedat(LocalDateTime.now());
 
-			// 필요시 body 사용
-			// byte[] body = response.getContentAsByteArray();
-
 			ClientVO clientVo = OAuth2Manager.getInstance().getClientDeatilsStore().get(clientId);
-			if (clientVo != null) {
+			if (clientVo != null && clientVo.getRegisteredClient() != null) {
 				vo.setClientname(clientVo.getRegisteredClient().getClientName());
 				Duration duration = clientVo.getRegisteredClient().getTokenSettings().getAccessTokenTimeToLive();
 				if (duration != null) {
@@ -80,8 +76,7 @@ public class OAuthTokenLoggingFilter implements Filter {
 				}
 			}
 
-			TokenIssuanceHistoryDAO dao = ApplicationContextProvider.getContext()
-					.getBean(TokenIssuanceHistoryDAO.class);
+			TokenIssuanceHistoryDAO dao = ApplicationContextProvider.getContext().getBean(TokenIssuanceHistoryDAO.class);
 			dao.saveTokenIssuanceHistory(vo);
 		} catch (DAOException e) {
 			logger.error("TokenIssuanceHistory] save TokenIssuanceHistory Error", e);
@@ -91,14 +86,12 @@ public class OAuthTokenLoggingFilter implements Filter {
 	private String extractClientIdFromHost(HttpServletRequest request) {
 		String header = request.getHeader("Authorization");
 
-		// Basic 방식으로 들어온 경우 (예: Basic Y2xpZW50X2lkOnNlY3JldA==)
 		if (header != null && header.toLowerCase().startsWith("basic ")) {
 			try {
 				String base64Credentials = header.substring(6);
 				byte[] credentialBytes = Base64.getDecoder().decode(base64Credentials);
 				String credentials = new String(credentialBytes, StandardCharsets.UTF_8);
 
-				// credentials 형태는 "client_id:client_secret"
 				final String[] values = credentials.split(":", 2);
 				if (values.length > 0) {
 					return values[0];

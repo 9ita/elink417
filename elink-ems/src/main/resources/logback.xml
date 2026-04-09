@@ -5,7 +5,7 @@
 	<property name="PREFIX" value="${inst.Type:-ems}"></property>
 	<property name="LOG_HOME" value="/log/elink/${PREFIX}/${inst.Name}"></property>
 	<property name="BACKUP_HOME" value="${LOG_HOME}/backup/"></property>
-	<property name="LOG_LEVEL" value="${LOGBACK_LOG_LEVEL:-ERROR}" />
+	<property name="LOG_LEVEL" value="${LOGBACK_LOG_LEVEL:-DEBUG}" />
 
 	<appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
 		<encoder>

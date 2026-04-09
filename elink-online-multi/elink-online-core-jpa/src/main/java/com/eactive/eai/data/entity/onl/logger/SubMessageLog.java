@@ -2,6 +2,7 @@ package com.eactive.eai.data.entity.onl.logger;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.EmbeddedId;
+import jakarta.persistence.Lob;
 import jakarta.persistence.MappedSuperclass;
 
 import org.hibernate.annotations.Comment;
@@ -35,7 +36,8 @@ public abstract class SubMessageLog extends AbstractEntity<SubMessageLogId> impl
 	@Comment("SUB메시지 엔코드")
 	private String encode;
 
-	@Column(length = 4000)
+	@Column(columnDefinition = "TEXT")
 	@Comment("SUB메시지헤더")
+	@Lob
 	private String headerdata;
 }

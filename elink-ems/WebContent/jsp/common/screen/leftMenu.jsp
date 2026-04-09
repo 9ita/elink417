@@ -7,7 +7,7 @@
 <%@page  import="org.springframework.web.context.support.WebApplicationContextUtils"%>
 <%@ page import="java.util.List"%>
 <%@ page import="java.util.HashMap"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%
 	String systemColor = System.getProperty("theme.color");
 	String menuId = (String) request.getAttribute("menuId");

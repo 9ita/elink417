@@ -73,7 +73,6 @@ public class ConfigurableMultiTenantConnectionProvider implements MultiTenantCon
 
 	@Override
 	public Connection getConnection(String tenantIdentifier) throws SQLException {
-		// 2026.03.12 Hibernate 호환성: Hibernate 6 generic MultiTenantConnectionProvider 시그니처에 맞춘다.
 		return changeSchema(dataSource.getConnection(), tenantIdentifier);
 	}
 

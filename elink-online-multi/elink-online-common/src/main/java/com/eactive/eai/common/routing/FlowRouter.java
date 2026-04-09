@@ -2,6 +2,7 @@ package com.eactive.eai.common.routing;
 
 import java.util.Properties;
 
+import com.eactive.eai.common.activemq.AmqPooledConnectionFactory;
 import org.apache.commons.lang3.StringUtils;
 
 import com.eactive.eai.common.exception.ExceptionUtil;
@@ -56,6 +57,9 @@ public class FlowRouter {
 			PropManager propManager = PropManager.getInstance();
 			String queueConFactory = propManager.getProperty(RouteKeys.GROUP_NAME,
 					RouteKeys.ROUTING_QUEUE_CONNECTION_FACTORY);
+			if (queueConFactory == null || ElinkConfig.isUseInternalQueue()) {
+				queueConFactory = AmqPooledConnectionFactory.CONNECTION_URI;
+			}
 
 			String telgmDmndDstcd = eaiMessage.getMapper().getSendRecvDivision(eaiMessage.getStandardMessage()); // S|R
 			String routeQueueName = "";

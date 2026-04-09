@@ -77,7 +77,7 @@ public class TransformController extends BaseController {
 	}    
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST_INIT_COMBO")
     public ModelAndView initCombo( HttpServletRequest request,
-            HttpServletResponse response,String eaiSvcName) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
     	
     	//admin 권한
     	 String  roleId   = SessionManager.getRoleIdString(request);
@@ -152,7 +152,7 @@ public class TransformController extends BaseController {
     }     
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST_TRANSFORM4EAISVCNAME_COMBO")
     public ModelAndView transformForEaiSvcNameCombo( HttpServletRequest request,
-            HttpServletResponse response, String eaiSvcName) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
     	
         List list = service.selectTransformForEaiSvcNameCombo(eaiSvcName);
 		
@@ -165,7 +165,7 @@ public class TransformController extends BaseController {
 	
 	
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST_LAYOUT_ITEM")
-    public ModelAndView listLayoutItem(HttpServletRequest request, HttpServletResponse response,String loutName) throws Exception {
+    public ModelAndView listLayoutItem(HttpServletRequest request, HttpServletResponse response,@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
         List list = service.selectLayoutItems(loutName);
         HashMap map = new HashMap();
         map.put("rows", list);
@@ -175,7 +175,7 @@ public class TransformController extends BaseController {
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST")
     public ModelAndView list( HttpServletRequest request,
             HttpServletResponse response,JsonPageVo pageVo, 
-            String searchBizCode, String searchCnvsnName,String searchCnvsnDesc) throws Exception {
+            @RequestParam(name = "searchBizCode", required = false) String searchBizCode, @RequestParam(name = "searchCnvsnName", required = false) String searchCnvsnName,@RequestParam(name = "searchCnvsnDesc", required = false) String searchCnvsnDesc) throws Exception {
     	
     		//String eaiBizCode = RecordAuthUtil.getRecordAuthQuery(request);
     	
@@ -223,7 +223,7 @@ public class TransformController extends BaseController {
 		
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=DELETE")
 	private String delete(HttpServletRequest request,
-			HttpServletResponse response, String cnvsnName,String eaiSvcName,String cnvsnType ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName,@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName,@RequestParam(name = "cnvsnType", required = false) String cnvsnType ) throws Exception {
     	
     	service.delete(cnvsnName,eaiSvcName,cnvsnType);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.RemoveTransformCommand",cnvsnName);
@@ -269,7 +269,7 @@ public class TransformController extends BaseController {
 	}	
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST_TRANSFORM_SOURCE_RESULT")
     public ModelAndView transformSourceResult( HttpServletRequest request,
-            HttpServletResponse response,String cnvsnName) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "cnvsnName", required = false) String cnvsnName) throws Exception {
     	
             List list = service.selectTransformSourceResult(cnvsnName );
 
@@ -282,7 +282,7 @@ public class TransformController extends BaseController {
     }     
     @RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=LIST_TRANSFORM_ITEM")
     public ModelAndView transformItem( HttpServletRequest request,
-            HttpServletResponse response,String cnvsnName,String loutName) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "cnvsnName", required = false) String cnvsnName,@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
     	
 //    		String eaiBizCode = RecordAuthUtil.getRecordAuthQuery(request);
     	
@@ -333,7 +333,7 @@ public class TransformController extends BaseController {
 
 	@RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=INITIALIZE")
 	public ModelAndView initialize(HttpServletRequest request,
-			HttpServletResponse response, String cnvsnName) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName) throws Exception {
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.ReloadTransformCommand",cnvsnName);
 		HashMap returnMap = agentUtilService.broadcast(command);
 
@@ -452,7 +452,7 @@ public class TransformController extends BaseController {
         return modelAndView;
     }	
 	@RequestMapping(value= "/onl/admin/rule/transformMan.json",params = "cmd=DETAIL_POP")
-    public ModelAndView selectCnvsnDetailPop( HttpServletRequest request, HttpServletResponse response, String cnvsnName,String tgt_layout,String src_layout) throws Exception {
+    public ModelAndView selectCnvsnDetailPop( HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnName", required = false) String cnvsnName,@RequestParam(name = "tgt_layout", required = false) String tgt_layout,@RequestParam(name = "src_layout", required = false) String src_layout) throws Exception {
     	
             List list = service.selectCnvsnDetailPop(cnvsnName ,tgt_layout,src_layout);
             

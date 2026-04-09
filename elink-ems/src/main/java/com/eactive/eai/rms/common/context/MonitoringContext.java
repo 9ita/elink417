@@ -83,8 +83,6 @@ public interface MonitoringContext {
 	public static final String IOMAP_UPLOAD_AIO_PATH = "iomap.upload.aio.path";
 
 	public static final String IOMAP_AFTER_UPLOAD_PATH = "iomap.afterupload.path";
-	
-	public static final String IOMAP_DEPLOY_PATH = "iomap.deploy.path";
 
 	public static final String IOMAP_DEPLOY_YN_BY_RMS = "iomap.deploy.by.rms.yn";
 

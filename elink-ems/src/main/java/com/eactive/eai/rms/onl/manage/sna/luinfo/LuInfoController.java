@@ -84,7 +84,7 @@ public class LuInfoController extends BaseController{
 	
 	@RequestMapping(value= "/onl/admin/sna/luInfoMan.json",params = "cmd=LIST_CHANGE_COMBO")
 	public ModelAndView initCombo2( HttpServletRequest request,
-	       HttpServletResponse response,String adptrGstatSevrName , String adptrGroupName) throws Exception {
+	       HttpServletResponse response,@RequestParam(name = "adptrGstatSevrName", required = false) String adptrGstatSevrName , @RequestParam(name = "adptrGroupName", required = false) String adptrGroupName) throws Exception {
 	  HashMap paramMap = new HashMap();
 	  paramMap.put("adptrGstatSevrName", adptrGstatSevrName);
 	  paramMap.put("adptrGroupName", adptrGroupName);
@@ -116,8 +116,8 @@ public class LuInfoController extends BaseController{
 	}
 	
 	@RequestMapping(value= "/onl/admin/sna/luInfoMan.json",params = "cmd=DETAIL")
-	private ModelAndView selectDetail(HttpServletRequest request,HttpServletResponse response,String adptrGstatSevrName,String adptrGroupName 
-			,String luGroupName,String puName,String luName) throws Exception {
+	private ModelAndView selectDetail(HttpServletRequest request,HttpServletResponse response,@RequestParam(name = "adptrGstatSevrName", required = false) String adptrGstatSevrName,@RequestParam(name = "adptrGroupName", required = false) String adptrGroupName 
+			,@RequestParam(name = "luGroupName", required = false) String luGroupName,@RequestParam(name = "puName", required = false) String puName,@RequestParam(name = "luName", required = false) String luName) throws Exception {
 		
 		HashMap map = service.selectDetail(adptrGstatSevrName,adptrGroupName,luGroupName,puName,luName);
 		ModelAndView modelAndView = new ModelAndView("jsonView",map);	

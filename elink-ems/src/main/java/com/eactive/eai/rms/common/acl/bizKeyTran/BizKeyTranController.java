@@ -67,7 +67,7 @@ public class BizKeyTranController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/bizKeyTran/bizKeyTranMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<BizKeyTranUI> selectDetail(String eaiBzwkDstcd) {
+	public ResponseEntity<BizKeyTranUI> selectDetail(@RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) {
 		BizKeyTranUI bizKeyTranUI = bizKeyTranManService.selectDetail(eaiBzwkDstcd);
 		return ResponseEntity.ok(bizKeyTranUI);
 	}
@@ -85,7 +85,7 @@ public class BizKeyTranController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/bizKeyTran/bizKeyTranMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String eaiBzwkDstcd) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) {
 		bizKeyTranManService.delete(eaiBzwkDstcd);
 		return ResponseEntity.ok().build();
 	}

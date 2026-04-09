@@ -159,15 +159,6 @@ public class AdapterGroup extends AbstractEntity<String> implements Serializable
 	@Comment("IN/OUT pair Adapter 사용 여부")
 	private String pairAdapterYn;
 
-	@Column(length = 3)
-	@Comment("시스템코드")
-	private String syscd;
-
-	// [추가 2026-01-29] 동기/비동기 구분 컬럼
-	@Column(length = 1)
-	@Comment("동기/비동기 구분 (0: SYNC, 1: ASYNC)")
-	private String syncyn;
-
 	@Override
 	public String getId() {
 		return adptrbzwkgroupname;

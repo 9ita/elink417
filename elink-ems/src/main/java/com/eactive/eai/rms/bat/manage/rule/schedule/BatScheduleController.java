@@ -103,7 +103,7 @@ public class BatScheduleController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/schedule/scheduleMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String bjobMsgScheID) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "bjobMsgScheID", required = false) String bjobMsgScheID) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(bjobMsgScheID);
 
@@ -114,7 +114,7 @@ public class BatScheduleController extends BatBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bat/admin/schedule/scheduleMan.json",params = "cmd=INSERT")
 	public ModelAndView insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 		
 		String userid = SessionManager.getUserId(request);
 		map.put("userid", userid);
@@ -138,7 +138,7 @@ public class BatScheduleController extends BatBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bat/admin/schedule/scheduleMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 		String userid = SessionManager.getUserId(request);
 		map.put("userid", userid);
     	Gson gson = new Gson();
@@ -234,7 +234,7 @@ public class BatScheduleController extends BatBaseAnnotationController  {
 	}
    
    @RequestMapping(value= "/bat/admin/schedule/scheduleMan.json",params = "cmd=DETAIL_CRON_VALIDATION")
-   public ResponseEntity<Map<String, String>> cronValidation(String cronexp) {
+   public ResponseEntity<Map<String, String>> cronValidation(@RequestParam(name = "cronexp", required = false) String cronexp) {
       Map<String, String> result = new HashMap<>();
       try {
          CronScheduleBuilder.cronSchedule(new CronExpression(cronexp));

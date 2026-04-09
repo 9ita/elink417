@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.agent.authserver.ReloadApiScopeCommand;
 import com.eactive.eai.agent.command.CommonCommand;
@@ -43,7 +44,7 @@ public class ScopeController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/authserver/scopeMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<ScopeUI> selectDetail(String scopeId) {
+	public ResponseEntity<ScopeUI> selectDetail(@RequestParam(name = "scopeId", required = false) String scopeId) {
 		ScopeUI scopeUI = scopeManService.selectDetail(scopeId);
 		return ResponseEntity.ok(scopeUI);
 	}
@@ -61,7 +62,7 @@ public class ScopeController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/authserver/scopeMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String scopeId) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "scopeId", required = false) String scopeId) {
 		scopeManService.delete(scopeId);
 		scopeManService.deleteApiScopeRelationsByScopeId(scopeId);
 

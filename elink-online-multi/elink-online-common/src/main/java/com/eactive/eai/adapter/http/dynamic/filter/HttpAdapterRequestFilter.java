@@ -8,8 +8,8 @@ import jakarta.servlet.http.HttpServletResponse;
 import com.eactive.eai.adapter.AdapterVO;
 
 public interface HttpAdapterRequestFilter {
-	public boolean beforeRequestLogging();
+	boolean beforeRequestLogging();
 
-	public byte[] doRequestFilter(AdapterVO adapterVo, Properties adapterProp, byte[] message, Properties prop,
+	byte[] doRequestFilter(AdapterVO adapterVo, Properties adapterProp, byte[] message, Properties prop,
 			HttpServletRequest request, HttpServletResponse response) throws Exception;
 }

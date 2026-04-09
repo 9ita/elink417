@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=EUC-KR"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
     response.setHeader("Pragma", "No-cache");
@@ -39,16 +39,16 @@
             }
         }
         function detail(){
-            $("#grid").clearGridData();		// ÀÌÀü µ¥ÀÌÅÍ »èÁ¦.
+            $("#grid").clearGridData();		// ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½.
             var start = $("input[name=searchStartYYYYMMDD]").val().replace(/-/gi,"")+$("input[name=searchStartHHMM]").val();
             var end = $("input[name=searchEndYYYYMMDD]").val().replace(/-/gi,"")+$("input[name=searchEndHHMM]").val();
             $("input[name=searchStartTime]").val(start);
             $("input[name=searchEndTime]").val(end);
 
-            // guid·Î °Ë»ö ÇÒ ¶§ ÀÚ¸®¼ö Ã¼Å©.
+            // guidï¿½ï¿½ ï¿½Ë»ï¿½ ï¿½ï¿½ ï¿½ï¿½ ï¿½Ú¸ï¿½ï¿½ï¿½ Ã¼Å©.
             // if(!isValidGuid()) return;
 
-            var postData = getSearchForJqgrid("cmd","LIST"); //jqgrid¿¡¼­´Â object ·Î
+            var postData = getSearchForJqgrid("cmd","LIST"); //jqgridï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ object ï¿½ï¿½
             $("#grid").setGridParam({ url:url,postData: postData ,datatype:'json' }).trigger("reloadGrid");
         }
 
@@ -83,11 +83,11 @@
             $('#grid').jqGrid({
                 datatype : "local",
                 mtype : 'POST',
-                colNames : [ '½Ã°£',
-                    '¼­ºñ½º¸í',
-                    'ÀüÃ¼½Ã°£',
-                    'CRDÀüÃ¼½Ã°£',
-                    '´çÅ¸¹ß ±¸ºÐ',
+                colNames : [ 'ï¿½Ã°ï¿½',
+                    'ï¿½ï¿½ï¿½ñ½º¸ï¿½',
+                    'ï¿½ï¿½Ã¼ï¿½Ã°ï¿½',
+                    'CRDï¿½ï¿½Ã¼ï¿½Ã°ï¿½',
+                    'ï¿½ï¿½Å¸ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½',
                     'GUID'
                 ],
                 colModel : [
@@ -108,7 +108,7 @@
                 autowidth : true,
                 viewrecords : true,
                 gridComplete:function (d){
-                    // Çì´õ È­»ìÇ¥ ¾ø¾Ö±â
+                    // ï¿½ï¿½ï¿½ È­ï¿½ï¿½Ç¥ ï¿½ï¿½ï¿½Ö±ï¿½
                     var colModel = $(this).getGridParam("colModel");
                     for(var i = 0 ; i< colModel.length; i++){
                         $(this).setColProp(colModel[i].name, {sortable : false});
@@ -118,7 +118,7 @@
                 loadComplete:function (d){
                     // $("#grid").tuiTableRowSpan("5");
 
-                    //¿¡·¯ Çà »ö»ó Ç¥½Ã
+                    //ï¿½ï¿½ï¿½ï¿½ ï¿½ï¿½ ï¿½ï¿½ï¿½ï¿½ Ç¥ï¿½ï¿½
                     var rows = $(this).getDataIDs();
                     for( var i= 0; i < rows.length; i++){
                         var val = $("#grid").getCell(rows[i],'ERRYN');
@@ -128,7 +128,7 @@
                     }
 
                     if ( rows.length == 1000 ) {
-                        alert("°Ë»ö °á°ú 1000 °Ç ÀÌ»óÀ¸·Î ÃÖ½Å 1000 °Ç¸¸ Á¶È¸µË´Ï´Ù.")
+                        alert("ï¿½Ë»ï¿½ ï¿½ï¿½ï¿½ 1000 ï¿½ï¿½ ï¿½Ì»ï¿½ï¿½ï¿½ï¿½ï¿½ ï¿½Ö½ï¿½ 1000 ï¿½Ç¸ï¿½ ï¿½ï¿½È¸ï¿½Ë´Ï´ï¿½.")
                     }
                 },
                 loadError: function(xhr, status, error){

@@ -11,6 +11,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.eactive.eai.rms.common.base.BaseService;
+import com.eactive.eai.rms.data.entity.onl.code.Code;
+import com.eactive.eai.rms.data.entity.onl.code.CodeId;
+import com.eactive.eai.rms.data.entity.onl.code.CodeService;
 import com.eactive.eai.rms.data.entity.man.mmilog.MMILog;
 import com.eactive.eai.rms.data.entity.man.mmilog.MMILogSearch;
 import com.eactive.eai.rms.data.entity.man.mmilog.MMILogService;
@@ -21,42 +24,44 @@ public class MMILogManService extends BaseService {
 
 	private MMILogService mmiLogService;
 
+	private CodeService codeService;
+
 	private MMILogUIMapper mmiLogUIMapper;
 
 	@Autowired
-	public MMILogManService(MMILogService mmiLogService, MMILogUIMapper mmiLogUIMapper) {
+	public MMILogManService(MMILogService mmiLogService, CodeService codeService, MMILogUIMapper mmiLogUIMapper) {
 		this.mmiLogService = mmiLogService;
+		this.codeService = codeService;
 		this.mmiLogUIMapper = mmiLogUIMapper;
 	}
 
 	public Page<MMILogUI> selectList(Pageable pageable, MMILogSearch mmiLogSearch) {
 		Page<MMILog> list = mmiLogService.findAll(pageable, mmiLogSearch);
-		return list.map(mmiLogUIMapper::toVo);
+
+		return list.map(log -> {
+			MMILogUI ui = mmiLogUIMapper.toVo(log);
+
+			CodeId codeId = new CodeId("INOUT_TYPE", log.getEaiSevrDstcd());
+			String eaiSevrDstcd = codeService.findById(codeId).map(Code::getCodename).orElse("");
+
+			ui.setEaiSevrDstcd("[" + log.getEaiSevrDstcd() + "] " + eaiSevrDstcd);
+
+//			//mmi방식
+//			String returnCd = "return_code=\"SUCCESS\"";
+
+//			//eims방식
+			String returnCdString = "<Result>True</Result>";
+			// RES로 returnCode 받기
+			ui.setReturnCd(log.getResDstcd().contains(returnCdString) ? "SUCCESS" : "FAIL");
+			ui.setReqDstcd("");
+			ui.setResDstcd("");
+			return ui;
+		});
 	}
 
 	public MMILogUI selectDetail(MMILogUI mmiLogUI) {
 		MMILog mmiLog = mmiLogService.getById(mmiLogUIMapper.toId(mmiLogUI));
 		return mmiLogUIMapper.toVo(mmiLog);
-	}
-
-	/**
-	 * [추가 2026-01-16] 동일 서비스의 이전 버전 조회
-	 * [수정 2026-01-17] interfaceId → eaiSvcName 변경
-	 */
-	public MMILogUI selectPrevVersion(String eaiSvcName, String msgDpstHms) {
-		return mmiLogService.findPrevVersion(eaiSvcName, msgDpstHms)
-				.map(mmiLogUIMapper::toVo)
-				.orElse(null);
-	}
-
-	/**
-	 * [추가 2026-01-16] 동일 서비스의 다음 버전 조회
-	 * [수정 2026-01-17] interfaceId → eaiSvcName 변경
-	 */
-	public MMILogUI selectNextVersion(String eaiSvcName, String msgDpstHms) {
-		return mmiLogService.findNextVersion(eaiSvcName, msgDpstHms)
-				.map(mmiLogUIMapper::toVo)
-				.orElse(null);
 	}
 
 	public Map<String, Object>[] selectListToExcel(MMILogSearch mmiLogSearch) {
@@ -66,12 +71,15 @@ public class MMILogManService extends BaseService {
 		Map<String, Object>[] mapArray = StreamSupport.stream(list.spliterator(), false).map(log -> {
 			Map<String, Object> map = new HashMap<>();
 			map.put("MSGDPSTHMS", log.getId().getMsgDpstHms());
+			map.put("INTERFACEID", log.getInterfaceId());
 			map.put("EAISVCNAME", log.getId().getEaiSvcName());
-			map.put("VERINFO", log.getVerinfo());
-			map.put("ACTIONTYPE", log.getActionType());
+			map.put("EAISEVRDSTCD", log.getEaiSevrDstcd());
+			map.put("CNVSNNAME", log.getCnvsnName());
+			map.put("LOUTNAME", log.getLoutName());
 			map.put("DEPLOYID", log.getDeployId());
-			map.put("RESULTCD", log.getResultCd());
-			map.put("RESULTMSG", log.getResultMsg());
+
+			String returnCd = "<Result>True</Result>";
+			map.put("RETURNCD", log.getResDstcd().contains(returnCd) ? "SUCCESS" : "FAIL");
 			return map;
 		}).toArray(size -> new HashMap[size]);
 		return mapArray;

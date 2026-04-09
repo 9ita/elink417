@@ -70,7 +70,7 @@ public class BzwkToServiceController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/onl/admin/service/bzwkToServiceMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String eaiBzwkDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(eaiBzwkDstcd);
 		

@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.rms.common.context.MonitoringContext;
@@ -55,7 +56,7 @@ public class HistoryController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping("/historyList.do")
-    public ModelAndView historyList(HttpServletRequest request, HttpServletResponse response , String id, String serviceType ) throws Exception {
+    public ModelAndView historyList(HttpServletRequest request, HttpServletResponse response , @RequestParam(name = "id", required = false) String id, @RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
     	String view ="common/jsp/loadResult";
 		String folder = "LIST";
 		FileOutputStream os = null;

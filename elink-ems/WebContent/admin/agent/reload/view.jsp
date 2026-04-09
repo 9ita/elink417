@@ -1,6 +1,6 @@
 <%@ page language="java"%>
 <%@ page contentType="text/html; charset=utf-8"%>
-<%@ taglib uri="/WEB-INF/tld/c.tld" prefix="c"%>
+<%@ taglib uri="jakarta.tags.core" prefix="c"%>
 <!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
 <html>
   <head>

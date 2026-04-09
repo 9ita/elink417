@@ -17,7 +17,6 @@ public class MenuInterceptor implements HandlerInterceptor {
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
 			throws Exception {
 
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptorAdapter 제거 후에도 기존 메뉴 attribute 주입 로직은 그대로 둔다.
 		if (request.getServletPath().endsWith(".view")) {
 
 			String menuPath = service.getPosition(request);

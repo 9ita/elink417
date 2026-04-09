@@ -1,74 +1,42 @@
 package com.eactive.eai.common.ehcache;
 
 import com.eactive.eai.common.message.EAIMessage;
-import com.eactive.eai.common.session.SessionManager;
+import com.eactive.eai.common.session.SessionManagerForEhcache;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.worker.Future;
 import com.eactive.eai.common.worker.ResponseMap;
 
-import net.sf.ehcache.CacheException;
-import net.sf.ehcache.Ehcache;
-import net.sf.ehcache.Element;
-import net.sf.ehcache.event.CacheEventListener;
+import org.ehcache.event.CacheEvent;
+import org.ehcache.event.CacheEventListener;
+import org.ehcache.event.EventType;
 
-public class CustomRMICacheEventListener implements CacheEventListener {
+public class CustomRMICacheEventListener implements CacheEventListener<String, EAIMessage> {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
 
-	public static final CacheEventListener INSTANCE = new CustomRMICacheEventListener();
+	// topic remove를 SessionManager 쪽 public 메서드로 태우기 위해 owner를 들고 있음
+	private final SessionManagerForEhcache owner;
 
-	@Override
-	public void dispose() {
-		// empty
+	public CustomRMICacheEventListener(SessionManagerForEhcache owner) {
+		this.owner = owner;
 	}
 
 	@Override
-	public void notifyElementEvicted(Ehcache cache, Element element) {
-		// empty
-	}
+	public void onEvent(CacheEvent<? extends String, ? extends EAIMessage> event) {
+		// 예전 notifyElementPut / notifyElementUpdated 대응
+		if (event.getType() != EventType.CREATED && event.getType() != EventType.UPDATED) {
+			return;
+		}
 
-	@Override
-	public void notifyElementExpired(Ehcache cache, Element element) {
-		// empty
-	}
+		String guidKey = event.getKey();
+		EAIMessage data = event.getNewValue();
 
-	@Override
-	public void notifyElementPut(Ehcache cache, Element element) throws CacheException {
-		logger.debug("CustomRMICacheEventListener] notifyElementPut : " + element );
-		setEvent(cache, element);
-	}
+		logger.debug("CustomRMICacheEventListener] onEvent[" + guidKey + "]");
 
-	@Override
-	public void notifyElementRemoved(Ehcache cache, Element element) throws CacheException {
-		logger.debug("CustomRMICacheEventListener] notifyElementRemoved : " + element );
-	}
-
-	@Override
-	public void notifyElementUpdated(Ehcache cache, Element element) throws CacheException {
-		logger.debug("CustomRMICacheEventListener] notifyElementUpdated : " + element );
-		setEvent(cache, element);
-	}
-
-	@Override
-	public void notifyRemoveAll(Ehcache cache) {
-		// empty
-	}
-
-	@Override
-	public Object clone() throws CloneNotSupportedException{
-		throw new CloneNotSupportedException("Singleton instance");
-	}
-
-	private void setEvent(Ehcache cache, Element element){
-		if (SessionManager.TOPIC_CAHCE_NAME.equals(cache.getName())){
-			String guidKey = (String)element.getKey();
-			EAIMessage data = (EAIMessage)element.getValue();
-			logger.debug("CustomRMICacheEventListener] setEvent["+guidKey+"]");
-			Future future = ResponseMap.getInstance().get(guidKey);
-			if (future != null){
-				logger.debug("CustomRMICacheEventListener] setEvent["+guidKey+"] put to Future");
-				future.getSlot().put(data);
-				cache.remove(guidKey);
-			}
+		Future future = ResponseMap.getInstance().get(guidKey);
+		if (future != null) {
+			logger.debug("CustomRMICacheEventListener] onEvent[" + guidKey + "] put to Future");
+			future.getSlot().put(data);
+			owner.removeTopic(guidKey);
 		}
 	}
 }

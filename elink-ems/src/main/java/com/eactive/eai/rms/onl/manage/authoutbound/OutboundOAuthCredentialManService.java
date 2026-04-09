@@ -3,7 +3,6 @@ package com.eactive.eai.rms.onl.manage.authoutbound;
 import com.eactive.eai.common.seed.Seed;
 import com.eactive.eai.data.entity.onl.authoutbound.OutboundOAuthCredential;
 import com.eactive.eai.data.entity.onl.property.PropGroup;
-import com.eactive.eai.rms.common.combo.ComboService;
 import com.eactive.eai.rms.data.entity.onl.authoutbound.OutboundOAuthCredentialService;
 import com.eactive.eai.rms.onl.manage.adapter.adapter.AdapterManService;
 import com.eactive.eai.rms.onl.manage.adapter.adapter.ui.AdapterGroupUI;
@@ -33,9 +32,6 @@ public class OutboundOAuthCredentialManService {
 
     @Autowired
     private AdapterManService adapterService;
-    
-    @Autowired
-    private ComboService comboService;
 
     public Page<OutboundOAuthCredentialUI> selectList(Pageable pageable, String searchAdapterGroupName) {
         Page<OutboundOAuthCredential> page = service.findAll(pageable, searchAdapterGroupName);
@@ -81,7 +77,6 @@ public class OutboundOAuthCredentialManService {
         List<AdapterGroupUI> listTo = adapterService.selectListComboForAdptrIoDstcd("OU");
         HashMap map = new HashMap();
         map.put("toList", listTo);
-        map.put("issuanceClassList", comboService.getFromCode("HTTP_CLIENT_TOKEN_ISSUANCE_CLASS"));
         return map;
     }
 

@@ -3,6 +3,9 @@ package com.eactive.eai.common.util;
 import java.io.UnsupportedEncodingException;
 import java.nio.charset.Charset;
 
+import com.eactive.eai.agent.encryption.EncryptionManager;
+import com.eactive.eai.common.dbcryto.DBLogCrypto;
+import com.eactive.eai.common.dbcryto.DBLogCryptoFactory;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.UncategorizedSQLException;
@@ -52,7 +55,14 @@ public class DuplicationGuidLogUtil {
 				vo.setInstanceName(processVo.getServerName());
 				vo.setEaisvcname(processVo.getEaiSvcCd());
 				vo.setRecvDatetime(DatetimeUtil.getCurrentTime(processVo.getErrTm()));
-				vo.setBizData(toStringBizData(message, processVo.getAdapterGroupName()));
+				String[] array = toStringBizData(message, processVo.getAdapterGroupName());
+				if (array != null && array.length > 1){
+					vo.setBizData(array[0]);
+					vo.setEncode(array[1]);
+				}else{
+					vo.setBizData("");
+					vo.setEncode("");
+				}
 
 				DuplicationGuidData entity = mapper.toEntity(vo);
 				service.save(entity);
@@ -63,33 +73,43 @@ public class DuplicationGuidLogUtil {
 		}
 	}
 
-	private static String toStringBizData(Object message, String adapterGroupName) {
+	private static String[] toStringBizData(Object message, String adapterGroupName) {
 		String msg = null;
-		if (message == null) {
-			msg = "null";
-		} else {
-			if (message instanceof byte[]) {
-				AdapterManager adapterManager = AdapterManager.getInstance();
-				AdapterGroupVO srcAdapterGrpVO = adapterManager.getAdapterGroupVO(adapterGroupName);
-				if (srcAdapterGrpVO == null) {
-					msg = new String((byte[]) message);
-				} else {
-					String charset = StringUtils.defaultIfBlank(srcAdapterGrpVO.getMessageEncode(),
-							Charset.defaultCharset().name());
-					try {
-						msg = new String((byte[]) message, charset);
-					} catch (UnsupportedEncodingException e) {
-						logger.warn("msg encode error", e);
-						msg = new String((byte[]) message);
-					}
-				}
+		String charset = Charset.defaultCharset().name();
 
-			} else if (message instanceof String) {
-				msg = (String) message;
-			} else {
-				msg = "invaild message [" + message.getClass().getName() + "] " + message.toString();
+		if (message == null) {
+			return new String[]{"null", charset};
+		}
+
+		AdapterManager adapterManager = AdapterManager.getInstance();
+		AdapterGroupVO srcAdapterGrpVO = adapterManager.getAdapterGroupVO(adapterGroupName);
+		if (srcAdapterGrpVO != null) {
+			charset = StringUtils.defaultIfBlank(srcAdapterGrpVO.getMessageEncode(),
+					Charset.defaultCharset().name());
+		}
+
+		if (message instanceof byte[]) {
+			try {
+				msg = new String((byte[]) message, charset);
+			} catch (UnsupportedEncodingException e) {
+				logger.warn("msg encode error", e);
+				msg = new String((byte[]) message);
+				charset = Charset.defaultCharset().name();
+			}
+		} else if (message instanceof String) {
+			msg = (String) message;
+		} else {
+			msg = "invaild message [" + message.getClass().getName() + "] " + message.toString();
+		}
+
+		if ("Y".equalsIgnoreCase(EncryptionManager.getInstance().getEncryptYN())) {
+			DBLogCrypto crypto = DBLogCryptoFactory.createCrypto();
+			try {
+				msg = crypto.encrypt(msg, Charset.forName(charset));
+			}catch(Exception e ){
+				logger.error("DuplicationGuidLogUtil] data encryption Error - " + e.getMessage());
 			}
 		}
-		return msg;
+		return new String[]{ msg, charset};
 	}
 }

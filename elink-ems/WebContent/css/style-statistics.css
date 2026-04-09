@@ -1,0 +1,340 @@
+body {
+    background-color: #f5f6fa;
+    font-family: '맑은 고딕', sans-serif;
+}
+
+.dashboard-wrap {
+    padding: 15px;
+}
+
+/* ===== 검색 영역 ===== */
+.search-section {
+    background: #fff;
+    border-radius: 10px;
+    padding: 15px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    justify-content: space-between;
+}
+
+.search-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: center;
+}
+
+.search-right {
+    display: flex;
+    gap: 8px;
+}
+
+.search-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.search-group label {
+    font-weight: 600;
+    color: #555;
+    min-width: 80px;
+    text-align: right;
+}
+
+.search-group input,
+.search-group select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+    font-family: '맑은 고딕', sans-serif;
+}
+
+.search-group input {
+    min-width: 150px;
+}
+
+.search-group .date-input {
+    min-width: 120px;
+    cursor: pointer;
+}
+
+.date-separator {
+    color: #999;
+    font-weight: bold;
+}
+
+.search-btn {
+    background: #3b8ef3;
+    color: white;
+    border: none;
+    padding: 8px 30px;
+    border-radius: 4px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: '맑은 고딕', sans-serif;
+    font-size: 14px;
+    transition: background 0.2s;
+}
+.search-btn:hover {
+    background: #2a7dd4;
+}
+.search-btn:active {
+    background: #1a6db4;
+}
+
+/* ===== 요약 카드 ===== */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+.card {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+.card h3 {
+    margin: 0;
+    font-size: 15px;
+    color: #555;
+}
+.card .value {
+    font-size: 28px;
+    font-weight: bold;
+    color: #222;
+    margin-top: 8px;
+}
+.card .rate-up {
+    color: #0a0;
+    font-weight: bold;
+}
+.card .rate-down {
+    color: #d00;
+    font-weight: bold;
+}
+
+/* ===== 차트 영역 ===== */
+.chart-container {
+    background: #fff;
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    margin-bottom: 25px;
+    position: relative;
+}
+#chart1 {
+    height: 380px;
+    cursor: pointer;
+    position: relative;
+}
+
+/* jqPlot 보조축 제거 */
+#chart1 .jqplot-y2axis-label {
+    display: none !important;
+}
+
+/* ===== 툴팁 ===== */
+#customTooltip {
+    position: fixed;
+    background: rgba(30, 30, 30, 0.95);
+    color: #fff;
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.8;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    pointer-events: none;
+    z-index: 10000;
+    opacity: 0;
+    max-width: 200px;
+    will-change: transform, opacity;
+    display: none;
+}
+
+#customTooltip.show {
+    opacity: 1;
+    display: block;
+}
+
+/* ===== 데이터 그리드 ===== */
+.grid-title {
+    font-weight: bold;
+    color: #555;
+    margin: 10px 0 5px 0;
+}
+.grid-wrapper {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+}
+.grid-wrapper #myGrid {
+    width: 100% !important;
+}
+.grid-wrapper .w2ui-grid {
+    margin: 0 !important;
+}
+
+
+.date-input-wrapper {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+
+.date-input-wrapper .text-input {
+    width: 100%;
+}
+
+.month-only .ui-datepicker-calendar {
+    display: none;
+}
+
+.zoom-selector {
+    display: inline-flex;
+    gap: 6px;
+    margin: 12px 0;
+}
+
+.zoom-btn {
+    padding: 4px 10px;
+    border-radius: 12px;
+    border: 1px solid #ccc;
+    background: #f3f3f3;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.zoom-btn:hover {
+    background: #e8e8e8;
+}
+
+.zoom-btn.active {
+    background: #e8e8e8;
+    border-color: #ccc;
+    color: #333;
+    font-weight: 600;
+}
+
+.ui-datepicker-calendar .ui-state-highlight,
+.ui-datepicker-calendar .ui-state-highlight a {
+    background: #e8e8e8 !important;
+    border: 1px solid #bbb !important;
+    color: #333 !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.15) !important;
+    font-weight: 400;
+}
+
+.ui-datepicker-calendar .ui-state-active,
+.ui-datepicker-calendar .ui-state-active a {
+    background: #1976d2 !important;
+    border: 1px solid #0d47a1 !important;
+    color: #fff !important;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2) !important;
+    font-weight: 600;
+}
+
+.ui-datepicker-calendar td.ui-datepicker-today a {
+    background: #fff !important;
+    border: 2px solid #1976d2 !important;
+    color: #1976d2 !important;
+    font-weight: 600;
+}
+
+.ui-datepicker-calendar .ui-state-hover,
+.ui-datepicker-calendar .ui-state-hover a {
+    background: #d0d0d0 !important;
+    border: 1px solid #999 !important;
+    color: #333 !important;
+    box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ui-datepicker-calendar td.ui-state-default.ui-state-highlight a {
+    background: #e8e8e8 !important;
+    border: 1px solid #bbb !important;
+}
+
+.ui-datepicker .ui-widget-header {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+}
+
+.ui-datepicker .ui-widget-header a {
+    color: #333 !important;
+}
+
+.ui-datepicker select {
+    background: #fff !important;
+    border: 1px solid #ddd !important;
+    color: #333 !important;
+}
+
+.ui-datepicker-calendar td {
+    background: transparent !important;
+}
+
+.ui-datepicker-calendar td a {
+    background: transparent !important;
+    color: #333 !important;
+}
+
+/* jqGrid를 w2ui 느낌으로 */
+.ui-jqgrid .ui-jqgrid-htable th {
+    background: #eaf7f5 !important;
+    font-weight: 600;
+    border-right: 1px solid #dcdcdc !important;
+    border-bottom: 1px solid #cfcfcf !important;
+}
+
+.ui-jqgrid .ui-jqgrid-btable td {
+    border-right: 1px solid #dcdcdc !important;
+    border-bottom: 1px solid #e0e0e0 !important;
+}
+
+.ui-jqgrid tr.jqgrow:hover td {
+    background: #e3f2fd !important;
+}
+
+.ui-jqgrid .ui-state-highlight td {
+    background: #e3f2fd !important;
+}
+
+.ui-jqgrid .ui-jqgrid-htable th.ui-th-column {
+    text-align: center;
+}
+
+.ui-jqgrid .ui-jqgrid-bdiv {
+    overflow-y: hidden !important;
+}
+
+/* jqgrid footer */
+.ui-jqgrid .ui-jqgrid-sdiv {
+    background: #dff3f6;   /* 지금 footer 톤에 맞춰 */
+}
+
+.ui-jqgrid .ui-jqgrid-sdiv .ui-jqgrid-ftable,
+.ui-jqgrid .ui-jqgrid-sdiv .ui-jqgrid-ftable td {
+    background: #dff3f6;
+}
+
+.ui-jqgrid .frozen-div .ui-jqgrid-sdiv,
+.ui-jqgrid .frozen-div .ui-jqgrid-sdiv .ui-jqgrid-ftable,
+.ui-jqgrid .frozen-div .ui-jqgrid-sdiv .ui-jqgrid-ftable td {
+    background: #dff3f6;
+}
+
+.grid-wrapper.css{
+overflow-x: auto;
+border: 1px solid #e0e0e0;
+border-radius: 4px;
+}

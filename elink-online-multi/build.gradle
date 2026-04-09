@@ -10,8 +10,26 @@ plugins {
 group 'com.eactvie'
 version '4.5'
 
-def springVersion = "6.2.15"			// JDK17 筌ㅼ뮇???5.3.39 --> 6.2.15), 2026.02.19
-def queryDslVersion = "6.12"			// Hibernate 6.6 筌ㅼ뮇???5.6.1 --> 6.12), 2026.02.19
+def springVersion = "6.2.15"
+def springWebVersion = "6.2.16"
+def queryDslVersion = "6.12"
+def forcedSpringModules = [
+	'spring-aop',
+	'spring-aspects',
+	'spring-beans',
+	'spring-context',
+	'spring-context-support',
+	'spring-core',
+	'spring-expression',
+	'spring-jcl',
+	'spring-jdbc',
+	'spring-jms',
+	'spring-messaging',
+	'spring-orm',
+	'spring-tx',
+	'spring-web',
+	'spring-webmvc'
+]
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -19,12 +37,24 @@ def nexusUrl = "https://nexus.eactive.synology.me:8090"
 
 repositories {
 	maven { url "${nexusUrl}/repository/maven-public/" }
-	mavenCental()
+	mavenCentral()
+}
+
+allprojects {
+	configurations.configureEach {
+		resolutionStrategy.eachDependency { details ->
+			if (details.requested.group == 'org.springframework' && forcedSpringModules.contains(details.requested.name)) {
+				def targetVersion = details.requested.name == 'spring-web' ? springWebVersion : springVersion
+				details.useVersion(targetVersion)
+				details.because('JEUS runtime must not mix Spring Framework patch versions')
+			}
+		}
+	}
 }
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 甕곌쑴??癰궰野?8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -72,82 +102,61 @@ compileTestJava {
 }
 
 dependencies {
+	compileOnly "org.projectlombok:lombok:1.18.28"
+	compileOnly "org.mapstruct:mapstruct:1.5.5.Final"
+
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
-	
+
 	implementation "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
-//	implementation ('com.eactive:elink-online-core:4.5-SNAPSHOT') { changing = true }
-//	implementation ('com.eactive:elink-online-transformer:4.5-SNAPSHOT') { changing = true }
-//	implementation ('com.eactive:elink-online-common:4.5-SNAPSHOT') { changing = true }
-//	implementation ('com.eactive:elink-online-emsclient:4.5-SNAPSHOT') { changing = true }
 	implementation project(':elink-online-core')
 	implementation project(':elink-online-transformer')
 	implementation project(':elink-online-common')
 	implementation project(':elink-online-emsclient')
 
 	implementation fileTree(dir: 'libs', include: ['*.jar'])
-	
-	implementation "org.springframework:spring-orm:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	implementation "org.springframework:spring-jdbc:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	implementation "org.springframework:spring-aspects:${springVersion}"			// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	implementation "org.springframework:spring-context-support:${springVersion}"	// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????????
-//	implementation 'org.xerial:sqlite-jdbc:3.39.2.1'
+	implementation "org.springframework:spring-orm:${springVersion}"
+	implementation "org.springframework:spring-jdbc:${springVersion}"
+	implementation "org.springframework:spring-aspects:${springVersion}"
+	implementation "org.springframework:spring-context-support:${springVersion}"
 
-	/*
-	mina-filter-ssl??Exclude ??쇱젟???????곌돌
-	mina-integration-spring?癒?퐣??mina-filter-ssl??筌〓챷???뤿연
-	????"mina-filter-ssl" 筌〓챷?쒏꽴??④쑬以??紐낅퉸 ".apache.mina:mina-core:1.0.10"揶쎛 筌〓챷???롫뮉 ??깆뵠 獄쏆뮇源??뤿연
-	????깆뵠?됰슢??몴?筌뤴뫀紐?"exclude group" ??쇱젟???곕떽???
-	?袁⑥삋??configurations 筌ｌ꼶??ALL嚥???볤탢??뤿연???얜?媛??筌〓㈇??
-	configurations {
-	all*.exclude group: 'org.apache.mina', module:'mina-core'
-	}
-	*/
-	implementation ("org.apache.mina:mina-filter-ssl:1.0.10"){
+	implementation ("org.apache.mina:mina-filter-ssl:1.0.10") {
 		exclude group: 'org.apache.mina'
 	}
-	implementation ('org.apache.mina:mina-integration-spring:1.0.10'){
+	implementation ('org.apache.mina:mina-integration-spring:1.0.10') {
 		exclude group: 'org.apache.mina'
+		exclude group: 'org.springframework'
 	}
-
-//	implementation 'com.eactive:java_websocket-custom:1.0'
-
-//	implementation "tmax:webt:7.0.2.0-r11661-forJEUS8.0"
-//	implementation "tmax:webtasync:2.0.3.1-r11801-forJEUS8.1"
-
-	// ??쎈탞???뮞 ?띯뫁鍮??????????
-//	implementation 'org.graylog2:gelfj:1.1.16'
-
-//	 spring framework 6.0 ??꾩뜎 RMI 疫꿸퀡????????怨뺚뀲 ??뤵???곕떽?(?袁⑸뻻獄쎻뫚??, 2026.02.19
-	implementation 'org.springframework:spring-remoting:2.0.8'
 
 	implementation "org.springframework:spring-webmvc:${springVersion}"
-//	 implementation ("org.springframework.security:spring-security-jwt:1.1.1.RELEASE") {
-//		exclude group: 'org.bouncycastle'
-//	}
-        implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+	implementation 'org.bouncycastle:bcpkix-jdk18on:1.78.1'
+	implementation 'org.glassfish.web:jakarta.servlet.jsp.jstl:2.0.0'
 
-//	implementation "com.eactive:ojdbc8:1.0"
-//	implementation "org.postgresql:postgresql:42.2.23"
-//	implementation 'org.mariadb.jdbc:mariadb-java-client:2.7.4'
 	implementation "com.oracle.ojdbc:ojdbc8:19.3.0.0"
 	implementation "com.oracle.ojdbc:orai18n:19.3.0.0"
-		
+	runtimeOnly 'org.postgresql:postgresql:42.6.0'
+
+	compileOnly 'jakarta.servlet:jakarta.servlet-api:5.0.0'
+	compileOnly 'jakarta.servlet.jsp:jakarta.servlet.jsp-api:3.0.0'
+	compileOnly 'jakarta.persistence:jakarta.persistence-api:3.0.0'
+	compileOnly 'jakarta.annotation:jakarta.annotation-api:3.0.0'
+	compileOnly 'jakarta.jms:jakarta.jms-api:3.0.0'
+	compileOnly 'jakarta.transaction:jakarta.transaction-api:2.0.1'
+	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
+
 	implementation 'org.slf4j:jul-to-slf4j:1.7.35'
 	implementation 'org.slf4j:jcl-over-slf4j:1.7.35'
 	implementation 'org.slf4j:log4j-over-slf4j:1.7.35'
 	implementation 'org.slf4j:slf4j-api:1.7.35'
 	implementation 'co.elastic.logging:logback-ecs-encoder:1.5.0'
-	
-	implementation 'net.sf.j8583:j8583:1.18.0'
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????
+	implementation 'net.sf.j8583:j8583:1.18.0'
+	implementation 'org.ehcache:ehcache:3.10.8:jakarta'					// Ehcache 3 사용, 2026/03/26
+
 	runtimeOnly 'com.h2database:h2:2.2.220'
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
@@ -161,15 +170,6 @@ test {
 	useJUnitPlatform()
 }
 
-//configurations.all {
-//        resolutionStrategy {
-//                // ??덉읅 甕곌쑴???癒?퉳??10??筌?Ŋ??
-//                cacheDynamicVersionsFor 10, 'minutes'
-//                // 癰궰??롫뮉 筌뤴뫀諭?Changing Module)??筌?Ŋ???? ??놁벉
-//                cacheChangingModulesFor 0, 'seconds'
-//        }
-//}
-
 configurations {
 	all*.exclude group: 'org.codehaus.jackson'
 }
@@ -177,12 +177,10 @@ configurations {
 task settingEclipseEncoding {
 	if (project.file('.settings').exists()) {
 		File f = file('.settings/org.eclipse.core.resources.prefs')
-			f.write('eclipse.preferences.version=1\n')
-			f.append('encoding/<project>=utf-8')
+		f.write('eclipse.preferences.version=1\n')
+		f.append('encoding/<project>=utf-8')
 	}
 }
-
-//eclipseJdt.finalizedBy settingEclipseEncoding
 
 task initDirs() {
 	if (!project.file(generatedJavaDir).exists()) {
@@ -221,4 +219,13 @@ tasks.named('eclipse').configure {
 
 war {
 	archiveFileName = 'elink-online-4.5.war'
+	dependsOn ':elink-online-core-jpa:jar'
+	classpath = classpath.filter { !it.name.contains('elink-online-core-jpa') }
+	from({
+		zipTree(project(':elink-online-core-jpa').tasks.named('jar').get().archiveFile.get().asFile)
+	}) {
+		into 'WEB-INF/classes'
+		exclude 'META-INF/**'
+		duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+	}
 }

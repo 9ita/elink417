@@ -1,9 +1,13 @@
 package com.eactive.eai.outbound;
 
 import java.net.SocketTimeoutException;
-import java.util.Map;
 import java.util.Properties;
 
+import com.eactive.eai.common.TransactionContextKeys;
+import com.eactive.eai.common.session.SessionManager;
+import com.eactive.eai.inbound.processor.ProcessVO;
+import com.eactive.eai.message.service.InterfaceMapper;
+import com.eactive.eai.util.PropertiesUtil;
 import org.apache.commons.lang3.StringUtils;
 
 import com.eactive.eai.adapter.AdapterGroupVO;
@@ -11,11 +15,8 @@ import com.eactive.eai.adapter.AdapterManager;
 import com.eactive.eai.adapter.AdapterPropManager;
 import com.eactive.eai.adapter.AdapterVO;
 import com.eactive.eai.adapter.http.HttpStatusException;
-import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
 import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
-import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceKey;
 import com.eactive.eai.common.EAIKeys;
-import com.eactive.eai.common.TransactionContextKeys;
 import com.eactive.eai.common.exception.ExceptionUtil;
 import com.eactive.eai.common.header.HeaderAction;
 import com.eactive.eai.common.header.HeaderActionFactory;
@@ -27,7 +28,6 @@ import com.eactive.eai.common.message.MessageType;
 import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.routing.RouteKeys;
 import com.eactive.eai.common.server.EAIServerManager;
-import com.eactive.eai.common.session.SessionManager;
 import com.eactive.eai.common.stdmessage.STDMessageMapperFactory;
 import com.eactive.eai.common.util.MessageUtil;
 import com.eactive.eai.common.util.StringUtil;
@@ -38,20 +38,17 @@ import com.eactive.eai.control.HttpSender;
 import com.eactive.eai.control.LogSender;
 import com.eactive.eai.control.Transform;
 import com.eactive.eai.env.ElinkConfig;
-import com.eactive.eai.inbound.processor.ProcessVO;
 import com.eactive.eai.inbound.processor.Processor;
 import com.eactive.eai.message.StandardMessage;
 import com.eactive.eai.message.manager.StandardMessageManager;
 import com.eactive.eai.message.parser.StandardReader;
-import com.eactive.eai.message.service.InterfaceMapper;
-import com.eactive.eai.util.PropertiesUtil;
 import com.eactive.eai.util.SimHeaderUtil;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
 
 public class HTTPProcess extends DefaultProcess {
 	static final long serialVersionUID = 1L;
-	public static final String TIMEOUT_ERROR = "RECEAIOHP003";
-	public static final String STATUS_ERROR = "RECEAIOHP004";
+	protected static final String TIMEOUT_ERROR = "RECEAIOHP003";
+	protected static final String STATUS_ERROR = "RECEAIOHP004";
 
 	public void outboundCtrlCallServiceAsync() throws Exception {
 		// async에서는 인터페이스 값을 설정하지 않고 Adapter의 타임아웃을 쓰기위해서 설정하지 않음
@@ -133,8 +130,7 @@ public class HTTPProcess extends DefaultProcess {
 
 	public void logSenderCtrlSendRes() throws Exception {
 		try {
-//			LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
-			LogSender.send(this.logPssSno, this.resEaiMsg, this.tempProp);
+			LogSender.send(this.logPssSno, this.resEaiMsg, this.prop);
 		} catch (Exception e) {
 			String[] msgArgs = new String[1];
 			msgArgs[0] = this.resEaiMsg.getEAISvcCd();
@@ -146,18 +142,16 @@ public class HTTPProcess extends DefaultProcess {
 	}
 
 	public void logSenderCtrlSendReq() throws Exception {
-//		try {
-//			LogSender.send(this.logPssSno, this.reqEaiMsg, this.prop);
-//		} catch (Exception e) {
-//			String[] msgArgs = new String[1];
-//			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
-//			String rspErrorCode = "RECEAIOHP021";
-//			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
-//			if (logger.isWarn())
-//				logger.warn(rspErrorMsg);
-//		}
-		this.reqEaiMsg.setLogPssSno(this.logPssSno);
-		this.tempProp.put("EAI_MESSAGE_FOR_LOGGING", this.reqEaiMsg);
+		try {
+			LogSender.send(this.logPssSno, this.reqEaiMsg, this.prop);
+		} catch (Exception e) {
+			String[] msgArgs = new String[1];
+			msgArgs[0] = this.reqEaiMsg.getEAISvcCd();
+			String rspErrorCode = "RECEAIOHP021";
+			String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
+			if (logger.isWarn())
+				logger.warn(rspErrorMsg);
+		}
 	}
 
 	public void transControlTransformSingleRes() throws Exception {
@@ -221,25 +215,6 @@ public class HTTPProcess extends DefaultProcess {
 				}
 			}
 		}
-	}
-	
-	@SuppressWarnings("unchecked")
-	public void setOutboundErrorMessage() throws Exception {
-		try {
-			// http status 전달
-			Map<String, Object> outPropMap = (Map<String, Object>) this.tempProp
-					.get(HttpAdapterServiceKey.OUTBOUND_PROPERTY_MAP);
-			if (outPropMap != null) {
-				String httpStatus = (String) outPropMap.get(HttpClient5AdapterServiceSupport.HTTP_STATUS);
-				if (StringUtils.isNotBlank(httpStatus)) {
-					this.resEaiMsg.getStandardMessage().setHttpStatus(httpStatus);
-				}
-			}
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-		}
-
-		super.setOutboundErrorMessage();
 	}
 
 	public void setRcvLogInfo() throws Exception {
@@ -391,6 +366,7 @@ public class HTTPProcess extends DefaultProcess {
 					adptGrpVO = noUseGroupVo;
 				}
 			}
+			String adapterType = adptGrpVO.getType();
 			if (!StringUtils.equals(adptGrpVO.getType(), com.eactive.eai.adapter.Keys.TYPE_REST)) {// RESTAdapter는 교체하지 않는다
 				PropManager manager = PropManager.getInstance();
 				Properties prop = manager.getProperties(RouteKeys.SIM);

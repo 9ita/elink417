@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.RequestParam;
 import com.eactive.eai.rms.data.entity.man.scheduler.JobData;
 import com.eactive.eai.rms.data.entity.man.scheduler.JobInfo;
 import com.eactive.eai.rms.data.entity.man.scheduler.JobInfoService;
@@ -87,7 +88,7 @@ public class SchedulerManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/scheduler/schedulerMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<JobInfoUI> selectDetail(String jobName) {
+	public ResponseEntity<JobInfoUI> selectDetail(@RequestParam(name = "jobName", required = false) String jobName) {
 		JobInfoUI jobInfoUI = service.selectDetail(jobName);
 		return ResponseEntity.ok(jobInfoUI);
 	}
@@ -109,7 +110,7 @@ public class SchedulerManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/scheduler/schedulerMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String jobName) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "jobName", required = false) String jobName) {
 		service.delete(jobName);
 		syncReloadScheduler(jobName);
 		return ResponseEntity.ok().build();
@@ -133,7 +134,7 @@ public class SchedulerManController extends BaseAnnotationController {
 
 	@Transactional
 	@RequestMapping(value = "/common/scheduler/schedulerMan.json", params = "cmd=TRANSACTION_RUN")
-	public @ResponseBody ResponseEntity<String> runSchedule(String jobName) {
+	public @ResponseBody ResponseEntity<String> runSchedule(@RequestParam(name = "jobName", required = false) String jobName) {
 
 		try {
 			service.runSchedule(jobName);

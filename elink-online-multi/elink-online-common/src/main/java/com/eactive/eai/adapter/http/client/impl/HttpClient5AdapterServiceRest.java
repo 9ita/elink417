@@ -1,66 +1,13 @@
 package com.eactive.eai.adapter.http.client.impl;
 
-import java.io.IOException;
-import java.math.BigDecimal;
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.net.URI;
-import java.nio.charset.Charset;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Properties;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
-
-import javax.xml.transform.TransformerException;
-import javax.xml.xpath.XPath;
-import javax.xml.xpath.XPathConstants;
-import javax.xml.xpath.XPathFactory;
-
-import org.apache.commons.collections.keyvalue.DefaultKeyValue;
-import org.apache.commons.lang3.ArrayUtils;
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.time.StopWatch;
-import org.apache.hc.client5.http.classic.HttpClient;
-import org.apache.hc.client5.http.classic.methods.HttpDelete;
-import org.apache.hc.client5.http.classic.methods.HttpGet;
-import org.apache.hc.client5.http.classic.methods.HttpPatch;
-import org.apache.hc.client5.http.classic.methods.HttpPost;
-import org.apache.hc.client5.http.classic.methods.HttpPut;
-import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
-import org.apache.hc.client5.http.config.RequestConfig;
-import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
-import org.apache.hc.core5.http.ContentType;
-import org.apache.hc.core5.http.Header;
-import org.apache.hc.core5.http.HttpStatus;
-import org.apache.hc.core5.http.NameValuePair;
-import org.apache.hc.core5.http.message.BasicNameValuePair;
-import org.apache.hc.core5.net.URIBuilder;
-import org.json.simple.JSONArray;
-import org.json.simple.JSONObject;
-import org.json.simple.JSONValue;
-import org.springframework.http.HttpHeaders;
-import org.springframework.web.util.UriComponents;
-import org.springframework.web.util.UriComponentsBuilder;
-import org.w3c.dom.Document;
-import org.w3c.dom.Element;
-import org.w3c.dom.Node;
-import org.w3c.dom.NodeList;
-
 import com.eactive.eai.adapter.AdapterErrorCodeThreadLocal;
 import com.eactive.eai.adapter.http.HttpMemoryLogger;
 import com.eactive.eai.adapter.http.HttpMethodType;
 import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
-import com.eactive.eai.adapter.http.client.HttpClient5ResponseVO;
 import com.eactive.eai.adapter.http.client.HttpClient5TempPropVO;
 import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
 import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceKey;
-import com.eactive.eai.adapter.http.dynamic.impl.HttpAdapterServiceBypass;
-import com.eactive.eai.adapter.http.dynamic.impl.HttpAdapterServiceRest;
-import com.eactive.eai.authoutbound.OutboundOAuthCredentialVo;
+import com.eactive.eai.common.TransactionContextKeys;
 import com.eactive.eai.common.authoutbound.AccessTokenManagerByDB;
 import com.eactive.eai.common.exception.ExceptionUtil;
 import com.eactive.eai.common.message.MessageType;
@@ -68,33 +15,101 @@ import com.eactive.eai.common.util.CommonLib;
 import com.eactive.eai.message.service.InterfaceMapper;
 import com.jayway.jsonpath.DocumentContext;
 import com.jayway.jsonpath.JsonPath;
+import com.openbanking.eai.common.token.AccessTokenManager;
 import com.openbanking.eai.common.token.AccessTokenVO;
 import com.openbanking.eai.common.token.OAuth2AccessTokenVO;
 
 import ch.qos.logback.classic.Level;
 
+import org.apache.commons.lang3.ArrayUtils;
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.time.StopWatch;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.classic.methods.*;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.entity.UrlEncodedFormEntity;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
+import org.apache.hc.core5.http.*;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
+import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.message.BasicNameValuePair;
+import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.net.URIBuilder;
+import org.dom4j.Document;
+import org.dom4j.Element;
+import org.dom4j.io.SAXReader;
+import org.json.simple.JSONArray;
+import org.json.simple.JSONObject;
+import org.json.simple.JSONValue;
+import org.springframework.web.util.UriComponents;
+import org.springframework.web.util.UriComponentsBuilder;
+
+import java.io.IOException;
+import java.io.StringReader;
+import java.math.BigDecimal;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.URI;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * 1. 기능 : EAI HTTP OutBound 용 어댑터로 수동 시스템의 HTTP 웹 컴포넌트를 GET/POST 방식으로 호출할 수 있는
+ * 기능을 제공한다.<br>
+ * 2. 처리 개요 : <br>
+ * * - 2020-09-25: Http Header 받아서 처리할 수 있게 기능 추가<br>
+ * 3. 주의사항 <br>
+ *
+ * @author :
+ * @version : v 1.0.0
+ * @see : HttpClientAdapterServiceFactory.java,
+ *      HttpClientAdapterServiceSupport.java
+ * @since :
+ * 
+ */
 public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupport
 		implements HttpClientAdapterServiceKey {
-	private static final boolean LOG_NEW_BODY = true; // body 데이터가 조작되는지 여부
 	public static final String TYPE_VARIABLE_URL_REQUEST = "variableUrlRequest";
 	public static final String TYPE_SIMPLE_REQUEST = "simpleRequest";
+
 	public static final String REST_OPTION = "REST_OPTION";
 
+	////public static final String HEADER_CONTENT_TYPE = "Content-Type";
+//	public static final String HEADER_GROUP = "HEADER_GROUP";
+	public static final String HTTP_STATUS = "HTTP_STATUS";
+//	public static final String HEADER_KEYS = "HEADER_KEYS";
+
 	/**
-	 * @formatter:off
-	 * {
-	 *     "HTTP_QUERY_PARAM": { },
-	 *     "HTTP_PATH_PARAM": { },
-	 *     "HTTP_HEADER": { },
-	 *     "aaa": "aaa",
-	 *     "bbb": "bbb"
-	 * }
-	 * @formatter:on
+	 * 1. 기능 : REST API 통신에 사용 <br>
+	 * 2. 처리 개요 : - 속성 정보를 설정 하고 수동 시스템 서비스를 호출 한다. <br>
+	 * 3. 주의사항 <br>
+	 *
+	 * @param prop    Http Adapter 속성 정보
+	 * @return 반환 된 Object
+	 * @exception Exception 수동 시스템 간 통신 중 발생
 	 **/
+	@SuppressWarnings({ "unchecked" })
 	public Object execute(Properties prop, Object data, Properties tempProp) throws Exception {
 		HttpClient5TempPropVO tempPropVo = super.setting(prop, tempProp);
+
+//		String headerGroupName = prop.getProperty(HEADER_GROUP);
+//		String relayResponseHeaderKeys = prop.getProperty(HEADER_KEYS, "");
+//		boolean useAdapterToken = StringUtils.equalsIgnoreCase(prop.getProperty("ADAPTER_TOKEN_USE_YN", "N"), "Y");
 		String relayResponseHeaderKeys = context.getHeaderKeys();
 		boolean useAdapterToken = context.isAdapterTokenUse();
+
+//		boolean useForwardProxy = StringUtils.equalsIgnoreCase(prop.getProperty("FORWARD_PROXY_USE_YN", "N"), "Y");
+//		String forwardProxyUrl = prop.getProperty("FORWARD_PROXY_URL");
+
+		// ex) $.dataHeader.GW_RSLT_CD
+		String tokenErrorCodeKey = prop.getProperty("ADAPTER_TOKEN_ERROR_CODE_KEY");
+		String tokenErrorCodeValues = prop.getProperty("ADAPTER_TOKEN_ERROR_CODE_VALUES");
+		String tokenErrorHttpStatusCode = prop.getProperty("ADAPTER_TOKEN_ERROR_HTTP_STATUS_CODE"); // 200 or 400번대
+
+		// 레이아웃 메시지 타입 REST URL 추출 시 활용. Default JSON
+//		String messageType = prop.getProperty("MESSAGE_TYPE", MessageType.JSON);
 		String inboundMethod = tempProp.getProperty(HttpAdapterServiceKey.INBOUND_METHOD, "POST");
 
 		/**
@@ -117,17 +132,11 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			throw new Exception("OptionData parsing result is NULL");
 		}
 
-		String rmethod = (String) restOptionObject.get("method");
-		rmethod = StringUtils.defaultIfBlank(rmethod, inboundMethod);
-		String contentType = (String) restOptionObject.get("contentType");
-		contentType = StringUtils.defaultIfBlank(contentType, "application/json");
+		String rmethod = (String) restOptionObject.getOrDefault("method", inboundMethod);
+		String contentType = (String) restOptionObject.getOrDefault("contentType", "application/json");
 		String adapterTokenUseYn = (String) restOptionObject.get("adapterTokenUseYn");
 		if (StringUtils.isNotBlank(adapterTokenUseYn)) { // interface 에 설정된게 우선한다.
-			if (useAdapterToken) {
-				useAdapterToken = !StringUtils.equalsIgnoreCase(adapterTokenUseYn, "N");
-			} else {
-				useAdapterToken = StringUtils.equalsIgnoreCase(adapterTokenUseYn, "Y");
-			}
+			useAdapterToken = StringUtils.equalsIgnoreCase(adapterTokenUseYn, "Y");
 		}
 
 		HttpClient mclient = this.client;
@@ -138,163 +147,114 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			sendData = new String((byte[]) data, context.getMessageEncode());
 		}
 
-		Object dataObject = null;
+		////mclient.getParams().setContentCharset(vo.getEncode());
+
+		JSONObject dataObject = null;
 		Object httpHeader = null;
-		Object pathVarObject = null;
-		Object queryParamObject = null;
 		if (MessageType.JSON.equals(context.getMessageType())) {
 			dataObject = parseJson(sendData);
-			if (dataObject != null) {
-				if (StringUtils.isNotBlank(context.getHeaderGroup())) {
-					httpHeader = ((JSONObject) dataObject).get(context.getHeaderGroup());
-					if (httpHeader != null) {
-						((JSONObject) dataObject).remove(context.getHeaderGroup());
-						if (logger.isDebugEnabled()) {
-							logger.debug("- {}(200): {}", context.getHeaderGroup(),
-									((JSONObject) httpHeader).toJSONString());
-						}
-					}
-				}
-
-				pathVarObject = ((JSONObject) dataObject).get(HttpAdapterServiceRest.PATH_VAR);
-				if (pathVarObject != null) {
-					((JSONObject) dataObject).remove(HttpAdapterServiceRest.PATH_VAR);
-					if (logger.isDebugEnabled()) {
-						logger.debug("- {}(200): {}", HttpAdapterServiceRest.PATH_VAR,
-								((JSONObject) pathVarObject).toJSONString());
-					}
-				}
-
-				queryParamObject = ((JSONObject) dataObject).get(HttpAdapterServiceRest.QUERY_PARAM);
-				if (queryParamObject != null) {
-					((JSONObject) dataObject).remove(HttpAdapterServiceRest.QUERY_PARAM);
-					if (logger.isDebugEnabled()) {
-						logger.debug("- {}(200): {}", HttpAdapterServiceRest.QUERY_PARAM,
-								((JSONObject) queryParamObject).toJSONString());
-					}
-				}
-			}
-		} else if (MessageType.XML.equals(context.getMessageType())) {
-			dataObject = HttpAdapterServiceRest.convertXmlDocument(sendData);
-			if (dataObject != null) {
-				XPath xpath = XPathFactory.newInstance().newXPath();
-				if (StringUtils.isNotBlank(context.getHeaderGroup())) {
-					// root 밑에서 찾음(2 depth 에서)
-					httpHeader = xpath.evaluate("/*/" + context.getHeaderGroup(), dataObject, XPathConstants.NODE);
-					if (httpHeader != null) {
-						((Node) httpHeader).getParentNode().removeChild((Node) httpHeader);
-						if (logger.isDebugEnabled()) {
-							logger.debug("- {}(200): {}", context.getHeaderGroup(),
-									HttpAdapterServiceRest.nodeToString((Node) httpHeader, context.getMessageEncode()));
-						}
-					}
-				}
-
-				pathVarObject = xpath.evaluate("/*/" + HttpAdapterServiceRest.PATH_VAR, dataObject,
-						XPathConstants.NODE);
-				if (pathVarObject != null) {
-					((Node) pathVarObject).getParentNode().removeChild((Node) pathVarObject);
-					if (logger.isDebugEnabled()) {
-						logger.debug("- {}(200): {}", HttpAdapterServiceRest.PATH_VAR,
-								HttpAdapterServiceRest.nodeToString((Node) pathVarObject, context.getMessageEncode()));
-					}
-				}
-
-				queryParamObject = xpath.evaluate("/*/" + HttpAdapterServiceRest.QUERY_PARAM, dataObject,
-						XPathConstants.NODE);
-				if (queryParamObject != null) {
-					((Node) queryParamObject).getParentNode().removeChild((Node) queryParamObject);
-					if (logger.isDebugEnabled()) {
-						logger.debug("- {}(200): {}", HttpAdapterServiceRest.QUERY_PARAM, HttpAdapterServiceRest
-								.nodeToString((Node) queryParamObject, context.getMessageEncode()));
-					}
-				}
+			if (dataObject != null && StringUtils.isNotBlank(context.getHeaderGroup())) {
+				httpHeader = dataObject.get(context.getHeaderGroup());
+				dataObject.remove(context.getHeaderGroup());
 			}
 		}
 
 		if (logger.isTrace()) {
-			logger.debug("HttpClient5AdapterServiceRest] dataObject1 =  [" + dataObject + "]");
+			logger.debug("HttpClientAdapterServiceRest] dataObject1 =  [" + dataObject + "]");
 		}
 
 		// interface 에 설정된게 우선한다.
-		URI uri = null;
+		String uri = null;
 		if (dataObject == null) {
-			uri = changeUrl(context.getMessageType(), tempPropVo.getChangeUrl(), HttpMethodType.getValue(rmethod),
-					restOptionData, sendData, null, null);
+			uri = changeUrl(context.getMessageType(), tempPropVo.getChangeUrl(), restOptionData, sendData);
 		} else {
-			uri = changeUrl(context.getMessageType(), tempPropVo.getChangeUrl(), HttpMethodType.getValue(rmethod),
-					restOptionData, dataObject, pathVarObject, queryParamObject);
-		}
-
-		// queryParam 설정 후 body 제거
-		if (queryParamObject == null && StringUtils.equalsAnyIgnoreCase(rmethod, "GET", "DELETE")) {
-			dataObject = null;
+			uri = changeUrl(context.getMessageType(), tempPropVo.getChangeUrl(), restOptionData, dataObject);
 		}
 
 		if (logger.isTrace()) {
-			logger.debug("HttpClient5AdapterServiceRest] dataObject2 =  [" + dataObject + "]");
+			logger.debug("HttpClientAdapterServiceRest] dataObject2 =  [" + dataObject + "]");
 		}
+
+//		////if (vo.getConnectionTimeout() != 0) {
+//			mclient.getHttpConnectionManager().getParams().setConnectionTimeout(vo.getConnectionTimeout());
+//		}
 
 		if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") URL=["
-					+ tempPropVo.getChangeUrl() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") PARAMETER_NAME=["
-					+ context.getParameterName() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") ENCODE=["
-					+ context.getMessageEncode() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") RESPONSE_TYPE=["
-					+ context.getResponseType() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") URL_ENCODE_YN=["
-					+ context.isUrlEncodeUse() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName()
-					+ ") CONNECTION_TIMEOUT=[" + context.getConnectionTimeout() + "] ");
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") REST_OPTION=["
-					+ restOptionData + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") URL=[" + tempPropVo.getChangeUrl() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") PARAMETER_NAME=[" + context.getParameterName() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") ENCODE=[" + context.getMessageEncode() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") RESPONSE_TYPE=[" + context.getResponseType() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") URL_ENCODE_YN=[" + context.isUrlEncodeUse() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") CONNECTION_TIMEOUT=[" + context.getConnectionTimeout() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") REST_OPTION=["	+ restOptionData + "] ");
 		}
+
+		HttpUriRequestBase method = null;
+
 
 		// 메소드 타입에 따라 HttpRequestBase 인스턴스 생성
-		HttpUriRequestBase method = null;
 		switch (HttpMethodType.getValue(rmethod)) {
-		case GET:
-			method = new HttpGet(uri);
-			break;
-		case DELETE:
-			method = new HttpDelete(uri);
-			break;
-		case POST:
-			method = new HttpPost(uri);
-			break;
-		case PUT:
-			method = new HttpPut(uri);
-			break;
-		case PATCH:
-			method = new HttpPatch(uri);
-			break;
-		default:
-			method = new HttpGet(uri);
-			break;
+			case GET:
+				method = new HttpGet(uri);
+				break;
+			case DELETE:
+				method = new HttpDelete(uri);
+				break;
+			case POST:
+				method = new HttpPost(uri);
+				break;
+			case PUT:
+				method = new HttpPut(uri);
+				break;
+			default:
+				method = new HttpGet(uri);
+				break;
 		}
 
-		AdapterErrorCodeThreadLocal.setRequestHeader(tempProp.getProperty(InterfaceMapper.SEND_RECV_DIVISION), method);
-		configureHttpClient(RequestConfig.custom(), tempPropVo, method);
+		RequestConfig.Builder requestConfigBuilder = RequestConfig.custom();
 
-		// 임시 템플릿 태그 삭제
-		if (dataObject instanceof JSONObject) {
-			if (((JSONObject) dataObject).isEmpty() && StringUtils.equalsAnyIgnoreCase(rmethod, "GET", "DELETE")) {
-				dataObject = null;
-			}
-		} else if (dataObject instanceof Document) {
-			Element rootElement = ((Document) dataObject).getDocumentElement();
-			if (rootElement.getNodeName().equals(HttpAdapterServiceRest.TEMP_XML_ROOT)) {
-				dataObject = null;
-			}
+		if(context.isForwardProxyUse()) {
+			java.net.URL proxyUrl = new java.net.URL(context.getForwardProxyUrl());
+
+			// 프로토콜, 호스트, 포트 추출
+			String protocol = proxyUrl.getProtocol();
+			String host = proxyUrl.getHost();
+			int port = proxyUrl.getPort();
+			HttpHost proxy = new HttpHost(protocol,host, port);
+			requestConfigBuilder.setProxy(proxy);
 		}
+		AdapterErrorCodeThreadLocal.setRequestHeader(tempProp.getProperty(InterfaceMapper.SEND_RECV_DIVISION),method);
+		configureHttpClient(requestConfigBuilder, tempPropVo, method);
 
-		Object bodyObj = assignPostBody(dataObject, contentType, context.getMessageEncode(), method);
+		switch (HttpMethodType.getValue(rmethod)) {
+			case GET:
+			case DELETE:
+				HashMap<String, String> h = getParameters(dataObject);
+				URIBuilder uriBuilder = new URIBuilder(uri);
+				for (Map.Entry<String, String> entry : h.entrySet()) {
+					uriBuilder.addParameter(entry.getKey(), entry.getValue());
+				}
+				URI fullUri = uriBuilder.build();
+				if (method instanceof HttpGet) {
+					((HttpGet) method).setUri(fullUri);
+				} else if (method instanceof HttpDelete) {
+					((HttpDelete) method).setUri(fullUri);
+				}
+				if (logger.isDebug()) {
+					logger.debug("HttpClientAdapterServiceRest] (get Method) QueryString = [" + fullUri.getQuery() + "]");
+				}
+				break;
+			case PUT:
+			case POST:
+					assignPostBody(dataObject, contentType, context.getMessageEncode(), method);
+				break;
+			default:
+				break;
+		}
 
 		if (logger.isDebugEnabled()) {
-			logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName()
-					+ ") method.getParams()=[" + method.getEntity() + "] ");
+			logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") method.getParams()=["
+					+ method.getEntity() + "] ");
 		}
 
 		OAuth2AccessTokenVO accessToken = null;
@@ -310,21 +270,20 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			}
 
 			if (logger.isDebug()) {
-				logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") TOKEN = ["
+				logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") TOKEN = ["
 						+ accessToken + "]");
 			}
 
 			setAuthHeaders(method, accessToken);
 
 			if (logger.isDebug()) {
-				logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName()
+				logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName()
 						+ ") RequestHeader [Authorization=" + method.getHeader("Authorization") + "]");
 			}
 		}
 
 		// 전달 header 셋팅
 		// Adapter 레벨 header 보다 data로 넘어온 httpHeader를 우선 적용(header명이 같다면 덮어씀)
-		assignRelayRequestHeaders(method, tempProp, context.getRelayRequestHeaderKeys());
 		assignRequestHeaders(method, httpHeader);
 
 		int status = -1;
@@ -336,18 +295,17 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			byte[] responseMessage = null;
 			Header[] responseHeaders;
 
-			if (logger.isTrace() && !tempPropVo.isTestCallYn()) {
+			if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
 				if (dataObject != null) {
-					logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = ["
-							+ HttpAdapterServiceRest.getBodyString(dataObject, context.getMessageEncode()) + "]");
-					logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = "
-							+ CommonLib.getDumpMessage(
-									HttpAdapterServiceRest.getBodyString(dataObject, context.getMessageEncode())));
+					logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = ["
+							+ dataObject.toJSONString() + "]");
+					logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = "
+							+ CommonLib.getDumpMessage(dataObject.toJSONString(),context.getMessageEncode()));
 				} else {
-					logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = ["
-							+ sendData + "]");
-					logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = "
-							+ CommonLib.getDumpMessage(sendData));
+					logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = [" + sendData
+							+ "]");
+					logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName() + ") = "
+							+ CommonLib.getDumpMessage(sendData,context.getMessageEncode()));
 				}
 			}
 			StopWatch stopWatch = new StopWatch();
@@ -355,8 +313,11 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 
 			if (context.getTraceLevel() >= 3) {
 				HttpMemoryLogger.txlog(context.getAdapterGroupName() + context.getAdapterName(),
-						"SEND [" + sendData + "]" + CommonLib.getDumpMessage(sendData));
+						"SEND [" + sendData + "]" + CommonLib.getDumpMessage(sendData,context.getMessageEncode()));
 			}
+
+			String uuid = tempProp.getProperty(TransactionContextKeys.TRANSACTION_UUID);
+			HttpContext httpcontext = createHttpContext(uuid,null,null);
 
 			try {
 				if (logger.isDebug()) {
@@ -365,56 +326,47 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 					logger.debug("[method getRequestHeaders]" + method.getHeaders().toString());
 					logger.debug("[method getURI]" + method.getPath());
 				}
+				try (CloseableHttpResponse response = (CloseableHttpResponse) mclient.execute(method, httpcontext)) {
+					status = response.getCode();
+					responseMessage = EntityUtils.toByteArray(response.getEntity());
+					responseHeaders = response.getHeaders();
 
-				ContentType contentTypeObj = ContentType.create(StringUtils.substringBefore(contentType, ";"),
-						context.getMessageEncode());
-				HttpClient5ResponseVO response = executeHttpClient5(mclient, method, bodyObj, contentTypeObj, tempProp,
-						LOG_NEW_BODY);
-				status = response.getStatus();
-				responseMessage = response.getMessageBytes();
-				responseHeaders = response.getHeaders();
+					if (logger.isTrace()) {
+						logger.debug("[received status]" + status);
+						logger.debug("HttpClientAdapterServiceRest] RECV (" + context.getAdapterGroupName() + ") = [" + new String(responseMessage,context.getMessageEncode()) + "]"
+								+ CommonLib.getDumpMessage(responseMessage));
+					}
+				}
 			} catch (ConnectException e) {
 				if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
-					logger.debug("HttpClient5AdapterServiceRest] responseType =" + context.getResponseType());
+					logger.debug("HttpClientAdapterServiceRest] responseType =" + context.getResponseType());
 				}
-				throw e;
+				throw new Exception("excuteMethod java.net.ConnectException = " + e.getMessage());
 			}
 
 			stopWatch.stop();
 
 			/**
 			 * @formatter:off
-			 * OAuth 토큰 응답 체크(OutboundOAuthCredential로 설정)
+			 * OAuth 토큰 응답 체크(Adapter properties로 설정)
 			 * 응답코드에 따라 유효한 토큰 확인(토큰 재발급 여부 확인)
 			 * API 서비스 마다 정책이 다름(보통 400대에서 체크하나 200에서도 체크할 수 있음)
 			 * 
-			 * ReissueTokenErrorCodeKey: 응답 json error code key
+			 * TOKEN_ERROR_CODE_KEY: 응답 json error code key
 			 * __ex) $.dataHeader.resultCode
-			 * ReissueTokenErrorCodeValues: 토큰 재발급이 필요한 응답 error codes(ex: O0001,O0002,O0003)
-			 * ReissueTokenErrorHttpStatusCode: 보통 400대에서 체크하나 API 제공자에 따라 200에서도 체클할수 있음
-			 * ex) ReissueTokenErrorHttpStatusCode = 200
+			 * TOKEN_ERROR_CODE_VALUES: 토큰 재발급이 필요한 응답 error codes(ex: O0001,O0002,O0003)
+			 * TOKEN_ERROR_HTTP_STATUS_CODE: 보통 400대에서 체크하나 API 제공자에 따라 200에서도 체클할수 있음
+			 * ex) TOKEN_ERROR_HTTP_STATUS_CODE = 200
 			 * @formatter:on
 			 */
 			boolean needReissue = false;
-			String tokenErrorCodeKey = null;
-			String tokenErrorCodeValues = null;
-			String tokenErrorHttpStatusCode = null;
-			if (useAdapterToken) {
-				OutboundOAuthCredentialVo oocVo = AccessTokenManagerByDB.getInstance()
-						.getOutboundOAuthCredentialVo(context.getAdapterGroupName());
-				tokenErrorCodeKey = oocVo.getReissueTokenErrorCodeKey(); // ex) $.dataHeader.GW_RSLT_CD
-				tokenErrorCodeValues = oocVo.getReissueTokenErrorCodeValues();
-				tokenErrorHttpStatusCode = oocVo.getReissueTokenErrorHttpStatusCode(); // 보통 200 or 400번대
-			}
 
 			if (status == 200) {
 				if (useAdapterToken && StringUtils.equals(tokenErrorHttpStatusCode, "200")) {
 					needReissue = checkTokenRetry(responseMessage, tokenErrorCodeKey, tokenErrorCodeValues,
 							context.getMessageEncode());
 				}
-			} else if (status > 200 && status < 300) {
-				// success
-			} else if (status == 302 || status == 307) {
+			} else if (status == 302) {
 				if (!StringUtils.contains(relayResponseHeaderKeys, "Location")) {
 					relayResponseHeaderKeys += ",Location";
 				}
@@ -427,8 +379,7 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 				if (!needReissue) {
 					String errMsg = String.format(
 							"http receive status fail value=%d adapterName=%s.%s uri=%s method=%s  response Data=%s",
-							status, context.getAdapterGroupName(), context.getAdapterName(), uri, rmethod,
-							responseMessage);
+							status, context.getAdapterGroupName(), context.getAdapterName(), uri, rmethod, responseMessage);
 					throw new Exception(errMsg);
 				}
 			} else {
@@ -439,17 +390,12 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			}
 
 			// ----------------------------------------------------------
-			if (logger.isTrace() && !tempPropVo.isTestCallYn()) {
-				logger.debug("HttpClient5AdapterServiceRest] responseType =" + context.getResponseType());
-				logger.debug("HttpClient5AdapterServiceRest] RECV " + context.getMessageEncode() + "("
-						+ context.getAdapterGroupName() + ") = ["
-						+ new String(responseMessage, context.getMessageEncode()) + "]");
-				logger.debug("HttpClient5AdapterServiceRest] RECV MS949 (" + context.getAdapterGroupName() + ") = ["
-						+ new String(responseMessage, "MS949") + "]");
-				logger.debug("HttpClient5AdapterServiceRest] RECV euc-kr (" + context.getAdapterGroupName() + ") = ["
-						+ new String(responseMessage, "euc-kr") + "]");
-				logger.debug("HttpClient5AdapterServiceRest] RECV (" + context.getAdapterGroupName() + ") = "
-						+ CommonLib.getDumpMessage(responseMessage));
+			if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
+				logger.debug("HttpClientAdapterServiceRest] responseType =" + context.getResponseType());
+				logger.debug("HttpClientAdapterServiceRest] RECV " + context.getMessageEncode() + "(" + context.getAdapterGroupName() + ") = [" + new String(responseMessage, context.getMessageEncode()) + "]");
+				logger.debug("HttpClientAdapterServiceRest] RECV MS949 (" + context.getAdapterGroupName() + ") = ["	+ new String(responseMessage, "MS949") + "]");
+				logger.debug("HttpClientAdapterServiceRest] RECV euc-kr (" + context.getAdapterGroupName() + ") = [" + new String(responseMessage, "euc-kr") + "]");
+				logger.debug("HttpClientAdapterServiceRest] RECV (" + context.getAdapterGroupName() + ") = " + CommonLib.getDumpMessage(responseMessage));
 			}
 
 			if (useAdapterToken) {
@@ -460,13 +406,13 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 				// OAuth 토큰 재요청 코드 확인
 				if (needReissue) {
 					if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
-						logger.debug("HttpClient5AdapterServiceRest] retry access token response code = ["
-								+ context.getResponseType() + "] message = ["
-								+ new String(responseMessage, context.getMessageEncode()) + "]");
+						logger.debug("HttpClientAdapterServiceRest] retry access token response code = ["
+								+ context.getResponseType() + "] message = [" + new String(responseMessage, context.getMessageEncode())
+								+ "]");
 					}
 
 					// 토큰 재발급
-					AccessTokenManagerByDB tokenManager = AccessTokenManagerByDB.getInstance();
+					AccessTokenManager tokenManager = AccessTokenManager.getInstance();
 					String oldToken = accessToken == null ? null : accessToken.getAccessToken();
 					OAuth2AccessTokenVO newaccessToken = (OAuth2AccessTokenVO) tokenManager
 							.retryAccessTokenVO(context.getAdapterGroupName(), prop, oldToken);
@@ -475,21 +421,22 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 					setAuthHeaders(method, newaccessToken);
 
 					if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
-						logger.debug("HttpClient5AdapterServiceRest] SEND (" + context.getAdapterGroupName()
+						logger.debug("HttpClientAdapterServiceRest] SEND (" + context.getAdapterGroupName()
 								+ ") RETRY TOKEN = [" + newaccessToken + "]");
 					}
 
-					try {
-						ContentType contentTypeObj = ContentType.create(StringUtils.substringBefore(contentType, ";"),
-								context.getMessageEncode());
-						HttpClient5ResponseVO response = executeHttpClient5(mclient, method, bodyObj, contentTypeObj,
-								tempProp, true);
-						status = response.getStatus();
-						responseMessage = response.getMessageBytes();
-						responseHeaders = response.getHeaders();
-					} catch (IOException e) {
+					try (CloseableHttpResponse response = (CloseableHttpResponse) mclient.execute(method)) {
+						status = response.getCode();
+						responseMessage = EntityUtils.toByteArray(response.getEntity());
+
+						if (logger.isDebug()) {
+							logger.debug("[received status]" + status);
+							logger.debug("HttpClientAdapterServiceRest] RECV (" + context.getAdapterGroupName() + ") = [" + responseMessage + "]");
+						}
+					}catch (IOException e){
 						throw new Exception("retry excuteMethod Exceptioin = " + e.getMessage());
 					}
+
 
 					if (status == 302) {
 						if (!StringUtils.contains(relayResponseHeaderKeys, "Location")) {
@@ -498,19 +445,18 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 					} else {
 						String errMsg = String.format(
 								"http receive status fail value=%d adapterName=%s.%s uri=%s method=%s  response Data=%s",
-								status, context.getAdapterGroupName(), context.getAdapterName(), uri, rmethod,
-								responseMessage);
+								status, context.getAdapterGroupName(), context.getAdapterName(), uri, rmethod, responseMessage);
 						throw new Exception(errMsg);
 					}
 
 					// ----------------------------------------------------------
-					if (logger.isTrace() && !tempPropVo.isTestCallYn()) {
-						logger.debug("HttpClient5AdapterServiceRest] RETRY responseType =" + context.getResponseType());
-						logger.debug("HttpClient5AdapterServiceRest] RETRY RECV " + context.getMessageEncode() + "("
-								+ context.getAdapterGroupName() + ") = ["
-								+ new String(responseMessage, context.getMessageEncode()) + "]");
-						logger.debug("HttpClient5AdapterServiceRest] RETRY RECV (" + context.getAdapterGroupName()
-								+ ") = " + CommonLib.getDumpMessage(responseMessage));
+					if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
+						logger.debug("HttpClientAdapterServiceRest] RETRY responseType =" + context.getResponseType());
+						logger.debug("HttpClientAdapterServiceRest] RETRY RECV " + context.getMessageEncode() + "("
+								+ context.getAdapterGroupName() + ") = [" + new String(responseMessage, context.getMessageEncode())
+								+ "]");
+						logger.debug("HttpClientAdapterServiceRest] RETRY RECV (" + context.getAdapterGroupName() + ") = "
+								+ CommonLib.getDumpMessage(responseMessage));
 					}
 					// ----------------------------------------------------------
 				}
@@ -524,41 +470,41 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 
 			Properties responseHeaderProp = assignRelayDataToInbound(tempProp, responseHeaders);
 
-			return assignResponseHeaders(method, responseMessage, context.getHeaderGroup(), context.getMessageEncode(),
-					context.getMessageType(), relayResponseHeaderKeys, status, responseHeaderProp);
+			return assignResponseHeaders(method, responseMessage, context.getHeaderGroup(), context.getMessageEncode(), context.getMessageType(),
+					relayResponseHeaderKeys, status, responseHeaderProp);
 		} catch (SocketTimeoutException ste) { // Read Timeout :: HttpClient 3.1일 경우
 			if (context.getTraceLevel() >= 3) {
 				HttpMemoryLogger.error(context.getAdapterGroupName() + context.getAdapterName(),
-						"HttpClient5AdapterServiceRest] SocketTimeoutException (" + context.getAdapterGroupName()
-								+ ") : " + ste.toString(),
+						"HttpClientAdapterServiceRest] SocketTimeoutException (" + context.getAdapterGroupName() + ") : "
+								+ ste.toString(),
 						ste);
 			}
-			logger.error("HttpClient5AdapterServiceRest] SocketTimeoutException (" + context.getAdapterGroupName()
-					+ ") : " + ste.toString(), ste);
+			logger.error("HttpClientAdapterServiceRest] SocketTimeoutException (" + context.getAdapterGroupName() + ") : "
+					+ ste.toString(), ste);
 			throw ste;
 		} catch (ConnectException ce) {
 			if (context.getTraceLevel() >= 3) {
 				HttpMemoryLogger.error(context.getAdapterGroupName() + context.getAdapterName(),
-						"HttpClient5AdapterServiceRest] Connection Exception (" + context.getAdapterGroupName() + ") : "
+						"HttpClientAdapterServiceRest] Connection Exception (" + context.getAdapterGroupName() + ") : "
 								+ ce.toString(),
 						ce);
 			}
-			logger.error("HttpClient5AdapterServiceRest] Connection Exception (" + context.getAdapterGroupName()
-					+ ") : " + ce.toString(), ce);
+			logger.error("HttpClientAdapterServiceRest] Connection Exception (" + context.getAdapterGroupName() + ") : "
+					+ ce.toString(), ce);
 			throw ce;
 		} catch (Exception e) {
 			if (context.getTraceLevel() >= 3) {
 				HttpMemoryLogger.error(context.getAdapterGroupName() + context.getAdapterName(), e.toString(), e);
 			}
-			logger.error("HttpClient5AdapterServiceRest] Exception (" + context.getAdapterGroupName() + ") : "
-					+ e.toString(), e);
+			logger.error("HttpClientAdapterServiceRest] Exception (" + context.getAdapterGroupName() + ") : " + e.toString(),
+					e);
 			throw e;
 		} finally {
 			// wirelog OFF
 			if (context.isWireLog()) {
 				setWireLogLevel(Level.ERROR);
 			}
-
+			
 			if (status != HttpStatus.SC_OK) {
 				String[] msgArgs = new String[1];
 				msgArgs[0] = String.valueOf(status);
@@ -570,7 +516,6 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 		}
 	}
 
-	@SuppressWarnings("unchecked")
 	private Properties assignRelayDataToInbound(Properties prop, Header[] responseHeaders) {
 		Properties headerProp = new Properties();
 		if (responseHeaders == null || responseHeaders.length == 0) {
@@ -581,12 +526,10 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			headerProp.put(header.getName(), header.getValue());
 		}
 
-		Map<String, Object> outPropMap = (Map<String, Object>) prop.get(HttpAdapterServiceKey.OUTBOUND_PROPERTY_MAP);
-		if (outPropMap == null) {
-			outPropMap = new HashMap<String, Object>();
-		}
-		outPropMap.put(HttpAdapterServiceKey.OUTBOUND_RESPONSE_HEADERS, headerProp);
-		prop.put(HttpAdapterServiceKey.OUTBOUND_PROPERTY_MAP, outPropMap);
+		Map<String, Object> map = new HashMap<String, Object>();
+		map.put(HttpAdapterServiceKey.OUTBOUND_RESPONSE_HEADERS, headerProp);
+
+		prop.put(HttpAdapterServiceKey.OUTBOUND_PROPERTY_MAP, map);
 
 		return headerProp;
 	}
@@ -605,35 +548,18 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 	 */
 	@SuppressWarnings("unchecked")
 	private String assignResponseHeaders(HttpUriRequestBase method, byte[] responseMessage, String headerGroupName,
-			String encode, String messageType, String relayHeaderKeys, int status, Properties responseHeaderProp)
-			throws Exception {
-		if (MessageType.XML.equals(messageType)) {
-			return assignResponseHeadersForXml(method, responseMessage, headerGroupName, encode, messageType,
-					relayHeaderKeys, status, responseHeaderProp);
-		}
-
+			String encode, String messageType, String relayHeaderKeys, int status, Properties responseHeaderProp) throws Exception {
 		if (!MessageType.JSON.equals(messageType) || StringUtils.isBlank(headerGroupName)
 				|| StringUtils.isBlank(relayHeaderKeys)) {
 			return new String(responseMessage, encode);
 		}
 
+		String[] relayKeyArr = org.springframework.util.StringUtils.tokenizeToStringArray(relayHeaderKeys, ",");
 		JSONObject headerJson = new JSONObject();
-		if (StringUtils.equalsIgnoreCase(relayHeaderKeys, "ALL")) {
-			if (responseHeaderProp != null) {
-				responseHeaderProp.forEach((key, value) -> {
-					if (!StringUtils.equalsIgnoreCase((String) key, HttpHeaders.CONTENT_LENGTH)
-							&& StringUtils.isNotBlank((String) value)) {
-						headerJson.put(key, value);
-					}
-				});
-			}
-		} else {
-			String[] relayKeyArr = org.springframework.util.StringUtils.tokenizeToStringArray(relayHeaderKeys, ",");
-			for (String key : relayKeyArr) {
-				String value = responseHeaderProp.getProperty(key);
-				if (StringUtils.isNotBlank(value)) {
-					headerJson.put(key, value);
-				}
+		for (String key : relayKeyArr) {
+			String value = responseHeaderProp.getProperty(key);
+			if (StringUtils.isNotBlank(value)) {
+				headerJson.put(key, value);
 			}
 		}
 
@@ -654,77 +580,9 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			}
 		}
 
-		if (StringUtils.isNotBlank(headerGroupName) && message != null) {
+		if (StringUtils.isNotBlank(headerGroupName) && message != null)
 			message.put(headerGroupName, headerJson);
-			if (logger.isDebugEnabled()) {
-				logger.debug("- {}(300): {}", headerGroupName, headerJson.toJSONString());
-			}
-		}
 		return message.toJSONString();
-	}
-
-	private String assignResponseHeadersForXml(HttpUriRequestBase method, byte[] responseMessage,
-			String headerGroupName, String encode, String messageType, String relayHeaderKeys, int status,
-			Properties responseHeaderProp) throws Exception {
-		if (!MessageType.XML.equals(messageType) || StringUtils.isBlank(headerGroupName)
-				|| StringUtils.isBlank(relayHeaderKeys)) {
-			return new String(responseMessage, encode);
-		}
-
-		Document doc = null;
-		if (responseMessage == null || responseMessage.length == 0) {
-			doc = HttpAdapterServiceRest.convertXmlDocument(String.format("<%s></%s>",
-					HttpAdapterServiceRest.TEMP_XML_ROOT, HttpAdapterServiceRest.TEMP_XML_ROOT));
-		} else {
-			doc = HttpAdapterServiceRest.convertXmlDocument(new String(responseMessage, encode));
-			if (doc == null) {
-				logger.error("Malformed_Response_XMLMessage: " + new String(responseMessage, encode));
-				return new String(responseMessage, encode);
-			}
-		}
-
-		Node headerGroupNode = doc.createElement(headerGroupName);
-		if (StringUtils.equalsIgnoreCase(relayHeaderKeys, "ALL")) {
-			if (responseHeaderProp != null) {
-				for (Map.Entry<Object, Object> entry : responseHeaderProp.entrySet()) {
-					String key = (String) entry.getKey();
-					String value = (String) entry.getValue();
-
-					if (!StringUtils.equalsIgnoreCase((String) key, HttpHeaders.CONTENT_LENGTH)
-							&& StringUtils.isNotBlank(value)) {
-						Node headerNode = doc.createElement(key);
-						headerNode.setTextContent(value);
-						headerGroupNode.appendChild(headerNode);
-					}
-				}
-			}
-		} else {
-			String[] relayKeyArr = org.springframework.util.StringUtils.tokenizeToStringArray(relayHeaderKeys, ",");
-			for (String key : relayKeyArr) {
-				String value = responseHeaderProp.getProperty(key);
-				if (StringUtils.isNotBlank(value)) {
-					Node headerNode = doc.createElement(key);
-					headerNode.setTextContent(value);
-					headerGroupNode.appendChild(headerNode);
-				}
-			}
-		}
-
-		Node statusNode = doc.createElement(HTTP_STATUS);
-		statusNode.appendChild(doc.createTextNode(String.valueOf(status)));
-		headerGroupNode.appendChild(statusNode);
-
-		Element rootElement = doc.getDocumentElement();
-		if (rootElement != null) {
-			rootElement.appendChild(headerGroupNode);
-		}
-
-		if (logger.isDebugEnabled()) {
-			logger.debug("- {}(300): {}", headerGroupName,
-					HttpAdapterServiceRest.nodeToString(headerGroupNode, encode));
-		}
-
-		return HttpAdapterServiceRest.documentToString(doc, encode, true);
 	}
 
 	private void setAuthHeaders(HttpUriRequestBase method, OAuth2AccessTokenVO accessToken) throws Exception {
@@ -756,7 +614,7 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			String[] arr = org.springframework.util.StringUtils.tokenizeToStringArray(tokenErrorCodeValues, ",");
 			return ArrayUtils.contains(arr, responseCode);
 		} catch (Exception e) {
-			logger.error("HttpClient5AdapterServiceRest] checkTokenRetry error=" + e.getMessage());
+			logger.error("HttpClientAdapterServiceRest] checkTokenRetry error=" + e.getMessage());
 		}
 
 		return false;
@@ -775,167 +633,58 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 					continue;
 				}
 
-				if (StringUtils.isBlank(getStringValue(obj))
-						|| StringUtils.equalsAnyIgnoreCase((String) key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-						|| StringUtils.equalsIgnoreCase((String) key, HttpHeaders.CONTENT_LENGTH)) {
-					continue;
-				}
-
-				method.setHeader((String) key, getStringValue(obj));
+				method.setHeader((String) key, (String) obj);
 
 				if (logger.isDebugEnabled()) {
-					logger.debug("Request Header :" + (String) key + "=[" + getStringValue(obj) + "]");
+					logger.debug("Request Header :" + (String) key + "=[" + (String) obj + "]");
 				}
-			}
-		} else if (httpHeader instanceof Node) {
-			Node headerGroupNode = (Node) httpHeader;
-			NodeList headerNodeList = headerGroupNode.getChildNodes();
-			if (headerNodeList != null) {
-				for (int i = 0; i < headerNodeList.getLength(); i++) {
-					Node headerNode = headerNodeList.item(i);
-					String key = headerNode.getNodeName();
-					String value = headerNode.getTextContent();
 
-					if (StringUtils.isBlank(value)
-							|| StringUtils.equalsAnyIgnoreCase(key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-							|| StringUtils.equalsIgnoreCase(key, HttpHeaders.CONTENT_LENGTH)) {
-						continue;
-					}
-
-					method.setHeader(key, value);
-
-					if (logger.isDebugEnabled()) {
-						logger.debug("Request Header :" + key + "=[" + value + "]");
-					}
-				}
 			}
 		}
 	}
 
-	public static void assignRelayRequestHeaders(HttpUriRequestBase method, Properties tempProp,
-			String relayRequestHeaderKeys) {
-		Properties headerProp = (Properties) tempProp.get(HttpAdapterServiceKey.INBOUND_HEADER);
-
-		if (headerProp == null || StringUtils.isBlank(relayRequestHeaderKeys)) {
+	@SuppressWarnings("deprecation")
+	private void assignPostBody(Object eaiBody, String contentType, String charset, HttpUriRequestBase method) {
+		if (eaiBody == null) {
 			return;
 		}
 
-		if (StringUtils.equalsIgnoreCase(relayRequestHeaderKeys, "ALL")) {
-			for (Entry<Object, Object> e : headerProp.entrySet()) {
-				String key = (String) e.getKey();
-				String value = (String) e.getValue();
-
-				if (StringUtils.equalsAnyIgnoreCase(key, HttpAdapterServiceBypass.HOP_BY_HOP_HEADERS)
-						|| StringUtils.equalsIgnoreCase(key, HttpHeaders.CONTENT_LENGTH)) {
-					continue;
-				}
-
-				method.setHeader(key, value);
-
-				if (logger.isDebugEnabled()) {
-					logger.debug("Request Header :" + key + "=[" + value + "]");
-				}
-			}
-		} else {
-			String[] relayKeyArr = org.springframework.util.StringUtils.tokenizeToStringArray(relayRequestHeaderKeys,
-					",");
-
-			for (String key : relayKeyArr) {
-				String headerValue = headerProp.getProperty(key);
-				if (StringUtils.isNotBlank(headerValue)) {
-					method.setHeader(key, headerValue);
-				}
-			}
-		}
-	}
-
-	private String assignPostBody(Object eaiBody, String contentType, String charset, HttpUriRequestBase method)
-			throws TransformerException {
-		String bodyStr = null;
-		if (eaiBody == null) {
-			return null;
-		}
-
-		if (eaiBody instanceof JSONObject) {
-			if (StringUtils.contains(contentType, "application/x-www-form-urlencoded")) {
+		if (StringUtils.contains(contentType, "application/x-www-form-urlencoded")) {
+			if (eaiBody instanceof JSONObject) {
 				List<NameValuePair> params = new ArrayList<>();
 				JSONObject jsonObject = (JSONObject) eaiBody;
 				for (Object key : jsonObject.keySet()) {
-					params.add(new BasicNameValuePair((String) key, getStringValue(jsonObject.get(key))));
+					params.add(new BasicNameValuePair((String) key, (String) jsonObject.get(key)));
 				}
 
-				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(params, Charset.forName(charset));
+				UrlEncodedFormEntity entity = new UrlEncodedFormEntity(params, StandardCharsets.UTF_8);
 				method.setEntity(entity);
-			} else {
-				bodyStr = ((JSONObject) eaiBody).toJSONString();
 			}
-		} else if (eaiBody instanceof Document) {
-			if (StringUtils.contains(contentType, "application/x-www-form-urlencoded")) {
-				Node rootNode = ((Document) eaiBody).getDocumentElement();
-				NodeList nodeList = rootNode.getChildNodes();
-				if (nodeList != null) {
-					List<NameValuePair> params = new ArrayList<>();
-					for (int i = 0; i < nodeList.getLength(); i++) {
-						Node node = nodeList.item(i);
-						if (node.getNodeType() == Node.ELEMENT_NODE) {
-							params.add(new BasicNameValuePair(node.getNodeName(), node.getTextContent()));
-						}
-					}
-					UrlEncodedFormEntity entity = new UrlEncodedFormEntity(params, Charset.forName(charset));
-					method.setEntity(entity);
-				}
-			} else {
-				bodyStr = HttpAdapterServiceRest.documentToString((Document) eaiBody, charset, false);
-			}
-		} else {
-			bodyStr = eaiBody.toString();
-		}
 
-		return bodyStr;
+		} else {
+			ContentType contentTypeObj = ContentType.create(contentType, charset);
+
+			// 요청 본문을 StringEntity 객체로 생성
+			StringEntity entity = new StringEntity(eaiBody.toString(), contentTypeObj);
+
+			// 요청에 본문 추가
+			method.setEntity(entity);
+		}
 	}
 
-	private List<DefaultKeyValue> getParameters(Object message) throws Exception {
-		List<DefaultKeyValue> list = new ArrayList<>();
+	private HashMap<String, String> getParameters(Object message) throws Exception {
+
+		HashMap<String, String> result = new HashMap<String, String>();
 
 		if (message != null) {
 			if (message instanceof JSONObject) {
 				JSONObject jsonObject = (JSONObject) message;
 				for (Object key : jsonObject.keySet()) {
 					Object obj = jsonObject.get(key);
-					if (obj instanceof JSONObject) {
+					if ((obj instanceof JSONObject) || (obj instanceof JSONArray)) {
 						continue;
-					} else if (obj instanceof JSONArray) {
-						for (int i = 0; i < ((JSONArray) obj).size(); i++) {
-							Object valueObj = ((JSONArray) obj).get(i);
-							if ((valueObj instanceof JSONObject) || (valueObj instanceof JSONArray)) {
-								continue;
-							}
-							list.add(new DefaultKeyValue((String) key, getStringValue(valueObj)));
-						}
-					} else {
-						list.add(new DefaultKeyValue((String) key, getStringValue(obj)));
 					}
-				}
-			} else if (message instanceof Document) {
-				Node rootNode = ((Document) message).getDocumentElement();
-				NodeList nodeList = rootNode.getChildNodes();
-				if (nodeList != null) {
-					for (int i = 0; i < nodeList.getLength(); i++) {
-						Node node = nodeList.item(i);
-						if (node.getNodeType() == Node.ELEMENT_NODE) {
-							list.add(new DefaultKeyValue(node.getNodeName(), node.getTextContent()));
-						}
-					}
-				}
-			} else if (message instanceof Node) {
-				NodeList nodeList = ((Node) message).getChildNodes();
-				if (nodeList != null) {
-					for (int i = 0; i < nodeList.getLength(); i++) {
-						Node node = nodeList.item(i);
-						if (node.getNodeType() == Node.ELEMENT_NODE) {
-							list.add(new DefaultKeyValue(node.getNodeName(), node.getTextContent()));
-						}
-					}
+					result.put((String) key, getStringValue(obj));
 				}
 			} else {
 				String[] messages = ((String) message).split("&");
@@ -944,15 +693,15 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 				for (int i = 0; i < messages.length; i++) {
 					data = messages[i].split("=", 2);
 					if (data.length == 2) {
-						list.add(new DefaultKeyValue(data[0], data[1]));
+						result.put(data[0], data[1]);
 					}
 				}
 			}
 		}
 
-		return list;
+		return result;
 	}
-
+	
 	public String getStringValue(Object obj) {
 		if (obj == null) {
 			return null;
@@ -971,22 +720,26 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 
 	@SuppressWarnings("deprecation")
 	private JSONObject parseJson(String message) throws Exception {
-		if (StringUtils.isBlank(message)) {
+		if (message == null) {
 			return null;
 		}
 
 		return (JSONObject) JSONValue.parse(message);
 	}
 
-	@SuppressWarnings("deprecation")
-	private URI changeUrl(String messageType, String url, HttpMethodType method, String restOption, Object sendData,
-			Object pathVarObject, Object queryParamObject) throws Exception {
-		URI fullUri = null;
+	private Document convertXmlDocument(String message) throws Exception {
+		SAXReader builder = new SAXReader();
+		Document document = builder.read(new StringReader(message));
+		return document;
+	}
 
-		// path variable 조립
-		if (StringUtils.isNotBlank(restOption)
-				&& (MessageType.JSON.equals(messageType) || MessageType.XML.equals(messageType))) {
+	@SuppressWarnings("deprecation")
+	private String changeUrl(String messageType, String url, String restOption, Object sendData) {
+		if ((MessageType.JSON.equals(messageType) || MessageType.XML.equals(messageType))) {
 			try {
+				if (StringUtils.isBlank(restOption)) {
+					return url;
+				}
 				List<String> urlVariableList = new ArrayList<String>();
 				JSONObject restOptionObject = parseJson(restOption);
 
@@ -1000,108 +753,54 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 					Pattern p = Pattern.compile("\\{(.*?)\\}");
 					Matcher m = p.matcher(requestExtraPath);
 					List<String> uriVariables = new ArrayList<>();
-					while (m.find()) {
+					while(m.find()){
 						String fieldName = m.group(1);
 						uriVariables.add(fieldName);
 					}
 
 					if (MessageType.JSON.equals(messageType)) {
-						JSONObject bodyObject;
+						JSONObject jsonObject;
 						if (sendData instanceof JSONObject) {
-							bodyObject = (JSONObject) sendData;
+							jsonObject = (JSONObject) sendData;
 						} else {
-							bodyObject = (JSONObject) JSONValue.parse((String) sendData);
+							jsonObject = (JSONObject) JSONValue.parse((String) sendData);
 						}
-
-						JSONObject varObject = (JSONObject) pathVarObject;
-						for (String varKey : uriVariables) {
-							String varValue = "";
-							if (varObject != null) {
-								varValue = getStringValue(varObject.get(varKey));
-								if (StringUtils.isBlank(varValue)) { // PATH_VAR에 없으면 Body에서
-									varValue = (String) bodyObject.get(varKey);
-								}
-							} else {
-								varValue = getStringValue(bodyObject.get(varKey));
-								bodyObject.remove(varKey);
-							}
-							urlVariableList.add(varValue);
+						for (Object tempObject : uriVariables) {
+							String urlVaribleId = (String) tempObject;
+							String uriVariable = (String) jsonObject.get(urlVaribleId);
+							urlVariableList.add(uriVariable);
+							jsonObject.remove(urlVaribleId);
 						}
 					} else if (MessageType.XML.equals(messageType)) {
-						Document bodyDoc;
+						Document doc;
 						if (sendData instanceof Document) {
-							bodyDoc = (Document) sendData;
+							doc = (Document) sendData;
 						} else {
-							bodyDoc = HttpAdapterServiceRest.convertXmlDocument((String) sendData);
+							doc = convertXmlDocument((String) sendData);
 						}
-
-						XPath xpath = XPathFactory.newInstance().newXPath();
-						Node varGroupNode = (Node) pathVarObject;
-						for (String varKey : uriVariables) {
-							String varValue = "";
-							if (varGroupNode != null) {
-								Node varNode = (Node) xpath.evaluate("./" + varKey, varGroupNode, XPathConstants.NODE);
-								if (varNode != null) {
-									varValue = varNode.getTextContent();
-								}
-								if (StringUtils.isBlank(varValue)) { // PATH_VAR에 없으면 Body에서
-									Node varNode2 = (Node) xpath.evaluate("/*/" + varKey, bodyDoc, XPathConstants.NODE);
-									if (varNode2 != null) {
-										varValue = varNode2.getTextContent();
-									}
-								}
+						for (Object tempObject : uriVariables) {
+							String urlVaribleId = (String) tempObject;
+							Element element = (Element) doc.selectSingleNode("//" + urlVaribleId);
+							urlVariableList.add(element.getText());
+							if (doc.getRootElement() == element) {
+								doc = null;
 							} else {
-								Node varNode2 = (Node) xpath.evaluate("/*/" + varKey, bodyDoc, XPathConstants.NODE);
-								if (varNode2 != null) {
-									varValue = varNode2.getTextContent();
-									varNode2.getParentNode().removeChild(varNode2);
-								}
+								element.getParent().remove(element);
 							}
-							urlVariableList.add(varValue);
 						}
 					}
 					if (urlVariableList.size() > 0) {
 						UriComponents uriComponents = UriComponentsBuilder.fromUriString(url).build();
 						Object[] urls = urlVariableList.toArray();
 						url = uriComponents.expand(urls).toUriString();
-						if (logger.isDebug()) {
-							logger.debug("HttpClient5AdapterServiceRest] after extand url=[" + url + "] ");
-						}
+						logger.debug("HttpClientAdapterServiceRest] after extand url=[" + url + "] ");
 					}
 				}
 			} catch (Exception e) {
 				logger.error("Failed to change url", e);
 			}
 		}
-
-		// query param 조립
-		if (queryParamObject != null) {
-			List<DefaultKeyValue> list = getParameters(queryParamObject);
-			URIBuilder uriBuilder = new URIBuilder(url);
-			for (DefaultKeyValue keyValue : list) {
-				uriBuilder.addParameter((String) keyValue.getKey(), (String) keyValue.getValue());
-			}
-			fullUri = uriBuilder.build();
-		} else {
-			if (method == HttpMethodType.GET || method == HttpMethodType.DELETE) {
-				List<DefaultKeyValue> list = getParameters(sendData);
-				URIBuilder uriBuilder = new URIBuilder(url);
-				for (DefaultKeyValue keyValue : list) {
-					uriBuilder.addParameter((String) keyValue.getKey(), (String) keyValue.getValue());
-				}
-				fullUri = uriBuilder.build();
-			}
-		}
-
-		if (fullUri == null) {
-			fullUri = new URIBuilder(url).build();
-		}
-
-		if (logger.isDebug()) {
-			logger.debug("HttpClient5AdapterServiceRest] (get Method) QueryString = [" + fullUri.getQuery() + "]");
-		}
-
-		return fullUri;
+		return url;
 	}
 
 	private String getUrl(String baseUrl, String extraPath) {
@@ -1123,7 +822,7 @@ public class HttpClient5AdapterServiceRest extends HttpClient5AdapterServiceSupp
 			targetUrl += extraPath;
 		}
 
-		logger.debug("HttpClient5AdapterServiceRest] after concatenate url=[" + targetUrl + "] ");
+		logger.debug("HttpClientAdapterServiceRest] after concatenate url=[" + targetUrl + "] ");
 		return targetUrl;
 	}
 }

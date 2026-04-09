@@ -62,17 +62,16 @@ public class InflowControlManager implements Lifecycle, Bucket {
 	 * @return
 	 */
 	public static Boolean isTargetOfInflowControl(EAIServerManager eaiServerManager, EAIMessage eaiMessage) {
-//		InterfaceMapper mapper = eaiMessage.getMapper();
-//		String inExDiv = MessageUtil.getInExDivision(mapper.getInExDivision(eaiMessage.getStandardMessage()),
-//				eaiMessage.getInternalExternalDvcd()); // 1|2
-//		String returnType = mapper.getSendRecvDivision(eaiMessage.getStandardMessage()); // S|R
-//
-//		if (STDMessageKeys.DIRECTION_IN.equals(inExDiv) && STDMessageKeys.SEND_RECV_CD_SEND.equals(returnType)) {
-//			return Boolean.valueOf(true);
-//		}
-//
-//		return Boolean.valueOf(false);
-		return Boolean.valueOf(true);
+		InterfaceMapper mapper = eaiMessage.getMapper();
+		String inExDiv = MessageUtil.getInExDivision(mapper.getInExDivision(eaiMessage.getStandardMessage()),
+				eaiMessage.getInternalExternalDvcd()); // 1|2
+		String returnType = mapper.getSendRecvDivision(eaiMessage.getStandardMessage()); // S|R
+
+		if (STDMessageKeys.DIRECTION_IN.equals(inExDiv) && STDMessageKeys.SEND_RECV_CD_SEND.equals(returnType)) {
+			return Boolean.valueOf(true);
+		}
+
+		return Boolean.valueOf(false);
 	}
 
 	public void start() throws LifecycleException {

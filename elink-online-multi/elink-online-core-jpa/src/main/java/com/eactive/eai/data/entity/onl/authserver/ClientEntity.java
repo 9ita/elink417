@@ -19,7 +19,6 @@ import lombok.NonNull;
 
 @Data
 @EqualsAndHashCode(onlyExplicitlyIncluded = true, callSuper = true)
-
 @Entity
 @Table(name = "tseaiau01")
 @org.hibernate.annotations.Table(appliesTo = "tseaiau01", comment = "oAuth Client 정보")
@@ -77,24 +76,24 @@ public class ClientEntity extends AbstractEntity<String> implements Serializable
 	private String cryptokey;
 
 	@Column(length = 256)
-	@Comment("허용된 IP")
+	@Comment("허용 IP")
 	private String allowedips;
 
 	@Column(length = 8)
-	@Comment("수정인")
+	@Comment("수정자")
 	@LastModifiedBy
 	private String modifiedby;
 
-	@Comment("수정일")
+	@Comment("수정일시")
 	private Instant modifiedat;
-	
+
 	@Column(length = 12)
-	@Comment("대외기관번호")
-	private String osidinstino; // for woori-ofep
-	
+	@Comment("오픈기관번호")
+	private String osidinstino;
+
 	@Column(length = 4)
 	@Comment("EAI 업무구분코드")
-	private String eaibzwkdstcd; // for woori-ofep
+	private String eaibzwkdstcd;
 
 	@Override
 	public @NonNull String getId() {

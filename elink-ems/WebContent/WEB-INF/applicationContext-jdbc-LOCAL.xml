@@ -33,14 +33,14 @@
           value-ref="MCI" />-->
         <!-- <entry 
           key="MCU"
-          value-ref="MCU" />
+          value-ref="MCU" /> -->
         <entry 
           key="EAI"
-          value-ref="EAI" /> -->
+          value-ref="EAI" />
+        <!-- 
         <entry 
           key="FEP"
           value-ref="FEP" />
-         <!--
          <entry
            key="OPA"
            value-ref="OPA" />
@@ -64,10 +64,6 @@
     <context:include-filter
       type="annotation"
       expression="org.springframework.stereotype.Component" />
-    <!-- 2026.03.13 캐시 비활성화: cache 패키지 빈은 JDBC 컨텍스트에서도 스캔하지 않는다. -->
-    <context:exclude-filter
-      type="aspectj"
-      expression="com.eactive.eai.rms.common.cache..*" />
     <context:exclude-filter
       type="annotation"
       expression="org.springframework.stereotype.Controller" />

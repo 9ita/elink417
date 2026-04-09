@@ -75,7 +75,7 @@ public class SnaWcaConnectionListController extends BaseController{
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaWcaConnectionListMan.json",params = "cmd=LIST_CHANGE_COMBO")
 	public ModelAndView initCombo2( HttpServletRequest request,
-	       HttpServletResponse response,String adptrGstatSevrName , String adptrGroupName) throws Exception {
+	       HttpServletResponse response,@RequestParam(name = "adptrGstatSevrName", required = false) String adptrGstatSevrName , @RequestParam(name = "adptrGroupName", required = false) String adptrGroupName) throws Exception {
 	  HashMap paramMap = new HashMap();
 	  paramMap.put("adptrGstatSevrName", adptrGstatSevrName);
 	  paramMap.put("adptrGroupName", adptrGroupName);

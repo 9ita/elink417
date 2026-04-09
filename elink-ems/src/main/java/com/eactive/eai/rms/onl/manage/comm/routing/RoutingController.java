@@ -55,7 +55,7 @@ public class RoutingController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/routingMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<RoutingUI> selectDetail(String routName) {
+	public ResponseEntity<RoutingUI> selectDetail(@RequestParam(name = "routName", required = false) String routName) {
 		RoutingUI routingUI = routingManService.selectDetail(routName);
 		return ResponseEntity.ok(routingUI);
 	}

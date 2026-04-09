@@ -175,7 +175,7 @@ public class BapTransactionTraceController extends BapBaseAnnotationController  
 	}
 	
 	@RequestMapping(value= "/bap/transaction/transactionTraceMan.json",params = "cmd=TRANSACTION_DECRYPT")
-	public ModelAndView decrypt(HttpServletRequest request, String rqstRecvFileStorgDirName, String bkupSndrcvFileName) throws Exception {
+	public ModelAndView decrypt(HttpServletRequest request, @RequestParam(name = "rqstRecvFileStorgDirName", required = false) String rqstRecvFileStorgDirName, @RequestParam(name = "bkupSndrcvFileName", required = false) String bkupSndrcvFileName) throws Exception {
 		
 		Map<String, Object> returnMap = new HashMap<String, Object>();
 		String message = "";
@@ -203,8 +203,8 @@ public class BapTransactionTraceController extends BapBaseAnnotationController  
 	}
 	
 	@RequestMapping(value= "/bap/transaction/transactionTraceMan.json",params = "cmd=TRANSACTION_RESEND")
-	public ModelAndView resend(HttpServletRequest request, String bjobDmndMsgID, String bjobDmndSubMsgID, 
-			String rqstRecvFileStorgDirName, String sndRecvFileName) throws Exception {
+	public ModelAndView resend(HttpServletRequest request, @RequestParam(name = "bjobDmndMsgID", required = false) String bjobDmndMsgID, @RequestParam(name = "bjobDmndSubMsgID", required = false) String bjobDmndSubMsgID, 
+			@RequestParam(name = "rqstRecvFileStorgDirName", required = false) String rqstRecvFileStorgDirName, @RequestParam(name = "sndRecvFileName", required = false) String sndRecvFileName) throws Exception {
 		
 		Map<String, Object> returnMap = new HashMap<String, Object>();
 		String message = "";
@@ -243,7 +243,7 @@ public class BapTransactionTraceController extends BapBaseAnnotationController  
 
 	@RequestMapping(value= "/bap/transaction/transactionTraceMan.json",params = "cmd=LIST_DETAIL_COMBO")
 	public ModelAndView initDetailCombo( HttpServletRequest request,
-										 HttpServletResponse response, String key) throws Exception {
+										 HttpServletResponse response, @RequestParam(name = "key", required = false) String key) throws Exception {
 
 		List<Map<String, Object>> rspnCdRows  = prptyService.selectPropertyGroupList("ResponseCode", key);
 

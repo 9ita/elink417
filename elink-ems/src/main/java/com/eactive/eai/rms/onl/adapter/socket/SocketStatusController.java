@@ -89,8 +89,8 @@ public class SocketStatusController extends BaseController {
 	@PostMapping(value = "/onl/adapter/socket/socketStatus.json", params = "cmd=LIST")
 	public ResponseEntity<GridResponse<HashMap<String, Object>>> selectList(
 							HttpServletRequest request,
-							String searchType, String searchAdapterGroup,
-							String searchRealTimeCd) {
+							@RequestParam(name = "searchType", required = false) String searchType, @RequestParam(name = "searchAdapterGroup", required = false) String searchAdapterGroup,
+							@RequestParam(name = "searchRealTimeCd", required = false) String searchRealTimeCd) {
 
 		List<EAIServer> serverList = eaiServerService.selectEaiServerIpList();
 
@@ -146,8 +146,8 @@ public class SocketStatusController extends BaseController {
 
 	@RequestMapping(value = "/onl/adapter/socket/socketStatus.json", params = "cmd=TRANSACTION_STARTSTOP")
 	public ModelAndView transactionStartStop(HttpServletRequest request,
-							String eaiInstanceName, String control,
-							String adapterGroupName, String adapterName)
+							@RequestParam(name = "eaiInstanceName", required = false) String eaiInstanceName, @RequestParam(name = "control", required = false) String control,
+							@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName, @RequestParam(name = "adapterName", required = false) String adapterName)
 							throws Exception {
 
 		EAIServer selectedServer = eaiServerService
@@ -177,9 +177,9 @@ public class SocketStatusController extends BaseController {
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value = "/onl/adapter/socket/socketStatus.excel", params = "cmd=LIST_GRID_TO_EXCEL")
 	public ModelAndView listGridToExcel(HttpServletRequest request,
-							HttpServletResponse response, String gridData,
-							String header, String headerTitle, String fileName,
-							String merge) throws Exception {
+							HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData,
+							@RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName,
+							@RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<>();
 
 		Gson gson = new Gson();

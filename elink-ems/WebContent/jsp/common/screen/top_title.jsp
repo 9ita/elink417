@@ -6,7 +6,7 @@
 <%@page import="com.eactive.eai.rms.common.datasource.DataSourceType"%>
 <%@page import="com.eactive.eai.rms.common.datasource.DataSourceTypeManager"%>
 <%@ page import="com.eactive.eai.rms.common.login.SessionManager"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 

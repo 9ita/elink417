@@ -18,6 +18,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.CommonCommand;
@@ -53,7 +54,7 @@ public class LayoutTypeController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/layoutTypeMan.json", params = "cmd=DETAIL")
-	private ResponseEntity<LayoutTypeUI> selectDetail(String loutPtrnName) throws Exception {
+	private ResponseEntity<LayoutTypeUI> selectDetail(@RequestParam(name = "loutPtrnName", required = false) String loutPtrnName) throws Exception {
 
 		LayoutTypeUI ui = service.selectDetail(loutPtrnName);
 		return ResponseEntity.ok(ui);
@@ -90,7 +91,7 @@ public class LayoutTypeController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/layoutTypeMan.json", params = "cmd=DELETE")
-	private ResponseEntity<?> delete(String loutPtrnName) throws Exception {
+	private ResponseEntity<?> delete(@RequestParam(name = "loutPtrnName", required = false) String loutPtrnName) throws Exception {
 		service.delete(loutPtrnName);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.RemoveLayoutTypeCommand",
 				loutPtrnName);
@@ -113,7 +114,7 @@ public class LayoutTypeController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/layoutTypeMan.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String loutTypeName)
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "loutTypeName", required = false) String loutTypeName)
 			throws Exception {
 		CommonCommand command = new CommonCommand(RELOAD_LAYOUT_TYPE_COMMAND, loutTypeName);
 		HashMap<String, Object> returnMap = agentUtilService.broadcast(command);

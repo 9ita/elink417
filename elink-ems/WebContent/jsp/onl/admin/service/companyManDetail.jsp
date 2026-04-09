@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ page import="com.eactive.eai.rms.common.login.SessionManager"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
@@ -20,21 +20,19 @@
 	var url      = '<c:url value="/onl/admin/service/companyMan.json" />';
 	var url_view = '<c:url value="/onl/admin/service/companyMan.view" />';
 	var isDetail = false;
-	var bzwkdstcdPopupVal = null;
-
-	function init(companyCode ,bzwkDstcode ,callback){
+	
+	function init(groupCoCd ,appCode ,companyCode ,bzwkDstcode ,callback){
 		$.ajax({
 			type : "POST",
 			url:url,
 			dataType:"json",
 			data:{cmd: 'LIST_DETAIL_COMBO'},
 			success:function(json){
+				new makeOptions("CODE","NAME").setObj($("select[name=onlineYn]")).setData(json.ynList).setFormat(codeName3OptionFormat).rendering();
 				new makeOptions("CODE","NAME").setObj($("select[name=bzwkDstcode]")).setData(json.listBiz).setFormat(codeName3OptionFormat).rendering();
 				
-				setSearchable("searchBzwkDstcode");
-				
 				if (typeof callback === 'function') {
-					callback(companyCode ,bzwkDstcode);
+					callback(groupCoCd ,appCode ,companyCode ,bzwkDstcode);
 				}
 			},
 			error:function(e){
@@ -42,7 +40,7 @@
 			}
 		});
 	}
-	function detail(companyCode ,bzwkDstcode){
+	function detail(groupCoCd ,appCode ,companyCode ,bzwkDstcode){
 		if (!isDetail){
 			$('input[name=columnName]').focus();
 			return;
@@ -52,7 +50,7 @@
 			type : "POST",
 			url:url,
 			dataType:"json",
-			data:{cmd: 'DETAIL',companyCode : companyCode ,bzwkDstcode : bzwkDstcode},
+			data:{cmd: 'DETAIL', groupCoCd : groupCoCd ,appCode : appCode ,companyCode : companyCode ,bzwkDstcode : bzwkDstcode},
 			success:function(json){
 				var data = json;
 
@@ -62,11 +60,13 @@
 					$(tag+"[name="+name+"]").val(data[name.toUpperCase()]);
 				});
 				
-				$("input[name=companyCode]").attr("readonly", true); 
+				$("input[name=groupCoCd]").attr("readOnly", true);  
+				$("input[name=appCode]").attr("readOnly", true); 
+				$("input[name=companyCode]").attr("readOnly", true); 
 				$("select[name=bzwkDstcode]").prop("disabled", true); 
 				$("input[name=columnName]").css("background-color", "#E6E6E6");
 				var selectedValue = $("select[name=bzwkDstcode]").val();
-				 $("#ajaxForm").append('<input type="hidden" name="" value="' + selectedValue + '">'); 
+				$("#ajaxForm").append('<input type="hidden" name="bzwkDstcode" value="' + selectedValue + '">');
 			},
 			error:function(e){
 				alert(e.responseText);
@@ -74,6 +74,16 @@
 		});
 	}
 	function isValid(){
+		if ($('input[name=groupCoCd]').val()==""){
+			alert("<%=localeMessage.getString("company.alert1")%>");
+			$('input[name=groupCoCd]').focus();
+			return false;
+		}
+		if ($('input[name=appCode]').val()==""){
+			alert("<%=localeMessage.getString("company.alert2")%>");
+			$('input[name=appCode]').focus();
+			return false;
+		}
 		if ($('input[name=companyCode]').val()==""){
 			alert("<%=localeMessage.getString("company.alert3")%>");
 			$('input[name=companyCode]').focus();
@@ -90,13 +100,15 @@
 	$(document).ready(function() {	
 		
 		var returnUrl = getReturnUrlForReturn();
+		var groupCoCd ="${param.groupCoCd}";
+		var appCode ="${param.appCode}";
 		var companyCode ="${param.companyCode}";
 		var bzwkDstcode ="${param.bzwkDstcode}";
 		
 		if (bzwkDstcode != "" && bzwkDstcode !="null"){
 			isDetail = true;
 		}	
-		init(companyCode ,bzwkDstcode,detail);
+		init(groupCoCd ,appCode ,companyCode ,bzwkDstcode,detail);
 		
 		
 		$("#btn_modify").click(function(){
@@ -107,11 +119,8 @@
 			}else{
 				postData.push({ name: "cmd" , value:"INSERT"});
 			}
-			
-			var bzwkKeyDesc = $('select[name=bzwkDstcode] option:selected').text();
-			bzwkDstcode = bzwkKeyDesc.split(']')[0];
-			bzwkName = bzwkKeyDesc.split(']')[1];
-			postData.push({name : "bzwkDstcode", value : bzwkDstcode})
+			var bzwkName = $('select[name=bzwkDstcode] option:selected').text();
+			bzwkName = bzwkName.split(']')[1];
 			postData.push({name : "bzwkName", value : bzwkName})
 			$.ajax({
 				type : "POST",
@@ -212,12 +221,10 @@
 							</td>
 						</tr> --%>
 						<tr>
-							<th style="width:20%;"><%=localeMessage.getString("company.bzwkDstcd")%></th>
-							<td>
-								<div class="select-style">
-									<select name="bzwkDstcode"></select>
-								</div>
-							</td>
+							<th style="width:20%;"><%=localeMessage.getString("company.groupCoCd")%></th><td><input type="text"  name="groupCoCd"/></td>
+						</tr>
+						<tr>
+							<th style="width:20%;"><%=localeMessage.getString("company.appCode")%></th><td><input type="text"  name="appCode"/></td>
 						</tr>
 						<tr>
 							<th style="width:20%;"><%=localeMessage.getString("company.compCd")%></th><td><input type="text"  name="companyCode"/></td>
@@ -226,12 +233,29 @@
 							<th style="width:20%;"><%=localeMessage.getString("company.compName")%></th><td><input type="text"  name="companyName"/></td>
 						</tr>
 						<tr>
+							<th style="width:20%;"><%=localeMessage.getString("company.bzwkDstcd")%></th>
+							<td>
+								<div class="select-style">
+									<select name="bzwkDstcode"></select>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th style="width:20%;"><%=localeMessage.getString("company.conNetInstcd")%></th><td><input type="text"  name="conNetInstiCode"/></td>
+						</tr>
+						<tr>
+							<th style="width:20%;"><%=localeMessage.getString("company.conNetInstName")%></th><td><input type="text"  name="conNetInstiCodeName"/></td>
+						</tr>
+						<tr>
+							<th style="width:20%;"><%=localeMessage.getString("company.onlineYn")%></th><td><div class="select-style"><select name="onlineYn"></select></div></td>
+						</tr>
+						<tr>
 							<th style="width:20%;"><%=localeMessage.getString("company.compItcontName")%></th><td><input type="text"  name="companyItContactName"/></td>
 						</tr>
 						<tr>
 							<th style="width:20%;"><%=localeMessage.getString("company.compItContTelNo")%></th><td><input type="text"  name="companyItContactTelNo"/></td>
 						</tr>
-						<%-- <tr>
+						<tr>
 							<th style="width:20%;"><%=localeMessage.getString("company.bzwkContName")%></th><td><input type="text"  name="bzwkContactName"/></td>
 						</tr>
 						<tr>
@@ -245,7 +269,7 @@
 						</tr>
 						<tr>
 							<th style="width:20%;"><%=localeMessage.getString("company.itContPrsnName2")%></th><td><input type="text"  name="itContactPointPerson2"/></td>
-						</tr> --%>
+						</tr>
 					</table>
 				</form>
 				

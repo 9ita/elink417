@@ -159,14 +159,8 @@ public class JSONMessage extends Message {
         }
     	if( node.isObject()) {
     		Iterator<String> fieldNames = node.fieldNames();
-    		if(StringUtils.isNotBlank(parentPath)) {
+    		if(StringUtils.isNotEmpty(parentPath)) {
 				item = getOrCreateItem(denomalizeXPath(parentPath));
-				
-				// Object 타입 지원 추가
-				if (item.getDataTypeId() == Types.TYPE_OBJECT) {
-					item.setValue(node);
-					return;
-				}
 				
 				if(SystemKeys.isValidationEnabled() && StringUtils.isNotEmpty(item.getOccRef())) {
                     validationTargets.put(item.getParent().getItemPath() + Types.FIELD_SEPARATOR + item.getOccRef(), item);
@@ -191,15 +185,6 @@ public class JSONMessage extends Message {
     		}
     	}		
     	else if( node.isArray() ) {
-    		// Object 타입 지원 추가
-			if (StringUtils.isNotBlank(parentPath)) {
-				item = getOrCreateItem(denomalizeXPath(parentPath));
-				if (item.getDataTypeId() == Types.TYPE_OBJECT) {
-					item.setValue(node);
-					return;
-				}
-			}
-    		
     		ArrayNode arrayNode = (ArrayNode) node;
     		if(arrayNode.size() == 0 && StringUtils.isNotEmpty(parentPath)) {
     			try {
@@ -260,7 +245,7 @@ public class JSONMessage extends Message {
 	            	break;
 	            case Types.TYPE_STRING :
 	            	setString(itemPath,  value);
-	            	break;
+	            	break;	
 	            default :
 	            	setString(itemPath,  value);
 	            	break;
@@ -439,10 +424,7 @@ public class JSONMessage extends Message {
         	break;
         case Types.TYPE_STRING :
         	node.put(fieldName, (String) value);
-        	break;
-        case Types.TYPE_OBJECT :
-        	node.set(fieldName, (JsonNode) value);
-        	break;
+        	break;	
         default :
         	node.put(fieldName, (String) value);
     	}
@@ -517,10 +499,7 @@ public class JSONMessage extends Message {
     	} else if ( value instanceof Boolean) {
     		String data = String.valueOf(value);
     		val = data;
-		} else if (value instanceof JsonNode) {
-			String data = ((JsonNode) value).toString();
-			val = data;
-		}
+    	}
 		return val;
 	}
 	@Override

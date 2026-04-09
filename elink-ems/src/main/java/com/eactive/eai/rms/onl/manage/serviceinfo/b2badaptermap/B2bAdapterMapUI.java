@@ -10,47 +10,47 @@ import lombok.Data;
 public class B2bAdapterMapUI {
 
 	/**
-	 * EAI서버 인스턴스명
+	 * EAI?쒕쾭 ?몄뒪?댁뒪紐?
 	 */
 	@JsonProperty("EAISEVRINSTNCNAME")
 	@NotBlank
 	private String eaiSevrInstncName;
 
 	/**
-	 * EAI서비스명
+	 * EAI?쒕퉬?ㅻ챸
 	 */
 	@JsonProperty("EAISVCNAME")
 	@NotBlank
 	private String eaiSvcName;
 
 	/**
-	 * EAI 서비스설명
+	 * EAI ?쒕퉬?ㅼ꽕紐?
 	 */
 	@JsonProperty("EAISVCDESC")
 	private String eaiSvcDesc;
 
 	/**
-	 * 외부기관식 별명
+	 * ?몃?湲곌???蹂꾨챸
 	 */
 	@JsonProperty("EXTNLINSTIIDNFINAME")
 	@NotBlank
 	private String extnlInstiIdnfiName;
 
 	/**
-	 * 요청 세부 업무 구분명
+	 * ?붿껌 ?몃? ?낅Т 援щ텇紐?
 	 */
 	@JsonProperty("DMNDDTALSBZWKDSTICNAME")
 	@NotBlank
 	private String dmndDtalsBzwkDsticName;
 	
 	/**
-	 * 수동시스템어댑터업무그룹명
+	 * ?섎룞?쒖뒪?쒖뼱?묓꽣?낅Т洹몃９紐?
 	 */
 	@JsonProperty("PSVSYSADPTRBZWKGROUPNAME")
 	private String psvSysAdptrBzwkGroupName;
 	
 	/**
-	 * 어댑터 이름
+	 * ?대뙌???대쫫
 	 */
 	@JsonProperty("ADPTRBZWKNAME")
 	private String adptrBzwkName;

@@ -120,7 +120,7 @@ public class IocmProcController extends BaseAnnotationController {
 	}	
 	
 	@RequestMapping(value= "/common/acl/iocm/iocmProcMan.json", params = "cmd=LIST_CM")
-	public ModelAndView cmFileList(HttpServletRequest request, HttpServletResponse response,String eaiBzwkDstCd,String pkgNumber) throws Exception {
+	public ModelAndView cmFileList(HttpServletRequest request, HttpServletResponse response,@RequestParam(name = "eaiBzwkDstCd", required = false) String eaiBzwkDstCd,@RequestParam(name = "pkgNumber", required = false) String pkgNumber) throws Exception {
 		String userId = SessionManager.getUserId(request);
 		Properties prop = monitoringContext.getProperties();
 		if (prop == null || prop.size()==0) {

@@ -13,27 +13,27 @@ import lombok.Data;
 public class TransformFuncParamUI {
 
 	/**
-	 * 변환함수 명
+	 * 蹂?섑븿??紐?
 	 */
 	@JsonProperty("CNVSNFUNTNNAME")
 	@NotEmpty
 	private String cnvsnFuntnName;
 
 	/**
-	 * 변환함수파라메터명
+	 * 蹂?섑븿?섑뙆?쇰찓?곕챸
 	 */
 	@JsonProperty("CNVSNFUNTNPARMNAME")
 	@NotEmpty
 	private String cnvsnFuntnParmName;
 
 	/**
-	 * 변환함수 파라메터 설명
+	 * 蹂?섑븿???뚮씪硫뷀꽣 ?ㅻ챸
 	 */
 	@JsonProperty("CNVSNFUNTNPARMDESC")
 	private String cnvsnFuntnParmDesc;
 
 	/**
-	 * 변환함수 파라메터 유형ID명
+	 * 蹂?섑븿???뚮씪硫뷀꽣 ?좏삎ID紐?
 	 */
 	@JsonProperty("CNVSNFUNTNPARMPTRNIDNAME")
 	@NotNull
@@ -41,7 +41,7 @@ public class TransformFuncParamUI {
     private Integer cnvsnFuntnParmPtrnIdName;
 
 	/**
-	 * 변환함수 파라메터 일련번호
+	 * 蹂?섑븿???뚮씪硫뷀꽣 ?쇰젴踰덊샇
 	 */
 	@JsonProperty("CNVSNFUNTNPARMSERNO")
 	@NotNull

@@ -1,0 +1,620 @@
+package com.eactive.eai.rms.onl.statistics.eaisvcname.integration;
+
+import com.eactive.eai.data.entity.onl.message.QEAIMessageEntity;
+import com.eactive.eai.rms.data.entity.onl.statistics.*;
+import com.querydsl.core.Tuple;
+import com.querydsl.core.types.dsl.BooleanExpression;
+import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.core.types.dsl.NumberExpression;
+import com.querydsl.core.types.dsl.StringPath;
+import com.querydsl.jpa.impl.JPAQueryFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import jakarta.persistence.EntityManager;
+import java.math.BigDecimal;
+import java.util.*;
+import java.util.stream.Collectors;
+
+@Service("eaiSvcNameStatsService")
+public class EaiSvcNameStatsService {
+
+    @Autowired
+    private EntityManager entityManager;
+
+    /**
+     * 실시간 통계 조회
+     */
+    public Map<String, Object> findRealtimeStats(Map<String, Object> param) {
+
+        JPAQueryFactory queryFactory = new JPAQueryFactory(entityManager);
+
+        String searchStartDateTime = (String) param.get("searchStartDateTime");
+        String searchEndDateTime   = (String) param.get("searchEndDateTime");
+        String searchEaiSvcName = (String) param.get("searchEaiSvcName");
+
+        // 시작 날짜시분 파싱
+        String startDate = searchStartDateTime.substring(0, 8);
+        String startHhStr = searchStartDateTime.substring(8, 10);
+        String startMmStr = searchStartDateTime.substring(10, 12);
+        int startHh = Integer.parseInt(startHhStr);
+        int startMm = Integer.parseInt(startMmStr);
+        int startTotalMin = startHh * 60 + startMm;
+
+        // 종료 날짜시분 파싱
+        String endDate = searchEndDateTime.substring(0, 8);
+        String endHhStr = searchEndDateTime.substring(8, 10);
+        String endMmStr = searchEndDateTime.substring(10, 12);
+        int endHh = Integer.parseInt(endHhStr);
+        int endMm = Integer.parseInt(endMmStr);
+        int endTotalMin = endHh * 60 + endMm;
+
+        QStats qStats = QStats.stats;
+        QEAIMessageEntity qEaiMessage = QEAIMessageEntity.eAIMessageEntity;
+
+        NumberExpression<Integer> hhNum =
+                Expressions.numberTemplate(
+                        Integer.class,
+                        "cast({0} as integer)",
+                        qStats.id.hh
+                );
+
+        NumberExpression<Integer> mmNum =
+                Expressions.numberTemplate(
+                        Integer.class,
+                        "cast({0} as integer)",
+                        qStats.id.mm
+                );
+
+        // HH*60 + MM
+        NumberExpression<Integer> totalMin =
+                hhNum.multiply(60).add(mmNum);
+
+        // 시간 범위 조건
+        BooleanExpression timeCondition;
+
+        if (startDate.equals(endDate)) {
+            // 같은 날: startTime ~ endTime
+            timeCondition = qStats.id.statcymd.eq(startDate)
+                    .and(totalMin.between(startTotalMin, endTotalMin));
+        } else {
+            // 다른 날: 복합 조건
+            BooleanExpression startDayCondition =
+                    qStats.id.statcymd.eq(startDate)
+                            .and(totalMin.goe(startTotalMin));
+
+            BooleanExpression middleDayCondition =
+                    qStats.id.statcymd.gt(startDate)
+                            .and(qStats.id.statcymd.lt(endDate));
+
+            BooleanExpression endDayCondition =
+                    qStats.id.statcymd.eq(endDate)
+                            .and(totalMin.loe(endTotalMin));
+
+            timeCondition = startDayCondition
+                    .or(middleDayCondition)
+                    .or(endDayCondition);
+        }
+
+        // 서비스명 필터 조건
+        BooleanExpression svcNameCondition = buildSvcNameCondition(
+                qStats.id.eaisvcname,
+                qEaiMessage.eaisvcdesc,
+                searchEaiSvcName
+        );
+
+        List<Tuple> tuples = queryFactory
+                .select(
+                        qStats.id.eaisvcname,
+                        qEaiMessage.eaisvcdesc,
+                        qStats.id.statcymd,
+                        qStats.id.hh,
+                        qStats.id.mm,
+                        qStats.smtrsmtnoitm.sumLong(),
+                        qStats.smerrnoitm.sumLong(),
+                        qStats.smspnsavgval.sumBigDecimal()
+                )
+                .from(qStats)
+                .leftJoin(qStats.eaiMessage, qEaiMessage)
+                .where(timeCondition, svcNameCondition)
+                .groupBy(
+                        qStats.id.eaisvcname,
+                        qEaiMessage.eaisvcdesc,
+                        qStats.id.statcymd,
+                        qStats.id.hh,
+                        qStats.id.mm
+                )
+                .orderBy(qStats.id.eaisvcname.asc())
+                .fetch();
+
+        // totalSum 초기화
+        List<String> slots = generateDateTimeSlots(searchStartDateTime, searchEndDateTime);
+
+        // totalSum 초기화 (응답 키는 HHMM만 사용)
+        Map<String, Object> totalSumMap = new HashMap<>();
+        for (String slotDt : slots) {
+            String hhmm = slotDt.substring(8, 12);
+            totalSumMap.put("TRSMTNOITM_" + hhmm + "_SUM", 0L);
+            totalSumMap.put("ERRNOITM_" + hhmm + "_SUM", 0L);
+            totalSumMap.put("SPNSAVGVAL_" + hhmm + "_SUM", 0.0);
+        }
+
+        // 서비스별 그룹
+        Map<String, List<Tuple>> groupedByService =
+                tuples.stream().collect(Collectors.groupingBy(t -> t.get(qStats.id.eaisvcname)));
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        for (Map.Entry<String, List<Tuple>> entry : groupedByService.entrySet()) {
+            String svcName = entry.getKey();
+            List<Tuple> list = entry.getValue();
+
+            String svcDesc = "UNKNOWN";
+            if (!list.isEmpty()) {
+                String d = list.get(0).get(qEaiMessage.eaisvcdesc);
+                if (d != null) svcDesc = d;
+            }
+
+            // (statcymd+hh+mm) → 값 Map 만들어두면 매칭 O(1)
+            Map<String, Tuple> byDtHm = new HashMap<>();
+            for (Tuple t : list) {
+                String d = t.get(qStats.id.statcymd);
+
+                String hh = t.get(qStats.id.hh);
+                String mm = t.get(qStats.id.mm);
+
+                // 0 padding 보장
+                hh = String.format("%02d", Integer.parseInt(hh));
+                mm = String.format("%02d", Integer.parseInt(mm));
+
+                byDtHm.put(d + hh + mm, t); // "yyyyMMddHHmm"
+            }
+
+            Map<String, Object> row = new HashMap<>();
+            row.put("EAISVCNAME", svcName);
+            row.put("EAISVCDESC", svcDesc);
+
+            for (String slotDt : slots) {
+                String hhmm = slotDt.substring(8, 12);
+
+                long trs = 0L;
+                long err = 0L;
+                double avg = 0.0;
+
+                Tuple t = byDtHm.get(slotDt);
+                if (t != null) {
+                    Long trsL = t.get(qStats.smtrsmtnoitm.sumLong());
+                    Long errL = t.get(qStats.smerrnoitm.sumLong());
+                    BigDecimal avgBd = t.get(qStats.smspnsavgval.sumBigDecimal());
+
+                    trs = trsL != null ? trsL : 0L;
+                    err = errL != null ? errL : 0L;
+                    avg = avgBd != null ? avgBd.doubleValue() : 0.0;
+                }
+
+                row.put("TRSMTNOITM_" + hhmm, trs);
+                row.put("ERRNOITM_" + hhmm, err);
+                row.put("SPNSAVGVAL_" + hhmm, avg);
+
+                totalSumMap.put("TRSMTNOITM_" + hhmm + "_SUM",
+                        (Long) totalSumMap.get("TRSMTNOITM_" + hhmm + "_SUM") + trs);
+                totalSumMap.put("ERRNOITM_" + hhmm + "_SUM",
+                        (Long) totalSumMap.get("ERRNOITM_" + hhmm + "_SUM") + err);
+                totalSumMap.put("SPNSAVGVAL_" + hhmm + "_SUM",
+                        (Double) totalSumMap.get("SPNSAVGVAL_" + hhmm + "_SUM") + avg);
+            }
+
+            rows.add(row);
+        }
+
+        Map<String, Object> responseMap = new HashMap<>();
+        responseMap.put("totalSum", totalSumMap);
+        responseMap.put("totalCount", rows.size());
+        responseMap.put("rows", rows);
+        responseMap.put("type", "R");
+
+        return responseMap;
+    }
+
+    private List<String> generateDateTimeSlots(String startDt, String endDt) {
+        java.time.format.DateTimeFormatter f =
+                java.time.format.DateTimeFormatter.ofPattern("yyyyMMddHHmm");
+
+        java.time.LocalDateTime start = java.time.LocalDateTime.parse(startDt, f);
+        java.time.LocalDateTime end   = java.time.LocalDateTime.parse(endDt, f);
+
+        List<String> slots = new ArrayList<>();
+        for (java.time.LocalDateTime cur = start;
+             !cur.isAfter(end);
+             cur = cur.plusMinutes(10)) {
+            slots.add(cur.format(f)); // "yyyyMMddHHmm"
+        }
+        return slots;
+    }
+
+
+    /**
+     * 일별 통계 조회
+     */
+    public Map<String, Object> findDailyStats(Map<String, Object> param) {
+        JPAQueryFactory queryFactory = new JPAQueryFactory(entityManager);
+
+        String searchStart = (String) param.get("searchStart");
+        String searchEnd = (String) param.get("searchEnd");
+        String searchEaiSvcName = (String) param.get("searchEaiSvcName");
+
+        QStatsDaily qStatsDaily = QStatsDaily.statsDaily;
+        QEAIMessageEntity qeaiMessageEntity = QEAIMessageEntity.eAIMessageEntity;
+
+        // 서비스명 필터 조건
+        BooleanExpression svcNameCondition = buildSvcNameCondition(
+                qStatsDaily.id.eaisvcname,
+                qeaiMessageEntity.eaisvcdesc,
+                searchEaiSvcName
+        );
+
+        List<Tuple> tuples =
+                queryFactory
+                        .select(
+                                qStatsDaily.id.eaisvcname,
+                                qeaiMessageEntity.eaisvcdesc,
+
+                                qStatsDaily.s0hhtrsmtnoitm, qStatsDaily.s0hherrnoitm, qStatsDaily.s0hhrspnsavgval,
+                                qStatsDaily.s1hhtrsmtnoitm, qStatsDaily.s1hherrnoitm, qStatsDaily.s1hhrspnsavgval,
+                                qStatsDaily.s2hhtrsmtnoitm, qStatsDaily.s2hherrnoitm, qStatsDaily.s2hhrspnsavgval,
+                                qStatsDaily.s3hhtrsmtnoitm, qStatsDaily.s3hherrnoitm, qStatsDaily.s3hhrspnsavgval,
+                                qStatsDaily.s4hhtrsmtnoitm, qStatsDaily.s4hherrnoitm, qStatsDaily.s4hhrspnsavgval,
+                                qStatsDaily.s5hhtrsmtnoitm, qStatsDaily.s5hherrnoitm, qStatsDaily.s5hhrspnsavgval,
+                                qStatsDaily.s6hhtrsmtnoitm, qStatsDaily.s6hherrnoitm, qStatsDaily.s6hhrspnsavgval,
+                                qStatsDaily.s7hhtrsmtnoitm, qStatsDaily.s7hherrnoitm, qStatsDaily.s7hhrspnsavgval,
+                                qStatsDaily.s8hhtrsmtnoitm, qStatsDaily.s8hherrnoitm, qStatsDaily.s8hhrspnsavgval,
+                                qStatsDaily.s9hhtrsmtnoitm, qStatsDaily.s9hherrnoitm, qStatsDaily.s9hhrspnsavgval,
+                                qStatsDaily.s10hhtrsmtnoitm, qStatsDaily.s10hherrnoitm, qStatsDaily.s10hhrspnsavgval,
+                                qStatsDaily.s11hhtrsmtnoitm, qStatsDaily.s11hherrnoitm, qStatsDaily.s11hhrspnsavgval,
+                                qStatsDaily.s12hhtrsmtnoitm, qStatsDaily.s12hherrnoitm, qStatsDaily.s12hhrspnsavgval,
+                                qStatsDaily.s13hhtrsmtnoitm, qStatsDaily.s13hherrnoitm, qStatsDaily.s13hhrspnsavgval,
+                                qStatsDaily.s14hhtrsmtnoitm, qStatsDaily.s14hherrnoitm, qStatsDaily.s14hhrspnsavgval,
+                                qStatsDaily.s15hhtrsmtnoitm, qStatsDaily.s15hherrnoitm, qStatsDaily.s15hhrspnsavgval,
+                                qStatsDaily.s16hhtrsmtnoitm, qStatsDaily.s16hherrnoitm, qStatsDaily.s16hhrspnsavgval,
+                                qStatsDaily.s17hhtrsmtnoitm, qStatsDaily.s17hherrnoitm, qStatsDaily.s17hhrspnsavgval,
+                                qStatsDaily.s18hhtrsmtnoitm, qStatsDaily.s18hherrnoitm, qStatsDaily.s18hhrspnsavgval,
+                                qStatsDaily.s19hhtrsmtnoitm, qStatsDaily.s19hherrnoitm, qStatsDaily.s19hhrspnsavgval,
+                                qStatsDaily.s20hhtrsmtnoitm, qStatsDaily.s20hherrnoitm, qStatsDaily.s20hhrspnsavgval,
+                                qStatsDaily.s21hhtrsmtnoitm, qStatsDaily.s21hherrnoitm, qStatsDaily.s21hhrspnsavgval,
+                                qStatsDaily.s22hhtrsmtnoitm, qStatsDaily.s22hherrnoitm, qStatsDaily.s22hhrspnsavgval,
+                                qStatsDaily.s23hhtrsmtnoitm, qStatsDaily.s23hherrnoitm, qStatsDaily.s23hhrspnsavgval
+                        )
+                        .from(qStatsDaily)
+                        .leftJoin(qStatsDaily.eaiMessage, qeaiMessageEntity)
+                        .where(
+                                qStatsDaily.id.statcymd.between(searchStart, searchEnd),
+                                svcNameCondition
+                        )
+                        .orderBy(qStatsDaily.id.eaisvcname.asc())
+                        .fetch();
+
+        Map<String, Tuple> groupedByService = groupSvcName(tuples, qStatsDaily.id.eaisvcname);
+
+        Map<String, Object> totalSumMap = new HashMap<>();
+
+        for (int h = 0; h < 24; h++) {
+            totalSumMap.put("HHTRSMTNOITM" + h + "_SUM", BigDecimal.ZERO);
+            totalSumMap.put("HHERRNOITM" + h + "_SUM", BigDecimal.ZERO);
+            totalSumMap.put("HHRSPNSAVGVAL" + h + "_SUM", BigDecimal.ZERO);
+        }
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        for (Tuple t : groupedByService.values()) {
+            Map<String, Object> map = new HashMap<>();
+
+            map.put("EAISVCNAME", t.get(qStatsDaily.id.eaisvcname));
+            map.put("EAISVCDESC", t.get(qeaiMessageEntity.eaisvcdesc));
+
+            for (int h = 0; h < 24; h++) {
+                int baseIndex = 2 + (h * 3);
+                
+                BigDecimal trsmtValue = t.get(baseIndex, BigDecimal.class);
+                BigDecimal errValue = t.get(baseIndex + 1, BigDecimal.class);
+                BigDecimal avgValue = t.get(baseIndex + 2, BigDecimal.class);
+                
+                map.put("HHTRSMTNOITM" + h, trsmtValue);
+                map.put("HHERRNOITM" + h, errValue);
+                map.put("HHRSPNSAVGVAL" + h, avgValue);
+            }
+
+            // totalSum 누적
+            for (int h = 0; h < 24; h++) {
+                int baseIndex = 2 + (h * 3);
+                
+                BigDecimal trsmtValue = t.get(baseIndex, BigDecimal.class);
+                BigDecimal errValue = t.get(baseIndex + 1, BigDecimal.class);
+                BigDecimal avgValue = t.get(baseIndex + 2, BigDecimal.class);
+                
+                BigDecimal currentTrsmt = (BigDecimal) totalSumMap.get("HHTRSMTNOITM" + h + "_SUM");
+                BigDecimal currentErr = (BigDecimal) totalSumMap.get("HHERRNOITM" + h + "_SUM");
+                BigDecimal currentAvg = (BigDecimal) totalSumMap.get("HHRSPNSAVGVAL" + h + "_SUM");
+
+                totalSumMap.put("HHTRSMTNOITM" + h + "_SUM",
+                        currentTrsmt.add(trsmtValue != null ? trsmtValue : BigDecimal.ZERO));
+                totalSumMap.put("HHERRNOITM" + h + "_SUM",
+                        currentErr.add(errValue != null ? errValue : BigDecimal.ZERO));
+                totalSumMap.put("HHRSPNSAVGVAL" + h + "_SUM",
+                        currentAvg.add(avgValue != null ? avgValue : BigDecimal.ZERO));
+            }
+
+            rows.add(map);
+        }
+
+        Map<String, Object> resultMap = new HashMap<>();
+        resultMap.put("totalSum", totalSumMap);
+        resultMap.put("totalCount", rows.size());
+        resultMap.put("rows", rows);
+        resultMap.put("type", "D");
+
+        return resultMap;
+    }
+
+    /**
+     * 월별 통계 조회
+     */
+    public Map<String, Object> findByMonthlyStats(Map<String, Object> paramMap) {
+        JPAQueryFactory queryFactory = new JPAQueryFactory(entityManager);
+
+        String searchStart = (String) paramMap.get("searchStart");
+        String searchEnd = (String) paramMap.get("searchEnd");
+        String searchEaiSvcName = (String) paramMap.get("searchEaiSvcName");
+
+        QStatsMonthly qStatsMonthly = QStatsMonthly.statsMonthly;
+        QEAIMessageEntity qEaiMessage = QEAIMessageEntity.eAIMessageEntity;
+
+        // 서비스명 필터 조건
+        BooleanExpression svcNameCondition = buildSvcNameCondition(
+                qStatsMonthly.id.eaisvcname,
+                qEaiMessage.eaisvcdesc,
+                searchEaiSvcName
+        );
+
+        List<Tuple> tuples = queryFactory
+                .select(
+                        qStatsMonthly.id.eaisvcname,
+                        qEaiMessage.eaisvcdesc,
+
+                        qStatsMonthly.s1ddtrsmtnoitm,  qStatsMonthly.s1dderrnoitm,  qStatsMonthly.s1ddrspnsavgval,
+                        qStatsMonthly.s2ddtrsmtnoitm,  qStatsMonthly.s2dderrnoitm,  qStatsMonthly.s2ddrspnsavgval,
+                        qStatsMonthly.s3ddtrsmtnoitm,  qStatsMonthly.s3dderrnoitm,  qStatsMonthly.s3ddrspnsavgval,
+                        qStatsMonthly.s4ddtrsmtnoitm,  qStatsMonthly.s4dderrnoitm,  qStatsMonthly.s4ddrspnsavgval,
+                        qStatsMonthly.s5ddtrsmtnoitm,  qStatsMonthly.s5dderrnoitm,  qStatsMonthly.s5ddrspnsavgval,
+                        qStatsMonthly.s6ddtrsmtnoitm,  qStatsMonthly.s6dderrnoitm,  qStatsMonthly.s6ddrspnsavgval,
+                        qStatsMonthly.s7ddtrsmtnoitm,  qStatsMonthly.s7dderrnoitm,  qStatsMonthly.s7ddrspnsavgval,
+                        qStatsMonthly.s8ddtrsmtnoitm,  qStatsMonthly.s8dderrnoitm,  qStatsMonthly.s8ddrspnsavgval,
+                        qStatsMonthly.s9ddtrsmtnoitm,  qStatsMonthly.s9dderrnoitm,  qStatsMonthly.s9ddrspnsavgval,
+                        qStatsMonthly.s10ddtrsmtnoitm, qStatsMonthly.s10dderrnoitm, qStatsMonthly.s10ddrspnsavgval,
+                        qStatsMonthly.s11ddtrsmtnoitm, qStatsMonthly.s11dderrnoitm, qStatsMonthly.s11ddrspnsavgval,
+                        qStatsMonthly.s12ddtrsmtnoitm, qStatsMonthly.s12dderrnoitm, qStatsMonthly.s12ddrspnsavgval,
+                        qStatsMonthly.s13ddtrsmtnoitm, qStatsMonthly.s13dderrnoitm, qStatsMonthly.s13ddrspnsavgval,
+                        qStatsMonthly.s14ddtrsmtnoitm, qStatsMonthly.s14dderrnoitm, qStatsMonthly.s14ddrspnsavgval,
+                        qStatsMonthly.s15ddtrsmtnoitm, qStatsMonthly.s15dderrnoitm, qStatsMonthly.s15ddrspnsavgval,
+                        qStatsMonthly.s16ddtrsmtnoitm, qStatsMonthly.s16dderrnoitm, qStatsMonthly.s16ddrspnsavgval,
+                        qStatsMonthly.s17ddtrsmtnoitm, qStatsMonthly.s17dderrnoitm, qStatsMonthly.s17ddrspnsavgval,
+                        qStatsMonthly.s18ddtrsmtnoitm, qStatsMonthly.s18dderrnoitm, qStatsMonthly.s18ddrspnsavgval,
+                        qStatsMonthly.s19ddtrsmtnoitm, qStatsMonthly.s19dderrnoitm, qStatsMonthly.s19ddrspnsavgval,
+                        qStatsMonthly.s20ddtrsmtnoitm, qStatsMonthly.s20dderrnoitm, qStatsMonthly.s20ddrspnsavgval,
+                        qStatsMonthly.s21ddtrsmtnoitm, qStatsMonthly.s21dderrnoitm, qStatsMonthly.s21ddrspnsavgval,
+                        qStatsMonthly.s22ddtrsmtnoitm, qStatsMonthly.s22dderrnoitm, qStatsMonthly.s22ddrspnsavgval,
+                        qStatsMonthly.s23ddtrsmtnoitm, qStatsMonthly.s23dderrnoitm, qStatsMonthly.s23ddrspnsavgval,
+                        qStatsMonthly.s24ddtrsmtnoitm, qStatsMonthly.s24dderrnoitm, qStatsMonthly.s24ddrspnsavgval,
+                        qStatsMonthly.s25ddtrsmtnoitm, qStatsMonthly.s25dderrnoitm, qStatsMonthly.s25ddrspnsavgval,
+                        qStatsMonthly.s26ddtrsmtnoitm, qStatsMonthly.s26dderrnoitm, qStatsMonthly.s26ddrspnsavgval,
+                        qStatsMonthly.s27ddtrsmtnoitm, qStatsMonthly.s27dderrnoitm, qStatsMonthly.s27ddrspnsavgval,
+                        qStatsMonthly.s28ddtrsmtnoitm, qStatsMonthly.s28dderrnoitm, qStatsMonthly.s28ddrspnsavgval,
+                        qStatsMonthly.s29ddtrsmtnoitm, qStatsMonthly.s29dderrnoitm, qStatsMonthly.s29ddrspnsavgval,
+                        qStatsMonthly.s30ddtrsmtnoitm, qStatsMonthly.s30dderrnoitm, qStatsMonthly.s30ddrspnsavgval,
+                        qStatsMonthly.s31ddtrsmtnoitm, qStatsMonthly.s31dderrnoitm, qStatsMonthly.s31ddrspnsavgval
+                )
+                .from(qStatsMonthly)
+                .leftJoin(qStatsMonthly.eaiMessage, qEaiMessage)
+                .where(
+                        qStatsMonthly.id.statcym.between(searchStart, searchEnd),
+                        svcNameCondition
+                )
+                .orderBy(qStatsMonthly.id.eaisvcname.asc())
+                .fetch();
+
+        Map<String, Tuple> groupedByService = groupSvcName(tuples, qStatsMonthly.id.eaisvcname);
+
+        List<Map<String, Object>> results = new ArrayList<>();
+        Map<String, Object> totalSumMap = new HashMap<>();
+
+        // totalSum 초기화
+        for (int day = 1; day <= 31; day++) {
+            totalSumMap.put("MNTRSMTNOITM" + day + "_SUM", 0L);
+            totalSumMap.put("MNERRNOITM" + day + "_SUM", 0L);
+            totalSumMap.put("MNRSPNSAVGVAL" + day + "_SUM", 0.0);
+        }
+
+        // Tuple 결과 처리
+        for (Tuple t : groupedByService.values()) {
+
+            String svcName = t.get(qStatsMonthly.id.eaisvcname);
+            String svcDesc = t.get(qEaiMessage.eaisvcdesc);
+
+            Map<String, Object> result = new HashMap<>();
+            result.put("EAISVCNAME", svcName);
+            result.put("EAISVCDESC", svcDesc);
+
+            // 일별(1~31) 데이터 처리
+            for (int day = 1; day <= 31; day++) {
+
+                int baseIndex = 2 + (day - 1) * 3;
+
+                BigDecimal transmit = t.get(baseIndex, BigDecimal.class);
+                BigDecimal error = t.get(baseIndex + 1, BigDecimal.class);
+                BigDecimal avg = t.get(baseIndex + 2, BigDecimal.class);
+
+                long transmitVal = transmit != null ? transmit.longValue() : 0L;
+                long errorVal = error != null ? error.longValue() : 0L;
+                double avgVal = avg != null ? avg.doubleValue() : 0.0;
+
+                result.put("MNTRSMTNOITM" + day, transmitVal);
+                result.put("MNERRNOITM" + day, errorVal);
+                result.put("MNRSPNSAVGVAL" + day, avgVal);
+
+                // totalSum 누적
+                long totalTransmit = (Long) totalSumMap.get("MNTRSMTNOITM" + day + "_SUM");
+                long totalError = (Long) totalSumMap.get("MNERRNOITM" + day + "_SUM");
+                double totalAvg = (Double) totalSumMap.get("MNRSPNSAVGVAL" + day + "_SUM");
+
+                totalSumMap.put("MNTRSMTNOITM" + day + "_SUM", totalTransmit + transmitVal);
+                totalSumMap.put("MNERRNOITM" + day + "_SUM", totalError + errorVal);
+                totalSumMap.put("MNRSPNSAVGVAL" + day + "_SUM", totalAvg + avgVal);
+            }
+
+            results.add(result);
+        }
+
+        Map<String, Object> responseMap = new HashMap<>();
+        responseMap.put("totalSum", totalSumMap);
+        responseMap.put("totalCount", results.size());
+        responseMap.put("rows", results);
+        responseMap.put("type", "M");
+
+        return responseMap;
+    }
+
+    /**
+     * 연별 통계 조회
+     */
+    public Map<String, Object> findYearlyStats(Map<String, Object> param) {
+
+        JPAQueryFactory queryFactory = new JPAQueryFactory(entityManager);
+
+        String searchStart = (String) param.get("searchStart"); // YYYY
+        String searchEnd   = (String) param.get("searchEnd");   // YYYY
+        String searchEaiSvcName = (String) param.get("searchEaiSvcName");
+
+        QStatsYearly qStatsYearly = QStatsYearly.statsYearly;
+        QEAIMessageEntity qEaiMessage = QEAIMessageEntity.eAIMessageEntity;
+
+        BooleanExpression svcNameCondition = buildSvcNameCondition(
+                qStatsYearly.id.eaisvcname,
+                qEaiMessage.eaisvcdesc,
+                searchEaiSvcName
+        );
+
+        List<Tuple> tuples = queryFactory
+                .select(
+                        qStatsYearly.id.eaisvcname,
+                        qEaiMessage.eaisvcdesc,
+
+                        qStatsYearly.s1mntrsmtnoitm,  qStatsYearly.s1mnerrnoitm,  qStatsYearly.s1mnrspnsavgval,
+                        qStatsYearly.s2mntrsmtnoitm,  qStatsYearly.s2mnerrnoitm,  qStatsYearly.s2mnrspnsavgval,
+                        qStatsYearly.s3mntrsmtnoitm,  qStatsYearly.s3mnerrnoitm,  qStatsYearly.s3mnrspnsavgval,
+                        qStatsYearly.s4mntrsmtnoitm,  qStatsYearly.s4mnerrnoitm,  qStatsYearly.s4mnrspnsavgval,
+                        qStatsYearly.s5mntrsmtnoitm,  qStatsYearly.s5mnerrnoitm,  qStatsYearly.s5mnrspnsavgval,
+                        qStatsYearly.s6mntrsmtnoitm,  qStatsYearly.s6mnerrnoitm,  qStatsYearly.s6mnrspnsavgval,
+                        qStatsYearly.s7mntrsmtnoitm,  qStatsYearly.s7mnerrnoitm,  qStatsYearly.s7mnrspnsavgval,
+                        qStatsYearly.s8mntrsmtnoitm,  qStatsYearly.s8mnerrnoitm,  qStatsYearly.s8mnrspnsavgval,
+                        qStatsYearly.s9mntrsmtnoitm,  qStatsYearly.s9mnerrnoitm,  qStatsYearly.s9mnrspnsavgval,
+                        qStatsYearly.s10mntrsmtnoitm, qStatsYearly.s10mnerrnoitm, qStatsYearly.s10mnrspnsavgval,
+                        qStatsYearly.s11mntrsmtnoitm, qStatsYearly.s11mnerrnoitm, qStatsYearly.s11mnrspnsavgval,
+                        qStatsYearly.s12mntrsmtnoitm, qStatsYearly.s12mnerrnoitm, qStatsYearly.s12mnrspnsavgval
+                )
+                .from(qStatsYearly)
+                .leftJoin(qStatsYearly.eaiMessage, qEaiMessage)
+                .where(
+                        qStatsYearly.id.statcy.between(searchStart, searchEnd),
+                        svcNameCondition
+                )
+                .orderBy(qStatsYearly.id.eaisvcname.asc())
+                .fetch();
+
+        Map<String, Tuple> groupedByService = groupSvcName(tuples, qStatsYearly.id.eaisvcname);
+
+        List<Map<String, Object>> rows = new ArrayList<>();
+        Map<String, Object> totalSumMap = new HashMap<>();
+
+        // totalSum 초기화
+        for (int month = 1; month <= 12; month++) {
+            totalSumMap.put("MNTRSMTNOITM" + month + "_SUM", 0L);
+            totalSumMap.put("MNERRNOITM" + month + "_SUM", 0L);
+            totalSumMap.put("MNRSPNSAVGVAL" + month + "_SUM", 0.0);
+        }
+
+        for (Tuple t : groupedByService.values()) {
+            String svcName = t.get(qStatsYearly.id.eaisvcname);
+            String svcDesc = t.get(qEaiMessage.eaisvcdesc);
+
+            Map<String, Object> row = new HashMap<>();
+            row.put("EAISVCNAME", svcName);
+            row.put("EAISVCDESC", svcDesc != null ? svcDesc : "UNKNOWN");
+
+            for (int month = 1; month <= 12; month++) {
+                int base = 2 + (month - 1) * 3;
+
+                BigDecimal trs = t.get(base, BigDecimal.class);
+                BigDecimal err = t.get(base + 1, BigDecimal.class);
+                BigDecimal avg = t.get(base + 2, BigDecimal.class);
+
+                long trsVal = trs != null ? trs.longValue() : 0L;
+                long errVal = err != null ? err.longValue() : 0L;
+                double avgVal = avg != null ? avg.doubleValue() : 0.0;
+
+                row.put("MNTRSMTNOITM" + month, trsVal);
+                row.put("MNERRNOITM" + month, errVal);
+                row.put("MNRSPNSAVGVAL" + month, avgVal);
+
+                totalSumMap.put(
+                        "MNTRSMTNOITM" + month + "_SUM",
+                        (Long) totalSumMap.get("MNTRSMTNOITM" + month + "_SUM") + trsVal
+                );
+                totalSumMap.put(
+                        "MNERRNOITM" + month + "_SUM",
+                        (Long) totalSumMap.get("MNERRNOITM" + month + "_SUM") + errVal
+                );
+                totalSumMap.put(
+                        "MNRSPNSAVGVAL" + month + "_SUM",
+                        (Double) totalSumMap.get("MNRSPNSAVGVAL" + month + "_SUM") + avgVal
+                );
+            }
+
+            rows.add(row);
+        }
+
+        Map<String, Object> responseMap = new HashMap<>();
+        responseMap.put("totalSum", totalSumMap);
+        responseMap.put("totalCount", rows.size());
+        responseMap.put("rows", rows);
+        responseMap.put("type", "Y");
+
+        return responseMap;
+    }
+
+    /**
+     * 서비스명 필터 조건 생성
+     */
+    private BooleanExpression buildSvcNameCondition(
+            StringPath svcNamePath,
+            StringPath svcDescPath,
+            String keyword
+    ) {
+        if (keyword == null || keyword.isEmpty()) {
+            return null;
+        }
+        return svcNamePath.containsIgnoreCase(keyword)
+                .or(svcDescPath.containsIgnoreCase(keyword));
+    }
+
+    /**
+     * 서비스별로 그룹화 (중복 제거)
+     */
+    private Map<String, Tuple> groupSvcName(List<Tuple> tuples, StringPath servicePath) {
+        return tuples.stream()
+                .collect(Collectors.toMap(
+                        t -> t.get(servicePath),
+                        t -> t,
+                        (t1, t2) -> t1
+                ));
+    }
+
+}

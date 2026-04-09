@@ -10,131 +10,131 @@ import lombok.Data;
 @Data
 public class B2bServiceUI {
 
-	/** 외부기관식별명 */
+	/** ?몃?湲곌??앸퀎紐?*/
 	@JsonProperty("EXTNLINSTIIDNFINAME")
 	private String extnlInstiIdnfiName;
 
-	/** 서비스처리순서 */
+	/** ?쒕퉬?ㅼ쿂由ъ닚??*/
 	@JsonProperty("SVCPRCSSNO")
 	@Min(value = 0, message = "최소값은 0입니다.")
     @Max(value = 9, message = "최대값은 9입니다.")
     private Integer svcPrcssNo;
 
-	/** 어댑터그룹설명 */
+	/** ?대뙌?곌렇猷뱀꽕紐?*/
 	@JsonProperty("ADPTRBZWKGROUPDESC")
 	private String adptrBzwkGroupDesc;
 
-	/** 기본응답변환유무 */
+	/** 湲곕낯?묐떟蹂?섏쑀臾?*/
 	@JsonProperty("BASCRSPNSCHNGEONOT")
 	private String bascRspnsChngEonot;
 
-	/** 기본응답변환메시지ID */
+	/** 湲곕낯?묐떟蹂?섎찓?쒖?ID */
 	@JsonProperty("BASCRSPNSCHNGMSGIDNAME")
 	private String bascRspnsChngMsgIdName;
 
-	/** 기본응답메시지비교값 */
+	/** 湲곕낯?묐떟硫붿떆吏鍮꾧탳媛?*/
 	@JsonProperty("BASCRSPNSMSGCMPRCTNT")
 	private String bascRspnsMsgCmprCtnt;
 
-	/** 변환유무 */
+	/** 蹂?섏쑀臾?*/
 	@JsonProperty("CHNGEONOT")
 	private String chngEonot;
 
-	/** 변환메시지ID */
+	/** 蹂?섎찓?쒖?ID */
 	@JsonProperty("CHNGMSGIDNAME")
 	private String chngMsgIdName;
 
-	/** 보상서비스처리코드 */
+	/** 蹂댁긽?쒕퉬?ㅼ쿂由ъ퐫??*/
 	@JsonProperty("CMPENSVCPRCSSDSTICNAME")
 	private String cmpenSvcPrcssDsticName;
 
-	/** eai최종수정일시 */
+	/** eai理쒖쥌?섏젙?쇱떆 */
 	@JsonProperty("EAILASTAMNDYMS")
 	private String eaiLastAmndyms;
 
-	/** EAI서버구분코드 */
+	/** EAI?쒕쾭援щ텇肄붾뱶 */
 	@JsonProperty("EAISEVRDSTCD")
 	private String eaiSevrDstCd;
 
-	/** 오류응답변환유무 */
+	/** ?ㅻ쪟?묐떟蹂?섏쑀臾?*/
 	@JsonProperty("ERRRSPNSCHNGEONOT")
 	private String errRspnsChngEonot;
 
-	/** 오류응답변환메시지ID */
+	/** ?ㅻ쪟?묐떟蹂?섎찓?쒖?ID */
 	@JsonProperty("ERRRSPNSCHNGMSGIDNAME")
 	private String errRspnsChngMsgIdName;
 
-	/** 오류응답메시지비교값 */
+	/** ?ㅻ쪟?묐떟硫붿떆吏鍮꾧탳媛?*/
 	@JsonProperty("ERRRSPNSMSGCMPRCTNT")
 	private String errRspnsMsgCmprCtnt;
 
-	/** FailOver여부 */
+	/** FailOver?щ? */
 	@JsonProperty("FLOVRYN")
 	private String flovrYn;
 
-	/** 헤더제어구분코드 */
+	/** ?ㅻ뜑?쒖뼱援щ텇肄붾뱶 */
 	@JsonProperty("HDRCTRLDSTCD")
 	private String hdrCtrlDstcd;
 
-	/** 참고클래스명 */
+	/** 李멸퀬?대옒?ㅻ챸 */
 	@JsonProperty("HDRREFCLSNAME")
 	private String hdrRefClsName;
 
-	/** 변경관리상태구분코드 */
+	/** 蹂寃쎄?由ъ긽?쒓뎄遺꾩퐫??*/
 	@JsonProperty("MODFIMGTSTUSDSTCD")
 	private String modfiMgtStusDstCd;
 
-	/** 다음서비스처리번호 */
+	/** ?ㅼ쓬?쒕퉬?ㅼ쿂由щ쾲??*/
 	@JsonProperty("NEXTSVCPRCSSNO")
 	@Min(value = 0, message = "최소값은 0입니다.")
     @Max(value = 9, message = "최대값은 9입니다.")
     private Integer nextSvcPrcssNo;
 
-	/** Outbound라우팅명 */
+	/** Outbound?쇱슦?낅챸 */
 	@JsonProperty("OUTBNDROUTNAME")
 	private String outbndRoutName;
 
-	/** 수동인터페이스유형 */
+	/** ?섎룞?명꽣?섏씠?ㅼ쑀??*/
 	@JsonProperty("PSVINTFACDSTICNAME")
 	private String psvIntfacDsticName;
 
-	/** 수동시스템어댑터업무그룹명 */
+	/** ?섎룞?쒖뒪?쒖뼱?묓꽣?낅Т洹몃９紐?*/
 	@JsonProperty("PSVSYSADPTRBZWKGROUPNAME")
 	private String psvSysAdptrBzwkGroupName;
 
-	/** 수동업무시스템명 */
+	/** ?섎룞?낅Т?쒖뒪?쒕챸 */
 	@JsonProperty("PSVSYSBZWKDSTCD")
 	private String psvSysBzwkDstcd;
 
-	/** 수동시스템ID */
+	/** ?섎룞?쒖뒪?쏧D */
 	@JsonProperty("PSVSYSIDNAME")
 	private String psvSysIdName;
 
-	/** 수동시스템서비스코드 */
+	/** ?섎룞?쒖뒪?쒖꽌鍮꾩뒪肄붾뱶 */
 	@JsonProperty("PSVSYSSVCDSTICNAME")
 	private String psvSysSvcDsticName;
 
-	/** 추가삭제여부 */
+	/** 異붽???젣?щ? */
 	@JsonProperty("SUPPLDELYN")
 	private String supplDelYn;
 
-	/** 타임아웃값 */
+	/** ??꾩븘?껉컪 */
 	@JsonProperty("TOUTVAL")
 	@Min(value = 0, message = "최소값은 0입니다.")
     private Integer toutVal;
 
-	/** 사용여부 */
+	/** ?ъ슜?щ? */
 	@JsonProperty("USEYN")
 	private String useYn;
 	
 	/**
-	 * 어댑터 별명 조회용
+	 * ?대뙌??蹂꾨챸 議고쉶??
 	 */
 	@JsonProperty("ADPTRNICKNAME")
 	private String adptrNickName;
 	
 	/**
-	 * 복제용
+	 * 蹂듭젣??
 	 */
 	private String newExtnlInstiIdnfiName;
 	private Integer newSvcPrcssNo;

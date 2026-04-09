@@ -1,12 +1,14 @@
 package com.eactive.eai.rms.common.cache.jpa.ehcache;
 
-import java.util.Arrays;
 import java.util.Collection;
-import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
-import net.sf.ehcache.Cache;
-import net.sf.ehcache.CacheManager;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Qualifier;
 
+import javax.cache.Cache;
+import javax.cache.CacheManager;
 import org.springframework.stereotype.Service;
 
 import com.eactive.eai.rms.common.cache.jpa.NativeCacheCleaner;
@@ -14,30 +16,38 @@ import com.eactive.eai.rms.common.cache.jpa.NativeCacheCleaner;
 @Service
 public class EhcacheCacheCleanerImpl implements NativeCacheCleaner {
 
-	// 2026.03.12 Spring 6 호환성: Spring CacheManager 대신 native Ehcache 2 manager를 직접 사용한다.
-	private final CacheManager cacheManager;
+	private CacheManager ehCacheCacheManager;
 
-	public EhcacheCacheCleanerImpl(CacheManager cacheManager) {
-		this.cacheManager = cacheManager;
+	@Autowired
+	public EhcacheCacheCleanerImpl(@Qualifier("jCacheManager") CacheManager ehCacheCacheManager) {
+		this.ehCacheCacheManager = ehCacheCacheManager;
 	}
 
 	@Override
 	public Collection<String> findCacheNames() {
-		return new TreeSet<>(Arrays.asList(cacheManager.getCacheNames()));
+		return StreamSupport.stream(ehCacheCacheManager.getCacheNames().spliterator(), false).sorted()
+				.collect(Collectors.toSet());
 	}
 
 	@Override
 	public void clear() {
-		for (String cacheName : cacheManager.getCacheNames()) {
+		if (ehCacheCacheManager == null) {
+			return;
+		}
+
+		for (String cacheName : ehCacheCacheManager.getCacheNames()) {
 			clear(cacheName);
 		}
 	}
 
 	@Override
 	public void clear(String cacheName) {
-		Cache cache = cacheManager.getCache(cacheName);
-		if (cache != null) {
-			cache.removeAll();
+		if (ehCacheCacheManager != null) {
+			Cache<Object, Object> cache = ehCacheCacheManager.getCache(cacheName);
+			if (cache != null) {
+				cache.removeAll();
+			}
 		}
 	}
+
 }

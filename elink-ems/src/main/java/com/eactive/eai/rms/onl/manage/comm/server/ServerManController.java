@@ -11,6 +11,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.CommonCommand;
@@ -52,7 +53,7 @@ public class ServerManController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/common/serverMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<EAIServerUI> selectDetail(String eaiSevrInstncName) {
+	public ResponseEntity<EAIServerUI> selectDetail(@RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName) {
 		EAIServerUI eaiServerUI = serverManService.selectDetail(eaiSevrInstncName);
 		return ResponseEntity.ok(eaiServerUI);
 	}
@@ -89,7 +90,7 @@ public class ServerManController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/common/serverMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String eaiSevrInstncName) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName) {
 		serverManService.delete(eaiSevrInstncName);
 
 		try {
@@ -104,7 +105,7 @@ public class ServerManController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/common/serverMan.json", params = "cmd=LIST_INIT_COMBO")
-	public ResponseEntity<Map<String, Object>> initCombo(String svrInstName) {
+	public ResponseEntity<Map<String, Object>> initCombo(@RequestParam(name = "svrInstName", required = false) String svrInstName) {
 
 		List<ComboVo> listServer = comboService.getFromEAIServerForFailOver(svrInstName);
 

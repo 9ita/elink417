@@ -3,8 +3,6 @@ package com.eactive.eai.common.logger;
 
 import java.util.Properties;
 
-import org.apache.commons.lang3.StringUtils;
-
 import com.eactive.eai.adapter.ElinkAdapter;
 import com.eactive.eai.adapter.ElinkAdapterFactory;
 import com.eactive.eai.common.message.EAIMessage;
@@ -13,6 +11,7 @@ import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.util.ApplicationContextProvider;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.util.MessageUtil;
+import org.apache.commons.lang.StringUtils;
 
 
 /** 

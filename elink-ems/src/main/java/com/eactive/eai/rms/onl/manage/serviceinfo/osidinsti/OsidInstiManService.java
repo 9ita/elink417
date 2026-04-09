@@ -82,7 +82,7 @@ import com.eactive.eai.rms.data.entity.onl.unifbwk.UnifBwkTpService;
 public class OsidInstiManService extends BaseService {
     
     private AdapterService adapterService;
-
+    
     private UnifBwkTpService unifBwkTpService;
 
     @Autowired
@@ -99,17 +99,17 @@ public class OsidInstiManService extends BaseService {
 	private OsidinstiUI convertToOsidInstiUI(Adapter adapter) {
 		AdapterGroup adapterGroup = adapter.getAdapterGroup();
 		AdapterPropGroup adapterPropGroup = adapter.getAdapterPropGroup();
-
+		
 		OsidinstiUI ui = new OsidinstiUI();
 		ui.setAdptrBzwkGroupName(adapterGroup.getAdptrbzwkgroupname());
 		ui.setOsidInstiNo(adapterGroup.getOsidinstino());
 		ui.setInstiName(adapterGroup.getAdptrbzwkgroupdesc());
 		ui.setEaiBzwkDstcd(adapterGroup.getEaibzwkdstcd());
 		ui.setPrptyGroupName(adapterPropGroup.getPrptygroupname());
-
+		
 		unifBwkTpService.findById(adapterGroup.getEaibzwkdstcd())
 							   .ifPresent(unifBwkTp -> ui.setEaiBzwkHanglName(unifBwkTp.getBzwkdsticname()));
-
+		
 		setIpAndPort(ui, adapterPropGroup.getAdapterProps());
 		return ui;
 	}
@@ -133,12 +133,12 @@ public class OsidInstiManService extends BaseService {
 
 	public OsidinstiUI selectDetail(String adptrBzwkGroupName) {
 		AdapterGroup adapterGroup = adapterService.findAdapter(adptrBzwkGroupName).getAdapterGroup();
-
+		
 		OsidinstiUI osidinstiUI = new OsidinstiUI();
 		osidinstiUI.setAdptrBzwkGroupName(adapterGroup.getAdptrbzwkgroupname());
 		osidinstiUI.setInstiName(adapterGroup.getAdptrbzwkgroupdesc());
 		osidinstiUI.setEaiBzwkDstcd(adapterGroup.getEaibzwkdstcd());
-
+		
 		return osidinstiUI;
 	}
 		
@@ -163,7 +163,7 @@ public class OsidInstiManService extends BaseService {
     
     public List<Map<String, Object>> selectListToExcel(OsidinstiSearch osidinstiSearch) {
     	List<Adapter> adapters = adapterService.findAllAdapter(osidinstiSearch);
-
+    	
     	return adapters.stream()
 			.map(this::convertToOsidInstiUI)
 			.map(ui ->  {

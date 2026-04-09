@@ -1,48 +1,32 @@
 package com.eactive.eai.authoutbound;
 
-import java.time.LocalDateTime;
-
 import lombok.Data;
+import org.hibernate.annotations.Comment;
+
+import jakarta.persistence.Column;
+import java.time.LocalDateTime;
 
 @Data
 public class OutboundOAuthCredentialVo {
-	private String adapterGroupName;
+    private String adapterGroupName;
 
-	private String tokenIssuanceClass;
+    private String grantType;
 
-	private String grantType;
+    private String url;
 
-	private String url;
+    private String clientId;
 
-	private String clientId;
+    private String clientSecret;
 
-	private String clientSecret;
+    private String scope;
 
-	private String scope;
+    private String redirectUri;
 
-	private String redirectUri;
+    private int intervalSec;
 
-	private int intervalSec;
+    private String useYn;
 
-	private String tokenSyncType;
+    private LocalDateTime createdAt;
 
-	private String contentType;
-
-	private String bodyJson;
-
-	private String extraHeaders;
-
-	private String basicAuthUseYn;
-
-	private String reissueTokenErrorCodeKey;
-
-	private String reissueTokenErrorCodeValues;
-
-	private String reissueTokenErrorHttpStatusCode;
-
-	private String useYn;
-
-	private LocalDateTime createdAt;
-
-	private LocalDateTime updatedAt;
+    private LocalDateTime updatedAt;
 }

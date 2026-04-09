@@ -98,7 +98,7 @@ public class SnaWcaStatusController extends BaseController{
 	}	
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaWcaStatusMan.json", params = "cmd=TRANSACTION_STARTSTOP")
-	private ModelAndView transactionStartStop(HttpServletRequest request,String eaiInstanceName, String adapterGroupNm,String adapterNm, String adapterStartStop) throws Exception {
+	private ModelAndView transactionStartStop(HttpServletRequest request,@RequestParam(name = "eaiInstanceName", required = false) String eaiInstanceName, @RequestParam(name = "adapterGroupNm", required = false) String adapterGroupNm,@RequestParam(name = "adapterNm", required = false) String adapterNm, @RequestParam(name = "adapterStartStop", required = false) String adapterStartStop) throws Exception {
 		
 	 	String result = null;
 		
@@ -130,7 +130,7 @@ public class SnaWcaStatusController extends BaseController{
 	}	
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaWcaStatusMan.json", params = "cmd=TRANSACTION_BACKUP")
-	public ModelAndView transactionBackUp(HttpServletRequest request,String eaiInstanceName, String adapterGroupNm,String luGroupNm, String backupMode) throws Exception {
+	public ModelAndView transactionBackUp(HttpServletRequest request,@RequestParam(name = "eaiInstanceName", required = false) String eaiInstanceName, @RequestParam(name = "adapterGroupNm", required = false) String adapterGroupNm,@RequestParam(name = "luGroupNm", required = false) String luGroupNm, @RequestParam(name = "backupMode", required = false) String backupMode) throws Exception {
 		
 	 	String result = null;
 		EAIServer selectedServer = eaiServerService
@@ -159,7 +159,7 @@ public class SnaWcaStatusController extends BaseController{
 	}	
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaWcaStatusMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 
     	Gson gson = new Gson();

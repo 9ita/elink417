@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.agent.command.CommonCommand;
 import com.eactive.eai.rms.common.combo.ComboService;
@@ -51,7 +52,7 @@ public class TranChangeSimController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/tranChangeSim.json", params = "cmd=CHANGE_TRANTYPE")
-	public ResponseEntity<Map<String, Object>> updateTranType(String tranType, String eaiSvcName) {
+	public ResponseEntity<Map<String, Object>> updateTranType(@RequestParam(name = "tranType", required = false) String tranType, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		int resultCnt = 0;
 		String[] eaiSvcNameArr = eaiSvcName.split(",");
 
@@ -74,7 +75,7 @@ public class TranChangeSimController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/tranChangeSim.json", params = "cmd=LIST_INIT")
-	public ResponseEntity<Map<String, Object>> listInitCombo(String codeGroupArr) {
+	public ResponseEntity<Map<String, Object>> listInitCombo(@RequestParam(name = "codeGroupArr", required = false) String codeGroupArr) {
 		// 취약점소스 수정 2020.08.27
 		List<ComboVo> tranTypeList = StringUtils.isNotBlank(codeGroupArr) 
 												? comboService.getFromCode(codeGroupArr) : new ArrayList<>();

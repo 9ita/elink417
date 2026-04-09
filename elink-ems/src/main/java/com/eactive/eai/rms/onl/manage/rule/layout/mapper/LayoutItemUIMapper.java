@@ -90,9 +90,7 @@ public interface LayoutItemUIMapper extends GenericMapper<LayoutItemUI, LayoutIt
 		}
 		itemUi.setLoutItemOccCnt(itemLoopCount);
 
-		// [수정 2026-01-11] LOUTDPTCNT null 체크 추가
-		Integer loutdptcnt = item.getLoutdptcnt();
-		itemUi.setLoutItemDepth(loutdptcnt != null ? loutdptcnt - 1 : 0);
+		itemUi.setLoutItemDepth(item.getLoutdptcnt() - 1);
 	}
 
 	@AfterMapping

@@ -48,13 +48,13 @@ public class SubMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<SubMessageUI>> selectList(Pageable pageable, String searchBzwkSvcKeyName, String searchConvertedIfId) {
+	public ResponseEntity<GridResponse<SubMessageUI>> selectList(Pageable pageable, @RequestParam(name = "searchBzwkSvcKeyName", required = false) String searchBzwkSvcKeyName, @RequestParam(name = "searchConvertedIfId", required = false) String searchConvertedIfId) {
 		Page<SubMessageUI> page = subMessageService.selectList(pageable, searchBzwkSvcKeyName, searchConvertedIfId);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<SubMessageUI> selectDetail(String bzwkSvcKeyName) {
+	public ResponseEntity<SubMessageUI> selectDetail(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName) {
 		SubMessageUI subMessageUI = subMessageService.selectDetail(bzwkSvcKeyName);
 		List<SubExtendedColumnDefinitionUI> keyList = subMessageService.selectDetailForKey();
 		subMessageUI.setSubExtendedColumnDefinitionUIs(keyList);
@@ -98,7 +98,7 @@ public class SubMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String bzwkSvcKeyName) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName) {
 
 		subMessageService.delete(bzwkSvcKeyName);
 
@@ -129,7 +129,7 @@ public class SubMessageManController extends BaseController {
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.json", params = "cmd=CLONE")
 	public String clone(HttpServletRequest request, HttpServletResponse response, @RequestParam Map<String, Object> map,
-			String bzwkSvcKeyNameClone) throws Exception {
+			@RequestParam(name = "bzwkSvcKeyNameClone", required = false) String bzwkSvcKeyNameClone) throws Exception {
 		subMessageService.clone(map, bzwkSvcKeyNameClone);
 
 		// 메모리 정보 Reload
@@ -159,7 +159,7 @@ public class SubMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<SimpleResponse> initialize(String bzwkSvcKeyName) {
+	public ResponseEntity<SimpleResponse> initialize(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName) {
 
 		// 메모리 정보 Reload
 		String message;
@@ -174,7 +174,7 @@ public class SubMessageManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/subMessageMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(String bzwkSvcKeyName, String convertedIfId) {
+	public ModelAndView listGridToExcel(@RequestParam(name = "bzwkSvcKeyName", required = false) String bzwkSvcKeyName, @RequestParam(name = "convertedIfId", required = false) String convertedIfId) {
 		HashMap<String, Object> resultMap = new HashMap<>();
 		List<Map<String, Object>> list = subMessageService.selectListToExcel(bzwkSvcKeyName, convertedIfId);
 

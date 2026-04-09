@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -38,7 +39,7 @@ public class AdapterMultiChangeController extends BaseController {
     }
 
     @PostMapping(value = "/onl/admin/common/adapterMultiChange.json", params = "cmd=LIST_TARGET_ADAPTER_COMBO")
-    public ResponseEntity<Map<String, Object>> listInitCombo(String codeGroupArr) {
+    public ResponseEntity<Map<String, Object>> listInitCombo(@RequestParam(name = "codeGroupArr", required = false) String codeGroupArr) {
         List<ComboVo> comboList = StringUtils.isNotBlank(codeGroupArr) ? comboService.getFromCode(codeGroupArr) : new ArrayList<>();
         Map<String, Object> resultMap = new HashMap<>();
         resultMap.put("list", comboList);
@@ -54,7 +55,7 @@ public class AdapterMultiChangeController extends BaseController {
     }
 
     @PostMapping(value = "/onl/admin/common/adapterMultiChange.json", params = "cmd=CHANGE_TARGET_ADAPTER")
-    public ResponseEntity<Map<String, String>> changeTargetAdapter(String targetAdapter, String eaiSvcName) {
+    public ResponseEntity<Map<String, String>> changeTargetAdapter(@RequestParam(name = "targetAdapter", required = false) String targetAdapter, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
         String[] eaiSvcNameArr = eaiSvcName.split(",");
         adapterMultiChangeService.changeTargetAdapter(eaiSvcNameArr, targetAdapter);
         try {

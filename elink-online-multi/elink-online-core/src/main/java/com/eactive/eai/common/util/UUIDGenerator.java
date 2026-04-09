@@ -27,9 +27,9 @@ public final class UUIDGenerator {
 	//public static final int GUID_LENGTH = 38;
 //	public static final int GUID_LENGTH = 33;
 //	public static final int GUID_DATE_POSITION = 3;
-	public static final int GUID_LENGTH = 32; //seq값 제외부분
+	public static final int GUID_LENGTH = 27; //seq값 제외부분
 	public static final int GUID_DATE_POSITION = 0;
-	public static final int GUID_SEQ_LENGTH = 0;
+	public static final int GUID_SEQ_LENGTH = 2;
 
 	/**
      * 1. 기능 :  Private 생성자

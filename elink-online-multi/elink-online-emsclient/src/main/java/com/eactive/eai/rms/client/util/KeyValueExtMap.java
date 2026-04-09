@@ -1,5 +1,5 @@
 package com.eactive.eai.rms.client.util;
-
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Set;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
@@ -13,9 +13,19 @@ public class KeyValueExtMap<K, V, E> {
     public void put(K key, V value, E ext) {
         lock.writeLock().lock();
         try {
-            keyMap.put(key,value);
-            valueMap.put(value,key);
-            extMap.put(key,ext);
+            // 중복 제거
+            if (keyMap.containsKey(key)) {
+                V oldValue = keyMap.get(key);
+                valueMap.remove(oldValue);
+            }
+            if (valueMap.containsKey(value)) {
+                K oldKey = valueMap.get(value);
+                keyMap.remove(oldKey);
+                extMap.remove(oldKey);
+            }
+            keyMap.put(key, value);
+            valueMap.put(value, key);
+            extMap.put(key, ext);
         } finally {
             lock.writeLock().unlock();
         }
@@ -49,7 +59,7 @@ public class KeyValueExtMap<K, V, E> {
     public Set<K> keySet(){
         lock.readLock().lock();
         try {
-            return keyMap.keySet();
+            return Collections.unmodifiableSet(keyMap.keySet());
         } finally {
             lock.readLock().unlock();
         }
@@ -57,7 +67,7 @@ public class KeyValueExtMap<K, V, E> {
     public Set<V> valueSet(){
         lock.readLock().lock();
         try {
-            return valueMap.keySet();
+            return Collections.unmodifiableSet(valueMap.keySet());
         } finally {
             lock.readLock().unlock();
         }
@@ -75,9 +85,10 @@ public class KeyValueExtMap<K, V, E> {
     public void removeByKey(K key){
         lock.writeLock().lock();
         try {
-            V value = keyMap.get(key);
-            keyMap.remove(key);
-            valueMap.remove(value);
+            V value = keyMap.remove(key);
+            if (value != null) {
+                valueMap.remove(value);
+            }
             extMap.remove(key);
         } finally {
             lock.writeLock().unlock();
@@ -86,15 +97,13 @@ public class KeyValueExtMap<K, V, E> {
     public void removeByValue(V value){
         lock.writeLock().lock();
         try {
-            K key = valueMap.get(value);
-            valueMap.remove(value);
-            keyMap.remove(key);
-            extMap.remove(key);
+            K key = valueMap.remove(value);
+            if (key != null) {
+                keyMap.remove(key);
+                extMap.remove(key);
+            }
         } finally {
             lock.writeLock().unlock();
         }
     }
-    public static void main(String[] args) {
-    }
 }
-

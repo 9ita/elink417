@@ -62,7 +62,7 @@ public class BapKikwanController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/work/kikwanMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String kikwanCd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "kikwanCd", required = false) String kikwanCd) throws Exception {
 
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if (kikwanCd != null) {

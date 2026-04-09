@@ -25,7 +25,7 @@ package com.eactive.eai.flowcontroller;
 //import com.eactive.eai.timer.TimerManager;
 //import com.eactive.eai.util.JpdExceptionUtil;
 //import javax.transaction.Transaction;
-//import javax.transaction.UserTransaction;
+//import jakarta.transaction.UserTransaction;
 //import weblogic.transaction.TxHelper;
 //import com.bea.wli.common.Protocol;
 //import com.eactive.eai.control.LogSender; 

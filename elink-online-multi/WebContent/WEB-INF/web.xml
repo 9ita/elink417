@@ -1,9 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<web-app id="servlet-3_0" version="5.0"
+<web-app xmlns="https://jakarta.ee/xml/ns/jakartaee"
 	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-	xmlns="https://jakarta.ee/xml/ns/jakartaee"
-	xmlns:web="http://java.sun.com/xml/ns/javaee/web-app_3_0.xsd"
-	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd">
+	xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-app_5_0.xsd"
+	version="5.0">
 	
     <description/>
     <display-name>ONLWeb</display-name>
@@ -60,17 +59,17 @@
 	</filter-mapping>
 	
 	<!-- Dynamic REST API 어댑터 설정 -->
-    <servlet>
-        <description/>
-        <servlet-name>RestApiDynamicInAdapter</servlet-name>
-        <servlet-class>com.eactive.eai.adapter.http.dynamic.RestApiAdapterMain</servlet-class>
-        <load-on-startup>2</load-on-startup>
-    </servlet>
-    <servlet-mapping>
-        <servlet-name>RestApiDynamicInAdapter</servlet-name>
-        <url-pattern>/API/*</url-pattern>
-        <url-pattern>/api/*</url-pattern>
-    </servlet-mapping>
+<!--    <servlet>-->
+<!--        <description/>-->
+<!--        <servlet-name>RestApiDynamicInAdapter</servlet-name>-->
+<!--        <servlet-class>com.eactive.eai.adapter.http.dynamic.RestApiAdapterMain</servlet-class>-->
+<!--        <load-on-startup>2</load-on-startup>-->
+<!--    </servlet>-->
+<!--    <servlet-mapping>-->
+<!--        <servlet-name>RestApiDynamicInAdapter</servlet-name>-->
+<!--        <url-pattern>/API/*</url-pattern>-->
+<!--        <url-pattern>/api/*</url-pattern>-->
+<!--    </servlet-mapping>-->
     
 <!--    
     <listener>

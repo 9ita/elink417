@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
 	response.setHeader("Pragma", "No-cache");
@@ -39,9 +39,23 @@ function detail(_page){
 	$("#grid").setGridParam({ url:url,postData: postData ,datatype:'json',page : page }).trigger("reloadGrid");
 }
 function init(callback){
-	if (typeof callback === 'function') {
-		callback();
-	}
+	$.ajax({  
+		type : "POST",
+		url:url,
+		dataType:"json",
+		data:{cmd: 'LIST_INIT_COMBO'},
+		success:function(json){
+			var inoutTypeData	= json.inoutTypeRows;
+			new makeOptions("CODE","NAME").setObj($("select[name=searchEaiSevrDstcd]")).setNoValueInclude(true).setNoValue("", "<%= localeMessage.getString("combo.all")%>").setData(inoutTypeData).setFormat(codeName3OptionFormat).rendering();
+			
+			if (typeof callback === 'function') {
+				callback();
+			}
+		},
+		error:function(e){
+			alert(e.responseText);
+		}
+	});
 }
 function dateFormater(cellvalue, options, rowObject){
 	if (cellvalue==null|| cellvalue==undefined) return "";
@@ -57,15 +71,7 @@ function dateFormater(cellvalue, options, rowObject){
 	display=display+cellvalue.substr(14,2);
 	
 	return display;
-}
-function resultCdFormater(cellvalue, options, rowObject){
-	if (cellvalue==null|| cellvalue==undefined) return "";
-	if (cellvalue == 'SUCCESS') {
-		return '<span style="color:blue;font-weight:bold;">' + cellvalue + '</span>';
-	} else {
-		return '<span style="color:red;font-weight:bold;">' + cellvalue + '</span>';
-	}
-}
+}	
 
 $(document).ready(function() {	
 	$("input[name=searchStartYYYYMMDD],input[name=searchEndYYYYMMDD]").inputmask("yyyy-mm-dd",{'autoUnmask':true});
@@ -104,18 +110,26 @@ $(document).ready(function() {
 		url: url,
 		postData : gridPostData,
 		colNames:[
+					'<%= localeMessage.getString("mmiLog.msgDpstHms")%>',
+					'<%= localeMessage.getString("mmiLog.msgDpstHms")%>',
 					'<%= localeMessage.getString("mmiLog.ifId")%>',
+					'<%= localeMessage.getString("mmiLog.eaiSvcName")%>',
+					'<%= localeMessage.getString("mmiLog.eaiSvrDstcd")%>',
+					'<%= localeMessage.getString("mmiLog.cnvsnName")%>',
+					'<%= localeMessage.getString("mmiLog.loutName")%>',
 					'<%= localeMessage.getString("mmiLog.disId")%>',
-					'<%= localeMessage.getString("mmiLog.msgDpstHms")%>',
-					'<%= localeMessage.getString("mmiLog.msgDpstHms")%>',
 					'<%= localeMessage.getString("mmiLog.DepResu")%>'
                   ],
 		colModel:[
-				{ name : 'EAISVCNAME' 	, align:'center'	,width:"25"},
-				{ name : 'DEPLOYID' 	, align:'center'	,width:"25"},
-				{ name : 'MSGDPSTHMS' 	, align:'center'	,width:"50"	,sortable:false ,formatter : dateFormater },
-				{ name : 'MSGDPSTHMS' 	, align:'center'	,hidden : true },
-				{ name : 'RESULTCD' 	, align:'center'	,width:"25", formatter : resultCdFormater}
+				{ name : 'MSGDPSTHMS' 	, align:'left'	,width:"50"	,sortable:false ,formatter : dateFormater },
+				{ name : 'MSGDPSTHMS' 	, align:'left'	,hidden : true },
+				{ name : 'INTERFACEID' 	, align:'left'	,width:"50"},
+				{ name : 'EAISVCNAME' 	, align:'left'	,width:"50"},
+				{ name : 'EAISEVRDSTCD' , align:'left'	,width:"30" },
+				{ name : 'CNVSNNAME' 	, align:'left'	,width:"80"},
+				{ name : 'LOUTNAME' 	, align:'left'	},
+				{ name : 'DEPLOYID' 	, align:'left'	,width:"20"},
+				{ name : 'RETURNCD' 	, align:'left'	,width:"20"}
 				],
         jsonReader: {
              repeatitems:false
@@ -215,9 +229,24 @@ $(document).ready(function() {
 									<input type="hidden" name="searchEndTime" value="20170202235959">
 								</td>
 								<th class="search_td_title" style="width:10%; min-width:95px;"><%=localeMessage.getString("mmiLog.ifId")%></th>
-								<td><input type="text" name="searchEaiSvcName" value="${param.searchEaiSvcName}"></td>
+								<td><input type="text" name="searchInterfaceId" value="${param.searchInterfaceId}"></td>
+								<th class="search_td_title" style="width:10%; min-width:110px;"><%= localeMessage.getString("mmiLog.loutName")%></th>
+								<td><input type="text" name="searchLoutName" value="${param.searchLoutName}"></td>
+							</tr>
+							<tr>
+								<th class="search_td_title" ><%= localeMessage.getString("mmiLog.eaiSvrDstcd")%></th>
+								<td style="width:7%; min-width:70px;">
+									<div class="select-style">
+										<select name="searchEaiSevrDstcd" value="${param.searchEaiSevrDstcd}">
+										</select>
+									</div>
+								</td>
 								<th class="search_td_title" style="width:7%; min-width:70px;"><%=localeMessage.getString("mmiLog.disId")%></th>
-								<td><input type="text" name="searchDeployId" value="${param.searchDeployId}"></td>
+								<td style="width:10%; min-width:100px;"><input type="text" name="searchDeployId" value="${param.searchDeployId}"></td>
+								<th class="search_td_title"><%= localeMessage.getString("mmiLog.cnvsnName")%></th>
+								<td><input type="text" name="searchCnvsnName" value="${param.searchCnvsnName}"></td>
+								<th class="search_td_title"><%= localeMessage.getString("mmiLog.eaiSvcName")%></th>
+								<td><input type="text" name="searchEaiSvcName" value="${param.searchEaiSvcName}"></td>
 							</tr>							
 						</tbody>
 					</table>

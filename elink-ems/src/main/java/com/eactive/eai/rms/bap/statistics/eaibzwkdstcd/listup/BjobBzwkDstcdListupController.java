@@ -78,7 +78,7 @@ public class BjobBzwkDstcdListupController extends BaseController  {
 	
 	@RequestMapping(value= "/bap/statistics/eaibzwkdstcd/bjobBzwkDstcdListupMan.json",params = "cmd=LIST_ORGN_COMBO")
     public ModelAndView initOrgnCombo( HttpServletRequest request,
-            HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
     	
 		List<Map<String, Object>> osidInstiDstcd  = statusService.selectOsidInstiDstcd(bjobBzwkDstcd);		
         
@@ -92,7 +92,7 @@ public class BjobBzwkDstcdListupController extends BaseController  {
 	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/bap/statistics/eaibzwkdstcd/bjobBzwkDstcdListupMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 		
     	Gson gson = new Gson();

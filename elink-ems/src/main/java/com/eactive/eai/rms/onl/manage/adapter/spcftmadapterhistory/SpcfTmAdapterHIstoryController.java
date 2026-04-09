@@ -50,9 +50,9 @@ public class SpcfTmAdapterHIstoryController extends OnlBaseAnnotationController 
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/onl/admin/adapter/spcfTmAdapterHistoryMan.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, String searchAdptrBzwkGroupName,
-			String searchAdptrStartHms, String searchAdptrStopHms, String searchAdptrMngDstCd,
-			String searchAdptrEvtStatus) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, JsonPageVo pageVo, @RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName,
+			@RequestParam(name = "searchAdptrStartHms", required = false) String searchAdptrStartHms, @RequestParam(name = "searchAdptrStopHms", required = false) String searchAdptrStopHms, @RequestParam(name = "searchAdptrMngDstCd", required = false) String searchAdptrMngDstCd,
+			@RequestParam(name = "searchAdptrEvtStatus", required = false) String searchAdptrEvtStatus) throws Exception {
 
 		HashMap map = service
 				.selectList(pageVo.getStartNum(), pageVo.getEndNum(), searchAdptrBzwkGroupName, searchAdptrStartHms,
@@ -73,7 +73,7 @@ public class SpcfTmAdapterHIstoryController extends OnlBaseAnnotationController 
 
 	@RequestMapping(value = "/onl/admin/adapter/spcfTmAdapterHistoryMan.json", params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response,
-			String adptrBzwkGroupName, String adptrEventHms) throws Exception {
+			@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName, @RequestParam(name = "adptrEventHms", required = false) String adptrEventHms) throws Exception {
 		HashMap map = service.selectDetail(adptrBzwkGroupName, adptrEventHms);
 
 		ModelAndView modelAndView = new ModelAndView("jsonView", map);
@@ -82,7 +82,7 @@ public class SpcfTmAdapterHIstoryController extends OnlBaseAnnotationController 
 	}
 
 	@RequestMapping(value = "/onl/admin/adapter/spcfTmAdapterHistoryMan.json", params = "cmd=LIST_INIT_COMBO")
-	public ModelAndView initCombo(HttpServletRequest request, HttpServletResponse response, String eaiSvcName) {
+	public ModelAndView initCombo(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		List<ComboVo> listAdapter = comboService.getFromAdapterGroup();
 		List<ComboVo> listAdptrTypes = comboService.getFromCode("ADTR_DST_CD");
 

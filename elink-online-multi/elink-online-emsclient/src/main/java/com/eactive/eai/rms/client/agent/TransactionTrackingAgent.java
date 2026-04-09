@@ -81,7 +81,7 @@ public class TransactionTrackingAgent extends AbstractScheduledAgent {
 	                    socketClient.send( sendVo );
 	                    
 	                    if( logger.isDebugEnabled() ) {
-	                        logger.debug( "RMS SEND NEW TRANSACTION(" + sendVo.getCmd() + ":key1=" + sendVo.getKey1() + ", key2=" + sendVo.getKey2());
+	                        logger.debug( "RMS SEND NEW TRANSACTION(" + sendVo.getCmd() + ":key1=" + sendVo.getKey1() + ", key2=" + sendVo.getKey2() + ") :" + sendVo);
 	                    }
 	                }
 	            }	        	
@@ -97,7 +97,7 @@ public class TransactionTrackingAgent extends AbstractScheduledAgent {
 	        sendVo.setCmd("END");
 	        socketClient.send( sendVo );
 	        
-	        logger.debug("SEND TransactionTrackingAgent : " + sendVo );
+	        logger.debug("SEND TransactionTrackingAgent ");
     	} catch (Exception e) {
     		logger.error("DEBUG_sendTransactionOriginData_Exception",e);
     		//e.printStackTrace();

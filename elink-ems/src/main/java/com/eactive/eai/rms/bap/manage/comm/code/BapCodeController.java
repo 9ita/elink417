@@ -43,7 +43,7 @@ public class BapCodeController extends BapBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bap/admin/common/codeMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchMsg, String searchDesc) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchMsg", required = false) String searchMsg, @RequestParam(name = "searchDesc", required = false) String searchDesc) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if (searchMsg != null && searchDesc != null) {
@@ -65,7 +65,7 @@ public class BapCodeController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/codeMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String msg) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msg", required = false) String msg) throws Exception {
 		
 		HashMap<String, Object> map = bapCodeService.selectDetail(msg);
 

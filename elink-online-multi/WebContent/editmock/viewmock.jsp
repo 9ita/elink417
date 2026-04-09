@@ -1,6 +1,6 @@
-<%@ page language="java" contentType="application/json; charset=utf-8"%>
+﻿<%@ page language="java" contentType="application/json; charset=utf-8"%>
 <%@ page
-	import="java.io.*,java.util.*,javax.servlet.*,javax.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
+	import="java.io.*,java.util.*,jakarta.servlet.*,jakarta.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
 <%
 final String MOCK_FILE_DIR="/tmp/mock/";
 String fileName = request.getParameter("file")+".json";

@@ -175,8 +175,7 @@ public class Converter {
                     return (byte[])value;
                 } else if (value instanceof String) {
                 	// FIX-ME : BYTEARRAY는 MS949로만 처리한다.
-                    // return ((String) value).getBytes("MS949");
-                    return ((String) value).getBytes(SystemKeys.getBytesMessageCharset());
+                    return ((String) value).getBytes("MS949");
                 } else if (value instanceof Double) {
                 	if (((Double) value).doubleValue() == Math.round(((Double) value).doubleValue())) {
                 		return new Long(Math.round(((Double) value).doubleValue())).toString().getBytes();

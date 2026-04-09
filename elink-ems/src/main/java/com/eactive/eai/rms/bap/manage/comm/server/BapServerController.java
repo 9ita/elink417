@@ -67,7 +67,7 @@ public class BapServerController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/serverMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String eaiSevrInstncName) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(eaiSevrInstncName);
 
@@ -99,7 +99,7 @@ public class BapServerController extends BapBaseAnnotationController  {
 
     @RequestMapping(value= "/bap/admin/common/serverMan.json",params = "cmd=LIST_INIT_COMBO")
     public ModelAndView initCombo( HttpServletRequest request,
-            HttpServletResponse response,String eaiSvcName) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 
 		List<Map<String, Object>> listServer = ibatisComboService.selectListComboForTable("TSEAIBP03","EAISEVRINSTNCNAME","EAISEVRINSTNCNAME");
         

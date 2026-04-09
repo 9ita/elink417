@@ -75,7 +75,7 @@ public class CMCancelController extends OnlBaseAnnotationController {
 		return path.split("[.]")[0]+cmd;
 	}    
     @RequestMapping(value= "/onl/admin/rule/cmCancel.json", params="cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, String searchBzwkDstcd,String searchPkgNum) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, @RequestParam(name = "searchBzwkDstcd", required = false) String searchBzwkDstcd,@RequestParam(name = "searchPkgNum", required = false) String searchPkgNum) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		String userId = SessionManager.getUserId(request);
 		Properties prop = monitoringContext.getProperties();
@@ -114,7 +114,7 @@ public class CMCancelController extends OnlBaseAnnotationController {
 	}
     
     @RequestMapping(value= "/onl/admin/rule/cmCancel.json", params="cmd=LIST_PKG_COMBO")
-   	private ModelAndView selectComboChange(HttpServletRequest request, String searchBzwkDstcd) throws Exception {
+   	private ModelAndView selectComboChange(HttpServletRequest request, @RequestParam(name = "searchBzwkDstcd", required = false) String searchBzwkDstcd) throws Exception {
    		HashMap<String, Object> resultMap = new HashMap<String, Object>();
    		String userId = SessionManager.getUserId(request);
    		Properties prop = monitoringContext.getProperties();
@@ -149,7 +149,7 @@ public class CMCancelController extends OnlBaseAnnotationController {
    	}
     @RequestMapping(value= "/onl/admin/rule/cmCancel.json",params = "cmd=LIST_INIT_COMBO")
     public ModelAndView initBizCombo( HttpServletRequest request,
-            HttpServletResponse response,String searchBzwkDstcd) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "searchBzwkDstcd", required = false) String searchBzwkDstcd) throws Exception {
     	
 		String userId = SessionManager.getUserId(request);
 		 //취약점소스 수정 2020.08.25
@@ -332,7 +332,7 @@ public class CMCancelController extends OnlBaseAnnotationController {
 		return new ModelAndView("jsonView",resultMap);		
     }    
     @RequestMapping(value= "/onl/admin/rule/cmCancel.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 		
     	Gson gson = new Gson();

@@ -3,16 +3,14 @@ package com.eactive.eai.common.logger;
 import java.util.List;
 import java.util.Properties;
 
-import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.SerializationUtils;
 
 import com.eactive.eai.common.logger.async.AsyncLoggingPoolManager;
 import com.eactive.eai.common.message.EAIMessage;
 import com.eactive.eai.common.message.EAIMessageKeys;
 import com.eactive.eai.common.monitor.EAIServiceMonitor;
-import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.util.MessageUtil;
-import com.eactive.eai.common.util.TranLogUtil;
 import com.eactive.eai.env.ElinkConfig;
 
 /**
@@ -25,13 +23,7 @@ public class EAILogSender {
 	static TransactionLogger txLogger;
 	static {
 		try {
-			String implClass = PropManager.getInstance().getProperty(Keys.EAI_LOGINFO, "log.implement.class");
-			if (StringUtils.isBlank(implClass)) {
-				implClass = "com.eactive.eai.common.logger.DefaultTransactionLogger";
-//				implClass = "com.eactive.eai.common.logger.DBLogTransactionLogger";
-			}
-			
-			txLogger = (TransactionLogger) Class.forName(implClass).newInstance();
+			txLogger = (TransactionLogger) Class.forName("com.eactive.eai.common.logger.DBLogTransactionLogger").newInstance();
 		} catch(Exception e) {
 			logger.error(e.getMessage(), e);
 		}
@@ -63,38 +55,31 @@ public class EAILogSender {
 	        		+ "] UUID[" + message.getSvcOgNo() + "] ";
 
 			boolean isLogging = false;
-			if (!TranLogUtil.requiredLoggingByProperty()) {
-				isLogging = false;
-			} else {
-				int svcLogLvl = message.getSvcLogLvl();
-				int logPssSno = message.getLogPssSno();
-				String svcTsmtUsgTp = message.getSvcTsmtUsgTp();
-				//if(svcLogLvl >= 3) {
-				if(svcLogLvl == 3 || svcLogLvl == 5) {
-	                isLogging = true;
-	            }
-	            //else if(svcLogLvl == 2) {
-	            else if(svcLogLvl == 2 || svcLogLvl == 4) {
-	                if( EAIMessageKeys.SYNC_SVC.equals(svcTsmtUsgTp) && 
-	                (logPssSno == 100 || logPssSno == 400) ) {
-	                    isLogging = true;
-	                }
-	                if( EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && 
-	                (logPssSno == 200 || logPssSno == 400) ) {
-	                    isLogging = true;
-	                }
-	            }
-	            else if(svcLogLvl == 1) {
-	                isLogging = ! MessageUtil.checkRspErrCd(message.getRspErrCd());
-	            }
-	            else {
-	            	isLogging = false;
-	            }
-	            if(logger.isDebug()) {
-	    			logger.debug(guidLogPrefix + " svcLogLvl="+ svcLogLvl + ",isLogging="+ isLogging+ ", logPssSno="+ logPssSno);
-	            }
-			}
-			
+			int svcLogLvl = message.getSvcLogLvl();
+			int logPssSno = message.getLogPssSno();
+			String svcTsmtUsgTp = message.getSvcTsmtUsgTp();
+			if(svcLogLvl >= 3) {
+                isLogging = true;
+            }
+            else if(svcLogLvl == 2) {
+                if( EAIMessageKeys.SYNC_SVC.equals(svcTsmtUsgTp) && 
+                (logPssSno == 100 || logPssSno == 400) ) {
+                    isLogging = true;
+                }
+                if( EAIMessageKeys.ASYNC_SVC.equals(svcTsmtUsgTp) && 
+                (logPssSno == 200 || logPssSno == 400) ) {
+                    isLogging = true;
+                }
+            }
+            else if(svcLogLvl == 1) {
+                isLogging = ! MessageUtil.checkRspErrCd(message.getRspErrCd());
+            }
+            else {
+            	isLogging = false;
+            }
+            if(logger.isDebug()) {
+    			logger.debug(guidLogPrefix + " svcLogLvl="+ svcLogLvl + ",isLogging="+ isLogging+ ", logPssSno="+ logPssSno);
+            }
 			long logTime = System.currentTimeMillis();
         	message.setMsgPssTm(logTime);
 			if(isLogging) {

@@ -69,30 +69,33 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 	@Qualifier("bizKeyTranManService")
 	private BizKeyTranManService bizKeyTranManService;
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutMan.view"})
-	private String viewList(HttpServletRequest request, @RequestParam(value = "cmd", required = false ) String cmd ) throws Exception {
-		if (cmd == null || "LIST".equals(cmd.toUpperCase())){
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.view" })
+	private String viewList(HttpServletRequest request, @RequestParam(value = "cmd", required = false) String cmd)
+			throws Exception {
+		if (cmd == null || "LIST".equals(cmd.toUpperCase())) {
 			cmd = "";
-		}else {
+		} else {
 			cmd = CamelCaseUtil.converCamelCase(cmd);
 		}
 		String path = request.getServletPath();
-		return path.split("[.]")[0]+cmd;
+		return path.split("[.]")[0] + cmd;
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutHistoryMan.view"})
-	private String viewHistoryList(HttpServletRequest request, @RequestParam(value = "cmd", required = false ) String cmd ) throws Exception {
-		if (cmd == null || "LIST".equals(cmd.toUpperCase())){
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutHistoryMan.view" })
+	private String viewHistoryList(HttpServletRequest request,
+			@RequestParam(value = "cmd", required = false) String cmd) throws Exception {
+		if (cmd == null || "LIST".equals(cmd.toUpperCase())) {
 			cmd = "";
-		}else {
+		} else {
 			cmd = CamelCaseUtil.converCamelCase(cmd);
 		}
 		String path = request.getServletPath();
-		return path.split("[.]")[0]+cmd;
+		return path.split("[.]")[0] + cmd;
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutMan.json"}, params = "cmd=LIST")
-	private ModelAndView selectList(JsonPageVo pageVo, @RequestParam HashMap<String,Object> paramMap) throws Exception {
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.json" }, params = "cmd=LIST")
+	private ModelAndView selectList(JsonPageVo pageVo, @RequestParam HashMap<String, Object> paramMap)
+			throws Exception {
 		Pageable pageable = PageRequest.of(pageVo.getPage() - 1, pageVo.getRows(), Sort.by("layoutName").ascending());
 		Page<StandardMessageLayoutVo> page = service.selectList(pageable, paramMap);
 
@@ -107,14 +110,16 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutMan.json"}, params = "cmd=GET_DEPLOY")
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.json" }, params = "cmd=GET_DEPLOY")
 	private ResponseEntity<StandardMessageLayoutDeployVo> selectDeploy() throws Exception {
 		return ResponseEntity.ok(service.selectDeploy());
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutHistoryMan.json"}, params = "cmd=LIST")
-	private ModelAndView selectHistoryList(JsonPageVo pageVo , @RequestParam HashMap<String,Object> paramMap) throws Exception {
-		Pageable pageable = PageRequest.of(pageVo.getPage() - 1, pageVo.getRows(), Sort.by("operationSeq").descending());
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutHistoryMan.json" }, params = "cmd=LIST")
+	private ModelAndView selectHistoryList(JsonPageVo pageVo, @RequestParam HashMap<String, Object> paramMap)
+			throws Exception {
+		Pageable pageable = PageRequest.of(pageVo.getPage() - 1, pageVo.getRows(),
+				Sort.by("operationSeq").descending());
 
 		Page<StandardMessageLayoutHistoryVo> page = service.selectHistoryList(pageable);
 
@@ -129,9 +134,9 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutMan.json"},params = "cmd=DETAIL")
-	private ModelAndView selectDetail(HttpServletRequest request,
-									  HttpServletResponse response, String layoutName) throws Exception {
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.json" }, params = "cmd=DETAIL")
+	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response,
+			@RequestParam(name = "layoutName", required = false) String layoutName) throws Exception {
 
 		Map map = service.selectDetail(layoutName);
 
@@ -140,9 +145,9 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 		return modelAndView;
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutHistoryMan.json"},params = "cmd=DETAIL")
-	private ModelAndView selectHistoryDetail(HttpServletRequest request,
-											 HttpServletResponse response, String operationSeq) throws Exception {
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutHistoryMan.json" }, params = "cmd=DETAIL")
+	private ModelAndView selectHistoryDetail(HttpServletRequest request, HttpServletResponse response,
+			@RequestParam(name = "operationSeq", required = false) String operationSeq) throws Exception {
 
 		Map map = service.selectHistoryDetail(operationSeq);
 
@@ -153,8 +158,9 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/rule/standardLayoutMan.json", params = "cmd=INSERT")
 	private String insert(HttpServletRequest request, HttpServletResponse response,
-						  @RequestParam HashMap<String, Object> map, String gridData, StandardMessageLayoutVo standardMessageLayoutVo)
-			throws Exception {
+			@RequestParam HashMap<String, Object> map,
+			@RequestParam(name = "gridData", required = false) String gridData,
+			StandardMessageLayoutVo standardMessageLayoutVo) throws Exception {
 
 		List<StandardMessageLayoutItemVo> standardMessageLayoutItemVos = objectMapper.readValue(gridData,
 				new TypeReference<List<StandardMessageLayoutItemVo>>() {
@@ -172,8 +178,9 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/rule/standardLayoutMan.json", params = "cmd=UPDATE")
 	private String update(HttpServletRequest request, HttpServletResponse response,
-						  @RequestParam HashMap<String, Object> map, String gridData, StandardMessageLayoutVo standardMessageLayoutVo)
-			throws Exception {
+			@RequestParam HashMap<String, Object> map,
+			@RequestParam(name = "gridData", required = false) String gridData,
+			StandardMessageLayoutVo standardMessageLayoutVo) throws Exception {
 
 		List<StandardMessageLayoutItemVo> standardMessageLayoutItemVos = objectMapper.readValue(gridData,
 				new TypeReference<List<StandardMessageLayoutItemVo>>() {
@@ -184,15 +191,16 @@ public class StandardLayoutController extends OnlBaseAnnotationController {
 		return null;
 	}
 
-	@RequestMapping(value={"/onl/admin/rule/standardLayoutMan.json"},params = "cmd=DELETE")
-	public String delete(HttpServletRequest request,
-						 HttpServletResponse response, @RequestParam HashMap<String,Object> map ) throws Exception {
+	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.json" }, params = "cmd=DELETE")
+	public String delete(HttpServletRequest request, HttpServletResponse response,
+			@RequestParam HashMap<String, Object> map) throws Exception {
 		service.delete(map);
 		return null;
 	}
 
 	@RequestMapping(value = { "/onl/admin/rule/standardLayoutMan.json" }, params = "cmd=DEPLOY")
-	public String deploy(@RequestParam Map<String, Object> map, String layoutName) throws Exception {
+	public String deploy(@RequestParam Map<String, Object> map,
+			@RequestParam(name = "layoutName", required = false) String layoutName) throws Exception {
 		service.deploy(map, layoutName);
 		return null;
 	}

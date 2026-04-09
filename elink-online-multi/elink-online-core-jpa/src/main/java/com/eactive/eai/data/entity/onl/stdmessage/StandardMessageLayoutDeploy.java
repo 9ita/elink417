@@ -15,6 +15,7 @@ import lombok.EqualsAndHashCode;
 
 @Entity
 @Table(name = "std_msg_lout_deploy")
+@org.hibernate.annotations.Table(appliesTo = "std_msg_lout_deploy", comment = "표준전문 레이아웃 배포목록")
 public class StandardMessageLayoutDeploy extends AbstractEntity<String> {
 
 	private static final long serialVersionUID = 1L;

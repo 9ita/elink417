@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.rms.common.combo.ComboService;
@@ -40,7 +41,7 @@ public class StdDefaultManController extends BaseController {
 
 	@PostMapping(value = "/onl/admin/service/stdDefaultMan.json", params = "cmd=LIST")
 	public ResponseEntity<GridResponse<ExtendedColumnDefinitionUI>> selectList(Pageable pageable,
-			String searchColumnName, String searchColumnDesc) {
+			@RequestParam(name = "searchColumnName", required = false) String searchColumnName, @RequestParam(name = "searchColumnDesc", required = false) String searchColumnDesc) {
 
 		Page<ExtendedColumnDefinitionUI> page = stdDefaultManService
 				.selectList(pageable, searchColumnName, searchColumnDesc);
@@ -60,7 +61,7 @@ public class StdDefaultManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdDefaultMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<ExtendedColumnDefinitionUI> selectDetail(String columnName) {
+	public ResponseEntity<ExtendedColumnDefinitionUI> selectDetail(@RequestParam(name = "columnName", required = false) String columnName) {
 		ExtendedColumnDefinitionUI extendedColumnDefinitionUI = stdDefaultManService.selectDetail(columnName);
 		return ResponseEntity.ok(extendedColumnDefinitionUI);
 	}
@@ -80,13 +81,13 @@ public class StdDefaultManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdDefaultMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String columnName) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "columnName", required = false) String columnName) {
 		stdDefaultManService.delete(columnName);
 		return ResponseEntity.ok().build();
 	}
 
 	@PostMapping(value = "/onl/admin/service/stdDefaultMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(String searchColumnName, String searchColumnDesc) {
+	public ModelAndView listGridToExcel(@RequestParam(name = "searchColumnName", required = false) String searchColumnName, @RequestParam(name = "searchColumnDesc", required = false) String searchColumnDesc) {
 
 		List<Map<String, Object>> list = stdDefaultManService.selectListToExcel(searchColumnName, searchColumnDesc);
 

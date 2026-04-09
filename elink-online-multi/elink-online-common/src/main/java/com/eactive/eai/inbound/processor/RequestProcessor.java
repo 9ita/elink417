@@ -1,11 +1,10 @@
 package com.eactive.eai.inbound.processor;
 
 import java.util.Calendar;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Properties;
 import java.util.Set;
 
+import com.eactive.eai.common.TransactionContextKeys;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.http.HttpStatus;
 
@@ -13,10 +12,8 @@ import com.eactive.eai.adapter.AdapterGroupVO;
 import com.eactive.eai.adapter.AdapterManager;
 import com.eactive.eai.adapter.Keys;
 import com.eactive.eai.adapter.http.HttpStatusException;
-import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
-import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceKey;
+import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
 import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceSupport;
-import com.eactive.eai.common.TransactionContextKeys;
 import com.eactive.eai.common.bizkey.BizKeyManager;
 import com.eactive.eai.common.bizkey.BizKeyVO;
 import com.eactive.eai.common.dao.DAOFactory;
@@ -54,7 +51,7 @@ import com.eactive.eai.message.manager.StandardMessageManager;
 import com.eactive.eai.message.mapper.MessageMapper;
 import com.eactive.eai.message.parser.StandardReader;
 import com.eactive.eai.message.service.InterfaceMapper;
-import com.eactive.eai.util.PropertiesUtil;
+import com.eactive.eai.common.util.HttpAdapterExtraLogUtil;
 import com.eactive.eai.util.SimHeaderUtil;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
 
@@ -87,9 +84,7 @@ public class RequestProcessor extends RequestProcessorSupport {
 		serverName = eaiServerManager.getLocalServerName();
 
 		isPEAIServer = eaiServerManager.isPEAIServer();
-		// for woori-ofep
-		// instid = eaiServerManager.getGroupInstId();
-		instid = StringUtils.left(serverName, 2) + StringUtils.right(serverName, 2);
+		instid = eaiServerManager.getGroupInstId();
 	}
 
 	private ProcessVO setVO(Properties prop,long msgRcvTm) throws RequestProcessorException{
@@ -207,7 +202,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 				reader.parse(standardMessage, message);
 				// 표준전문 파싱 후 어댑터의 charset을 설정한다.
 				standardMessage.setBizDataCharset(inboundCharset);
-				standardMessage.setMessagePatternTypeIn(vo.getStdMsgTypeCode());
 				standardManager.getMessageCoordinator().coordinateAfterParsing(standardMessage, vo, prop);
 			} catch(Exception e) {
 				vo.setRspErrorCode("RECEAIIRP008");
@@ -246,11 +240,8 @@ public class RequestProcessor extends RequestProcessorSupport {
 				else {
 					// 1. 전문 고유번호 추출 - RequestAction 실행
 					String[] keys = null;
-					
-					if (StringUtils
-							.isNotBlank(prop.getProperty(HttpAdapterServiceSupport.PROPERTIES_NAME_SERVICE_KEY))) {
-						keys = new String[] { prop.getProperty(HttpAdapterServiceSupport.PROPERTIES_NAME_SERVICE_KEY) };
-					} else if (vo.getActionName() != null) {
+
+					if(vo.getActionName() != null ) {
 						try {
 							RequestAction action = ActionFactory.createAction(vo.getActionName());
 							action.setAdapterInfo(vo.getAdapterGroupName(), vo.getAdapterName(), prop);
@@ -349,14 +340,14 @@ public class RequestProcessor extends RequestProcessorSupport {
 		String guidSeq = mapper.getGuidSeq(standardMessage);
 		String returnType = mapper.getSendRecvDivision(standardMessage); // S|R
 		
-//		if(guid == null) {
-//			throw new RequestProcessorException("GUID is null, check standard message mapping.");
-//		}
-//		if(guidSeq == null) {
-//			guidSeq = "";
-//		}
-//		
-//		String receivedBizData = standardMessage.getBizData();
+		if(guid == null) {
+			throw new RequestProcessorException("GUID is null, check standard message mapping.");
+		}
+		if(guidSeq == null) {
+			guidSeq = "";
+		}
+		
+		String receivedBizData = standardMessage.getBizData();
 		
 		vo.setEaiSvcCd(eaiSvcCd);
 		if (StringUtils.isBlank(eaiSvcCd)) {
@@ -388,15 +379,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 				return getInboundErrorResponse(prop, standardMessage, mapper, vo.getRspErrorCode(), vo.getRspErrorMsg(), inboundCharset);
 			}
 		}
-		
-		if(guid == null) {
-			throw new RequestProcessorException("GUID is null, check standard message mapping.");
-		}
-		if(guidSeq == null) {
-			guidSeq = "";
-		}
-		
-		String receivedBizData = standardMessage.getBizData();
 		
 		// 채널분류코드별로 GUID 중복체크
 		if (eaiServerManager.isMCI() && STDMessageKeys.SEND_RECV_CD_SEND.equals(mapper.getSendRecvDivision(standardMessage))
@@ -460,26 +442,26 @@ public class RequestProcessor extends RequestProcessorSupport {
 			}
 		}
 
-//		// INBOUND_HEADER 가 NULL인 경우는 HTTP가 아닌것으로 간주함.
-//		if(prop.get(HttpClientAdapterServiceKey.INBOUND_HEADER) != null) {
-//			int serviceProcessNumber = 100;
-//			if (EAIMessageKeys.ASYNC_SVC.equals( eaiMsg.getSvcTsmtUsgTp())
-//					&& EAIMessageKeys.ASYNC_SVC.equals( eaiMsg.getCurrentSvcMsg().getPsvItfTp())
-//					&& STDMessageKeys.SEND_RECV_CD_RECV.equals(mapper.getSendRecvDivision(standardMessage))
-//			){
-//				serviceProcessNumber = 300;
-//			}
-//			String uri = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_EXTURI);
-//			if (StringUtils.isBlank(uri)){
-//				uri = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_URI);
-//			}
-//			HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(vo.getUuid(), serviceProcessNumber,
-//					prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME),
-//					prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_NAME),
-//					(Properties) prop.get(HttpClientAdapterServiceKey.INBOUND_HEADER),
-//					uri,
-//					prop.getProperty(HttpClientAdapterServiceKey.INBOUND_METHOD));
-//		}
+		// INBOUND_HEADER 가 NULL인 경우는 HTTP가 아닌것으로 간주함.
+		if(prop.get(HttpClientAdapterServiceKey.INBOUND_HEADER) != null) {
+			int serviceProcessNumber = 100;
+			if (EAIMessageKeys.ASYNC_SVC.equals( eaiMsg.getSvcTsmtUsgTp())
+					&& EAIMessageKeys.ASYNC_SVC.equals( eaiMsg.getCurrentSvcMsg().getPsvItfTp())
+					&& STDMessageKeys.SEND_RECV_CD_RECV.equals(mapper.getSendRecvDivision(standardMessage))
+			){
+				serviceProcessNumber = 300;
+			}
+			String uri = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_EXTURI);
+			if (StringUtils.isBlank(uri)){
+				uri = prop.getProperty(HttpClientAdapterServiceKey.INBOUND_URI);
+			}
+			HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(vo.getUuid(), serviceProcessNumber,
+					prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME),
+					prop.getProperty(HttpClientAdapterServiceKey.ADAPTER_NAME),
+					(Properties) prop.get(HttpClientAdapterServiceKey.INBOUND_HEADER),
+					uri,
+					prop.getProperty(HttpClientAdapterServiceKey.INBOUND_METHOD));
+		}
 
 
 		// set standardMessage & mapper to EAIMessage
@@ -787,7 +769,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 				retEaiMsg = ExceptionHandler.handle(eaiMsg);
 				Object retMsgObject = receivedBizData;
 				prop.setProperty(EAIMessageKeys.ELINK_RET_CODE, retEaiMsg.getRspErrCd());
-				standardManager.getMessageCoordinator().coordinateTranEnd1(retEaiMsg.getStandardMessage(), prop);
 				return getReturnObject(retEaiMsg, retMsgObject, retMsgObject, vo.getStdMsgTypeCode()
 						, vo.getAdptrMsgType(), vo.getUuid(), inboundCharset);
 			} catch(Exception ehe) {
@@ -908,7 +889,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 					retEaiMsg = ExceptionHandler.handle(eaiMsg);
 					Object retMsgObject = receivedBizData;
 					prop.setProperty(EAIMessageKeys.ELINK_RET_CODE, retEaiMsg.getRspErrCd());
-					standardManager.getMessageCoordinator().coordinateTranEnd1(retEaiMsg.getStandardMessage(), prop);
 					return getReturnObject(retEaiMsg, retMsgObject, retMsgObject, vo.getStdMsgTypeCode()
 							, vo.getAdptrMsgType(), vo.getUuid(), inboundCharset);
 
@@ -950,7 +930,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 				retEaiMsg = ExceptionHandler.handle(eaiMsg);
 				Object retMsgObject = retEaiMsg.getStandardMessage().getBizData();
 				prop.setProperty(EAIMessageKeys.ELINK_RET_CODE, retEaiMsg.getRspErrCd());
-				standardManager.getMessageCoordinator().coordinateTranEnd1(retEaiMsg.getStandardMessage(), prop);
 				return getReturnObject(retEaiMsg, receivedBizData, retMsgObject, vo.getStdMsgTypeCode(), vo.getAdptrMsgType(), vo.getUuid(), inboundCharset);
 			} catch(Exception ehe) {
 				if (logger.isError()) logger.error(guidLogPrefix + " : ExceptionHandler Call Error : " + e.getMessage());
@@ -1086,7 +1065,7 @@ public class RequestProcessor extends RequestProcessorSupport {
 
 //			eaiMsg.setRspErrCd(vo.getRspErrorCode());
 //			eaiMsg.setRspErrMsg(vo.getRspErrorMsg());
-			//eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
+			eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
 
 			// 거래통제 로그에 로그생성
 			try {
@@ -1113,25 +1092,16 @@ public class RequestProcessor extends RequestProcessorSupport {
 			} catch(Exception ex) {
 				if (logger.isError()) logger.error(guidLogPrefix + " : 거래통제 Log 실패 - " + vo.getRspErrorMsg());
 			}
-			
-			mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
-			eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
 
 			if(EAIMessageKeys.SYNC_SVC.equals(svcTsmtUsgTp))  {
 				// 거래통제 응답 로그
 				eaiMsg.setLogPssSno(400);
-//				mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
+				mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
 				
 				// Add pathSeq
 		        if (logger.isInfo()) logger.info( guidLogPrefix + "RES Current GUID ["+ guid + "]["+ guidSeq +"]");
 		        guidSeq = mapper.nextGuidSeq(standardMessage);
 		        if (logger.isInfo()) logger.info( guidLogPrefix + "RES ADD PATHSEQ GUID ["+ guid + "]["+ guidSeq +"]");
-		        
-		        try {
-					standardManager.getMessageCoordinator().coordinateTranEnd1(eaiMsg.getStandardMessage(), prop);
-				} catch (Exception e) {
-					logger.error(e.getMessage());
-				}
 		        
 		        //거래통제에 따른 응답
 				Object restrictResponse = getRestrictedResponse(eaiMsg, receivedBizData
@@ -1195,7 +1165,7 @@ public class RequestProcessor extends RequestProcessorSupport {
 
 //				eaiMsg.setRspErrCd(vo.getRspErrorCode());
 //				eaiMsg.setRspErrMsg(vo.getRspErrorMsg());
-				//eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
+				eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
 
 				try {
 					Properties inFlowProp = PropManager.getInstance().getProperties("INFLOW");
@@ -1232,14 +1202,11 @@ public class RequestProcessor extends RequestProcessorSupport {
 					if (logger.isError())
 						logger.error(guidLogPrefix + " : 유량제어 Log 실패 - " + vo.getRspErrorMsg());
 				}
-				
-				mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
-				eaiMsg.setRspErr(vo.getRspErrorCode(),vo.getRspErrorMsg());
 
 				if (EAIMessageKeys.SYNC_SVC.equals(svcTsmtUsgTp)) {
 					// 유량제어 응답 로그
 					eaiMsg.setLogPssSno(400);
-//					mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
+					mapper.setSendRecvDivision(standardMessage, STDMessageKeys.SEND_RECV_CD_RECV);
 
 					// Add pathSeq
 					if (logger.isInfo())
@@ -1247,12 +1214,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 					guidSeq = mapper.nextGuidSeq(standardMessage);
 					if (logger.isInfo())
 						logger.info(guidLogPrefix + "RES ADD PATHSEQ GUID [" + guid + "][" + guidSeq + "]");
-					
-					try {
-						standardManager.getMessageCoordinator().coordinateTranEnd1(eaiMsg.getStandardMessage(), prop);
-					} catch (Exception e) {
-						logger.error(e.getMessage());
-					}
 
 					Object restrictResponse = getRestrictedResponse(eaiMsg, receivedBizData, vo.getStdMsgTypeCode(),
 							vo.getAdptrMsgType(), vo.getUuid(), inboundCharset);
@@ -1324,14 +1285,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 		// 8. 수신 거래로그 Logging
 		if (logger.isInfo()) logger.info(guidLogPrefix + " : LOG(" + eaiMsg.getLogPssSno() + ") EAIMessage : "+eaiMsg.getEAISvcCd());
 		try {
-			if (prop.get("LOGGING_HTTP_BODY") != null) {
-				altKeyProp.put("LOGGING_HTTP_BODY", prop.get("LOGGING_HTTP_BODY"));
-			}
-			if (prop.get("LOGGING_HTTP_META") != null) {
-				altKeyProp.put("LOGGING_HTTP_META", prop.get("LOGGING_HTTP_META"));
-			}
-			PropertiesUtil.copyPropertyIfPresent(prop, altKeyProp, Processor.ADAPTER_GROUP_NAME);
-			
 			EAILogSender.send(eaiMsg, altKeyProp);
 		} catch(Exception e) {
 			vo.setRspErrorCode("RECEAIIRP080");
@@ -1419,25 +1372,14 @@ public class RequestProcessor extends RequestProcessorSupport {
 				retEaiMsg.setLogPssSno(400);
 				String retGuid = mapper.getGuid(retEaiMsg.getStandardMessage());
 				String retGuidSeq = mapper.getGuidSeq(retEaiMsg.getStandardMessage());
-				String newGuid = retGuid + StringUtils
-						.defaultString(StringUtils.leftPad(retGuidSeq, UUIDGenerator.GUID_SEQ_LENGTH, '0'));
+				String newGuid = retGuid + StringUtils.defaultString(StringUtils.leftPad(retGuidSeq, UUIDGenerator.GUID_SEQ_LENGTH, '0'));
 				mapper.setGuid(retEaiMsg.getStandardMessage(), newGuid);
 				mapper.setSendTime(retEaiMsg.getStandardMessage(), DatetimeUtil.getCurrentTimeMillis());
-				if (StringUtils.equalsAny(adptGrpVO.getType(), Keys.TYPE_REST, Keys.TYPE_HTTP, Keys.TYPE_HTTP_CUSTOM)) {
-					if (MessageUtil.checkRspErrCd(retEaiMsg.getRspErrCd())) {
-						// inbound adapter에서 400로그 기록
-						prop.put("EAI_MESSAGE_FOR_LOGGING", retEaiMsg);
-					} else {
-						prop.put("EAI_MESSAGE_FOR_LOGGING", retEaiMsg);
-					}
-				} else {
-					EAILogSender.send(retEaiMsg, null);
-				}
-			} catch (Exception e) {
+				EAILogSender.send(retEaiMsg, null);
+			} catch(Exception e) {
 				vo.setRspErrorCode("RECEAIIRP100");
-				vo.setRspErrorMsg(ExceptionUtil.make(e, vo.getRspErrorCode(), new String[] { vo.getEaiSvcCd() }));
-				if (logger.isError())
-					logger.error(guidLogPrefix + " : " + vo.getRspErrorMsg());
+				vo.setRspErrorMsg(ExceptionUtil.make(e, vo.getRspErrorCode(), new String[]{vo.getEaiSvcCd()} ));
+				if (logger.isError()) logger.error(guidLogPrefix + " : " + vo.getRspErrorMsg());
 			}
 			if (logger.isInfo()) logger.info(guidLogPrefix + " : LOG(" + eaiMsg.getLogPssSno() + ") EAIMessage : "+eaiMsg.getEAISvcCd());
 		}
@@ -1467,19 +1409,19 @@ public class RequestProcessor extends RequestProcessorSupport {
 				}
 			}
 			try {
-				standardManager.getMessageCoordinator().coordinateTranEnd1(retEaiMsg.getStandardMessage(), prop);
-			} catch (Exception e) {
-				logger.error(guidLogPrefix + " coordinateTranEnd1 error " + e.getMessage(), e);
+				standardManager.getMessageCoordinator().coordinateTranEnd1(eaiMsg);
+			}catch(Exception e){
+				logger.error(guidLogPrefix +" coordinateTranEnd1 error " + e.getMessage(),e );
 			}
 			prop.setProperty(EAIMessageKeys.ELINK_RET_CODE, retEaiMsg.getRspErrCd());
 			
-//			if (!MessageUtil.checkRspErrCd(retEaiMsg.getRspErrCd())) {
-//				if (!Keys.IF_STANDARD.equals(vo.getStdMsgTypeCode())
-//						&& StringUtils.equalsAny(vo.getAdptrMsgType(), MessageType.JSON, MessageType.XML)) {
-//					throw new HttpStatusException(retEaiMsg.getRspErrMsg(), retEaiMsg.getRspErrCd(),
-//							HttpStatus.INTERNAL_SERVER_ERROR.value());
-//				}
-//			}
+			if (!MessageUtil.checkRspErrCd(retEaiMsg.getRspErrCd())) {
+				if (!Keys.IF_STANDARD.equals(vo.getStdMsgTypeCode())
+						&& StringUtils.equalsAny(vo.getAdptrMsgType(), MessageType.JSON, MessageType.XML)) {
+					throw new HttpStatusException(retEaiMsg.getRspErrMsg(), retEaiMsg.getRspErrCd(),
+							HttpStatus.INTERNAL_SERVER_ERROR.value());
+				}
+			}
 			
 			return getReturnObject(retEaiMsg, receivedBizData, retMsgObject, vo.getStdMsgTypeCode(), vo.getAdptrMsgType(), vo.getUuid(), inboundCharset);
 		}
@@ -1536,13 +1478,6 @@ public class RequestProcessor extends RequestProcessorSupport {
 				logger.error(guid +" - getInboundErrorResponse [" + errorResponse +"]");
 			}
 		}
-		
-		try {
-			StandardMessageManager.getInstance().getMessageCoordinator().coordinateTranEnd1(standardMessage, prop);
-		} catch (Exception e) {
-			logger.error(e.getMessage());
-		}
-		
 		return errorResponse;
 	}
 	

@@ -4,8 +4,13 @@ import java.io.File;
 import java.nio.charset.Charset;
 import java.util.HashMap;
 import java.util.Hashtable;
+import java.util.List;
 import java.util.Properties;
 
+import ch.qos.logback.classic.filter.ThresholdFilter;
+import ch.qos.logback.core.Appender;
+import ch.qos.logback.core.filter.Filter;
+import io.sentry.logback.SentryAppender;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.text.StrSubstitutor;
 import org.slf4j.LoggerFactory;
@@ -54,7 +59,9 @@ public class Logger  implements LogKeys {
     public static String LOGGER_NET;
     public static String LOGGER_CLIENT;
     public static String LOGGER_SIFT;
-    
+
+    public static HashMap<String, Appender<ILoggingEvent>> fa = new HashMap<String, Appender<ILoggingEvent>>();
+
     org.slf4j.Logger loggerImpl;
 //    ch.qos.logback.classic.Logger loggerImpl;
 
@@ -704,47 +711,23 @@ public class Logger  implements LogKeys {
 	        
 	        String[] appenderNameList = StringUtil.getStrArray(appenderList,",");
 	        
-	        HashMap<String, RollingFileAppender<ILoggingEvent>> fa = new HashMap<String, RollingFileAppender<ILoggingEvent>>();
+	        fa = new HashMap<String, Appender<ILoggingEvent>>();
 	        
 	        for(int i=0;i<appenderNameList.length;i++) {
-	        	
-	            RollingFileAppender<ILoggingEvent> appender = addFileAppender(appenderNameList[i]);
+
+                Appender<ILoggingEvent> appender = null;
+
+                if (APPENDER_SENTRY.equals(appenderNameList[i])){
+                    appender = addSentryAppender(appenderNameList[i],lc);
+                }else if (APPENDER_SIFT.equals(appenderNameList[i])){
+                    appender = addSiftAppender(appenderNameList[i],lc);
+                }else{
+                    appender = addFileAppender(appenderNameList[i],lc);
+                }
+
 	            if ( appender == null ) {
 	            	continue;
 	            }
-	            
-				String serviceName = pmanager.getProperty(appenderNameList[i], ECS_SERVICENAME);
-				String elasticApmConfig = System.getProperty(ECS_CONFIG);
-				if (StringUtils.isNotEmpty(elasticApmConfig) && StringUtils.isNotEmpty(serviceName)) {
-					System.out.println("@ add EcsEncoder to "+appender.getName()+" - "+serviceName);
-					EcsEncoder ecsEncoder = new EcsEncoder();
-					ecsEncoder.setServiceName(serviceName);
-					ecsEncoder.setContext(lc);
-					ecsEncoder.start();
-					appender.setEncoder(ecsEncoder);
-				} else {
-					System.out.println("@ add CustomPatternLayoutEncoder to "+appender.getName());
-					CustomPatternLayoutEncoder fple = new CustomPatternLayoutEncoder();
-					fple.setContext(lc);
-
-					String appenderLayout = pmanager.getProperty(appenderNameList[i], PATTERN_LAYOUT);
-					if (appenderLayout == null) {
-						fple.setPattern(defaultLayout);
-					} else {
-						fple.setPattern(appenderLayout);
-					}
-					String encoding = pmanager.getProperty(appenderNameList[i], ENCODING);
-					if (encoding == null) {
-						encoding = "";
-					} else {
-						encoding = encoding.trim();
-					}
-					if (StringUtils.isNotBlank(encoding)) {
-						fple.setCharset(Charset.forName(encoding));
-					}
-					fple.start();
-					appender.setEncoder(fple);
-				}
 
 				appender.start();
 				fa.put(appenderNameList[i], appender);
@@ -754,9 +737,7 @@ public class Logger  implements LogKeys {
 	        String[] loggerNameList = StringUtil.getStrArray(loggerList,",");
 	        
 	        for(int i=0;i<loggerNameList.length;i++) {
-	        	if (loggerNameList[i].equals(LOGGER_SIFT_PREFIX))
-	        		continue;	// SIFT Logger는 아래서 별도 처리 
-	        	
+
 	            logger = addLogger(loggerNameList[i]);
 
 	            if ( logger == null ) {
@@ -782,8 +763,8 @@ public class Logger  implements LogKeys {
 	            	continue;
 	            }
 				for(String appenderName : appenderNames.split(",")){
-		            RollingFileAppender<ILoggingEvent> appender = 
-		            		(RollingFileAppender<ILoggingEvent>)fa.get(appenderName);
+		            Appender<ILoggingEvent> appender =
+		            		(Appender<ILoggingEvent>)fa.get(appenderName);
 		            if(appender==null) {
 		            	continue;
 		            }
@@ -793,105 +774,8 @@ public class Logger  implements LogKeys {
 				}
 	        }
 
-            if (pmanager.isContainProperties(APPENDER_SIFT) ){
-                // GW SIFT Logger
-                PatternLayoutEncoder sple = new PatternLayoutEncoder();
-                sple.setContext(lc);
-                String appenderLayout = pmanager.getProperty(APPENDER_SIFT, PATTERN_LAYOUT);
-                if (StringUtils.isBlank(appenderLayout))
-                    sple.setPattern(defaultLayout);
-                else
-                    sple.setPattern(appenderLayout);
-                String encoding = pmanager.getProperty(APPENDER_SIFT, ENCODING);
-                if (StringUtils.isNotBlank(encoding))
-                    sple.setCharset(Charset.forName(encoding));
-                sple.start();
-
-                MDCBasedDiscriminator discriminator = new MDCBasedDiscriminator();
-                discriminator.setKey(DISCRIMINATOR);
-                discriminator.setDefaultValue("default");
-                discriminator.start();
-
-                SiftingAppender siftAppender = new SiftingAppender();
-                siftAppender.setContext(lc);
-                siftAppender.setName(APPENDER_SIFT);
-                siftAppender.setDiscriminator(discriminator);
-                siftAppender.setAppenderFactory(new AppenderFactory<ILoggingEvent>() {
-                    @Override
-                    public FileAppender<ILoggingEvent> buildAppender(Context context, String discriminatingValue) {
-                        String escapeDiscriminatingValue = discriminatingValue.replaceAll("\\{","[").replaceAll("}","]");
-
-                        String localServer = EAIServerManager.getInstance().getLocalServerName();
-                        String appenderLogDirectory = pmanager.getProperty(APPENDER_SIFT, LOG_DIRECOTRY_PREFIX);
-                        if (StringUtils.isBlank(appenderLogDirectory))
-                            appenderLogDirectory = logDirectory;
-
-                        String appenderLogDirectorySub = pmanager.getProperty(APPENDER_SIFT, LOG_DIRECOTRY_SUB);
-                        if (StringUtils.isBlank(appenderLogDirectorySub))
-                            appenderLogDirectorySub = "trsc";
-
-                        String datePattern = pmanager.getProperty(APPENDER_SIFT, DATE_PATTERN);
-                        if (StringUtils.isBlank(datePattern))
-                            datePattern = "-%d{yyyy-MM-dd}";
-
-                        String sMaxBackupIndex = pmanager.getProperty(APPENDER_SIFT,MAX_BACKUP_INDEX);
-                        int maxBackupIndex = 0;
-                        try {
-                            maxBackupIndex = Integer.parseInt(sMaxBackupIndex);
-                        } catch(Exception e) {
-                            maxBackupIndex = 60;
-                        }
-
-                        RollingFileAppender<ILoggingEvent> rollingFileAppender = new RollingFileAppender<>();
-                        rollingFileAppender.setContext(context);
-                        rollingFileAppender.setName("FILE-" + discriminatingValue);
-                        rollingFileAppender.setFile(appenderLogDirectory + localServer + File.separator + appenderLogDirectorySub + File.separator + escapeDiscriminatingValue + ".log");
-
-                        TimeBasedRollingPolicy<ILoggingEvent> rollingPolicy = new TimeBasedRollingPolicy<>();
-                        rollingPolicy.setContext(context);
-                        rollingPolicy.setFileNamePattern(appenderLogDirectory + localServer + File.separator + appenderLogDirectorySub + File.separator + escapeDiscriminatingValue + datePattern + ".log");
-                        rollingPolicy.setParent(rollingFileAppender);
-                        rollingPolicy.setMaxHistory(maxBackupIndex);
-                        rollingPolicy.start();
-
-                        rollingFileAppender.setEncoder(sple);
-                        rollingFileAppender.setRollingPolicy(rollingPolicy);
-                        rollingFileAppender.start();
-
-                        return rollingFileAppender;
-                    }
-                });
-
-                siftAppender.start();
-
-                String logLevel = pmanager.getProperty(LOGGER_SIFT_PREFIX, LOG_LEVEL);
-                String aditivity = pmanager.getProperty(LOGGER_SIFT_PREFIX, ADITIVITY);
-
-                ch.qos.logback.classic.Logger siftLogger = (ch.qos.logback.classic.Logger) LoggerFactory.getLogger(LOGGER_SIFT);
-
-                String console = loggerInfo.getProperty(CONSOLE);
-                if((console!=null) && console.equals("on")) {
-                    siftLogger.addAppender(consoleAppender);
-                    System.out.println("@ add ConsoleAppender to " + siftLogger.getName());
-                }
-
-                siftLogger.setLevel(Level.toLevel(logLevel));
-                siftLogger.addAppender(siftAppender);
-                try {
-                    siftLogger.setAdditive(Boolean.parseBoolean(aditivity));
-                } catch(Exception e) {
-                    siftLogger.setAdditive(false);
-                }
-                System.out.println("@ add FileAppender to " + siftLogger.getName() + " - " + siftAppender.getName());
-
-            }
             PropManager prptManager = PropManager.getInstance();
             prptManager.addPropertyChangeListener( new FileLoggerPropertyChangeListener() );
-            
-			// file log에 bizMsg 남기지 않기 위해(보안)
-			ch.qos.logback.classic.Logger defaultWireLogger = (ch.qos.logback.classic.Logger) LoggerFactory
-					.getLogger("org.apache.hc.client5.http.wire");
-			defaultWireLogger.setLevel(Level.INFO);
         } catch(Exception e) {
 	        System.err.println("@@ Logger Configure Error.===================");
 	        e.printStackTrace();   
@@ -936,15 +820,35 @@ public class Logger  implements LogKeys {
 	        						+ loggerName + " | " + e.getMessage() );
     	}
     }
-    
-    /**
-     * 1. 기능 : logback의 logger를 추가
-     * 2. 처리 개요 : 
-     *    - logback API를 통해 logger를 추가
-     * 3. 주의사항
-     *
-     * @exception
-     **/
+    public static void setSentryFilterLevel(String appenderName) {
+        Appender<ILoggingEvent> appender = fa.get(appenderName);
+        if (appender instanceof SentryAppender){
+            PropManager pmanager = PropManager.getInstance();
+            String level = pmanager.getProperty(appenderName, SENTRY_FILTER_LEVEL);
+
+            SentryAppender sentryAppender = (SentryAppender) appender;
+            // 2. 기존 필터들을 리스트로 가져와서 모두 정지 및 제거
+            List<Filter<ILoggingEvent>> filterList = sentryAppender.getCopyOfAttachedFiltersList();
+            for (Filter filter : filterList) {
+                filter.stop(); // 필터 정지
+            }
+            sentryAppender.clearAllFilters(); // 모든 필터 제거
+
+            ThresholdFilter errorFilter = new ThresholdFilter();
+            errorFilter.setLevel(Level.toLevel(level).toString());
+            errorFilter.start();
+            sentryAppender.addFilter(errorFilter);
+        }
+    }
+
+        /**
+         * 1. 기능 : logback의 logger를 추가
+         * 2. 처리 개요 :
+         *    - logback API를 통해 logger를 추가
+         * 3. 주의사항
+         *
+         * @exception
+         **/
     public static ch.qos.logback.classic.Logger addLogger(String loggerName) {
 
     	ch.qos.logback.classic.Logger logger = null;
@@ -993,12 +897,20 @@ public class Logger  implements LogKeys {
      *
      * @exception
      **/
-    public static RollingFileAppender<ILoggingEvent> addFileAppender(String appenderName) {
-    	
+    public static RollingFileAppender<ILoggingEvent> addFileAppender(String appenderName, LoggerContext lc) {
     	RollingFileAppender<ILoggingEvent> appender = null;
     	
     	try {
 	        PropManager pmanager = PropManager.getInstance();
+            String defaultLayout = pmanager.getProperty(LOGGER_INFO, PATTERN_LAYOUT);
+            boolean isCurrentFileNamePatternUse = false;
+            try {
+                String currentFileNamePatternUse = pmanager.getProperty(LOGGER_INFO, CURRENT_FILENAME_PATTERN_USE, "false");
+                isCurrentFileNamePatternUse = Boolean.parseBoolean(currentFileNamePatternUse);
+            }catch (Exception e){
+
+            }
+
 	        
 	        String logFile = pmanager.getProperty(appenderName, LOG_FILE);        
 	        if(logFile==null || logFile.equals("")) {
@@ -1051,9 +963,10 @@ public class Logger  implements LogKeys {
 			rollingPolicy.setParent(appender);
 			rollingPolicy.setMaxHistory(maxBackupIndex);
 			rollingPolicy.start();
-	
-			appender.setFile( logDirectory + localServer + File.separator + logFile );
-			appender.setRollingPolicy( rollingPolicy );	
+            if (!isCurrentFileNamePatternUse){
+                appender.setFile( logDirectory + localServer + File.separator + logFile );
+            }
+			appender.setRollingPolicy( rollingPolicy );
 			try {
 	            appender.setAppend(new Boolean(append).booleanValue());
 	        } catch(Exception e) {
@@ -1061,6 +974,41 @@ public class Logger  implements LogKeys {
 	        }
 			appender.setContext( (LoggerContext) LoggerFactory.getILoggerFactory() );
 			appender.setName(appenderName);
+
+            /////-----
+            String serviceName = pmanager.getProperty(appenderName, ECS_SERVICENAME);
+            String elasticApmConfig = System.getProperty(ECS_CONFIG);
+            if (StringUtils.isNotEmpty(elasticApmConfig) && StringUtils.isNotEmpty(serviceName)) {
+                System.out.println("@ add EcsEncoder to "+appender.getName()+" - "+serviceName);
+                EcsEncoder ecsEncoder = new EcsEncoder();
+                ecsEncoder.setServiceName(serviceName);
+                ecsEncoder.setContext(lc);
+                ecsEncoder.start();
+                appender.setEncoder(ecsEncoder);
+            } else {
+                System.out.println("@ add CustomPatternLayoutEncoder to "+appender.getName());
+                CustomPatternLayoutEncoder fple = new CustomPatternLayoutEncoder();
+                fple.setContext(lc);
+
+                String appenderLayout = pmanager.getProperty(appenderName, PATTERN_LAYOUT);
+                if (appenderLayout == null) {
+                    fple.setPattern(defaultLayout);
+                } else {
+                    fple.setPattern(appenderLayout);
+                }
+                String encoding = pmanager.getProperty(appenderName, ENCODING);
+                if (encoding == null) {
+                    encoding = "";
+                } else {
+                    encoding = encoding.trim();
+                }
+                if (StringUtils.isNotBlank(encoding)) {
+                    fple.setCharset(Charset.forName(encoding));
+                }
+                fple.start();
+                appender.setEncoder(fple);
+            }
+
 			
     	} catch (Exception e) {
 	        System.err.println("@@ Logger Configure Error.===================");
@@ -1070,6 +1018,119 @@ public class Logger  implements LogKeys {
     	
         return appender;	
     }
+    public static Appender<ILoggingEvent> addSiftAppender(String appenderName, LoggerContext lc) {
+        SiftingAppender appender = null;
+        try {
+            PropManager pmanager = PropManager.getInstance();
+            String defaultLayout = pmanager.getProperty(LOGGER_INFO, PATTERN_LAYOUT);
+            String logDirectory  = pmanager.getProperty(LOGGER_INFO, LOG_DIRECOTRY_PREFIX);
+
+            // GW SIFT Logger
+            PatternLayoutEncoder sple = new PatternLayoutEncoder();
+            sple.setContext(lc);
+            String appenderLayout = pmanager.getProperty(APPENDER_SIFT, PATTERN_LAYOUT);
+            if (StringUtils.isBlank(appenderLayout))
+                sple.setPattern(defaultLayout);
+            else
+                sple.setPattern(appenderLayout);
+            String encoding = pmanager.getProperty(APPENDER_SIFT, ENCODING);
+            if (StringUtils.isNotBlank(encoding))
+                sple.setCharset(Charset.forName(encoding));
+            sple.start();
+
+            MDCBasedDiscriminator discriminator = new MDCBasedDiscriminator();
+            discriminator.setKey(DISCRIMINATOR);
+            discriminator.setDefaultValue("default");
+            discriminator.start();
+
+            appender = new SiftingAppender();
+            appender.setContext(lc);
+            appender.setName(APPENDER_SIFT);
+            appender.setDiscriminator(discriminator);
+
+            appender.setAppenderFactory(new AppenderFactory<ILoggingEvent>() {
+                @Override
+                public FileAppender<ILoggingEvent> buildAppender(Context context, String discriminatingValue) {
+                    String escapeDiscriminatingValue = discriminatingValue.replaceAll("\\{","[").replaceAll("}","]");
+                    boolean isCurrentFileNamePatternUse = false;
+                    try {
+                        String currentFileNamePatternUse = pmanager.getProperty(LOGGER_INFO, CURRENT_FILENAME_PATTERN_USE, "false");
+                        isCurrentFileNamePatternUse = Boolean.parseBoolean(currentFileNamePatternUse);
+                    }catch (Exception e){
+
+                    }
+
+                    String localServer = EAIServerManager.getInstance().getLocalServerName();
+                    String appenderLogDirectory = pmanager.getProperty(APPENDER_SIFT, LOG_DIRECOTRY_PREFIX);
+                    if (StringUtils.isBlank(appenderLogDirectory))
+                        appenderLogDirectory = logDirectory;
+
+                    String appenderLogDirectorySub = pmanager.getProperty(APPENDER_SIFT, LOG_DIRECOTRY_SUB);
+                    if (StringUtils.isBlank(appenderLogDirectorySub))
+                        appenderLogDirectorySub = "trsc";
+
+                    String datePattern = pmanager.getProperty(APPENDER_SIFT, DATE_PATTERN);
+                    if (StringUtils.isBlank(datePattern))
+                        datePattern = "-%d{yyyy-MM-dd}";
+
+                    String sMaxBackupIndex = pmanager.getProperty(APPENDER_SIFT,MAX_BACKUP_INDEX);
+                    int maxBackupIndex = 0;
+                    try {
+                        maxBackupIndex = Integer.parseInt(sMaxBackupIndex);
+                    } catch(Exception e) {
+                        maxBackupIndex = 60;
+                    }
+
+                    RollingFileAppender<ILoggingEvent> rollingFileAppender = new RollingFileAppender<>();
+                    rollingFileAppender.setContext(context);
+                    rollingFileAppender.setName("FILE-" + discriminatingValue);
+                    if (!isCurrentFileNamePatternUse) {
+                        rollingFileAppender.setFile(appenderLogDirectory + localServer + File.separator + appenderLogDirectorySub + File.separator + escapeDiscriminatingValue + ".log");
+                    }
+
+                    TimeBasedRollingPolicy<ILoggingEvent> rollingPolicy = new TimeBasedRollingPolicy<>();
+                    rollingPolicy.setContext(context);
+                    rollingPolicy.setFileNamePattern(appenderLogDirectory + localServer + File.separator + appenderLogDirectorySub + File.separator + escapeDiscriminatingValue + ".log" + datePattern);
+                    rollingPolicy.setParent(rollingFileAppender);
+                    rollingPolicy.setMaxHistory(maxBackupIndex);
+                    rollingPolicy.start();
+
+                    rollingFileAppender.setEncoder(sple);
+                    rollingFileAppender.setRollingPolicy(rollingPolicy);
+                    rollingFileAppender.start();
+
+                    return rollingFileAppender;
+                }
+            });
+        } catch (Exception e) {
+            System.err.println("@@ Logger Configure Error.===================");
+            System.err.println("@@ addSiftAppender | " + appenderName + " | " + e.getMessage() );
+            appender = null;
+        }
+        return appender;
+    }
+    public static Appender<ILoggingEvent> addSentryAppender(String appenderName, LoggerContext lc) {
+        SentryAppender appender = null;
+        try{
+            PropManager pmanager = PropManager.getInstance();
+            String level = pmanager.getProperty(APPENDER_SENTRY, SENTRY_FILTER_LEVEL);
+            appender = new SentryAppender();
+            appender.setName(appenderName);
+            appender.setContext(lc);
+
+            ThresholdFilter errorFilter = new ThresholdFilter();
+            errorFilter.setLevel(Level.toLevel(level).toString());
+            errorFilter.start();
+            appender.addFilter(errorFilter);
+
+        } catch (Exception e) {
+            System.err.println("@@ Logger Configure Error.===================");
+            System.err.println("@@ addSentryAppender | " + appenderName + " | " + e.getMessage() );
+            appender = null;
+        }
+        return appender;
+    }
+
 
     public boolean isTrace(){
     	return this.loggerImpl.isTraceEnabled();

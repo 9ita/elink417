@@ -39,7 +39,7 @@ public class HttpDynamicInAdapterManager implements Lifecycle {
 	    		removeAdptUri(avo.getAdapterGroupName(), avo.getName());
 	    	}
 		} catch (Exception e) {
-			logger.error("HttpDynamicInAdapterManager] dynamic HTTP adpater remove error." + avo.toString(), e);
+			logger.error("HttpDynamicInAdapterManager] dynamic HTTP adapter remove error." + avo.toString(), e);
 		}
 	}
 

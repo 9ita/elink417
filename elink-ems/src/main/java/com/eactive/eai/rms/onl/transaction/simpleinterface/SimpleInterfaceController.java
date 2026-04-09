@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.HashMap;
@@ -52,7 +53,7 @@ public class SimpleInterfaceController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value= "/onl/transaction/simpleinterface/simpleInterfaceMan.json",params = "cmd=DETAIL")
-	public ResponseEntity<SimpleInterfaceUI> selectDetail(String eaiSvcName) throws Exception {
+	public ResponseEntity<SimpleInterfaceUI> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		SimpleInterfaceUI simpleInterfaceUI = service.selectDetail(eaiSvcName);
 		return ResponseEntity.ok(simpleInterfaceUI);
 	}
@@ -72,13 +73,13 @@ public class SimpleInterfaceController extends OnlBaseAnnotationController {
 	}		
 	
 	@PostMapping(value= "/onl/transaction/simpleinterface/simpleInterfaceMan.json",params = "cmd=DETAIL_ADAPTER_URL")
-	public ResponseEntity<Map<String, Object>> getHttpAdapterUrl(String adapterGroupName) throws Exception {
+	public ResponseEntity<Map<String, Object>> getHttpAdapterUrl(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
 		Map<String, Object> map = service.getAdapterUrl(adapterGroupName);
 		return ResponseEntity.ok(map);
 	}
 	
 	@PostMapping(value= "/onl/transaction/simpleinterface/simpleInterfaceMan.json",params = "cmd=DETAIL_ADAPTER_GROUP")
-	public ResponseEntity<AdapterGroupUI> selectAdapterGroupDetail(String adapterGroupName) throws Exception {
+	public ResponseEntity<AdapterGroupUI> selectAdapterGroupDetail(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
 		return ResponseEntity.ok(service.selectAdapterGroupDetail(adapterGroupName));
 	}
 

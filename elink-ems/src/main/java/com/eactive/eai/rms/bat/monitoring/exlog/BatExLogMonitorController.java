@@ -65,7 +65,7 @@ public class BatExLogMonitorController extends BatBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bat/transaction/exlog/exlogMonitorMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String eventId, String dateTime) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "eventId", required = false) String eventId, @RequestParam(name = "dateTime", required = false) String dateTime) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(eventId,dateTime);
 

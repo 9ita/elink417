@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.rms.common.acl.menu.ui.LeftMenuUI;
 import com.eactive.eai.rms.common.acl.role.RoleManService;
@@ -37,16 +38,17 @@ public class MenuRenderController extends BaseAnnotationController {
 	}
 
 	@GetMapping("/leftMenu.do")
-	public String leftMenu(HttpServletRequest request, ModelMap modelMap, String menuId) throws Exception {
+	public String leftMenu(HttpServletRequest request, ModelMap modelMap,
+			@RequestParam(name = "menuId", required = false) String menuId) throws Exception {
 
 		String lv3MenuId = menuId.replaceAll("...$", "000");
 		List<String> roleIds = SessionManager.getRoleId(request);
 		List<String> appCodes = DataSourceContextHolder.getRender(request);
-      String serviceType = request.getParameter("serviceType");
+		String serviceType = request.getParameter("serviceType");
 
 		if (StringUtils.isNotBlank(lv3MenuId)) {
 			// 메뉴명 가져오기
-         LeftMenuUI leftMenuUI = menuRenderService.leftMenuList(lv3MenuId, roleIds, appCodes, serviceType);
+			LeftMenuUI leftMenuUI = menuRenderService.leftMenuList(lv3MenuId, roleIds, appCodes, serviceType);
 
 			modelMap.addAttribute("menuId", menuId);
 			modelMap.addAttribute("menuName", leftMenuUI.getMenuName());
@@ -71,12 +73,14 @@ public class MenuRenderController extends BaseAnnotationController {
 	 * @return 메뉴리스트
 	 */
 	@GetMapping("/top_04.do")
-   public String getMenuList(HttpServletRequest request, String serviceType, ModelMap modelMap) throws Exception {
+	public String getMenuList(HttpServletRequest request,
+			@RequestParam(name = "serviceType", required = false) String serviceType, ModelMap modelMap)
+			throws Exception {
 
 		List<String> roleIds = SessionManager.getRoleId(request);
 		List<String> appCodes = DataSourceContextHolder.getRender(request);
 
-      List<Map<String, Object>> dataList = menuService.getMenuList(roleIds, appCodes, serviceType);
+		List<Map<String, Object>> dataList = menuService.getMenuList(roleIds, appCodes, serviceType);
 		modelMap.addAttribute("topMenuList", dataList);
 
 		// 파라미터로 초기페이지 를 지정한 경우
@@ -84,8 +88,8 @@ public class MenuRenderController extends BaseAnnotationController {
 		String menuId = request.getParameter("menuId");
 		String id = null;
 
-      List<DataSourceType> roleServiceTypeList = roleManService.selectRoleServiceTypeList(roleIds);
-      modelMap.addAttribute("roleServiceTypeList", roleServiceTypeList);
+		List<DataSourceType> roleServiceTypeList = roleManService.selectRoleServiceTypeList(roleIds);
+		modelMap.addAttribute("roleServiceTypeList", roleServiceTypeList);
 
 		if (StringUtils.isNotBlank(mainPage)) {
 			for (Map<String, Object> map : dataList) {

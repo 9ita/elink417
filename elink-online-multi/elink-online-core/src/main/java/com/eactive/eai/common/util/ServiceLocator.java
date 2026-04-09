@@ -17,8 +17,8 @@ import com.eactive.eai.common.exception.ExceptionUtil;
 public class ServiceLocator {
 	/** Eai Logger */
 	static private Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
-	/** javax.transaction.UserTransaction */
-	final static String USER_TRANSACTION = "javax.transaction.UserTransaction";
+	/** jakarta.transaction.UserTransaction */
+	final static String USER_TRANSACTION = "jakarta.transaction.UserTransaction";
 	/** weblogic.common.T3Services */
 	final static String WEBLOGIC_T3_SERVICES = "weblogic.common.T3Services";
 	/** weblogic.jndi.WLInitialContextFactory */

@@ -56,13 +56,13 @@ public class B2bExtractorController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bExtractorMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<B2bExtractorUI>> selectList(Pageable pageable, String searchEaiSvcName) {
+	public ResponseEntity<GridResponse<B2bExtractorUI>> selectList(Pageable pageable, @RequestParam(name = "searchEaiSvcName", required = false) String searchEaiSvcName) {
 		Page<B2bExtractorUI> page = service.selectList(pageable, searchEaiSvcName);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bExtractorMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<B2bExtractorUI> selectDetail(String eaiSvcName, Integer svcPrcssNo) {
+	public ResponseEntity<B2bExtractorUI> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "svcPrcssNo", required = false) Integer svcPrcssNo) {
 		B2bExtractorUI ui = service.selectDetail(eaiSvcName, svcPrcssNo);
 		return ResponseEntity.ok(ui);
 	}
@@ -92,7 +92,7 @@ public class B2bExtractorController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bExtractorMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String eaiSvcName, Integer svcPrcssNo) throws Exception {
+	public ResponseEntity<Void> delete(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "svcPrcssNo", required = false) Integer svcPrcssNo) throws Exception {
 
 		service.delete(eaiSvcName, svcPrcssNo);
 		CommonCommand command = new CommonCommand(RemoveB2BExtractCommand.class.getName(), eaiSvcName + svcPrcssNo);
@@ -113,7 +113,7 @@ public class B2bExtractorController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bExtractorMan.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<Map<String, Object>> initialize(String eaiSvcName) throws Exception {
+	public ResponseEntity<Map<String, Object>> initialize(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 
 		CommonCommand command = new CommonCommand(ReloadB2BExtractCommand.class.getName(), eaiSvcName);
 		HashMap<String, Object> returnMap = agentUtilService.broadcast(command);
@@ -125,7 +125,7 @@ public class B2bExtractorController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/b2bExtractorMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public String listGridToExcel(String searchEaiSvcName, Model model) {
+	public String listGridToExcel(@RequestParam(name = "searchEaiSvcName", required = false) String searchEaiSvcName, Model model) {
 		Collection<Map<String, Object>> datas = service.selectListToExcel(searchEaiSvcName);
 		model.addAttribute("datas", datas);
 		return "excelView";

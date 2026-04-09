@@ -61,7 +61,6 @@ public class StandardMessageUtil {
 		}
 		
 		standardMessage.setBizData(message, charset);
-		standardMessage.setMessagePatternTypeIn(vo.getStdMsgTypeCode());
 		standardManager.getMessageCoordinator().coordinateAfterCreateMessageByRule(standardMessage, vo, prop);
 		return standardMessage;
 	}
@@ -292,8 +291,7 @@ public class StandardMessageUtil {
 
 				if (item.getLevel() == curItem.getLevel() + 1) {
 					if (curItem.getType() == StandardType.GRID) {
-						//curItem.addArrayItem(-1,
-						curItem.addArrayItem(0,
+						curItem.addArrayItem(-1,
 								setRecursiveItems(message, itemList, i, getFullPath(parentPath, curItem.getName())));
 					} else {
 						curItem.addItem(

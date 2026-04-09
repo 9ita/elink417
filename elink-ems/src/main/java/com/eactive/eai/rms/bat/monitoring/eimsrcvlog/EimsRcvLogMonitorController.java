@@ -65,7 +65,7 @@ public class EimsRcvLogMonitorController extends BatBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bat/transaction/eimsrcvlog/eimsRcvLog.json" , params = "cmd=DETAIL")
 	public ModelAndView selectDetailRegData(HttpServletRequest request, 
-			HttpServletResponse response, String sn, String regDate) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "sn", required = false) String sn, @RequestParam(name = "regDate", required = false) String regDate) throws Exception {
 		HashMap<String, Object> map = service.selectLogDetail(sn, regDate);
 		ModelAndView modelAndView = new ModelAndView("jsonView",map);	
 		return modelAndView;

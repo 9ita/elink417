@@ -80,7 +80,7 @@ public class JmsQueueManController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/service/jmsQueueMan.json", params = "cmd=DETAIL")
 	private ResponseEntity<?> selectDetail(HttpServletRequest request, HttpServletResponse response,
-			String nonSynczTranQueName, String sevrInstncName) throws Exception {
+			@RequestParam(name = "nonSynczTranQueName", required = false) String nonSynczTranQueName, @RequestParam(name = "sevrInstncName", required = false) String sevrInstncName) throws Exception {
 
 		JmsQueueManUI ui = service.selectDetail(nonSynczTranQueName, sevrInstncName);
 		return ResponseEntity.ok(ui);

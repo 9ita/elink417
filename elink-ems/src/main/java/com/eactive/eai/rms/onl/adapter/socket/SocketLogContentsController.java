@@ -99,7 +99,7 @@ public class SocketLogContentsController extends BaseController  {
 	
 	@RequestMapping(value= "/onl/adapter/socket/socketLogContents.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchEaiSevrInstncName , String searchLogLevel, String searchText) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName , @RequestParam(name = "searchLogLevel", required = false) String searchLogLevel, @RequestParam(name = "searchText", required = false) String searchText) throws Exception {
 		
 		if(eaiServerService.getByEaiSevrInstncName(searchEaiSevrInstncName) == null) {
 			return new ModelAndView("jsonView");

@@ -7,6 +7,7 @@ import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.server.EAIServerManager;
 import com.eactive.eai.common.server.EAIServerVO;
 import com.eactive.eai.common.session.ipfinder.IpFinderFactory;
+import com.eactive.eai.common.session.segmentation.CustomSegmentationFactory;
 import com.eactive.eai.common.sessioninfo.TerminalInfoDAO;
 import com.eactive.eai.common.sessioninfo.TerminalInfoVO;
 import com.eactive.eai.common.util.ApplicationContextProvider;
@@ -14,8 +15,6 @@ import com.eactive.eai.common.util.LogKeys;
 import com.eactive.eai.common.worker.Future;
 import com.eactive.eai.common.worker.ResponseMap;
 import com.eactive.eai.util.HealthCheckManager;
-import com.openbanking.eai.common.token.AccessTokenVO;
-
 import org.apache.commons.lang3.StringUtils;
 import org.apache.ignite.*;
 import org.apache.ignite.cache.CacheAtomicityMode;
@@ -32,6 +31,7 @@ import org.apache.ignite.events.EventType;
 import org.apache.ignite.lang.IgnitePredicate;
 import org.apache.ignite.logger.slf4j.Slf4jLogger;
 import org.apache.ignite.plugin.segmentation.SegmentationPolicy;
+import org.apache.ignite.plugin.segmentation.SegmentationResolver;
 import org.apache.ignite.spi.communication.tcp.TcpCommunicationSpi;
 import org.apache.ignite.spi.discovery.tcp.TcpDiscoverySpi;
 import org.apache.ignite.spi.discovery.tcp.ipfinder.TcpDiscoveryIpFinderAdapter;
@@ -44,10 +44,7 @@ import javax.cache.configuration.Factory;
 import javax.cache.expiry.Duration;
 import javax.cache.expiry.ModifiedExpiryPolicy;
 import javax.cache.expiry.TouchedExpiryPolicy;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
-import java.util.Properties;
+import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
@@ -77,8 +74,6 @@ public class SessionManagerForIgnite extends SessionManager {
 	private static IgniteCache<String, TerminalVO> cacheTerminal = null;
 	// HTTP Login 후 WebSocket Connection 일정 시간동안 없을시 Expired되며 자동 로그아웃 발생
 	private static IgniteCache<String, SessionVO> cacheWebSocketTimeout = null;
-	// Outbound 기관 토큰 캐시
-	private static IgniteCache<String, AccessTokenVO> cacheOutboundToken = null;
 
 	private static Ignite manager = null;
 
@@ -93,6 +88,9 @@ public class SessionManagerForIgnite extends SessionManager {
 	
 	private int cacheStoreDurationSecs = 60;
 	private int rebalanceDelayTime = 120;
+
+	private long  connectionRecoveryTimeout = 60_000L;
+	private int  reconnectCount = 10;
 
 	private ConcurrentHashMap<String, CacheConfiguration> cacheConfig = new ConcurrentHashMap<>();
 	
@@ -112,6 +110,8 @@ public class SessionManagerForIgnite extends SessionManager {
 		int sessionTimeout = 60;
 		
 		int webSocketTimeout = 60;
+
+		boolean isCustomSegmentation  = false;
 
 		EAIServerManager eaiServerManager = EAIServerManager.getInstance();
 		localServerName = eaiServerManager.getLocalServerName();
@@ -207,6 +207,32 @@ public class SessionManagerForIgnite extends SessionManager {
 					rebalanceDelayTime = 120;
 				}
 			}
+			String customSegmentation = prpty.getProperty(SessionManager.CUSTOM_SEGMENTATION_YN);
+			if (customSegmentation != null) {
+				if (customSegmentation.toLowerCase().equals("y")||customSegmentation.toLowerCase().equals("true")){
+					isCustomSegmentation = true;
+				}
+			}
+			String recoveryTimeout = prpty.getProperty(SessionManager.SESSION_MANAGER_CONNECTION_RECOVERY_TIMEOUT);
+			if (recoveryTimeout != null) {
+				try {
+					connectionRecoveryTimeout = Long.parseLong(recoveryTimeout);
+					if (connectionRecoveryTimeout < 0)
+						connectionRecoveryTimeout = 60_000;
+				} catch (NumberFormatException ex) {
+					connectionRecoveryTimeout = 60_000;
+				}
+			}
+			String reconCount = prpty.getProperty(SessionManager.SESSION_MANAGER_RECONNECT_COUNT);
+			if (reconCount != null) {
+				try {
+					reconnectCount = Integer.parseInt(reconCount);
+					if (reconnectCount < 0)
+						reconnectCount = 10;
+				} catch (NumberFormatException ex) {
+					reconnectCount = 10;
+				}
+			}
 		}
 
 		IgniteConfiguration config = new IgniteConfiguration();
@@ -217,9 +243,21 @@ public class SessionManagerForIgnite extends SessionManager {
 			config.setWorkDirectory(workingDirectory);
 		}
 
-		// Quorum 기반 소수노드 탈락시 STOP
-		// Ignite Stop 시 HealthCheck fail로 외부에서 Pod 재기동
-		config.setSegmentationPolicy(SegmentationPolicy.STOP);
+		if (isCustomSegmentation){
+			config.setSegmentationPolicy(SegmentationPolicy.STOP);
+			config.setWaitForSegmentOnStart(false);//default true
+			config.setAllSegmentationResolversPassRequired(false);
+			config.setPluginProviders(CustomSegmentationFactory.createSegmentationPluginProvider());
+
+			List<SegmentationResolver> segmentationResolvers = CustomSegmentationFactory.createSegementationResolver();
+			if (segmentationResolvers.size() > 0){
+				config.setSegmentationResolvers(segmentationResolvers.toArray(new SegmentationResolver[0]));
+				//config.setSegmentCheckFrequency(0);//defaul 10_000 //주기적체크를 켜야 다른 instance를 kill해도 정상동작
+				config.setSegmentationResolveAttempts(3);
+			}
+		}else{
+			config.setSegmentationPolicy(SegmentationPolicy.NOOP);
+		}
 		
 		// System.setProperty("net.sf.ehcache.skipUpdateCheck", "true");
 		// CommunicationSpi
@@ -227,7 +265,7 @@ public class SessionManagerForIgnite extends SessionManager {
 		communicationSpi.setLocalPort(communicationPort);
 		communicationSpi.setIdleConnectionTimeout(15000);
 		communicationSpi.setConnectTimeout(1000);
-		communicationSpi.setReconnectCount(3);
+		communicationSpi.setReconnectCount(reconnectCount); // 3-> 10 변경
 		communicationSpi.setMaxConnectTimeout(30000);
 		communicationSpi.setConnectionsPerNode(2);
 		communicationSpi.setSlowClientQueueLimit(1000);
@@ -244,7 +282,10 @@ public class SessionManagerForIgnite extends SessionManager {
 		discoverySpi.setNetworkTimeout(5000);
 		discoverySpi.setAckTimeout(5000);
 		discoverySpi.setMaxAckTimeout(15000);
-		discoverySpi.setReconnectCount(3);
+		discoverySpi.setReconnectCount(reconnectCount); //3->10변경
+		discoverySpi.setConnectionRecoveryTimeout(connectionRecoveryTimeout); //추가 default 10_000
+		discoverySpi.setReconnectDelay(1000); //추가
+
 
 //		String agentMode = prpty.getProperty("agent.mode","");//모니터링에서 판단의 기준 STANDARD / K8S
 
@@ -295,6 +336,8 @@ public class SessionManagerForIgnite extends SessionManager {
 		// , EventType.EVT_NODE_LEFT
 		);
 
+		config.setFailureDetectionTimeout(connectionRecoveryTimeout);// 추가
+
 		// Default
 		cacheConfig.put(ADAPTER_MASTER_CAHCE_NAME, initCache(config, 0, bootstrapAsynchronously, ADAPTER_MASTER_CAHCE_NAME, 10, false));
 		cacheConfig.put(ADAPTER_CAHCE_NAME, initCache(config, 0, bootstrapAsynchronously, ADAPTER_CAHCE_NAME, 10000, false));
@@ -312,7 +355,6 @@ public class SessionManagerForIgnite extends SessionManager {
 		cacheConfig.put(USERID_CAHCE_NAME, initCache(config, sessionTimeout, bootstrapAsynchronously, USERID_CAHCE_NAME, 20000, false));
 		cacheConfig.put(WEBSOCKER_CAHCE_NAME, initCache(config, webSocketTimeout, bootstrapAsynchronously, WEBSOCKER_CAHCE_NAME, 20000, false));
 		cacheConfig.put(TERMINAL_CAHCE_NAME, initCache(config, sessionTimeout, bootstrapAsynchronously, TERMINAL_CAHCE_NAME, 20000, false));
-		cacheConfig.put(OUTBOUND_TOKEN_CAHCE_NAME, initCache(config, 0, bootstrapAsynchronously, OUTBOUND_TOKEN_CAHCE_NAME, 20000, false));
 		
 		config.setCacheConfiguration(cacheConfig.values().toArray(new CacheConfiguration[0]));
 
@@ -373,8 +415,7 @@ public class SessionManagerForIgnite extends SessionManager {
 		httpLogin = manager.cache(HTTP_CAHCE_NAME);
 		cacheConvertUserId = manager.cache(USERID_CAHCE_NAME);
 		cacheWebSocketTimeout = manager.cache(WEBSOCKER_CAHCE_NAME);
-		cacheTerminal = manager.cache(TERMINAL_CAHCE_NAME);
-		cacheOutboundToken = manager.cache(OUTBOUND_TOKEN_CAHCE_NAME);
+		cacheTerminal = manager.cache(TERMINAL_CAHCE_NAME);		
 	}
 
 	private CacheConfiguration initCache(IgniteConfiguration config, int expiryDurationSecs, String bootstrapAsynchronously,
@@ -684,6 +725,11 @@ public class SessionManagerForIgnite extends SessionManager {
 				dao.upsertTerminalInfo(terminalInfoVO);
 			} catch (Exception e) {
 				logger.error(" insert Terminal DB ERROR. - " + e.getMessage(), e);
+				String message = e.getMessage();
+				if( "ConnectionError".equals(message)
+						|| StringUtils.contains(message, "JDBCConnectionException")) {
+					EAIDBLogControl.setEnable(false);
+				}
 			}
 		} else if (terminalInfoVO != null) {
 			logger.error("DB 장애로 업데이트 미수행 - " + value.toString());
@@ -709,6 +755,11 @@ public class SessionManagerForIgnite extends SessionManager {
 				dao.upsertTerminalInfo(terminalInfoVO);
 			} catch (Exception e) {
 				logger.error(" insert Terminal DB ERROR. - " + key, e);
+				String message = e.getMessage();
+				if( "ConnectionError".equals(message)
+						|| StringUtils.contains(message, "JDBCConnectionException")) {
+					EAIDBLogControl.setEnable(false);
+				}
 			}
 		} else {
 			logger.error(" DB 장애로 인해 업데이트 미수행 - " + key);
@@ -825,34 +876,31 @@ public class SessionManagerForIgnite extends SessionManager {
 			}
 			sb.append(node.toString());
 		}
+		sb.append("\n\n").append(discoveryMgr.topologyVersionEx());
 		return sb.toString();
 	}
-
-	@Override
-	public AccessTokenVO getOutboundToken(String key) {
-		try {
-			return cacheOutboundToken.get(key);
-		} catch (Exception e) {
-			logger.error("getOutboundToken null key=" + key, e);
-			return null;
+	public int getClusterNodeSize(boolean isRing){
+		if (isRing){
+			IgniteEx igniteEx = (IgniteEx) manager;
+			GridDiscoveryManager discoveryMgr = igniteEx.context().discovery();
+			Collection<ClusterNode> nodes = discoveryMgr.aliveServerNodes();
+			return nodes.size();
+		}else{
+			return manager.cluster().nodes().size();
 		}
 	}
 
-	@Override
-	public void putOutboundToken(String key, AccessTokenVO value) {
-		try {
-			cacheOutboundToken.put(key, value);
-		} catch (Exception e) {
-			logger.error("putOutboundToken error key=" + key + " AccessTokenVO - " + value.toString(), e);
-		}
-	}
+	public void restart(){
+		String instName = EAIServerManager.getInstance().getLocalServerName();
+		Ignition.stop(instName,true);
+		manager.close();
+		EAIServerManager mgr = EAIServerManager.getInstance();
+		EAIServerVO vo = mgr.getEAIServer(mgr.getLocalServerName());
+		// site의 포트 정책에 따라 변경될 수 있음.
+		// EAIServerVO 에 정의됨.
+		int port = vo.getCacheLocalPort();
+		int remoteObjectPort = vo.getCacheRemotePort();
+		init(port,remoteObjectPort);
 
-	@Override
-	public void removeOutboundToken(String key) {
-		try {
-			cacheOutboundToken.remove(key);
-		} catch (Exception e) {
-			logger.error(" getOutboundToken remove error. - " + key, e);
-		}
 	}
 }

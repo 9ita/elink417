@@ -65,15 +65,7 @@ public class TransformService extends AbstractDataService<TransformEntity, Strin
 				.on(resQServiceMessageEntity.id.eaisvcname.eq(resQServiceMessageEntity.eaimessage.eaisvcname))
 				.leftJoin(errQServiceMessageEntity.eaimessage)
 				.on(errQServiceMessageEntity.id.eaisvcname.eq(errQServiceMessageEntity.eaimessage.eaisvcname))
-				// [수정 2026-01-12] 업무코드 필터링 조건 변경
-				// 기존: substring(10,13) - 3글자 고정 (CBS, SMP 등)
-				// 변경: HE02 테이블의 eaibzwkdstcd로 필터링 (PAK1 등 가변 길이 지원)
-				.where(reqQServiceMessageEntity.eaimessage.eaibzwkdstcd.in(userBusinessSubQuery)
-						.or(resQServiceMessageEntity.eaimessage.eaibzwkdstcd.in(userBusinessSubQuery))
-						.or(errQServiceMessageEntity.eaimessage.eaibzwkdstcd.in(userBusinessSubQuery))
-						.or(reqQServiceMessageEntity.eaimessage.eaibzwkdstcd.isNull()
-								.and(resQServiceMessageEntity.eaimessage.eaibzwkdstcd.isNull())
-								.and(errQServiceMessageEntity.eaimessage.eaibzwkdstcd.isNull())));
+				.where(qTransformEntity.cnvsnname.substring(10, 13).in(userBusinessSubQuery));
 
 		if (StringUtils.isNotBlank(searchCnvsnName)) {
 			mainQuery.where(qTransformEntity.cnvsnname.containsIgnoreCase(searchCnvsnName));

@@ -7,7 +7,6 @@ public interface HttpClientAdapterServiceKey {
 	public static final String ADAPTER_NAME = "ADAPTER_NAME";
 
 	public static final String HTTP_TYPE = "HTTP_TYPE";
-	public static final String HTTP_TYPE_SUFFIX = "HTTP_TYPE_SUFFIX";
 	public static final String URL = "URL";
 	public static final String URL_2GRP = "URL_2GRP";
 
@@ -51,7 +50,6 @@ public interface HttpClientAdapterServiceKey {
 	static final String URL_ENCODE_YN = "URL_ENCODE_YN";
 
 	static final String CONNECTION_TIMEOUT = "CONNECTION_TIMEOUT";
-	static final int DEFAULT_CONNECTION_TIMEOUT = 5 * 1000;
 	static final String ADAPTER_HEADER = "ADAPTER_HEADER";
 
 	public static final String HTTP_TIME_OUT = "HTTP_TIME_OUT";
@@ -84,4 +82,5 @@ public interface HttpClientAdapterServiceKey {
 	
 	public static final String CONNECTION_HEADER ="CONNECTION_HEADER";//keep-alive, close
 	public static final String WIRE_LOG_YN ="WIRE_LOG_YN";
+	public static final String INBOUND_HEADER_TRANS_KEYS ="INBOUND_HEADER_TRANS_KEYS";
 }

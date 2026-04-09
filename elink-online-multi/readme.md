@@ -7,13 +7,13 @@ eLink 코어 및 통신, 변환 모듈을 참조하며, 각 사이트 별 커스
 # clone project
 git clone https://git.eactive.synology.me:8090/elink/v4.5-beta/elink-online-multi.git
 cd elink-online-multi
-git checkout woori-ofep
+git checkout master
 # submodule sync
 git submodule sync --recursive
 git submodule update --init --recursive
-# submodule branch change to woori-ofep
-git submodule foreach git checkout woori-ofep
-git submodule foreach git pull origin woori-ofep
+# submodule branch change to master
+git submodule foreach git checkout master
+git submodule foreach git pull origin master
 ```
 
 
@@ -34,22 +34,22 @@ eLink 모듈을 참조하여 구성되어있다.
 ### TOMCAT 기동 옵션 참조
 
 ```
--Deai.jdbc.Name=jndi/DFEP_IIBAPP_N 
--Dinst.Name=fepOnlSvr99 
--Deai.systemtype=FEP 
--Deai.tableowner=fep 
+-Deai.jdbc.Name=jndi/DEAI_IICAPP_N 
+-Dinst.Name=eaiSvr98 
+-Deai.systemtype=EAI 
+-Deai.tableowner=eai 
 -Deai.systemmode=D 
--Deai.rmiport=30212 
--Deai.rmiserviceport=30211
 -Dfile.encoding=utf-8
 ```
 ### TOMCAT 기동 옵션 추가 - 샘플
 ```
--Dinst.Port=30210 
+-Djava.net.preferIPv4Stack=true 
+-Dinst.Port=10210 
+-Deai.rmiport=30421 
+-Deai.rmiserviceport=30431
 -Dscalable=false 
 -Duse.internal.queue=true 
 -Dlogger.async.active=true 
--Djava.net.preferIPv4Stack=true
 ```
 
 항목 설멍

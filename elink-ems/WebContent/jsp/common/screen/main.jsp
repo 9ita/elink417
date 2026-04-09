@@ -3,7 +3,7 @@
 <%@page import="com.eactive.eai.rms.common.login.SessionManager"%>
 <%@page import="com.eactive.eai.rms.env.EmsConfig"%>
 <%@page import="com.eactive.eai.common.util.SystemUtil"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 

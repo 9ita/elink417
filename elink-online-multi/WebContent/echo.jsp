@@ -1,8 +1,8 @@
-<%@ page language="java" contentType="text/html; charset=utf-8"%>
+﻿<%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*, 
 java.util.*
 ,com.eactive.eai.adapter.socket2.common.Env
-,javax.servlet.http.*
+,jakarta.servlet.http.*
 "%>
 <%!
 
@@ -38,7 +38,7 @@ java.util.*
 	        response.getWriter().print(new String(data,"utf-8"));	    	
 	        
             System.out.println("echo]########################################");            
-            System.out.println("echo]########## SYNC 처리 정상 처리 완료 ##########");
+            System.out.println("echo]########## SYNC 泥섎━ ?뺤긽 泥섎━ ?꾨즺 ##########");
             System.out.println("echo]########################################");            
 	        
 	    } catch (Exception e) {
@@ -59,4 +59,5 @@ java.util.*
 <%
 	call(request,response);
  %>
+
 

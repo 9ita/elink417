@@ -83,20 +83,20 @@ public class ClientDAO extends BaseDAO {
 				.commaDelimitedListToSet(client.getClientauthenticationmethods());
 		Set<String> authorizationGrantTypes = StringUtils.commaDelimitedListToSet(client.getAuthorizationgranttypes());
 		Set<String> redirectUris = StringUtils.commaDelimitedListToSet(client.getRedirecturis());
-		// Set<String> postLogoutRedirectUris =
-		// StringUtils.commaDelimitedListToSet(client.getPostlogoutredirecturis());
 		Set<String> clientScopes = StringUtils.commaDelimitedListToSet(client.getScopes());
 
-		RegisteredClient.Builder builder = RegisteredClient.withId(client.getId()).clientId(client.getClientid())
-				.clientIdIssuedAt(client.getClientidissuedat()).clientSecret(client.getClientsecret())
-				.clientSecretExpiresAt(client.getClientsecretexpiresat()).clientName(client.getClientname())
+		RegisteredClient.Builder builder = RegisteredClient.withId(client.getId())
+				.clientId(client.getClientid())
+				.clientIdIssuedAt(client.getClientidissuedat())
+				.clientSecret(normalizeClientSecret(client.getClientsecret()))
+				.clientSecretExpiresAt(client.getClientsecretexpiresat())
+				.clientName(client.getClientname())
 				.clientAuthenticationMethods(authenticationMethods -> clientAuthenticationMethods
 						.forEach(authenticationMethod -> authenticationMethods
 								.add(resolveClientAuthenticationMethod(authenticationMethod))))
 				.authorizationGrantTypes((grantTypes) -> authorizationGrantTypes
 						.forEach(grantType -> grantTypes.add(resolveAuthorizationGrantType(grantType))))
 				.redirectUris((uris) -> uris.addAll(redirectUris))
-				// .postLogoutRedirectUris((uris) -> uris.addAll(postLogoutRedirectUris))
 				.scopes((scopes) -> scopes.addAll(clientScopes));
 
 		Map<String, Object> clientSettingsMap = parseMap(client.getClientsettings(), objectMapper);
@@ -148,6 +148,16 @@ public class ClientDAO extends BaseDAO {
 		return builder.build();
 	}
 
+	private static String normalizeClientSecret(String clientSecret) {
+		if (!StringUtils.hasText(clientSecret)) {
+			return clientSecret;
+		}
+		if (clientSecret.startsWith("{") && clientSecret.indexOf('}') > 0) {
+			return clientSecret;
+		}
+		return "{noop}" + clientSecret;
+	}
+
 	public static AuthorizationGrantType resolveAuthorizationGrantType(String authorizationGrantType) {
 		if (AuthorizationGrantType.AUTHORIZATION_CODE.getValue().equals(authorizationGrantType)) {
 			return AuthorizationGrantType.AUTHORIZATION_CODE;
@@ -156,7 +166,7 @@ public class ClientDAO extends BaseDAO {
 		} else if (AuthorizationGrantType.REFRESH_TOKEN.getValue().equals(authorizationGrantType)) {
 			return AuthorizationGrantType.REFRESH_TOKEN;
 		}
-		return new AuthorizationGrantType(authorizationGrantType.trim()); // Custom authorization grant type
+		return new AuthorizationGrantType(authorizationGrantType.trim());
 	}
 
 	public static ClientAuthenticationMethod resolveClientAuthenticationMethod(String clientAuthenticationMethod) {
@@ -167,7 +177,7 @@ public class ClientDAO extends BaseDAO {
 		} else if (ClientAuthenticationMethod.NONE.getValue().equals(clientAuthenticationMethod)) {
 			return ClientAuthenticationMethod.NONE;
 		}
-		return new ClientAuthenticationMethod(clientAuthenticationMethod.trim()); // Custom client authentication method
+		return new ClientAuthenticationMethod(clientAuthenticationMethod.trim());
 	}
 
 	public static Map<String, Object> parseMap(String data, ObjectMapper objectMapper) {

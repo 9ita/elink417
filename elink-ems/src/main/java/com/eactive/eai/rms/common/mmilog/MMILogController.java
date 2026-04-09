@@ -1,11 +1,14 @@
 package com.eactive.eai.rms.common.mmilog;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import jakarta.servlet.http.HttpServletRequest;
 
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -99,38 +102,31 @@ public class MMILogController extends BaseAnnotationController {
 		MMILogUI ui = mmiLogManService.selectDetail(mmiLogUI);
 		return ResponseEntity.ok(ui);
 	}
-
+	
 	@GetMapping(value = "/common/acl/mmiLog/mmiLogMan.json", params = "cmd=DETAIL_XML")
-	public String showXML(HttpServletRequest request, MMILogUI mmiLogUI) {
-		String message = "No data";
+	public String showXML(HttpServletRequest request, MMILogUI mmiLogUI, @RequestParam(name = "key", required = false) String key, @RequestParam(name = "type", required = false) String type) {
+		String message = "데이터 조회 실패";
 		MMILogUI data = mmiLogManService.selectDetail(mmiLogUI);
 
-		if (data != null && data.getContent() != null) {
-			message = data.getContent();
+		if (data != null) {
+			String header = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>";
+			String xmlData = data.getReqDstcd();
+			String[] sptXmlData = StringUtils.splitByWholeSeparatorPreserveAllTokens(xmlData, header);
+			
+			Optional<String> matchedSegment = Arrays.stream(sptXmlData)
+					.filter(segment ->  segment != null && 
+											(segment.contains("sysSvcName=\"" + key) && "eaiSvcName".equals(type) || 
+											 segment.contains("layoutId=\"" + key) || 
+											 segment.contains("id=\"" + key)))
+					.findFirst();
+			
+			if(matchedSegment.isPresent()) {
+				message = header + (matchedSegment.get()).replaceAll("[\\r\\n\\t]", "");
+			}
 		}
-
+		//data == null
 		request.setAttribute("param", message);
-		return "forward:/common/jsp/popupXmlBrowser.jsp";
-	}
-
-	/**
-	 * [추가 2026-01-16] 동일 서비스의 이전 버전 조회
-	 * [수정 2026-01-17] interfaceId → eaiSvcName 변경
-	 */
-	@PostMapping(value = "/common/acl/mmiLog/mmiLogMan.json", params = "cmd=PREV")
-	public ResponseEntity<MMILogUI> selectPrevVersion(@RequestParam String eaiSvcName, @RequestParam String msgDpstHMS) {
-		MMILogUI ui = mmiLogManService.selectPrevVersion(eaiSvcName, msgDpstHMS);
-		return ResponseEntity.ok(ui);
-	}
-
-	/**
-	 * [추가 2026-01-16] 동일 서비스의 다음 버전 조회
-	 * [수정 2026-01-17] interfaceId → eaiSvcName 변경
-	 */
-	@PostMapping(value = "/common/acl/mmiLog/mmiLogMan.json", params = "cmd=NEXT")
-	public ResponseEntity<MMILogUI> selectNextVersion(@RequestParam String eaiSvcName, @RequestParam String msgDpstHMS) {
-		MMILogUI ui = mmiLogManService.selectNextVersion(eaiSvcName, msgDpstHMS);
-		return ResponseEntity.ok(ui);
+		return  "forward:/common/jsp/popupXmlBrowser.jsp";
 	}
 
 }

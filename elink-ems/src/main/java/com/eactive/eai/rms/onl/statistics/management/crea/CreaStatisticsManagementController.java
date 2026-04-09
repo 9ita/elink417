@@ -81,7 +81,7 @@ public class CreaStatisticsManagementController extends BaseController  {
 	
 	@RequestMapping(value= "/onl/statistics/management/creaStatisticsMan.json",params = "cmd=INSERT_DAILY")
 	public ModelAndView DayHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String day, String serviceType) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "day", required = false) String day, @RequestParam(name = "serviceType", required = false) String serviceType) throws Exception {
 		
 		if (day == null || day.equals("")){
 			dailyBackupService.doDelete(DateUtil.getDate(-1),serviceType);
@@ -97,7 +97,7 @@ public class CreaStatisticsManagementController extends BaseController  {
 	
 	@RequestMapping(value= "/onl/statistics/management/creaStatisticsMan.json",params = "cmd=INSERT_MONTHLY")
 	public ModelAndView monthHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String month, String serviceType) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "month", required = false) String month, @RequestParam(name = "serviceType", required = false) String serviceType) throws Exception {
 
 		if (month == null || "".equals(month)){
 	    	Calendar cal = Calendar.getInstance();
@@ -117,7 +117,7 @@ public class CreaStatisticsManagementController extends BaseController  {
 	}
 	@RequestMapping(value= "/onl/statistics/management/creaStatisticsMan.json",params = "cmd=INSERT_NEWLOG")
 	public ModelAndView nowLogHandleRequest(HttpServletRequest request,
-			HttpServletResponse response,String date, String serviceType) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "date", required = false) String date, @RequestParam(name = "serviceType", required = false) String serviceType) throws Exception {
 		
 		if (date == null || date.equals("")){
 			newLogDailyBackupService.doDelete(DateUtil.getDate(-1), serviceType);

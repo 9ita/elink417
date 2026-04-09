@@ -83,9 +83,7 @@ public class RequestDispatcher {
 			prop.put(Processor.ADAPTER_GROUP_NAME, inAdapterGroupName);
 			prop.put(Processor.ADAPTER_NAME, adapterName);
 			prop.put(Processor.STD_MESSAGE, adptrMsgPtrnCd);
-			if (actionClass != null && !actionClass.isEmpty()) {
-				prop.put(Processor.REQUEST_ACTION, actionClass);
-			}
+			prop.put(Processor.REQUEST_ACTION, actionClass);
 			prop.put(Processor.MESSAGE_TYPE, messageType);
 
 			// set Inbound AdapterGroup charset

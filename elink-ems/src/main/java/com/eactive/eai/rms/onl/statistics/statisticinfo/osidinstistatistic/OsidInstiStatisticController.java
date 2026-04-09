@@ -153,7 +153,7 @@ public class OsidInstiStatisticController extends BaseController  {
 	
 	@RequestMapping(value = "/onl/statistics/statisticinfo/osidInstiStatisticMan.json", params = "cmd=DELETE_COMPANY")
 	public ModelAndView deleteList(HttpServletRequest request,
-			HttpServletResponse response,String gridData,String eaiSevrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "gridData", required = false) String gridData,@RequestParam(name = "eaiSevrDstcd", required = false) String eaiSevrDstcd) throws Exception {
 		
 		String message = "success";
 		
@@ -224,7 +224,7 @@ public class OsidInstiStatisticController extends BaseController  {
 	
 	@RequestMapping(value = "/onl/statistics/statisticinfo/osidInstiStatisticMan.json", params = "cmd=DELETE_APCODE")
 	public ModelAndView deleteApcodeList(HttpServletRequest request,
-			HttpServletResponse response,String gridData ,String eaiSevrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "gridData", required = false) String gridData ,@RequestParam(name = "eaiSevrDstcd", required = false) String eaiSevrDstcd) throws Exception {
 		String message = "success";
 			
 		Gson gson = new Gson();
@@ -427,7 +427,7 @@ public class OsidInstiStatisticController extends BaseController  {
 	}
 	
 	@RequestMapping(value = "/onl/statistics/statisticinfo/osidInstiStatisticMan.json", params = "cmd=TRANSACTION_MOVE_TO_BLACKLIST_COMPANY")
-	public ModelAndView moveCompany(HttpServletRequest request,HttpServletResponse response,String gridData,String eaiSevrDstcd) throws Exception {
+	public ModelAndView moveCompany(HttpServletRequest request,HttpServletResponse response,@RequestParam(name = "gridData", required = false) String gridData,@RequestParam(name = "eaiSevrDstcd", required = false) String eaiSevrDstcd) throws Exception {
 		
 		String message = "success";
 		Gson gson = new Gson();
@@ -466,7 +466,7 @@ public class OsidInstiStatisticController extends BaseController  {
 	}	
 	
 	@RequestMapping(value = "/onl/statistics/statisticinfo/osidInstiStatisticMan.json", params = "cmd=TRANSACTION_MOVE_TO_BLACKLIST_APCODE")
-	public ModelAndView moveApcode(HttpServletRequest request,HttpServletResponse response,String gridData,String eaiSevrDstcd) throws Exception {
+	public ModelAndView moveApcode(HttpServletRequest request,HttpServletResponse response,@RequestParam(name = "gridData", required = false) String gridData,@RequestParam(name = "eaiSevrDstcd", required = false) String eaiSevrDstcd) throws Exception {
 		
 		String message = "success";
 

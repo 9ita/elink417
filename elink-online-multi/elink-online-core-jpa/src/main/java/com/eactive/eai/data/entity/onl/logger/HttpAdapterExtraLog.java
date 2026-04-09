@@ -20,6 +20,7 @@ import jakarta.persistence.Table;
 @DynamicInsert
 @DynamicUpdate
 @Table(name = "http_adapter_extra_log")
+@org.hibernate.annotations.Table(appliesTo = "http_adapter_extra_log", comment = "http 헤더 로그")
 public class HttpAdapterExtraLog extends AbstractEntity<HttpAdapterExtraLogId> {
 	private static final long serialVersionUID = 1L;
 
@@ -47,8 +48,7 @@ public class HttpAdapterExtraLog extends AbstractEntity<HttpAdapterExtraLogId> {
 	private Integer httpStatus;
 
 	@Lob
-	@Column(name = "header_content") // for oracle
-	//@Column(name = "header_content",columnDefinition = "TEXT")
+	@Column(name = "header_content",columnDefinition = "TEXT") // oracle 적용시 주석 처리
 	private String headerContent;
 
 }

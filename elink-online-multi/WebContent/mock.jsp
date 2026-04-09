@@ -1,6 +1,6 @@
-<%@ page language="java" contentType="application/json; charset=utf-8"%>
+﻿<%@ page language="java" contentType="application/json; charset=utf-8"%>
 <%@ page
-	import="java.io.*,java.util.*,javax.servlet.*,javax.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils,com.eactive.eai.common.server.EAIServerManager"%>
+	import="java.io.*,java.util.*,jakarta.servlet.*,jakarta.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils,com.eactive.eai.common.server.EAIServerManager"%>
 <%
 final String MOCK_FILE_DIR="/tmp/mock/";
 
@@ -39,8 +39,8 @@ if (eaiServerManager.isMCI()){
 }else if (eaiServerManager.isFEP()){
 	 interfaceId =(String)systemHeaderObj.get("FEP_INTF_ID");
 }
-String tlgrTypeCode =(String)systemHeaderObj.get("TLGR_TYP_DVSN_CD"); //전문유형구분코드
-String lvolDataProcDvsnCode =(String)systemHeaderObj.get("LVOL_DAT_PRCS_DVSN_CD"); //대량데이터처리구분코드
+String tlgrTypeCode =(String)systemHeaderObj.get("TLGR_TYP_DVSN_CD"); //?꾨Ц?좏삎援щ텇肄붾뱶
+String lvolDataProcDvsnCode =(String)systemHeaderObj.get("LVOL_DAT_PRCS_DVSN_CD"); //??됰뜲?댄꽣泥섎━援щ텇肄붾뱶
 
 String guid = (String)systemHeaderObj.get("GUID"); //GUID
 String frstGuid = (String)systemHeaderObj.get("FRST_GUID"); //FRST_GUID
@@ -59,7 +59,7 @@ if ("M".equals(tlgrTypeCode)){
 	mockFile = new File(MOCK_FILE_DIR+interfaceId+".json");
 }
 boolean isLoginIndividual =false;
-if ("MUTMDAS00000241".equals(interfaceId)){//로그인거래 
+if ("MUTMDAS00000241".equals(interfaceId)){//濡쒓렇?멸굅??
 	File mockFileUser = new File(MOCK_FILE_DIR+interfaceId+"-"+userId+".json");
 	if (mockFileUser.exists()){
 		mockFile = mockFileUser;
@@ -75,7 +75,7 @@ if(mockFile.exists()){
 	JSONObject resSystemHeaderObj =(JSONObject)resHeaderObj.get("systemHeader");
 	resSystemHeaderObj.put("GUID",guid);
 	resSystemHeaderObj.put("FRST_GUID",frstGuid);
-	if ("MUTMDAS00000241".equals(interfaceId) && !isLoginIndividual){//로그인거래 
+	if ("MUTMDAS00000241".equals(interfaceId) && !isLoginIndividual){//濡쒓렇?멸굅??
 		JSONObject resCommonHeaderObj =(JSONObject)resHeaderObj.get("systemHeader");
 		resCommonHeaderObj.put("USERID",userId);
 		JSONObject resBodyObj =(JSONObject)resJsonObj.get("Body");

@@ -68,7 +68,7 @@ public class AddQueueController extends OnlBaseAnnotationController  {
    }
 
    @PostMapping(value= "/onl/admin/service/addQueueMan.json", params = "cmd=DETAIL")
-   private ResponseEntity<List<AddQueueUI>> selectDetail(String chnnl, String serviceType) throws Exception {
+   private ResponseEntity<List<AddQueueUI>> selectDetail(@RequestParam(name = "chnnl", required = false) String chnnl, @RequestParam(name = "serviceType", required = false) String serviceType) throws Exception {
 
       List<AddQueueUI> map = service.selectDetail(chnnl, serviceType);
 
@@ -76,7 +76,7 @@ public class AddQueueController extends OnlBaseAnnotationController  {
    }
 
    @RequestMapping(value= "/onl/admin/service/addQueueMan.json",params = "cmd=INSERT")
-   private ResponseEntity<String> insert(HttpServletRequest request, HttpServletResponse response, @RequestParam HashMap<String,Object> paramMap, String gridData ) throws Exception {
+   private ResponseEntity<String> insert(HttpServletRequest request, HttpServletResponse response, @RequestParam HashMap<String,Object> paramMap, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 
       Gson gson = new Gson();
       @SuppressWarnings("unchecked")
@@ -95,7 +95,7 @@ public class AddQueueController extends OnlBaseAnnotationController  {
    }
 
    @RequestMapping(value= "/onl/admin/service/addQueueMan.json",params = "cmd=UPDATE")
-   private ResponseEntity<String> update(HttpServletRequest request, HttpServletResponse response, @RequestParam HashMap<String,Object> map, String gridData  ) throws Exception {
+   private ResponseEntity<String> update(HttpServletRequest request, HttpServletResponse response, @RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData  ) throws Exception {
       Gson gson = new Gson();
       @SuppressWarnings("unchecked")
       HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);

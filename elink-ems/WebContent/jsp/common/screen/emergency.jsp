@@ -4,7 +4,7 @@
 <%@page import="com.eactive.eai.rms.common.datasource.DataSourceTypeManager"%>
 <%@page import="com.eactive.eai.common.util.SystemUtil"%>
 <%@page import="com.eactive.eai.rms.env.EmsConfig"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <c:set var="themeColor" value="<%=System.getProperty(\"theme.color\")%>" scope="application" />

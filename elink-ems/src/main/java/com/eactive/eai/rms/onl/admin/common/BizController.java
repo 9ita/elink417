@@ -45,7 +45,7 @@ public class BizController extends BaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/onl/admin/common/bizMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchBzwkDstcd) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchBzwkDstcd", required = false) String searchBzwkDstcd) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>(); 
 		if (searchBzwkDstcd != null) {
@@ -67,7 +67,7 @@ public class BizController extends BaseAnnotationController  {
 
 	@RequestMapping(value= "/onl/admin/common/bizMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String bzwkDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(bzwkDstcd);
 
@@ -77,7 +77,7 @@ public class BizController extends BaseAnnotationController  {
 	}
 	@RequestMapping(value= "/onl/admin/common/bizMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -88,7 +88,7 @@ public class BizController extends BaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/onl/admin/common/bizMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -99,7 +99,7 @@ public class BizController extends BaseAnnotationController  {
 	}
 	@RequestMapping(value= "/onl/admin/common/bizMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, String bzwkDstcd ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd ) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("bzwkDstcd", bzwkDstcd);		
 		service.delete(paramMap);

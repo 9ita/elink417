@@ -40,7 +40,7 @@ public class SearchBAPController implements InterceptorSkipController {
      */
     @RequestMapping(value="/searchBAP.json",params="cmd=LIST")
     public ModelAndView search(HttpServletRequest request, HttpServletResponse response 
-    		, String serviceType , @RequestParam HashMap<String,Object> paramMap  ) throws Exception {
+    		, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam HashMap<String,Object> paramMap  ) throws Exception {
 //        if (!DataSourceTypeManager.isOnlineForName(serviceType)){
 //        	HashMap<String,String> result = new HashMap<String,String>();
 //	    	result.put("status", "error");

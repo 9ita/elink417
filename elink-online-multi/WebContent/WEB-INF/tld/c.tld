@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8" ?>
+﻿<?xml version="1.0" encoding="UTF-8" ?>
 
 <taglib xmlns="http://java.sun.com/xml/ns/j2ee"
     xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
@@ -229,7 +229,7 @@ on the object of the underlying collection.
         <description>
 Name of the exported scoped variable for the
 status of the iteration. Object exported is of type
-javax.servlet.jsp.jstl.core.LoopTagStatus. This scoped variable has nested
+jakarta.servlet.jsp.jstl.core.LoopTagStatus. This scoped variable has nested
 visibility.
         </description>
 	<name>varStatus</name>
@@ -309,7 +309,7 @@ variable has nested visibility.
 Name of the exported scoped variable for the
 status of the iteration. Object exported is of
 type
-javax.servlet.jsp.jstl.core.LoopTag
+jakarta.servlet.jsp.jstl.core.LoopTag
 Status. This scoped variable has nested
 visibility.
         </description>
@@ -561,3 +561,4 @@ body content should be processed.
   </tag>
 
 </taglib>
+

@@ -132,9 +132,10 @@ abstract public class Item implements Serializable, Cloneable {
         this.index = index;
         this.qualifiedName = name + "[" + index + "]";
         
-		if (index == -1 && this.nodeTypeId == NODE_GROUP && StringUtils.isNotBlank(this.occRef)) {
-			getRoot().setInt(getOccRefItem().getItemPath(), 0);
-		}
+        if (index == -1 && this.nodeTypeId == NODE_GROUP
+        		&& StringUtils.isNotEmpty(getOccRefItem().getItemPath())) {
+        	getRoot().setInt(getOccRefItem().getItemPath(), 0);
+        }
     }
 
     public Object getValue() {
@@ -975,16 +976,6 @@ abstract public class Item implements Serializable, Cloneable {
     	
     	int len = str.length();
     	if( len <= maskOffset ) return str; 
-    	
-    	// maskLength가 0일경우 로직보완--
-    	if (maskLength == 0) {
-    		String tmpStr = str.substring(0, maskOffset);
-    		for (int i = maskOffset; i < len; i++) {
-    			tmpStr += "*";
-    		}
-    		return tmpStr;
-    	}
-    	// maskLength가 0일경우 로직보완--
     	
     	char[] sourceChars = str.toCharArray();
     	char[] targetChars = new char[len];

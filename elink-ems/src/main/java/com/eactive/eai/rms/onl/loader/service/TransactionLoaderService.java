@@ -6,9 +6,6 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 
-// [수정 2025-12-27] jdom2 마이그레이션 - jdom2 라이브러리 사용
-import org.jdom2.Element;
-
 import com.eactive.eai.agent.command.Command;
 import com.eactive.eai.rms.common.datasource.DataSourceType;
 import com.eactive.eai.rms.onl.loader.vo.RuleDeployJobVo;
@@ -159,10 +156,4 @@ public interface TransactionLoaderService{
 	public boolean ruleDataSaveAndLoading(RuleDeployJobVo jobVo) throws Exception;
 	
 	public HashMap syncResult(Command command ,String fileName ) throws Exception;
-
-	public HashMap<String, String> getIterfaceType(Element element) throws Exception;
-
-	// [수정 2025-12-28] JPA 마이그레이션으로 DataSourceType 파라미터 제거
-	public HashMap<String, Object> insertEIMSLoad(String method, String serviceType,
-			String bzwkDstcd, String fileName, Element element) throws Exception;
 }

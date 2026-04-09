@@ -77,7 +77,7 @@ public class UserManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<UserUI> selectDetail(String userId) {
+	public ResponseEntity<UserUI> selectDetail(@RequestParam(name = "userId", required = false) String userId) {
 		UserUI userUI = userManService.selectDetail(userId);
 		return ResponseEntity.ok(userUI);
 	}
@@ -104,7 +104,7 @@ public class UserManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String userId) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "userId", required = false) String userId) {
 		userManService.delete(userId);
 		return ResponseEntity.ok().build();
 	}
@@ -120,13 +120,13 @@ public class UserManController extends BaseAnnotationController {
 	/* 역할변경 - popup */
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=LIST_USER_ROLE")
 	public ResponseEntity<GridResponse<UserRoleUI>> selectUserRoleList(
-							String userId) {
+							@RequestParam(name = "userId", required = false) String userId) {
 		List<UserRoleUI> list = userManService.selectUserRoleList(userId);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=TRANSACTION_USER_ROLE")
-	public ResponseEntity<Void> transactionUserRole(String userId,
+	public ResponseEntity<Void> transactionUserRole(@RequestParam(name = "userId", required = false) String userId,
 							@RequestParam Map<String, Object> paramMap)
 							throws JsonProcessingException {
 		List<UserRoleUI> userRoles = objectMapper.readValue(
@@ -139,14 +139,14 @@ public class UserManController extends BaseAnnotationController {
 	/* 권한변경 - popup2 */
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=LIST_USER_BIZ")
 	public ResponseEntity<GridResponse<UserBizUI>> selectListUserBiz(
-							String userId, UserBizUI userBizUI) {
+							@RequestParam(name = "userId", required = false) String userId, UserBizUI userBizUI) {
 		List<UserBizUI> list = bizManService.selectUserBizList(userBizUI);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=LIST_BIZ_COUNT")
 	public ResponseEntity<Map<String, Integer>> selectListBizCount(
-							String searchBzwkName) {
+							@RequestParam(name = "searchBzwkName", required = false) String searchBzwkName) {
 		int bizListCount = Math.toIntExact(unifBwkTpService
 								.selectListCount(searchBzwkName));
 		return ResponseEntity.ok(Collections.singletonMap("bizCount",
@@ -154,7 +154,7 @@ public class UserManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=TRANSACTION_USER_BIZ")
-	public ResponseEntity<Void> transactionUserBiz(String userId,
+	public ResponseEntity<Void> transactionUserBiz(@RequestParam(name = "userId", required = false) String userId,
 							@RequestParam Map<String, Object> paramMap)
 							throws JsonProcessingException {
 		List<UserBizUI> userBizUIs = objectMapper.readValue(
@@ -175,7 +175,7 @@ public class UserManController extends BaseAnnotationController {
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=LIST_USER_SERVICETYPE")
 	public ResponseEntity<GridResponse<UserServicetypeUI>> selectListUserServiceType(
-							String userId, String targetGridYn) {
+							@RequestParam(name = "userId", required = false) String userId, @RequestParam(name = "targetGridYn", required = false) String targetGridYn) {
 		List<UserServicetypeUI> list = serviceTypeManService
 								.selectUserServiceTypeList(userId,
 														targetGridYn);
@@ -183,7 +183,7 @@ public class UserManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/user/userMan.json", params = "cmd=TRANSACTION_USER_SERVICETYPE")
-	public ResponseEntity<String> transactionUserServiceType(String userId,
+	public ResponseEntity<String> transactionUserServiceType(@RequestParam(name = "userId", required = false) String userId,
 							@RequestParam Map<String, Object> paramMap)
 							throws JsonProcessingException {
 		List<UserServicetypeUI> userServicetypeUIs = objectMapper.readValue(

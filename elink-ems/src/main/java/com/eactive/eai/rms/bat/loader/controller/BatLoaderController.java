@@ -65,7 +65,7 @@ public class BatLoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=download"})
-    public ModelAndView interfaceDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView interfaceDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.INTERFACE + File.separator ;
         boolean isJSONResult=false;
@@ -129,7 +129,7 @@ public class BatLoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=upload"})
-    public ModelAndView interfaceLoad(HttpServletRequest request, HttpServletResponse response ,String method, String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView interfaceLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "method", required = false) String method, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
     	long sTotalTime = System.currentTimeMillis();
     	//logger.info("------------- INTERFACE --------------");
         boolean isJSONResult=false;
@@ -200,7 +200,7 @@ public class BatLoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=downloadall"})
-    public ModelAndView interfaceDownLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ) throws Exception {
+    public ModelAndView interfaceDownLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
         	isJSONResult = true;
@@ -253,7 +253,7 @@ public class BatLoaderController implements InterceptorSkipController {
  
     @RequestMapping(params ={"cmd=interface","control=file-upload"}, method = RequestMethod.POST)
 	public ModelAndView uploadInterfaceFile(@RequestParam("file") MultipartFile multipartFile,
-			String serviceType, String bzwkDstcd, String cmd) throws Exception {
+			@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "cmd", required = false) String cmd) throws Exception {
 		return uploadeFile(multipartFile, serviceType, bzwkDstcd, cmd);
 	}
     
@@ -300,8 +300,8 @@ public class BatLoaderController implements InterceptorSkipController {
      */
 	@SuppressWarnings("deprecation")
 	@RequestMapping(params = { "cmd=schedule", "control=upload" })
-	public ModelAndView scheduleDeployDataApply(HttpServletRequest request, HttpServletResponse response, String userId,
-			String userIp, String serviceType, String cmTitle, String cmDate, String cmTime, String items)
+	public ModelAndView scheduleDeployDataApply(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "userId", required = false) String userId,
+			@RequestParam(name = "userIp", required = false) String userIp, @RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "cmTitle", required = false) String cmTitle, @RequestParam(name = "cmDate", required = false) String cmDate, @RequestParam(name = "cmTime", required = false) String cmTime, @RequestParam(name = "items", required = false) String items)
 			throws Exception {
 		try {
 			if (StringUtils.isBlank(items)) {

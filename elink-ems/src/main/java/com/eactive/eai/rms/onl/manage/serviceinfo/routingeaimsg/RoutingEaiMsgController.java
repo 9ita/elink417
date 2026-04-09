@@ -46,7 +46,7 @@ public class RoutingEaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/routingEaiMsgMan.json", params = "cmd=LIST_INIT")
-	public ModelAndView listInitCombo(String codeGroupArr) { // RESPONSE_TYPE
+	public ModelAndView listInitCombo(@RequestParam(name = "codeGroupArr", required = false) String codeGroupArr) { // RESPONSE_TYPE
 
 		List<ComboVo> listInstance = comboService.getFromEAIServerWithoutAll();
 		List<ComboVo> listCombo = comboService.getFromCode(codeGroupArr);

@@ -7,9 +7,9 @@ plugins {
 	id 'net.researchgate.release' version '3.0.2'
 }
 
-def springVersion = "6.2.15"			// JDK17 筌ㅼ뮇???5.3.39-wso2v1 --> 6.2.15), 2026.02.19
-def queryDslVersion = "6.12"			// Hibernate 6.6 筌ㅼ뮇???5.6.1 --> 6.12), 2026.02.19
-def hibernateVersion = "6.6.42.Final"	// Jakarta EE 9 筌ㅼ뮇???5.6.15.Final --> 6.6.42.Final), 2026.02.19
+def springVersion = "6.2.15"
+def queryDslVersion = "6.12"
+def hibernateVersion = "6.6.42.Final"
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -21,7 +21,7 @@ repositories {
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(17)	// JDK 甕곌쑴??癰궰野?8 --> 17), 2026.02.19
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -58,6 +58,10 @@ compileTestJava {
 	options.annotationProcessorGeneratedSourcesDirectory = project.file(generatedTestJavaDir)
 }
 
+tasks.named('processResources') {
+	exclude 'META-INF/persistence.xml'
+}
+
 tasks.withType(JavaCompile) {
 	options.encoding = 'UTF-8'
 	options.compilerArgs += [
@@ -71,42 +75,39 @@ tasks.withType(JavaCompile) {
 dependencies {
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
-//	api fileTree(dir: '../libs', include: ['*.jar'])
-	api "org.mapstruct:mapstruct:1.5.5.Final", "org.projectlombok:lombok:1.18.28"
+	compileOnly "org.mapstruct:mapstruct:1.5.5.Final", "org.projectlombok:lombok:1.18.28"
+	api files('../libs/elink-common-data-4.5.17.jar')
 
-	// project > properties > Java Compiler > Annoation Processing
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
 
-//	api ('com.eactive.elink.common:elink-common-data:4.5.5') {
-//		exclude group: 'org.hibernate', module: 'hibernate-validator'
-//		exclude group: 'com.querydsl'
-//	} // 筌욊낯???곕떽?
-	api files('../libs/elink-common-data-4.5.17.jar')
-	
-	api "org.springframework:spring-orm:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-jdbc:${springVersion}"				// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-aspects:${springVersion}"			// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
-	api "org.springframework:spring-context-support:${springVersion}"	// 疫꿸퀣??libs????롫짗??곗쨮 ??쇰선??덈쐲 spring 5 甕곌쑴????????렽????わ쭪?--> ?곕떽? 2026.03.09
+	// Legacy common-data pulls Hibernate 5.x / javax.persistence and breaks the Jakarta baseline.
+	// Keep it disabled and use the local module sources instead.
+	//	api ('com.eactive.elink.common:elink-common-data:4.5.5') {
+	//		exclude group: 'org.hibernate', module: 'hibernate-validator'
+	//		exclude group: 'com.querydsl'
+	//	}
 
-	api 'org.springframework.data:spring-data-jpa:3.5.9'		// 2.7.12 --> 3.5.9
+	api "org.springframework:spring-orm:${springVersion}"
+	api "org.springframework:spring-jdbc:${springVersion}"
+	api "org.springframework:spring-aspects:${springVersion}"
+	api "org.springframework:spring-context-support:${springVersion}"
+
+	api 'org.springframework.data:spring-data-jpa:3.5.9'
 
 	api "org.hibernate.orm:hibernate-core:${hibernateVersion}"
 	api "org.hibernate.orm:hibernate-envers:${hibernateVersion}"
-	// ??쎈탞???뮞 ?띯뫁鍮????????볤탢) --> 7.0.0 ??곴맒??????
-	api "org.hibernate:hibernate-validator:8.0.3.Final"			// ??쎈탞???뮞 ?띯뫁鍮??????(5.4.3.Final --> 8.0.3.Final), 2026.02.19
-//	api "org.hibernate:hibernate-entitymanager:6.0.0.Alpha7"	// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
-	api "org.hibernate:hibernate-ehcache:6.0.0.Alpha7"			// ${hibernateVersion} --> 6.0.0.Alpha7, 2026.02.19
+	api "org.hibernate.orm:hibernate-jcache:${hibernateVersion}"		// ehcache2 -> ehcache3 + jcache, 2026/04/01
+	api "org.hibernate:hibernate-validator:8.0.3.Final"
 
-	api 'org.springframework.data:spring-data-envers:3.5.9'	// 2.7.12 --> 3.5.9
-
-	// ??쎈탞???뮞 ?띯뫁鍮??????
-//	api "org.springframework:spring-aspects:${springVersion}"
+	api 'org.springframework.data:spring-data-envers:3.5.9'
 	api 'org.aspectj:aspectjweaver:1.9.7'
+	compileOnly 'jakarta.persistence:jakarta.persistence-api:3.0.0'
+	compileOnly 'jakarta.annotation:jakarta.annotation-api:3.0.0'
+	compileOnly 'jakarta.transaction:jakarta.transaction-api:2.0.1'
 
 	api group: 'org.apache.commons', name: 'commons-lang3', version: '3.9'
 
-	// ??쎈탞???뮞 ?띯뫁鍮??????
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
@@ -137,9 +138,6 @@ publishing {
 	publications {
 		mavenJava(MavenPublication) {
 			from components.java
-//			artifact(sourcesJar) {
-//				classifier 'sources'
-//			}
 			pom {
 				description = "eLink Core JPA module"
 				licenses {
@@ -158,6 +156,10 @@ configurations.all {
 	exclude group: 'org.springframework', module: 'spring-context-support'
 	exclude group: 'org.springframework', module: 'spring-jdbc'
 	exclude group: 'org.springframework', module: 'spring-orm'
+	exclude group: 'org.hibernate', module: 'hibernate-core'
+	exclude group: 'org.hibernate', module: 'hibernate-envers'
+	exclude group: 'org.hibernate', module: 'hibernate-entitymanager'
+	exclude group: 'javax.persistence', module: 'javax.persistence-api'
 }
 
 task settingEclipseEncoding {

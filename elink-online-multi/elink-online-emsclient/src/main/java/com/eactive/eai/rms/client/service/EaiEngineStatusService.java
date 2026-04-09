@@ -21,107 +21,38 @@ import com.eactive.eai.rms.onl.vo.EAIEngineStatusVo;
  * @version : $Revision: 1.9 $
  * @since : rts 1.0
  */
-public class EaiEngineStatusService implements ApplicationContextAware {
+public abstract class EaiEngineStatusService implements ApplicationContextAware {
 
     /** F/W logger. */
-    private static com.eactive.eai.common.util.Logger logger = com.eactive.eai.common.util.Logger.getLogger(com.eactive.eai.common.util.Logger.LOGGER_CLIENT);
+    protected static com.eactive.eai.common.util.Logger logger = com.eactive.eai.common.util.Logger.getLogger(com.eactive.eai.common.util.Logger.LOGGER_CLIENT);
 
 
     /** The application context. */
-    private ApplicationContext applicationContext;
+    protected ApplicationContext applicationContext;
 
-    private RmsProperties rmsProperties;
+    protected RmsProperties rmsProperties;
 
-    private Properties adminClientProperties;
+    protected Properties adminClientProperties;
+
+    public void setApplicationContext(ApplicationContext applicationContext) {
+        this.applicationContext = applicationContext;
+    }
 
     public void setAdminClientProperties(Properties adminClientProperties) {
         this.adminClientProperties = adminClientProperties;
     }
 
-    public void setProperties(RmsProperties rmsProperties) {
+    public void setRmsProperties(RmsProperties rmsProperties) {
         this.rmsProperties = rmsProperties;
     }
 
-    /**
-     * Instantiates a new eai engine status service.
-     */
     public EaiEngineStatusService() {
         super();
     }
 
-    /**
-     * Gets the eAI engine status.
-     * 
-     * @return the eAI engine status
-     * 
-     * @throws Exception the exception
-     */
-    public EAIEngineStatusVo getEAIEngineStatus() throws Exception {
+    public abstract EAIEngineStatusVo getEAIEngineStatus() throws Exception ;
 
-        EAIEngineStatusVo eaiEngineStatusVo = (EAIEngineStatusVo) applicationContext.getBean("eaiEngineStatusVo");
-        try {
-            setServerStatus(eaiEngineStatusVo);
-            this.setJVMRuntimeStatus(eaiEngineStatusVo);
+    public abstract void setServerStatus(EAIEngineStatusVo status) ;
 
-        } catch (Exception e) {
-            logger.warn(e.getMessage(), e);
-        }
-        return eaiEngineStatusVo;
-    }
-
-    /**
-     * Sets the server status.
-     * 
-     * @param status the status
-     * @param serverMBean the server m bean
-     * @param serverName the server name
-     */
-    private void setServerStatus(EAIEngineStatusVo status) {
-
-    	String instName     = rmsProperties.getStringProperty(RmsProperties.EAI_SERVER_INSTANCE_NAME);
-    	status.setServerName(instName);
-    	
-		int state = 0;
-		try {
-			JMXMonitoring monitoring = JMXMonitoringFactory.createServerMonitoring(ContainerUtil.get());
-			//JMX가 없을경우 무조건 정상
-			if (monitoring == null) {
-				status.setServerState(Integer.toString(2));
-				return;
-			}
-			monitoring.init(this.adminClientProperties);
-			state = (int)monitoring.getState(instName);
-			status.setServerState(Integer.toString(state));
-		} catch (Exception e) {
-			status.setServerState(Integer.toString(state));
-		}
-        
-    }
-
-    /**
-     * Sets the jvm runtime status.
-     * 
-     * @param status the status
-     * @param serverRuntimeMBean the server runtime m bean
-     */
-    private void setJVMRuntimeStatus(EAIEngineStatusVo status) {
-        Runtime runtime = Runtime.getRuntime();
-
-        status.setHeapFreeCurrent(runtime.freeMemory());
-        status.setHeapSizeCurrent(runtime.totalMemory());
-        status.setHeapSizeMax(runtime.maxMemory());
-
-        long precent = (((status.getHeapSizeMax() - status.getHeapSizeCurrent()) + status.getHeapFreeCurrent()) * 100)
-                / status.getHeapSizeMax();
-
-        status.setHeapFreePercent(new Long(precent).intValue());
-    }
-
-    /* (non-Javadoc)
-     * @see org.springframework.context.ApplicationContextAware#setApplicationContext(org.springframework.context.ApplicationContext)
-     */
-    public void setApplicationContext(ApplicationContext applicationContext) {
-        this.applicationContext = applicationContext;
-    }
-
+    public abstract void setJVMRuntimeStatus(EAIEngineStatusVo status) ;
 }

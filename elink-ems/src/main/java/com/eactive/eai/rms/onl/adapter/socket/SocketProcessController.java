@@ -75,7 +75,7 @@ public class SocketProcessController extends BaseController{
 	
 	@RequestMapping(value= "/onl/adapter/socket/socketProcess.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchType , String searchAdapterGroup, String searchRealTimeCd
+			JsonPageVo pageVo ,@RequestParam(name = "searchType", required = false) String searchType , @RequestParam(name = "searchAdapterGroup", required = false) String searchAdapterGroup, @RequestParam(name = "searchRealTimeCd", required = false) String searchRealTimeCd
 			) throws Exception {
 
 		List<EAIServer> serverList = eaiServerService.selectEaiServerIpList();
@@ -146,7 +146,7 @@ public class SocketProcessController extends BaseController{
 	}	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/onl/adapter/socket/socketProcess.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 
     	Gson gson = new Gson();

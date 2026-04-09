@@ -1,7 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=utf-8" %>
 <%@ page import="java.io.*" %>
 <%@ page import="com.eactive.eai.rms.common.login.SessionManager" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%@ page import="com.eactive.eai.rms.common.datasource.DataSourceContextHolder"%>
 <%
@@ -36,7 +36,7 @@
             , {id:'LLLVAR',name:'[ISO8583] LLLVAR'}, {id:'LLLLVAR',name:'[ISO8583] LLLLVAR'}, {id:'BINARY',name:'[ISO8583] BINARY'}, {id:'LLBIN',name:'[ISO8583] LLBIN'}
             , {id:'LLLBIN',name:'[ISO8583] LLLBIN'}];
 
-        const basicDataTypes = [{id:'BigDecimal',name:'BigDecimal'},{id:'Boolean',name:'Boolean'},{id:'ByteArray',name:'ByteArray'},{id:'Integer',name:'Int'},{id:'Long',name:'Long'},{id:'Object',name:'Object'},{id:'String',name:'String'},{id:'Unknown',name:'Unknown'}];
+        const basicDataTypes = [{id:'BigDecimal',name:'BigDecimal'},{id:'Integer',name:'Int'},{id:'Long',name:'Long'},{id:'String',name:'String'}];
 
         function gridRenderingInit() {
             $('#effectGrid').jqGrid({

@@ -67,7 +67,7 @@ public class ContextRefreshController implements InterceptorSkipController {
     
     //모니터링 프로퍼티 중 큐에 대한 정보 메모리 Reload
     @RequestMapping(value="/refresh.do",params = "cmd=RELOAD_QUEUE_PRPTY")
-    public ModelAndView reloadQueuePrpty(HttpServletRequest request, String serviceType) {
+    public ModelAndView reloadQueuePrpty(HttpServletRequest request, @RequestParam(name = "serviceType", required = false) String serviceType) {
     	HashMap<String,String> result = new HashMap<String,String>();
         try {
         	//프로퍼티에 저장된 큐 개수를 가져온다. rms.queue.cnt.FEP

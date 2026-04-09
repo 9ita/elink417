@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -30,7 +29,6 @@ import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.common.util.StringUtil;
 import com.eactive.eai.common.util.SystemUtil;
-import com.eactive.eai.data.entity.onl.unifbwk.UnifBwkTp;
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
 import com.eactive.eai.rms.common.combo.ComboService;
 import com.eactive.eai.rms.common.combo.ComboVo;
@@ -43,7 +41,6 @@ import com.eactive.eai.rms.common.spring.LocaleMessage;
 import com.eactive.eai.rms.common.util.MonitoringSyncAgent;
 import com.eactive.eai.rms.common.vo.GridResponse;
 import com.eactive.eai.rms.data.entity.onl.adapter.AdapterGroupService;
-import com.eactive.eai.rms.data.entity.onl.unifbwk.UnifBwkTpService;
 import com.eactive.eai.rms.onl.loader.service.HistoryService;
 import com.eactive.eai.rms.onl.loader.service.TransactionLoaderService;
 import com.eactive.eai.rms.onl.manage.adapter.adapter.ui.AdapterExportData;
@@ -69,7 +66,6 @@ public class AdapterController extends OnlBaseAnnotationController {
 	private final TransactionLoaderService loaderService;
 	private final AdapterGroupService adapterGroupService;
 	private final ObjectMapper objectMapper;
-	private final UnifBwkTpService unifBwkTpService;
 
 
 	@Autowired
@@ -81,8 +77,7 @@ public class AdapterController extends OnlBaseAnnotationController {
 							 HistoryService historyService,
 							 TransactionLoaderService loaderService,
 							 AdapterGroupService adapterGroupService,
-							 ObjectMapper objectMapper,
-							 UnifBwkTpService unifBwkTpService) {
+							 ObjectMapper objectMapper) {
 		this.localeMessage = localeMessage;
 		this.service = service;
 		this.comboService = comboService;
@@ -92,7 +87,6 @@ public class AdapterController extends OnlBaseAnnotationController {
 		this.loaderService = loaderService;
 		this.adapterGroupService = adapterGroupService;
 		this.objectMapper = objectMapper;
-		this.unifBwkTpService = unifBwkTpService;
 	}
 
 
@@ -153,30 +147,7 @@ public class AdapterController extends OnlBaseAnnotationController {
 	@PostMapping(value = "/onl/admin/adapter/adapterMan.json", params = "cmd=LIST_INIT_COMBO")
 	public ResponseEntity<Map<String, Object>> initCombo() {
 
-		// 업무구분코드: APP, EXT만 조회
-		List<UnifBwkTp> appExtBusinessList = unifBwkTpService.findAppExtBusiness();
-		List<ComboVo> listBiz = new ArrayList<>();
-		for (UnifBwkTp unifBwkTp : appExtBusinessList) {
-			ComboVo comboVo = new ComboVo();
-			comboVo.setCode(unifBwkTp.getEaibzwkdstcd());
-			comboVo.setCodename(unifBwkTp.getBzwkdsticname() != null ?
-				unifBwkTp.getEaibzwkdstcd() + " - " + unifBwkTp.getBzwkdsticname() :
-				unifBwkTp.getEaibzwkdstcd());
-			listBiz.add(comboVo);
-		}
-
-		// 시스템코드: SYS 업무코드만 조회
-		List<UnifBwkTp> systemBusinessList = unifBwkTpService.findSystemBusiness();
-		List<ComboVo> listSystemCode = new ArrayList<>();
-		for (UnifBwkTp unifBwkTp : systemBusinessList) {
-			ComboVo comboVo = new ComboVo();
-			comboVo.setCode(unifBwkTp.getEaibzwkdstcd());
-			comboVo.setCodename(unifBwkTp.getBzwkdsticname() != null ?
-				unifBwkTp.getEaibzwkdstcd() + " - " + unifBwkTp.getBzwkdsticname() :
-				unifBwkTp.getEaibzwkdstcd());
-			listSystemCode.add(comboVo);
-		}
-
+		List<ComboVo> listBiz = comboService.getFromBusinessType();
 		List<ComboVo> listAdapterType = comboService.getFromAdapterType();
 		List<ComboVo> listMsgType = comboService.getFromCode("MSG_TYPES");
 		List<ComboVo> listMsgEncode = comboService.getFromCode("MSG_ENCODES");
@@ -205,7 +176,6 @@ public class AdapterController extends OnlBaseAnnotationController {
 
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("bizRows", listBiz);
-		resultMap.put("systemCodeRows", listSystemCode);
 		resultMap.put("adapterTypeRows", listAdapterType);
 		resultMap.put("msgTypeRows", listMsgType);
 		resultMap.put("msgEncodeRows", listMsgEncode);
@@ -227,8 +197,8 @@ public class AdapterController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/adapterMan.json", params = "cmd=LIST_PROP")
-	public ResponseEntity<Map<String, Object>> selectPropList(String adptrCd,
-															  String adptrIoDstcd) {
+	public ResponseEntity<Map<String, Object>> selectPropList(@RequestParam(name = "adptrCd", required = false) String adptrCd,
+															  @RequestParam(name = "adptrIoDstcd", required = false) String adptrIoDstcd) {
 		Map<String, Object> resultMap = service.selectListAdapterProp(adptrCd,
 				adptrIoDstcd);
 		return ResponseEntity.ok(resultMap);
@@ -236,7 +206,7 @@ public class AdapterController extends OnlBaseAnnotationController {
 
 	@PostMapping(value = "/onl/admin/adapter/adapterMan.json", params = "cmd=LIST_DOMAIN")
 	public ModelAndView selectDomainList(HttpServletRequest request,
-										 HttpServletResponse response, String domainName) {
+										 HttpServletResponse response, @RequestParam(name = "domainName", required = false) String domainName) {
 
 		List list = service.selectListDomain(domainName);
 
@@ -260,18 +230,9 @@ public class AdapterController extends OnlBaseAnnotationController {
 	public ResponseEntity<AdapterGroupUI> selectDetail(
 			@RequestParam(name = "ADPTRBZWKGROUPNAME") String adptrbzwkgroupname) {
 
-		AdapterGroupUI adapterGroupUIDetail = service.selectDetail(adptrbzwkgroupname);
+		AdapterGroupUI adapterGroupUIDetail = service
+				.selectDetail(adptrbzwkgroupname);
 		return ResponseEntity.ok(adapterGroupUIDetail);
-	}
-	
-	@PostMapping(value = "/onl/admin/adapter/adapterMan.json", params = "cmd=DETAIL_BIZ_INPUTDSTCD")
-	public ResponseEntity<String> selectFindInputdstcd(
-			@RequestParam(name = "eaibzwkdstcd") String eaibzwkdstcd) {
-
-		String inputdstcd = service.findBusinessExt(eaibzwkdstcd);
-		
-		
-		return ResponseEntity.ok(inputdstcd);
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/adapterMan.json", params = "cmd=INSERT")

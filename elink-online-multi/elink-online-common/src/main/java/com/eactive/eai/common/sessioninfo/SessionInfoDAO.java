@@ -36,7 +36,7 @@ public class SessionInfoDAO extends BaseDAO {
 			// TODO Auto-generated catch block
 			throw new DAOException(e);
 		}
-		cloned.setUserId(cloned.getUserId() + "_" + cloned.getSessionId());
+		//cloned.setUserId(cloned.getUserId() + "_" + cloned.getSessionId());
 
 		try {
 			SessionInfo sessionInfo = null;

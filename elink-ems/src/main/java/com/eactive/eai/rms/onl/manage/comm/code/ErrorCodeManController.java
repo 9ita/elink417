@@ -43,14 +43,14 @@ public class ErrorCodeManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/errorCodeMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<ErrorCodeUI>> selectList(@SortDefault("msg") Pageable pageable, String searchMsg,
-			String searchMsgDesc) {
+	public ResponseEntity<GridResponse<ErrorCodeUI>> selectList(@SortDefault("msg") Pageable pageable, @RequestParam(name = "searchMsg", required = false) String searchMsg,
+			@RequestParam(name = "searchMsgDesc", required = false) String searchMsgDesc) {
 		Page<ErrorCodeUI> page = service.selectList(pageable, searchMsg, searchMsgDesc);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@PostMapping(value = "/onl/admin/common/errorCodeMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<ErrorCodeUI> selectDetail(String msg) {
+	public ResponseEntity<ErrorCodeUI> selectDetail(@RequestParam(name = "msg", required = false) String msg) {
 		ErrorCodeUI errorCodeUI = service.selectDetail(msg);
 		return ResponseEntity.ok(errorCodeUI);
 	}

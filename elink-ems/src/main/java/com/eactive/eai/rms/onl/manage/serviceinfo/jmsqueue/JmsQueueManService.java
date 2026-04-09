@@ -20,7 +20,7 @@ import com.eactive.eai.rms.data.entity.onl.flowcontrol.jms.QueueMonitorService;
 import com.eactive.eai.rms.onl.common.exception.BizException;
 
 /**
- * JMS Queue 관리 서비스
+ * JMS Queue 愿由??쒕퉬??
  */
 @Service
 @Transactional

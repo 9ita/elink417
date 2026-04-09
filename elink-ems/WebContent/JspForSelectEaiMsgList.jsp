@@ -4,7 +4,7 @@
 <%@page import="org.springframework.beans.factory.annotation.Autowired"%>
 <%@page import="com.eactive.eai.rms.onl.statistics.jspforselectlist.JspForSelectListDao"%>
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ page import="java.io.*, 
 java.util.*,
 javax.xml.parsers.*,

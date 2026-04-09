@@ -63,7 +63,7 @@ public class MonitoringPropertyManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/property/monitoringPropertyMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<MonitoringPropertyGroupUI> selectDetail(String prptyGroupName) {
+	public ResponseEntity<MonitoringPropertyGroupUI> selectDetail(@RequestParam(name = "prptyGroupName", required = false) String prptyGroupName) {
 		MonitoringPropertyGroupUI propertyGroupUI = propertyService.selectDetail(prptyGroupName);
 		return ResponseEntity.ok(propertyGroupUI);
 	}
@@ -95,7 +95,7 @@ public class MonitoringPropertyManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/property/monitoringPropertyMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Map<String, String>> delete(String prptyGroupName) throws Exception {
+	public ResponseEntity<Map<String, String>> delete(@RequestParam(name = "prptyGroupName", required = false) String prptyGroupName) throws Exception {
 
 		propertyService.delete(prptyGroupName);
 

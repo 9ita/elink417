@@ -72,7 +72,7 @@ public class SnaConnectionListController extends BaseController{
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaConnectionListMan.json",params = "cmd=LIST_CHANGE_COMBO")
 	public ModelAndView initCombo2( HttpServletRequest request,
-	       HttpServletResponse response,String adptrGstatSevrName , String adptrGroupName) throws Exception {
+	       HttpServletResponse response,@RequestParam(name = "adptrGstatSevrName", required = false) String adptrGstatSevrName , @RequestParam(name = "adptrGroupName", required = false) String adptrGroupName) throws Exception {
 	  HashMap paramMap = new HashMap();
 	  paramMap.put("adptrGstatSevrName", adptrGstatSevrName);
 	  paramMap.put("adptrGroupName", adptrGroupName);
@@ -146,7 +146,7 @@ public class SnaConnectionListController extends BaseController{
 	}	
 	
 	@RequestMapping(value= "/onl/adapter/sna/snaConnectionListMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 
     	Gson gson = new Gson();

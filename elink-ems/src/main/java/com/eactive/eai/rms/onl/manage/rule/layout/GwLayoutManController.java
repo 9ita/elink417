@@ -133,7 +133,7 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<Map<String, Object>> selectDetail(String loutName) throws Exception {
+	public ResponseEntity<Map<String, Object>> selectDetail(@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
 		Map<String, Object> map = service.selectDetailForGW(loutName);
 		return ResponseEntity.ok(map);
 	}
@@ -164,7 +164,7 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=DELETE")
-	public ResponseEntity<SimpleResponse> delete(String loutName) throws Exception {
+	public ResponseEntity<SimpleResponse> delete(@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
 		service.delete(loutName);
 
 		HashMap<String, Object> broadcastResult = agentUtilService.broadcast(new CommonCommand(RemoveLayoutCommand.class.getName(), loutName));
@@ -216,7 +216,7 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<SimpleResponse> initialize(String loutName) throws Exception {
+	public ResponseEntity<SimpleResponse> initialize(@RequestParam(name = "loutName", required = false) String loutName) throws Exception {
 
 		CommonCommand command = new CommonCommand(ReloadLayoutCommand.class.getName(), loutName);
 		HashMap<String, Object> returnMap = agentUtilService.broadcast(command);
@@ -326,7 +326,7 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=LIST_CM")
-	public ModelAndView cmList(HttpServletRequest request, String eaiBzwkDstCd) throws Exception {
+	public ModelAndView cmList(HttpServletRequest request, @RequestParam(name = "eaiBzwkDstCd", required = false) String eaiBzwkDstCd) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		String userId = SessionManager.getUserId(request);
 		Properties prop = monitoringContext.getProperties();
@@ -396,8 +396,8 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=LIST_SRC")
-	public ModelAndView srcList(HttpServletRequest request, String eaiBzwkDstCd, String repType, String schType,
-								String desc) throws Exception {
+	public ModelAndView srcList(HttpServletRequest request, @RequestParam(name = "eaiBzwkDstCd", required = false) String eaiBzwkDstCd, @RequestParam(name = "repType", required = false) String repType, @RequestParam(name = "schType", required = false) String schType,
+								@RequestParam(name = "desc", required = false) String desc) throws Exception {
 		Properties prop = monitoringContext.getProperties();
 		if (prop == null || prop.size() == 0) {
 			throw new Exception("프라퍼티 정보가 없습니다. - CM_CONFIG");
@@ -426,8 +426,8 @@ public class GwLayoutManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/gwLayoutMan.json", params = "cmd=TRANSACTION_CMDOWN")
-	public ModelAndView cmDown(HttpServletRequest request, String eaiBzwkDstCd, String srcIds, String versions,
-							   String fileNames) throws Exception {
+	public ModelAndView cmDown(HttpServletRequest request, @RequestParam(name = "eaiBzwkDstCd", required = false) String eaiBzwkDstCd, @RequestParam(name = "srcIds", required = false) String srcIds, @RequestParam(name = "versions", required = false) String versions,
+							   @RequestParam(name = "fileNames", required = false) String fileNames) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		// String userId = SessionManager.getUserId(request);
 

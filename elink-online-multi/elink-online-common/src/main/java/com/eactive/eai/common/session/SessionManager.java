@@ -10,7 +10,6 @@ import com.eactive.eai.common.server.EAIServerManager;
 import com.eactive.eai.common.server.EAIServerVO;
 import com.eactive.eai.common.sessioninfo.TerminalInfoVO;
 import com.eactive.eai.common.util.Logger;
-import com.openbanking.eai.common.token.AccessTokenVO;
 
 /** 
  * 1. 기능 : 
@@ -59,7 +58,6 @@ public abstract class SessionManager implements Lifecycle {
 	public static final String USERID_CAHCE_NAME = "convertUserIdSession";
 	public static final String WEBSOCKER_CAHCE_NAME = "webSocketTimeout";
 	public static final String TERMINAL_CAHCE_NAME = "terminalSession";
-	public static final String OUTBOUND_TOKEN_CAHCE_NAME = "outboundToken";
 	
 	public static final String SESSION_MANAGER_GROUPNAME = "RMIInfo";
 	public static final String SESSION_MANAGER_CACHETYPE = "cacheType";
@@ -83,10 +81,15 @@ public abstract class SessionManager implements Lifecycle {
 	public static final String SESSION_MANAGER_KUBERNETES_INCLUDEPREVIEW = "kubernetes_includepreview";
 	public static final String SESSION_MANAGER_KUBERNETES_PREVIEWTEXT = "kubernetes_previewtext";
 	public static final String SESSION_MANAGER_KUBERNETES_LABEL = "kubernetes_label";
+	public static final String CUSTOM_SEGMENTATION_YN = "custom_segmentation_yn";
+	public static final String CUSTOM_SEGMENTATION_RESOLVER = "custom_segmentation_resolver";
+	public static final String SESSION_MANAGER_CONNECTION_RECOVERY_TIMEOUT = "connection_recovery_timeout";
+	public static final String SESSION_MANAGER_RECONNECT_COUNT = "reconnect_count";
 
 	public static final String ENABLE_MULTILOGIN_YN = "enable_multilogin_yn";
 	public static final String SESSION_VO_VALIDATION_FROM = "session_vo_validation_from";
 	public static final String EVENT_CLASS = "event_class";
+	public static final String CHANNEL_SESSION_CLASS = "channel_session_class";
 
 	public static final String CLIENT_CONFIG_SERVER_ADDRESSES = "client_config_server_addresses";
 
@@ -248,8 +251,4 @@ public abstract class SessionManager implements Lifecycle {
 	public abstract void closeManager();
 	
 	public abstract String getCacheStatus();
-	
-	public abstract AccessTokenVO getOutboundToken(String key);
-	public abstract void putOutboundToken(String key, AccessTokenVO value);
-	public abstract void removeOutboundToken(String key);
 }

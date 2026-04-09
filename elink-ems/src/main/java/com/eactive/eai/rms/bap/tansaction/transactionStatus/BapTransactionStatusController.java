@@ -165,7 +165,7 @@ public class BapTransactionStatusController extends BapBaseAnnotationController 
 
 	@RequestMapping(value= "/bap/transaction/transactionStatusMan.json",params = "cmd=LIST_ORGN_COMBO")
     public ModelAndView initOrgnCombo( HttpServletRequest request,
-            HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
     	
 		List<Map<String, Object>> osidInstiDstcd  = service.selectOsidInstiDstcd(bjobBzwkDstcd);		
         
@@ -179,7 +179,7 @@ public class BapTransactionStatusController extends BapBaseAnnotationController 
 	
 	@RequestMapping(value= "/bap/transaction/transactionStatusMan.json",params = "cmd=LIST_DETAIL_COMBO")
     public ModelAndView initDetailCombo( HttpServletRequest request,
-            HttpServletResponse response, String key) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "key", required = false) String key) throws Exception {
     	
 		List<Map<String, Object>> rspnCdRows  = prptyService.selectPropertyGroupList("ResponseCode", key);		
         

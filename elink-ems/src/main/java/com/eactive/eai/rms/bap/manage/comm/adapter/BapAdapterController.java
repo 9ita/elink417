@@ -51,7 +51,7 @@ public class BapAdapterController extends BapBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bap/admin/adapter/adapterMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchAdptrBzwkGroupName, String searchAdptrBzwkGroupDesc) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName, @RequestParam(name = "searchAdptrBzwkGroupDesc", required = false) String searchAdptrBzwkGroupDesc) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if (searchAdptrBzwkGroupName != null && searchAdptrBzwkGroupDesc != null) {
@@ -73,7 +73,7 @@ public class BapAdapterController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/adapter/adapterMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String adptrBzwkGroupName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(adptrBzwkGroupName);
 
@@ -84,7 +84,7 @@ public class BapAdapterController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/adapter/adapterMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -99,7 +99,7 @@ public class BapAdapterController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/adapter/adapterMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);

@@ -5,13 +5,13 @@
 //import java.util.Iterator;
 //import java.util.StringTokenizer;
 //import java.util.Vector;
-//import javax.servlet.RequestDispatcher;
-//import javax.servlet.ServletConfig;
-//import javax.servlet.ServletException;
-//import javax.servlet.http.HttpServlet;
-//import javax.servlet.http.HttpServletRequest;
-//import javax.servlet.http.HttpServletResponse;
-//import javax.servlet.http.HttpSession;
+//import jakarta.servlet.RequestDispatcher;
+//import jakarta.servlet.ServletConfig;
+//import jakarta.servlet.ServletException;
+//import jakarta.servlet.http.HttpServlet;
+//import jakarta.servlet.http.HttpServletRequest;
+//import jakarta.servlet.http.HttpServletResponse;
+//import jakarta.servlet.http.HttpSession;
 //import org.apache.log4j.Logger;
 //
 //import com.eactive.eai.adapter.wca.cfg.LUInfoJDBCEx;
@@ -362,10 +362,10 @@
 //        StringTokenizer st = new StringTokenizer( sUpdateData , TableInfoEx.DELETE_RECODE_DELIMETER);
 //        
 //        String sNodeName = st.nextToken();
-//        String sAdpaterGroupName = st.nextToken();
+//        String sAdapterGroupName = st.nextToken();
 //        String sLUGrpName = st.nextToken();
-//        String sReaLUGrpName = SelectBoxData.getInstance().getRealLUGrpName(sAdpaterGroupName, sLUGrpName);
-//        sbQuery.append(" WHERE \"AdptrGstatSevrName\"='"+ sNodeName +"' AND \"AdptrGroupName\"='" + sAdpaterGroupName + "' AND \"LUGroupName\"='" + sReaLUGrpName + "'");
+//        String sReaLUGrpName = SelectBoxData.getInstance().getRealLUGrpName(sAdapterGroupName, sLUGrpName);
+//        sbQuery.append(" WHERE \"AdptrGstatSevrName\"='"+ sNodeName +"' AND \"AdptrGroupName\"='" + sAdapterGroupName + "' AND \"LUGroupName\"='" + sReaLUGrpName + "'");
 //        
 //        
 //        // query execute

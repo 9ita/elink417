@@ -17,9 +17,9 @@ package com.ext.eai.common.stdmessage;
 public interface STDMessageKeys {
 	
     // 내외부 구분코드
-    public static final String DIRECTION_IN              = "2"; // for 우리은행
+    public static final String DIRECTION_IN              = "1";
     public static final String DIRECTION_INA             = "A";
-    public static final String DIRECTION_EX              = "1"; // for 우리은행
+    public static final String DIRECTION_EX              = "2";
     
 	//원거래복원여부
     public static final String RECOVER_YN_NO             = "0";

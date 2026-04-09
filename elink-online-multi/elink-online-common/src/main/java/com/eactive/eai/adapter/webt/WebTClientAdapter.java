@@ -18,12 +18,12 @@ public class WebTClientAdapter extends ElinkDefaultAdapter {
 	public static final String ADAPTER_NAME = "ADAPTER_NAME";
 	public static final String TR_CODE = "TR_CODE";
 	
-	//public static final String POOL_NAME = "pool.name";
+	public static final String POOL_NAME = "pool.name";
 	public static final String SERVICE_NAME = "service.name";
 	public static final String RESPONSE_TYPE = "response.type";
-	//public static final String HOST_NAME = "host.name";
-	//public static final String PORT_NUMBER = "port.number";
-	//public static final String MAX_CONNECTION = "max.connection";
+	public static final String HOST_NAME = "host.name";
+	public static final String PORT_NUMBER = "port.number";
+	public static final String MAX_CONNECTION = "max.connection";
 
 	public WebTClientAdapter() {
 		// empty
@@ -106,10 +106,9 @@ public class WebTClientAdapter extends ElinkDefaultAdapter {
 		} catch (Exception e) {
 			try {
 				String errorCode = "RECEAIOWT001";
-//				String addMsg = ", " + e.getMessage() + ",[" + prop.getProperty(HOST_NAME) + ":"
-//						+ prop.getProperty(PORT_NUMBER) + "]";
-//				SMSLogger.loggingSMSWithCode(errorCode, addMsg);
-				SMSLogger.loggingSMSWithCode(serviceName, errorCode);
+				String addMsg = ", " + e.getMessage() + ",[" + prop.getProperty(HOST_NAME) + ":"
+						+ prop.getProperty(PORT_NUMBER) + "]";
+				SMSLogger.loggingSMSWithCode(errorCode, addMsg);
 			} catch (Throwable t) {
 				logger.error("[EAIDEBUG] SMS logging Error occured. but ignore this. - " + t.toString());
 			}

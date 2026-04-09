@@ -10,5 +10,6 @@ public class DuplicationGuidDataVo {
     private String guid;
     private String instanceName;
     private String eaisvcname;
+    private String encode;
     private String bizData;
 }

@@ -48,7 +48,7 @@ public class CommonDomainController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/comDomainMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<CommonDomainUI> selectDetail(String domainNM) {
+	public ResponseEntity<CommonDomainUI> selectDetail(@RequestParam(name = "domainNM", required = false) String domainNM) {
 		CommonDomainUI commonDomainUI = service.selectDetail(domainNM);
 		return ResponseEntity.ok(commonDomainUI);
 	}
@@ -66,7 +66,7 @@ public class CommonDomainController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/comDomainMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String domainNM) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "domainNM", required = false) String domainNM) {
 		service.delete(domainNM);
 		return ResponseEntity.ok().build();
 	}

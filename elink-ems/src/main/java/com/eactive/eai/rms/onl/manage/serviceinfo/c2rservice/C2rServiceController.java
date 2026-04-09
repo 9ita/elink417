@@ -55,7 +55,7 @@ public class C2rServiceController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/service/c2rServiceMan.json", params = "cmd=DETAIL")
 	public ResponseEntity<?> selectDetail(HttpServletRequest request, HttpServletResponse response,
-			String extnlInstiIdnfiName, String svcPrcssNo) {
+			@RequestParam(name = "extnlInstiIdnfiName", required = false) String extnlInstiIdnfiName, @RequestParam(name = "svcPrcssNo", required = false) String svcPrcssNo) {
 		C2rServiceUI map = service.selectDetail(extnlInstiIdnfiName, svcPrcssNo);
 		return ResponseEntity.ok(map);
 	}
@@ -88,7 +88,7 @@ public class C2rServiceController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/service/c2rServiceMan.json", params = "cmd=DELETE")
 	public ResponseEntity<?> delete(HttpServletRequest request, HttpServletResponse response,
-			String extnlInstiIdnfiName, String svcPrcssNo) throws Exception {
+			@RequestParam(name = "extnlInstiIdnfiName", required = false) String extnlInstiIdnfiName, @RequestParam(name = "svcPrcssNo", required = false) String svcPrcssNo) throws Exception {
 		service.delete(extnlInstiIdnfiName, svcPrcssNo);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.c2rservice.RemoveC2RServiceCommand",
 				extnlInstiIdnfiName + svcPrcssNo);
@@ -122,7 +122,7 @@ public class C2rServiceController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/c2rServiceMan.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String extnlInstiIdnfiName)
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "extnlInstiIdnfiName", required = false) String extnlInstiIdnfiName)
 			throws Exception {
 
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.c2rservice.ReloadC2RServiceCommand",

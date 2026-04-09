@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8" %>
 <%@ page import="java.io.*" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring" %>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
@@ -44,8 +44,6 @@
                 success:function(json){
                     new makeOptions("ADPTRBZWKGROUPNAME","ADPTRBZWKGROUPDESC").setObj($("select[name=adapterGroupName]")).setFormat(codeName3OptionFormat).setNoValueInclude(true).setData(json.toList).rendering();
                     $('#adapterGroupName').select2();
-                    new makeOptions("CODE","NAME").setObj($("select[name=tokenIssuanceClass]")).setFormat(nameOptionFormat).setNoValueInclude(true).setData(json.issuanceClassList).rendering();
-                    $('#tokenIssuanceClass').select2();
 
                     if (typeof callback === 'function') {
                         callback(key);
@@ -75,7 +73,6 @@
                     var data = json;
                     $('#adapterGroupName').attr("readonly", "readonly");
                     $("select[name=adapterGroupName]").val(data["adapterGroupName"]).trigger('change');
-                    $("select[name=tokenIssuanceClass]").val(data["tokenIssuanceClass"]).trigger('change');
                     $("#ajaxForm input,#ajaxForm textarea").each(function(){
                         var name = $(this).attr("name");
                         var tag  = $(this).prop("tagName").toLowerCase();
@@ -193,31 +190,24 @@
                     <legend class="groupbox-border">BASIC OPTIONS</legend>
                 </div>
                 <div class="row mb-3">
-                    <div class="form-group col-md-5">
+                    <div class="form-group col-md-4">
                         <label for="adapterGroupName"><span class="material-icons-outlined">outlet</span> 어댑터 명</label>
                         <select id="adapterGroupName" class="form-control" name="adapterGroupName" style="width: 100%" required>
                         </select>
                     </div>
-                    <div class="form-group col-md-5">
-                        <label for="tokenIssuanceClass"><span class="material-icons-outlined">token</span> 토큰 발급 요청 Class</label>
-                        <select id="tokenIssuanceClass" class="form-control" name="tokenIssuanceClass" style="width: 100%" required>
-                        </select>
-                    </div>
                     <div class="form-group col-md-2">
-                        <label for="toggleUseYn"><span class="material-icons">check_circle</span> 사용여부</label><br>
-                        <input type="checkbox" name="toggleUseYn" id="toggleUseYn" data-toggle="toggle" data-onstyle="success" data-on="사용" data-off="미사용" data-width="100" data-offstyle="secondary" data-style="ios" />
-                    </div>
-                </div>
-                <div class="row mb-3">
-                    <div class="form-group col-md-6">
                         <label for="grantType"><span class="material-icons-outlined">verified_user</span> Grant Type</label>
                         <div class="input-group">
                             <input type="text" class="form-control" id="grantType" name="grantType" required></input>
                         </div>
                     </div>
-                    <div class="form-group col-md-6">
+                    <div class="form-group col-md-5">
                         <label for="url"><span class="material-icons-outlined">link</span> Url</label>
                         <input type="text" class="form-control" id="url" name="url" required></input>
+                    </div>
+                    <div class="form-group col-md-1">
+                        <label for="toggleUseYn"><span class="material-icons">check_circle</span> 사용여부</label><br>
+                        <input type="checkbox" name="toggleUseYn" id="toggleUseYn" data-toggle="toggle" data-onstyle="success" data-on="사용" data-off="미사용" data-width="100" data-offstyle="secondary" data-style="ios" />
                     </div>
                 </div>
                 <div class="row mb-3">
@@ -239,11 +229,11 @@
                 </div>
                 <div class="row mb-3">
                     <div class="form-group col-md-6">
-                        <label for="scope"><span class="material-icons-outlined">work</span> Scope(' ' 공백 으로 구분)</label>
+                        <label for="scope"><span class="material-icons-outlined">work</span> Scope(','로 구분)</label>
                         <input type="text" class="form-control" id="scope" name="scope" required></input>
                     </div>
                     <div class="form-group col-md-6">
-                        <label for="intervalSec"><span class="material-icons-outlined">timer</span> 스케쥴 Interval(초)</label>
+                        <label for="intervalSec"><span class="material-icons-outlined">timer</span> Interval(초)</label>
                         <input type="text" class="form-control" id="intervalSec" name="intervalSec" required></input>
                     </div>
                 </div>

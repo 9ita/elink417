@@ -62,7 +62,7 @@ public class BapClassInfoController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/message/classInfoMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String key) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "key", required = false) String key) throws Exception {
 		// key = TelgmClsName
 		HashMap<String, Object> map = service.selectDetail(key);
 		

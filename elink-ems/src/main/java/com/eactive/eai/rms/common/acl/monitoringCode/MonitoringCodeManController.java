@@ -94,7 +94,7 @@ public class MonitoringCodeManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/monitoringCode/monitoringCodeMan.json", params = "cmd=DELETE_GROUP")
-	public ResponseEntity<String> deleteGroup(String cdGroup) {
+	public ResponseEntity<String> deleteGroup(@RequestParam(name = "cdGroup", required = false) String cdGroup) {
 		monitoringCodeManService.deleteGroup(cdGroup);
 		return ResponseEntity.ok().build();
 	}

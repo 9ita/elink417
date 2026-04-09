@@ -44,7 +44,7 @@ public class BapCronController extends BapBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bap/admin/cron/cronMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo, String searchSchedId) throws Exception {
+			JsonPageVo pageVo, @RequestParam(name = "searchSchedId", required = false) String searchSchedId) throws Exception {
 
 		HashMap<String, Object> map = service.selectList(pageVo.getStartNum(), pageVo.getEndNum(), searchSchedId);
 
@@ -63,7 +63,7 @@ public class BapCronController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/cron/cronMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String schedId) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "schedId", required = false) String schedId) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(schedId);
 

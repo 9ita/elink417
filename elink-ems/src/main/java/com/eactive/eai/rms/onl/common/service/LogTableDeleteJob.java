@@ -81,8 +81,7 @@ public class LogTableDeleteJob implements Job {
 	  	for( DataSourceType d : dataTypeList ) {
 	  		DataSourceContextHolder.setDataSourceType(d);
 	  		logTableDeleteService.truncLogTable(d, CommonUtil.getLogTable(targetDay, true));
-	  		// 데이터타입 clob(text) 사용으로 tseailg2x 테이블 사용 안함
-	  		// logTableDeleteService.truncLogTable(d, CommonUtil.getLogTable(targetDay, false));
+	  		logTableDeleteService.truncLogTable(d, CommonUtil.getLogTable(targetDay, false));
 	  		logTableDeleteService.truncLogTable(d, CommonUtil.getLogErrTable(targetDay));
 	  	}
 	  	logger.info("...EMPTY_LOG_TABLE_SCHEDULER END");

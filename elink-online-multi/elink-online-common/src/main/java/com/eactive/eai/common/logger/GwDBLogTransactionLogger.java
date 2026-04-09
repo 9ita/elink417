@@ -66,7 +66,7 @@ public class GwDBLogTransactionLogger implements GwTransactionLogger {
     
     public void log(GatewayLogVO vo, long msgYms, Object data) throws EAILogException {
         ++logCount;
-        String guidLogPrefix = "GwDBLogTransactionLogger] UUID[" + vo.getUuid() + "] adpaterName[" + vo.getAdapterGroupName() + "] sendRecv["+vo.getIo()+"]" ;
+        String guidLogPrefix = "GwDBLogTransactionLogger] UUID[" + vo.getUuid() + "] adapterName[" + vo.getAdapterGroupName() + "] sendRecv["+vo.getIo()+"]" ;
         
         try {
 			// Direct DB Logging
@@ -89,7 +89,7 @@ public class GwDBLogTransactionLogger implements GwTransactionLogger {
     }
     
     public static void insertLog(GatewayLogVO vo, long msgYms, Object data) throws EAILogException {
-    	String guidLogPrefix = "GwDBLogTransactionLogger] UUID["+vo.getUuid()+"] adpaterName[" + vo.getAdapterGroupName() + "] sendRecv["+vo.getIo()+"]" ;
+    	String guidLogPrefix = "GwDBLogTransactionLogger] UUID["+vo.getUuid()+"] adapterName[" + vo.getAdapterGroupName() + "] sendRecv["+vo.getIo()+"]" ;
     	try {
     		if (EAIDBLogControl.isEnable()){
 	            try {

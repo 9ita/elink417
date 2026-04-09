@@ -9,6 +9,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.agent.command.CommonCommand;
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
@@ -44,7 +45,7 @@ public class ClientController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/authserver/clientMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<ClientUI> selectDetail(String clientId) {
+	public ResponseEntity<ClientUI> selectDetail(@RequestParam(name = "clientId", required = false) String clientId) {
 		ClientUI clientUI = clientManService.selectDetail(clientId);
 		return ResponseEntity.ok(clientUI);
 	}
@@ -78,7 +79,7 @@ public class ClientController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/authserver/clientMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String clientId) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "clientId", required = false) String clientId) {
 		clientManService.delete(clientId);
 
 		try {

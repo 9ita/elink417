@@ -43,7 +43,7 @@ public class AdapterPropGroup extends AbstractEntity<String> implements Serializ
 		return prptygroupname;
 	}
 
-	@OneToMany(mappedBy = "adapterPropGroup", cascade = CascadeType.ALL)
+	@OneToMany(mappedBy = "adapterPropGroup", cascade = CascadeType.ALL, orphanRemoval = true)
 	@ToString.Exclude
 	private List<AdapterProp> adapterProps;
 

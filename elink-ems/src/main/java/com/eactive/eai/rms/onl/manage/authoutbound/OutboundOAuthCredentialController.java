@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.Map;
@@ -37,13 +38,13 @@ public class OutboundOAuthCredentialController extends OnlBaseAnnotationControll
     }
 
     @PostMapping(value= "/onl/admin/authoutbound/outboundOauthCredentialMan.json", params = "cmd=LIST")
-    public ResponseEntity<GridResponse<OutboundOAuthCredentialUI>>selectList(String searchAdapterGroupName, Pageable pageable) {
+    public ResponseEntity<GridResponse<OutboundOAuthCredentialUI>>selectList(@RequestParam(name = "searchAdapterGroupName", required = false) String searchAdapterGroupName, Pageable pageable) {
         Page<OutboundOAuthCredentialUI> page = service.selectList(pageable, searchAdapterGroupName);
         return ResponseEntity.ok(new GridResponse<>(page));
     }
 
     @PostMapping(value = "/onl/admin/authoutbound/outboundOauthCredentialMan.json", params = "cmd=DETAIL")
-    public ResponseEntity<OutboundOAuthCredentialUI> selectDetail(String adapterGroupName) throws Exception {
+    public ResponseEntity<OutboundOAuthCredentialUI> selectDetail(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
         OutboundOAuthCredentialUI outboundOAuthCredentialUI = service.selectDetail(adapterGroupName);
         return ResponseEntity.ok(outboundOAuthCredentialUI);
     }
@@ -69,7 +70,7 @@ public class OutboundOAuthCredentialController extends OnlBaseAnnotationControll
     }
 
     @PostMapping(value = "/onl/admin/authoutbound/outboundOauthCredentialMan.json", params = "cmd=DELETE")
-    public ResponseEntity<Void> delete(String adapterGroupName) throws Exception {
+    public ResponseEntity<Void> delete(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
         service.delete(adapterGroupName);
         commandOAuthInfo(CommandType.DELETE, adapterGroupName);
         return ResponseEntity.ok().build();

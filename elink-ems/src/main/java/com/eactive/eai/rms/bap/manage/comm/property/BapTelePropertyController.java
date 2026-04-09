@@ -64,7 +64,7 @@ public class BapTelePropertyController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/telePropertyMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String prptyGroupName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "prptyGroupName", required = false) String prptyGroupName) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(prptyGroupName);
 
@@ -74,7 +74,7 @@ public class BapTelePropertyController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/telePropertyMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -88,7 +88,7 @@ public class BapTelePropertyController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/common/telePropertyMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -102,7 +102,7 @@ public class BapTelePropertyController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/telePropertyMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, String prptyGroupName ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "prptyGroupName", required = false) String prptyGroupName ) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		paramMap.put("prptyGroupName", prptyGroupName);		
 		service.delete(paramMap);

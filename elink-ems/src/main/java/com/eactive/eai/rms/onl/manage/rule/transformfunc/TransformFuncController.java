@@ -18,6 +18,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.CommonCommand;
@@ -29,9 +30,9 @@ import com.eactive.eai.rms.common.vo.GridResponse;
 import com.eactive.eai.rms.onl.manage.rule.transformfunc.ui.TransformFuncUI;
 
 /**
- * Rule 관련 Controller 클래스입니다.
+ * Rule 愿??Controller ?대옒?ㅼ엯?덈떎.
  * 
- * @author : $Author: 김정옥 $
+ * @author : $Author: 源?뺤삦 $
  * @version : $Revision: 1.4 $
  */
 
@@ -59,14 +60,16 @@ public class TransformFuncController extends OnlBaseAnnotationController {
 	 * @throws Exception
 	 */
 	@RequestMapping(value = "/onl/admin/rule/transformFuncMan.json", params = "cmd=LIST")
-	private ResponseEntity<GridResponse<TransformFuncUI>> selectList(Pageable pageable, String searchCnvsnFuntnName)
+	private ResponseEntity<GridResponse<TransformFuncUI>> selectList(Pageable pageable,
+			@RequestParam(name = "searchCnvsnFuntnName", required = false) String searchCnvsnFuntnName)
 			throws Exception {
 		Page<TransformFuncUI> uiPage = service.selectList(pageable, searchCnvsnFuntnName);
 		return ResponseEntity.ok(new GridResponse<>(uiPage));
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/transformFuncMan.json", params = "cmd=DETAIL")
-	private ResponseEntity<TransformFuncUI> selectDetail(String cnvsnFuntnName) {
+	private ResponseEntity<TransformFuncUI> selectDetail(
+			@RequestParam(name = "cnvsnFuntnName", required = false) String cnvsnFuntnName) {
 		TransformFuncUI ui = service.selectDetail(cnvsnFuntnName);
 		return ResponseEntity.ok(ui);
 	}
@@ -104,7 +107,8 @@ public class TransformFuncController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/transformFuncMan.json", params = "cmd=DELETE")
-	private ResponseEntity<?> delete(String cnvsnFuntnName) throws Exception {
+	private ResponseEntity<?> delete(@RequestParam(name = "cnvsnFuntnName", required = false) String cnvsnFuntnName)
+			throws Exception {
 		service.delete(cnvsnFuntnName);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.RemoveTransformFuncCommand",
 				cnvsnFuntnName);
@@ -125,7 +129,7 @@ public class TransformFuncController extends OnlBaseAnnotationController {
 	}
 
 	@RequestMapping(value = "/onl/admin/rule/transformFuncMan.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String cnvsnFuntnName)
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cnvsnFuntnName", required = false) String cnvsnFuntnName)
 			throws Exception {
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.ReloadTransformFuncCommand",
 				cnvsnFuntnName);
@@ -139,9 +143,9 @@ public class TransformFuncController extends OnlBaseAnnotationController {
 
 	@RequestMapping(value = "/onl/admin/rule/transformFuncMan.json", params = "cmd=LIST_COMBO")
 	public ResponseEntity<Map<String, Object>> selectCombo() {
-		// 변환함수변환유형 ID
+		// 蹂?섑븿?섎??섏쑀??ID
 		List<ComboVo> listReturnType = comboService.selectTransform("CNVSNRETUNID");
-		// 변환함수 유형ID
+		// 蹂?섑븿???좏삎ID
 		List<ComboVo> listType = comboService.selectTransform("CNVSNTYPEID");
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("returnTypeList", listReturnType);

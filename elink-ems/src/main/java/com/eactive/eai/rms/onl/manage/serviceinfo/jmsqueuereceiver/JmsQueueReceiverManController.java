@@ -72,7 +72,7 @@ public class JmsQueueReceiverManController extends OnlBaseAnnotationController {
 	
 	@RequestMapping(value= "/onl/admin/service/jmsQueueReceiverMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String queRcverName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "queRcverName", required = false) String queRcverName) throws Exception {
 		JmsQueueReceiverManUI ui = service.selectDetail(queRcverName);
 		Map<String, List<ComboVo>> quemMap = service.selectQueList(ui.getSevrInstncName());
 
@@ -116,7 +116,7 @@ public class JmsQueueReceiverManController extends OnlBaseAnnotationController {
 	
 	@RequestMapping(value= "/onl/admin/service/jmsQueueReceiverMan.json",params = "cmd=LIST_QUE_COMBO")
     public ModelAndView queCombo( HttpServletRequest request,
-            HttpServletResponse response, String instance) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "instance", required = false) String instance) throws Exception {
 		Map<String, List<ComboVo>> map = service.selectQueList(instance);
         
 		Map<String, List<ComboVo>> resultMap = new HashMap<>();

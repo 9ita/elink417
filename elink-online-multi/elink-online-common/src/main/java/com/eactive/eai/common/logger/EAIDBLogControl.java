@@ -1,5 +1,6 @@
 package com.eactive.eai.common.logger;
 
+import com.eactive.eai.common.logger.async.HttpAdapterExtraLogH2Factory;
 import com.eactive.eai.common.util.ApplicationContextProvider;
 import com.eactive.eai.common.util.Logger;
 
@@ -36,10 +37,14 @@ public class EAIDBLogControl {
 				            boolean result  = dao.getCheck();
 				            if (result){
 				            	setEnable(result);
+								HttpAdapterExtraLogFileLogger log = ApplicationContextProvider.getContext().getBean(HttpAdapterExtraLogFileLogger.class);
+								if ("h2".equalsIgnoreCase(log.getFileLogPolicy())) {
+									HttpAdapterExtraLogH2Factory.getInstance().closeSessionFactory();
+								}
 				            	break;
 				            }
 						} catch(Throwable t) {
-							logger.warn("setEnable", t);
+							logger.warn("db check loop error setEnable");
 						}
 						try {
 							Thread.sleep(1000L);

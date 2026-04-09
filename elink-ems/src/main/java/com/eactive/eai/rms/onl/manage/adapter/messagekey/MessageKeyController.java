@@ -18,6 +18,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.CommonCommand;
@@ -60,7 +61,7 @@ public class MessageKeyController extends OnlBaseAnnotationController {
 
 	@PostMapping(value = "/onl/admin/adapter/messageKeyMan.json", params = "cmd=LIST_GROUP")
 	public ResponseEntity<GridResponse<MessageKeyUI>> selectListNew(@SortDefault("id") Pageable pageable,
-			String searchAdptrBzwkGroupName, String searchIoDstcd) {
+			@RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName, @RequestParam(name = "searchIoDstcd", required = false) String searchIoDstcd) {
 
 		Page<MessageKeyUI> page = messageKeyManService.selectListByGroup(pageable, searchAdptrBzwkGroupName, searchIoDstcd);
 		return ResponseEntity.ok(new GridResponse<>(page));
@@ -68,8 +69,8 @@ public class MessageKeyController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/messageKeyMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<GridResponse<MessageKeyUI>> selectDetail(String adptrBzwkGroupName, String msgDstcd,
-			String ioDstcd, Integer groupInorNo) {
+	public ResponseEntity<GridResponse<MessageKeyUI>> selectDetail(@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName, @RequestParam(name = "msgDstcd", required = false) String msgDstcd,
+			@RequestParam(name = "ioDstcd", required = false) String ioDstcd, @RequestParam(name = "groupInorNo", required = false) Integer groupInorNo) {
 
 		List<MessageKeyUI> list = messageKeyManService.selectDetail(adptrBzwkGroupName, msgDstcd, ioDstcd, groupInorNo);
 		return ResponseEntity.ok(new GridResponse<>(list));
@@ -129,7 +130,7 @@ public class MessageKeyController extends OnlBaseAnnotationController {
 
 	@PostMapping(value = "/onl/admin/adapter/messageKeyMan.json", params = "cmd=LIST_INIT_COMBO")
 	public ResponseEntity<Map<String, Object>> initCombo(HttpServletRequest request, HttpServletResponse response,
-			String eaiSvcName) {
+			@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 
 		List<ComboVo> listAdapter = comboService.getFromAdapterGroup();
 		List<ComboVo> listMsgTypes = comboService.getFromCode("MSG_TYPES");
@@ -160,7 +161,7 @@ public class MessageKeyController extends OnlBaseAnnotationController {
 
 	@PostMapping(value = "/onl/admin/adapter/messageKeyMan.json", params = "cmd=INITIALIZE")
 	public ResponseEntity<SimpleResponse> initialize(HttpServletRequest request, HttpServletResponse response,
-			String adptrBzwkGroupName, String ioDstcd) {
+			@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName, @RequestParam(name = "ioDstcd", required = false) String ioDstcd) {
 		String key = adptrBzwkGroupName + "," + ioDstcd;
 
 		String message;
@@ -175,8 +176,8 @@ public class MessageKeyController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/adapter/messageKeyMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(@SortDefault("id") Sort pageable, String searchAdptrBzwkGroupName,
-			String searchIoDstcd) {
+	public ModelAndView listGridToExcel(@SortDefault("id") Sort pageable, @RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName,
+			@RequestParam(name = "searchIoDstcd", required = false) String searchIoDstcd) {
 
 		HashMap<String, Object> resultMap = new HashMap<>();
 		List<Map<String, Object>> datas = messageKeyManService

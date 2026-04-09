@@ -89,7 +89,7 @@ public class BizDistController extends BatBaseAnnotationController  {
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	@RequestMapping(value= "/bat/admin/common/bizDistMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String eaiBzwkDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd) throws Exception {
 		
 		HashMap map = service.selectDetail(eaiBzwkDstcd);
 
@@ -114,7 +114,7 @@ public class BizDistController extends BatBaseAnnotationController  {
 	@SuppressWarnings({ "unchecked", "rawtypes" })
 	@RequestMapping(value= "/bat/admin/common/bizDistMan.json",params = "cmd=DELETE")
 	private String delete(HttpServletRequest request,
-			HttpServletResponse response, String eaiBzwkDstcd ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "eaiBzwkDstcd", required = false) String eaiBzwkDstcd ) throws Exception {
 		HashMap paramMap = new HashMap();
 		paramMap.put("eaiBzwkDstcd", eaiBzwkDstcd);		
 		service.delete(paramMap);

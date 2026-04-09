@@ -13,6 +13,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.CommonCommand;
@@ -42,14 +43,14 @@ public class InflowInterfaceControlManController extends OnlBaseAnnotationContro
 
 	@RequestMapping(value = "/onl/admin/inflow/inflowInterfaceControlMan.json", params = "cmd=LIST")
 	public ResponseEntity<GridResponse<InflowControlManUI>> selectList(HttpServletRequest request, Pageable pageVo,
-			String searchName) {
+			@RequestParam(name = "searchName", required = false) String searchName) {
 		Page<InflowControlManUI> uiPage = service.selectInterfaceList(pageVo, searchName);
 		return ResponseEntity.ok(new GridResponse<>(uiPage));
 	}
 
 	@RequestMapping(value = "/onl/admin/inflow/inflowInterfaceControlMan.json", params = "cmd=DETAIL")
 	public ResponseEntity<InflowControlManUI> selectDetail(HttpServletRequest request, HttpServletResponse response,
-			String name) {
+			@RequestParam(name = "name", required = false) String name) {
 		InflowControlManUI ui = service.selectInterfaceDetail(name);
 		return ResponseEntity.ok(ui);
 	}
@@ -65,7 +66,7 @@ public class InflowInterfaceControlManController extends OnlBaseAnnotationContro
 	}
 
 	@RequestMapping(value = "/onl/admin/inflow/inflowInterfaceControlMan.json", params = "cmd=DELETE")
-	public String delete(HttpServletRequest request, HttpServletResponse response, String name) throws Exception {
+	public String delete(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "name", required = false) String name) throws Exception {
 		service.deleteInterface(name);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.inflow.RemoveInflowInterfaceControlCommand",
 				name);

@@ -239,13 +239,13 @@
 
   <bean
     id="eaiEngineSingleStatusService"
-    class="com.eactive.eai.rms.client.service.EaiEngineStatusService">
+    class="com.eactive.eai.rms.client.service.EaiEngineStatusServiceFactory">
+    <property
+            name="rmsProperties"
+            ref="rmsProperties"></property>
     <property
       name="adminClientProperties"
       ref="adminClientProperties"></property>
-    <property
-      name="properties"
-      ref="rmsProperties"></property>
   </bean>
 
   <bean
@@ -461,7 +461,10 @@
 
   <bean
     id="hostStatusService"
-    class="com.eactive.eai.rms.client.service.HostStatusService">
+    class="com.eactive.eai.rms.client.service.HostStatusServiceFactory">
+    <property
+            name="rmsProperties"
+            ref="rmsProperties"></property>
   </bean>
 
   <bean

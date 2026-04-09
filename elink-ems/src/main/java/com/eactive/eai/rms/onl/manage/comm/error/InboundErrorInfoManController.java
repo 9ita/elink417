@@ -13,6 +13,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.rms.common.base.BaseAnnotationController;
 import com.eactive.eai.rms.common.combo.ComboService;
@@ -50,13 +51,13 @@ public class InboundErrorInfoManController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/inboundErrorInfoMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<InboundErrorInfoUI> selectDetail(String eaiSvcSerno) {
+	public ResponseEntity<InboundErrorInfoUI> selectDetail(@RequestParam(name = "eaiSvcSerno", required = false) String eaiSvcSerno) {
 		InboundErrorInfoUI inboundErrorInfoUI = service.selectDetail(eaiSvcSerno);
 		return ResponseEntity.ok(inboundErrorInfoUI);
 	}
 
 	@GetMapping(value = "/onl/admin/common/inboundErrorInfoMan.json", params = "cmd=DETAIL_XML")
-	public String selectDetailXml(String showType, String eaiSvcSerno, ModelMap model) {
+	public String selectDetailXml(@RequestParam(name = "showType", required = false) String showType, @RequestParam(name = "eaiSvcSerno", required = false) String eaiSvcSerno, ModelMap model) {
 		InboundErrorInfoUI data = service.selectDetail(eaiSvcSerno);
 
 		String popup = "forward:/common/jsp/popupXml.jsp";

@@ -260,7 +260,7 @@ public class SocketAdapterManager implements Lifecycle {
 	
 	public String toString(boolean verbose) {
 		StringBuilder sb = new StringBuilder();
-		//sb.append("SocketAdater Info (AdpaterGroup > Adapter > Session)\n");
+		//sb.append("SocketAdater Info (AdapterGroup > Adapter > Session)\n");
         sb.append("---------------------------------------------------------------------------------------------------------------------\n");
 		
 	    for (Enumeration<String> e = adapterGroups.keys(); e.hasMoreElements();) {

@@ -1,5 +1,6 @@
 package com.eactive.eai.authserver.dao;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -49,6 +50,17 @@ class ClientDAOTest {
 		// then
 		assertNotNull(clientDAO.getClientById(clientId));
 		assertTrue(clientDAO.getClientById(clientId).getClientId().length() > 0);
+	}
+
+	@Test
+	void testGetClientByIdPrefixesPlainSecretWithNoop() throws DAOException {
+		String clientId = "R4v8qDMVOmLJ1X4yKQslrKmhVOu2TNb2";
+
+		String registeredSecret = clientDAO.getClientById(clientId).getRegisteredClient().getClientSecret();
+
+		assertEquals(
+				"{noop}vVkLWgO0mdQDpbhBAOfddX5WrPXRn0bMDs23lquTRxHNCEjdBtzE67FZSx0KJmuBDlNfnr8tsMC3lgOXYwM79RqP791dKHAeF3iVuc87snHt7JlnS8fdZGIpmQQQSK2f",
+				registeredSecret);
 	}
 
 }

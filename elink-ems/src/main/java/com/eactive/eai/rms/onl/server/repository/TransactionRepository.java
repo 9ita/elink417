@@ -24,13 +24,13 @@ import com.eactive.eai.rms.common.context.MonitoringContext;
 /**
  * The Class TransactionRepository.
  * <ul>
- * <li>1. Function :{@link com.eactive.eai.rms.onl.vo.TransactionTrackingVo} �� �����
- * �Դϴ�. </li>
+ * <li>1. Function :{@link com.eactive.eai.rms.onl.vo.TransactionTrackingVo} 占쏙옙 占쏙옙占쏙옙占?
+ * 占쌉니댐옙. </li>
  * <li>2. Summary :</li>
  * <li>3. Notification :</li>
  * </ul>
  * 
- * @author : $Author: ��â�� $
+ * @author : $Author: 占쏙옙창占쏙옙 $
  * @version : $Revision: 1.11.6.2 $
  * @see com.eactive.eai.rms.onl.vo.TransactionTrackingVo
  * @see com.eactive.eai.rms.server.backup.TransactionRepositoryBackupJob
@@ -106,7 +106,7 @@ public class TransactionRepository implements Serializable {
     public TransactionRepository readTransactionRepository() {
     	
     	if( true ) {
-    		// 2010.01.22 Repository �� ���Ͽ� �������� �ʵ��� �����Ѵ�. ( YUN )
+    		// 2010.01.22 Repository 占쏙옙 占쏙옙占싹울옙 占쏙옙占쏙옙占쏙옙占쏙옙 占십듸옙占쏙옙 占쏙옙占쏙옙占싼댐옙. ( YUN )
             TransactionRepository tmpRepo = new TransactionRepository();
             tmpRepo.repository = new MultiKeyMap();
     		return tmpRepo;
@@ -139,8 +139,8 @@ public class TransactionRepository implements Serializable {
 
         } catch (Exception e) {
 
-            logger.warn("Transaction Repository�� �д��� ������ �߻� �Ͽ����ϴ�. (" + key
-                    + ":" + file + ")" + "�⺻ Repository�� ���� �մϴ�. ", e);
+            logger.warn("Transaction Repository에서 읽기 중 오류가 발생했습니다. (" + key
+                    + ":" + file + ")" + " 기본 Repository를 사용합니다. ", e);
 
         } finally {
             if (aFile != null) {
@@ -177,7 +177,7 @@ public class TransactionRepository implements Serializable {
             TransactionRepository transactionRepository) {
     	
     	if( true ) {
-    		// 2010.01.22 Repository �� ���Ͽ��� ���� �ʵ��� �����Ѵ�. ( YUN )
+    		// 2010.01.22 Repository 占쏙옙 占쏙옙占싹울옙占쏙옙 占쏙옙占쏙옙 占십듸옙占쏙옙 占쏙옙占쏙옙占싼댐옙. ( YUN )
     		return ;
     	}
     	
@@ -208,7 +208,7 @@ public class TransactionRepository implements Serializable {
             channel.write(buffer.buf());
 
         } catch (Exception e) {
-            logger.warn("TransactionRepository�� ���� �ϴ� ���� ������ �߻� �Ͽ����ϴ�. (" + key
+            logger.warn("TransactionRepository에 쓰기 중 오류가 발생했습니다. (" + key
                     + ":" + file + ")", e);
         } finally {
             if (lock != null) {

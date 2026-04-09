@@ -20,7 +20,6 @@ public class RequestParameterLoggingInterceptor implements HandlerInterceptor {
 	@Override
 	public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
 			throws Exception {
-		// 2026.03.12 Spring 6 호환성: HandlerInterceptorAdapter 제거 후에도 요청 로깅 흐름을 그대로 유지한다.
 		HandlerMethod hm = null;
 		Object controller = null;
 

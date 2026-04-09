@@ -2,11 +2,7 @@ package com.eactive.eai.data.entity.onl.duplication;
 
 import java.io.Serializable;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.EmbeddedId;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.DynamicInsert;
@@ -23,6 +19,7 @@ import lombok.NonNull;
 
 @Entity
 @Table(name = "duplication_guid_data")
+@org.hibernate.annotations.Table(appliesTo = "duplication_guid_data", comment = "guid 중복 데이터(히스토리성)")
 public class DuplicationGuidData extends AbstractEntity<DuplicationGuidDataId> {
 	private static final long serialVersionUID = 1L;
 
@@ -44,9 +41,15 @@ public class DuplicationGuidData extends AbstractEntity<DuplicationGuidDataId> {
 	@Column(name = "eaisvcname", nullable = true, length = 30)
 	@Comment("EAI서비스명")
 	private String eaisvcname;
-	
-	@Column(name = "biz_data", nullable = true)
+
+	@Column(name = "encode", nullable = true, length = 10)
+	@Comment("엔코드")
+	private String encode;
+
+	//@Column(name = "biz_data", nullable = true)
+	@Column(name = "biz_data", nullable = true, columnDefinition = "TEXT")
 	@Comment("업무데이터")
+	@Lob
 	private String biz_data;
 
 }

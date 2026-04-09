@@ -3,7 +3,7 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*,java.util.*,java.sql.*,javax.sql.*,javax.naming.*,java.text.*,com.eactive.eai.rms.onl.common.util.*,com.eactive.eai.rms.common.datasource.*,com.eactive.eai.rms.common.util.CommonUtil"%>
 <%@ page import="com.eactive.eai.rms.common.context.MonitoringContext"%>
-<%//@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<%//@ taglib prefix="fmt" uri="jakarta.tags.fmt" %>
 <%
 	response.setHeader("Pragma", "No-cache");
 	response.setHeader("Cache-Control", "no-cache");

@@ -134,31 +134,5 @@ public class UnifBwkTpService extends AbstractDataService<UnifBwkTp, String, Uni
 				.orderBy(qUnifBwkTp.eaibzwkdstcd.asc())
 				.fetch();
 	}
-	
-	public Optional<UnifBwkTp>  findBusinessExt(String eaibzwkdstcd) {
-		QUnifBwkTp qUnifBwkTp = QUnifBwkTp.unifBwkTp;
-
-		BooleanExpression predicate = QUnifBwkTp.unifBwkTp.eaibzwkdstcd.eq(eaibzwkdstcd);
-
-		return repository.findOne(predicate);
-	}
-
-	public List<UnifBwkTp> findSystemBusiness() {
-		QUnifBwkTp qUnifBwkTp = QUnifBwkTp.unifBwkTp;
-		return getJPAQueryFactory()
-				.selectFrom(qUnifBwkTp)
-				.where(qUnifBwkTp.inputdstcd.eq("SYS"))
-				.orderBy(qUnifBwkTp.eaibzwkdstcd.asc())
-				.fetch();
-	}
-
-	public List<UnifBwkTp> findAppExtBusiness() {
-		QUnifBwkTp qUnifBwkTp = QUnifBwkTp.unifBwkTp;
-		return getJPAQueryFactory()
-				.selectFrom(qUnifBwkTp)
-				.where(qUnifBwkTp.inputdstcd.in("APP", "EXT"))
-				.orderBy(qUnifBwkTp.eaibzwkdstcd.asc())
-				.fetch();
-	}
 
 }

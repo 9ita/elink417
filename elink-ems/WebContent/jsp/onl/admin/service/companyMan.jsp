@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
 	response.setHeader("Pragma", "No-cache");
@@ -33,7 +33,6 @@
 			success:function(json){
 				new makeOptions("CODE","NAME").setObj($("select[name=searchBzwkDstcode]")).setNoValueInclude(true).setData(json.listBiz).setFormat(codeName3OptionFormat).rendering();
 				
-				setSearchable("searchBzwkDstcode");
 				if (typeof callback === 'function') {
 					callback();
 				}
@@ -53,22 +52,26 @@
 			url: url,
 			postData : gridPostData,
 			colNames:[
-	                  '<%=localeMessage.getString("company.bzwkDstcd")%>',
-					  '<%=localeMessage.getString("company.bzwkDstcd")%>',
+					  '<%=localeMessage.getString("company.groupCoCd")%>',
+	                  '<%=localeMessage.getString("company.appCode")%>',
 					  '<%=localeMessage.getString("company.compCd")%>',
 	                  '<%=localeMessage.getString("company.compName")%>',
-	                  '<%=localeMessage.getString("company.compItcontName")%>'
-	                  <%-- '<%=localeMessage.getString("company.bzwkContPrsnName")%>',
-	                  '<%=localeMessage.getString("company.itContPrsnName1")%>' --%>
+	                  '<%=localeMessage.getString("company.bzwkDstcd")%>',
+					  '<%=localeMessage.getString("company.bzwkDstcd")%>',
+	                  '<%=localeMessage.getString("company.compItcontName")%>',
+	                  '<%=localeMessage.getString("company.bzwkContPrsnName")%>',
+	                  '<%=localeMessage.getString("company.itContPrsnName1")%>'
 	                  ],
 			colModel:[
-					{ name : 'bzwkNameWithCode'		, align:'left'	},
-					{ name : 'BZWKDSTCODE'			, hidden:true	},
+					{ name : 'GROUPCOCD'			, hidden:true	},
+					{ name : 'APPCODE'				, align:'center'},
 					{ name : 'COMPANYCODE'			, align:'left'	},
 					{ name : 'COMPANYNAME'			, align:'left'	},
-					{ name : 'COMPANYITCONTACTNAME'	, align:'left'	}
-					/* { name : 'BZWKCONTACTPERSON'	, align:'left'	},
-					{ name : 'ITCONTACTPOINTPERSON1', align:'left'	} */
+					{ name : 'bzwkNameWithCode'		, align:'left'	},
+					{ name : 'BZWKDSTCODE'			, hidden:true	},
+					{ name : 'COMPANYITCONTACTNAME'	, align:'left'	},
+					{ name : 'BZWKCONTACTPERSON'	, align:'left'	},
+					{ name : 'ITCONTACTPOINTPERSON1', align:'left'	}
 					],
 	        jsonReader: {
 	             repeatitems:false
@@ -106,7 +109,9 @@
 				//검색값
 	            url2 += '&'+getSearchUrl();
 	            //key값
+	            url2 += '&groupCoCd='+rowData['GROUPCOCD'];
 	            url2 += '&bzwkDstcode='+rowData['BZWKDSTCODE'];
+	            url2 += '&appCode='+rowData['APPCODE'];
 	            url2 += '&companyCode='+rowData['COMPANYCODE'];
 	            goNav(url2);
 	            
@@ -168,7 +173,7 @@
 			</div><!-- end content_top -->
 			<div class="content_middle" id="content_middle">
 				<div class="search_wrap">
-					<%-- <button type="button" class="cssbtn" id="btn_upload" level="W"><i class="material-icons">upload</i> <%= localeMessage.getString("button.upload") %></button> --%>
+					<button type="button" class="cssbtn" id="btn_upload" level="W"><i class="material-icons">upload</i> <%= localeMessage.getString("button.upload") %></button>
 					<button type="button" class="cssbtn" id="btn_excel" level="W"><i class="material-icons">table_view</i> <%= localeMessage.getString("button.excel") %></button>
 					<button type="button" class="cssbtn" id="btn_new" level="W"><i class="material-icons">add</i> <%= localeMessage.getString("button.new") %></button>
 					<button type="button" class="cssbtn" id="btn_search" level="R"><i class="material-icons">search</i> <%= localeMessage.getString("button.search") %></button>
@@ -182,13 +187,19 @@
 					<table class="search_condition" cellspacing=0;>
 						<tbody>
 							<tr>
+								<th style="width:180px;"><%=localeMessage.getString("company.appCode")%></th>
+								<td>
+									<input type="text" name="searchAppCode" value="${param.searchAppCode}">
+								</td>
 								<th style="width:180px;"><%=localeMessage.getString("company.bzwkDstcd")%> </th>
 								<td>
 									<div class="select-style">
 										<select name="searchBzwkDstcode" value="${param.searchBzwkDstcode}"></select>
 									</div>
 							</td>
-							<th style="width:180px;"><%=localeMessage.getString("company.compCd")%> </th>
+							</tr>
+							<tr>						
+								<th style="width:180px;"><%=localeMessage.getString("company.compCd")%> </th>
 								<td>
 									<input type="text" name="searchCompanyCode" value="${param.searchCompanyCode}">
 								</td>					
@@ -196,7 +207,7 @@
 								<td>
 									<input type="text" name="searchCompanyName" value="${param.searchCompanyName}">
 								</td>
-							</tr>
+							</tr>	
 						</tbody>
 					</table>
 				</form>

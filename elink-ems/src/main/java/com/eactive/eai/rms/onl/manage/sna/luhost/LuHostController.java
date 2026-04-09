@@ -55,7 +55,7 @@ public class LuHostController extends BaseController{
 	}	
 	
 	@RequestMapping(value= "/onl/admin/sna/luhostMan.json",params = "cmd=DETAIL")
-	private ModelAndView selectDetail(HttpServletRequest request,HttpServletResponse response,String snaAdptrSevrName) throws Exception {
+	private ModelAndView selectDetail(HttpServletRequest request,HttpServletResponse response,@RequestParam(name = "snaAdptrSevrName", required = false) String snaAdptrSevrName) throws Exception {
 		HashMap map = service.selectDetail(snaAdptrSevrName);
 		ModelAndView modelAndView = new ModelAndView("jsonView",map);	
 		

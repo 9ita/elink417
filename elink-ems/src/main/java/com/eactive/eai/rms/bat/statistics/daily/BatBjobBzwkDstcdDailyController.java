@@ -71,7 +71,7 @@ public class BatBjobBzwkDstcdDailyController extends BaseController  {
 	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/bat/statistics/comEaibzwkdstcd/comBjobBzwkDstcdDailyMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+    public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 		
     	Gson gson = new Gson();

@@ -264,9 +264,9 @@ public class ApiInterfaceService extends OnlBaseService {
 		//송수신방법
 		List listSyncAsync = comboService.getFromCode("SYNCASYNC_TYPE");
 		//거래흐름(INBOUND);
-		List<AdapterGroupUI> listFrom = adapterService.selectListComboForAdptrIoDstcd("I");
+		List<AdapterGroupUI> listFrom = adapterService.selectListComboForAdptrIoDstcd("IN");
 		//거래흐름(OUTBOUND);
-		List<AdapterGroupUI> listTo = adapterService.selectListComboForAdptrIoDstcd("O");
+		List<AdapterGroupUI> listTo = adapterService.selectListComboForAdptrIoDstcd("OU");
 
 		List<ExtendedColumnDefinitionUI> stdCommonFieldDefinitions = stdMessageManService.selectColumnList();
 

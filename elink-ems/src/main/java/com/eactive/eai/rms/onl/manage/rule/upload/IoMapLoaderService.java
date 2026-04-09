@@ -44,7 +44,7 @@ public class IoMapLoaderService extends OnlBaseService {
 	private static final String BUSINESS_DAY_CHANGE = "BUSINESS_DAY_CHANGE";
 
 	/**
-	 * 인터페이스 목록으로 대상서버에 인터페이스가 존재하는지 확인 하는 메소드
+	 * ?명꽣?섏씠??紐⑸줉?쇰줈 ??곸꽌踰꾩뿉 ?명꽣?섏씠?ㅺ? 議댁옱?섎뒗吏 ?뺤씤 ?섎뒗 硫붿냼??
 	 * 
 	 * @param downloadPath
 	 * @param apCode
@@ -54,7 +54,7 @@ public class IoMapLoaderService extends OnlBaseService {
 	public boolean insertTSEAIIL02AndCheck(String downloadPath, String apCode, String pkgNumber, String name)
 			throws Exception {
 		String filePath = "";
-		// 서버구분코드별 검색
+		// ?쒕쾭援щ텇肄붾뱶蹂?寃??
 		filePath = downloadPath + apCode + File.separator + pkgNumber + File.separator + name + File.separator;
 		File file = new File(filePath);
 		if (!file.exists()) {
@@ -70,7 +70,7 @@ public class IoMapLoaderService extends OnlBaseService {
 		file = new File(filePath + IoMapLoaderKey.TRANSFORM);
 		File[] fileList = file.listFiles();
 		if (fileList != null && fileList.length > 0) {
-			// EAI서비스코드 존재 여부 체크
+			// EAI?쒕퉬?ㅼ퐫??議댁옱 ?щ? 泥댄겕
 			for (File f : fileList) {
 				if (f.isFile()) {
 					HashMap map = loaderService.parse(f.getAbsolutePath());
@@ -90,7 +90,7 @@ public class IoMapLoaderService extends OnlBaseService {
 			}
 		});
 		if (list != null && list.size() > 0) {
-			// 오류
+			// ?ㅻ쪟
 			logger.error("대상 시스템에 EAI 서비스 코드가 등록되어 있지 않습니다. EAI팀에 문의 해주십시요!!");
 			for (HashMap map : list) {
 				logger.error("CM PACKAGE NUMBER : " + pkgNumber + " , 서버타입 : " + name + " , EAI서비스코드  : "
@@ -122,9 +122,9 @@ public class IoMapLoaderService extends OnlBaseService {
 
 		// for(DataSourceType dt : DataSourceTypeManager.getOnlineDataSourceTypes()){
 		filePath = downloadPath + apCode + File.separator + pkgNumber + File.separator + dt.getName() + File.separator;
-		// 서버구분체크
+		// ?쒕쾭援щ텇泥댄겕
 		file = new File(filePath);
-		if (!file.exists()) { // 서버구분이 없을 경우
+		if (!file.exists()) { // ?쒕쾭援щ텇???놁쓣 寃쎌슦
 			return null;
 		}
 		serverType = new HashMap<String, Vector<String>>();
@@ -142,7 +142,7 @@ public class IoMapLoaderService extends OnlBaseService {
 		if (fileList != null && fileList.length > 0) {
 			for (File f : fileList) {
 				if (f.isFile()) {
-					if (f.getParentFile() != null) { // 취약점소스 수정 2020.08.25
+					if (f.getParentFile() != null) { // 痍⑥빟?먯냼???섏젙 2020.08.25
 						loaderService.insertLayoutLoading(dt, f.getParentFile().getAbsolutePath() + File.separator,
 								f.getName());
 					}
@@ -158,7 +158,7 @@ public class IoMapLoaderService extends OnlBaseService {
 		if (fileList != null && fileList.length > 0) {
 			for (File f : fileList) {
 				if (f.isFile()) {
-					if (f.getParentFile() != null) { // 취약점소스 수정 2020.08.25
+					if (f.getParentFile() != null) { // 痍⑥빟?먯냼???섏젙 2020.08.25
 						loaderService.insertTransformLoading(dt, f.getParentFile().getAbsolutePath() + File.separator,
 								f.getName());
 					}
@@ -169,7 +169,7 @@ public class IoMapLoaderService extends OnlBaseService {
 			}
 		}
 		// DataSourceContextHolder.setDataSourceType(dt);
-		// cm layout 관련 변환 목록 추출
+		// cm layout 愿??蹂??紐⑸줉 異붿텧
 		for (String key : layoutV) {
 			List<String> list = dao.selectTransformListForLayout(new HashMap() {
 				{
@@ -181,7 +181,7 @@ public class IoMapLoaderService extends OnlBaseService {
 				logger.info("레이아웃 관련 변환 리스트 : " + cnvsnName);
 			}
 		}
-		// il02 기준으로 eai서비스코드의 변환값 저장
+		// il02 湲곗??쇰줈 eai?쒕퉬?ㅼ퐫?쒖쓽 蹂?섍컪 ???
 		// transform insert
 		List<HashMap> list = dao.selectTSEAIIL02(new HashMap() {
 			{
@@ -251,7 +251,7 @@ public class IoMapLoaderService extends OnlBaseService {
 	}
 
 	public void deleteAllTSEAIDC01() throws Exception {
-		// HashMap 으로 해야 schemaId 가 셋팅됨
+		// HashMap ?쇰줈 ?댁빞 schemaId 媛 ?뗮똿??
 		dao.deleteAllTSEAIDC01(new HashMap<String, Object>() {
 		});
 	}
@@ -267,9 +267,9 @@ public class IoMapLoaderService extends OnlBaseService {
 
 		file = new File(filePath + IoMapLoaderKey.TRANSFORM);
 		File[] fileList = file.listFiles();
-		HashMap<String, String> param = new HashMap<String, String>(); // Interface 중복 제거
+		HashMap<String, String> param = new HashMap<String, String>(); // Interface 以묐났 ?쒓굅
 		if (fileList != null && fileList.length > 0) {
-			// EAI서비스코드 존재 여부 체크
+			// EAI?쒕퉬?ㅼ퐫??議댁옱 ?щ? 泥댄겕
 			for (File f : fileList) {
 				if (f.isFile()) {
 					HashMap map = loaderService.parse(f.getAbsolutePath());
@@ -306,10 +306,10 @@ public class IoMapLoaderService extends OnlBaseService {
 			return new ArrayList<LinkedHashMap>();
 		}
 		all.addAll(list);
-		// 2020-02-28 TRANSFORM_EAI 로 시작되는건 이미 MMI 배포시에 셋팅되어 있어서 인터페이스 이행시 상관없음
-//    	//추가 적으로 공통에러 변환 처리 로직 필요
-//    	//예)TRANSFORM_EAI_EBCTOASC_ERR , TRANSFORM_EAI_EBCTOXML_ERR
-//    	//로직) selectInterfaceInfo 에서 조회 한 인터페이스를 기준으로 에러 응답이 있으면 추출해서 셋팅한다.
+		// 2020-02-28 TRANSFORM_EAI 濡??쒖옉?섎뒗嫄??대? MMI 諛고룷?쒖뿉 ?뗮똿?섏뼱 ?덉뼱???명꽣?섏씠???댄뻾???곴??놁쓬
+//    	//異붽? ?곸쑝濡?怨듯넻?먮윭 蹂??泥섎━ 濡쒖쭅 ?꾩슂
+//    	//??TRANSFORM_EAI_EBCTOASC_ERR , TRANSFORM_EAI_EBCTOXML_ERR
+//    	//濡쒖쭅) selectInterfaceInfo ?먯꽌 議고쉶 ???명꽣?섏씠?ㅻ? 湲곗??쇰줈 ?먮윭 ?묐떟???덉쑝硫?異붿텧?댁꽌 ?뗮똿?쒕떎.
 //    	for(LinkedHashMap m : list){
 //    		String eaiSvcName = (String)m.get("EAISVCNAME");
 //    		List<LinkedHashMap> listCommonError = null;
@@ -317,7 +317,7 @@ public class IoMapLoaderService extends OnlBaseService {
 //    			listCommonError = inboundErrorInfoDao.selectInterfaceInfoForCommonError(new HashMap(){{put("eaiSvcName",eaiSvcName);}}); 
 //    			if (listCommonError != null && listCommonError.size() > 0 ){
 //    				for(LinkedHashMap lm : listCommonError){
-//    					if (!all.contains(lm)){//중복제거
+//    					if (!all.contains(lm)){//以묐났?쒓굅
 //    						all.add(lm);
 //    					}
 //    				}

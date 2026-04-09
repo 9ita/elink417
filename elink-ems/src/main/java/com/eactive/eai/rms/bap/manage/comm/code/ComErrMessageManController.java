@@ -47,7 +47,7 @@ public class ComErrMessageManController extends BapBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bap/admin/common/comErrMessageMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchMsg, String searchDesc, String searchSvrDstcd) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchMsg", required = false) String searchMsg, @RequestParam(name = "searchDesc", required = false) String searchDesc, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(searchMsg != null && searchDesc != null && searchSvrDstcd != null && "BAT".equals(searchSvrDstcd)){
@@ -71,7 +71,7 @@ public class ComErrMessageManController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/comErrMessageMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String msg, String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "msg", required = false) String msg, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
@@ -86,7 +86,7 @@ public class ComErrMessageManController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/comErrMessageMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap, String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			paramMap.put("msgId", paramMap.get("msg"));
 			batCodeService.insert(paramMap);
@@ -100,7 +100,7 @@ public class ComErrMessageManController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/common/comErrMessageMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			paramMap.put("msgId", paramMap.get("msg"));
 			batCodeService.update(paramMap);
@@ -115,7 +115,7 @@ public class ComErrMessageManController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/comErrMessageMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> paramMap , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			paramMap.put("msgId", paramMap.get("msg"));
 			batCodeService.delete(paramMap);

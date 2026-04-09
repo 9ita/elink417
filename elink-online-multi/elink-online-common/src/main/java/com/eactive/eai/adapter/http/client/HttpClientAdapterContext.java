@@ -30,11 +30,7 @@ public class HttpClientAdapterContext implements Serializable {
     
     public static final String CONNECTION_HEADER = "CONNECTION_HEADER";
     public static final String WIRE_LOG_YN = "WIRE_LOG_YN";
-    
-    public static final String ADAPTER_REQUEST_FILTERS = "ADAPTER_REQUEST_FILTERS";
-    public static final String ADAPTER_RESPONSE_FILTERS = "ADAPTER_RESPONSE_FILTERS";
-    public static final String ADAPTER_FILTER_PARAMETERS = "ADAPTER_FILTER_PARAMETERS";
-    public static final String RELAY_REQUEST_HEADER_KEYS = "RELAY_REQUEST_HEADER_KEYS";
+    public static final String INBOUND_HEADER_TRANS_KEYS = "INBOUND_HEADER_TRANS_KEYS";
 
     /**
      * trace level
@@ -95,11 +91,8 @@ public class HttpClientAdapterContext implements Serializable {
     
     private String connectionHeader;//CONNECTION_HEADER(keep-alive, close)
     private String wireLog = "N";//WIRE_LOG_YN
-    
-    private String adapterRequestFilters; // ADAPTER_REQUEST_FILTERS
-    private String adapterResponseFilters; // ADAPTER_RESPONSE_FILTERS
-    private String adapterFilterParameters; // ADAPTER_FILTER_PARAMETERS
-    private String relayRequestHeaderKeys; // RELAY_REQUEST_HEADER_KEYS
+
+    private String inboundHeaderTransKeys ="";//INBOUND_HEADER_TRANS_KEYS
 
 
     public HttpClientAdapterContext() {
@@ -344,38 +337,14 @@ public class HttpClientAdapterContext implements Serializable {
 	}
 	
 	public boolean isWireLog() {
-		return "Y".equals(wireLog);
-	}
+        return "Y".equals(wireLog);
+    }
 
-	public String getAdapterRequestFilters() {
-		return adapterRequestFilters;
-	}
+    public String getInboundHeaderTransKeys() {
+        return inboundHeaderTransKeys;
+    }
 
-	public void setAdapterRequestFilters(String adapterRequestFilters) {
-		this.adapterRequestFilters = adapterRequestFilters;
-	}
-
-	public String getAdapterResponseFilters() {
-		return adapterResponseFilters;
-	}
-
-	public void setAdapterResponseFilters(String adapterResponseFilters) {
-		this.adapterResponseFilters = adapterResponseFilters;
-	}
-	
-	public String getAdapterFilterParameters() {
-		return adapterFilterParameters;
-	}
-	
-	public void setAdapterFilterParameters(String adapterFilterParameters) {
-		this.adapterFilterParameters = adapterFilterParameters;
-	}
-
-	public String getRelayRequestHeaderKeys() {
-		return relayRequestHeaderKeys;
-	}
-
-	public void setRelayRequestHeaderKeys(String relayRequestHeaderKeys) {
-		this.relayRequestHeaderKeys = relayRequestHeaderKeys;
-	}
+    public void setInboundHeaderTransKeys(String inboundHeaderTransKeys) {
+        this.inboundHeaderTransKeys = inboundHeaderTransKeys;
+    }
 }

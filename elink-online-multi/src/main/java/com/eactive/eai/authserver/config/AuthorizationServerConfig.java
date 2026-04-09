@@ -59,8 +59,6 @@ public class AuthorizationServerConfig {
 		http.exceptionHandling((exceptions) -> exceptions
 				.defaultAuthenticationEntryPointFor(new BearerTokenAuthenticationEntryPoint(),
 						new AntPathRequestMatcher(TOKEN_ENDPOINT))
-				// Redirect to the login page when not authenticated from the
-				// authorization endpoint
 				.defaultAuthenticationEntryPointFor(new LoginUrlAuthenticationEntryPoint("/login"),
 						new MediaTypeRequestMatcher(MediaType.TEXT_HTML)));
 		http.addFilterBefore(new OAuthTokenLoggingFilter(), SecurityContextHolderFilter.class);
@@ -79,9 +77,9 @@ public class AuthorizationServerConfig {
 
 	@Bean
 	public AuthorizationServerSettings authorizationServerSettings() {
-		return AuthorizationServerSettings.builder().tokenEndpoint(TOKEN_ENDPOINT) // 토큰 발급 엔드포인트 경로 변경
+		return AuthorizationServerSettings.builder()
+				.tokenEndpoint(TOKEN_ENDPOINT)
 				.authorizationEndpoint(AUTHORIZATION_ENDPOINT)
-				// .issuer("http://your-auth-server.com") // 서버의 고유 식별자 설정
 				.build();
 	}
 
@@ -91,7 +89,6 @@ public class AuthorizationServerConfig {
 
 			@Override
 			public RegisteredClient findById(String id) {
-				// Spring Authorization Server는 기본적으로 findById를 사용하지 않음
 				return null;
 			}
 
@@ -109,7 +106,6 @@ public class AuthorizationServerConfig {
 
 			@Override
 			public void save(RegisteredClient registeredClient) {
-				// Client Credentials Grant에서 사용되지 않음
 			}
 		};
 	}
@@ -137,9 +133,9 @@ public class AuthorizationServerConfig {
 			throw new RuntimeException("Error loading signing key pair.", e);
 		}
 
-		// KeyPair를 RSAKey로 변환
 		RSAKey rsaKey = new RSAKey.Builder((RSAPublicKey) keyPair.getPublic())
-				.privateKey((RSAPrivateKey) keyPair.getPrivate()).keyID(UUID.randomUUID().toString()) // Key ID는 임의로 생성
+				.privateKey((RSAPrivateKey) keyPair.getPrivate())
+				.keyID(UUID.randomUUID().toString())
 				.build();
 
 		JWKSet jwkSet = new JWKSet(rsaKey);
@@ -154,7 +150,6 @@ public class AuthorizationServerConfig {
 			KeyStore keyStore = KeyStore.getInstance(KeyStore.getDefaultType());
 			keyStore.load(is, keystorePassword.toCharArray());
 
-			// 1. Private Key 로드
 			Key key = keyStore.getKey(keyAlias, keyPassword.toCharArray());
 			if (key == null) {
 				throw new IllegalStateException("Key not found for alias: " + keyAlias);
@@ -164,7 +159,6 @@ public class AuthorizationServerConfig {
 			}
 			RSAPrivateKey privateKey = (RSAPrivateKey) key;
 
-			// 2. Public Key 로드
 			Certificate certificate = keyStore.getCertificate(keyAlias);
 			if (certificate == null) {
 				throw new IllegalStateException("Certificate not found for alias: " + keyAlias);
@@ -175,7 +169,6 @@ public class AuthorizationServerConfig {
 			RSAPublicKey publicKey = (RSAPublicKey) certificate.getPublicKey();
 
 			return new KeyPair(publicKey, privateKey);
-
 		} catch (Exception e) {
 			throw new IllegalStateException("Failed to load KeyPair from keystore: " + e.getMessage(), e);
 		}

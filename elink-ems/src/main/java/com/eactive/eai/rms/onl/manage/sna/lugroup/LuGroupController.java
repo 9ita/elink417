@@ -103,7 +103,7 @@ public class LuGroupController extends BaseController {
 
 	@RequestMapping(value = "/onl/admin/sna/luGroupMan.json", params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request, HttpServletResponse response,
-			String adptrGstatSevrName, String adptrGroupName, String luGroupName) throws Exception {
+			@RequestParam(name = "adptrGstatSevrName", required = false) String adptrGstatSevrName, @RequestParam(name = "adptrGroupName", required = false) String adptrGroupName, @RequestParam(name = "luGroupName", required = false) String luGroupName) throws Exception {
 
 		HashMap map = service.selectDetail(adptrGstatSevrName, adptrGroupName, luGroupName);
 		ModelAndView modelAndView = new ModelAndView("jsonView", map);

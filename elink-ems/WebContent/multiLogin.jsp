@@ -1,7 +1,7 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@page
 	import="com.eactive.eai.rms.common.datasource.DataSourceTypeManager"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <c:set var="themeColor" value="<%=System.getProperty(\"theme.color\")%>"
 	scope="application" />
 

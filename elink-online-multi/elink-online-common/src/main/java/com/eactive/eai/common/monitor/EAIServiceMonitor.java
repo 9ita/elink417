@@ -12,6 +12,7 @@ import java.util.Iterator;
 import java.util.Timer;
 import java.util.concurrent.ConcurrentHashMap;
 
+import com.eactive.eai.common.stats.StatsRollupAdapter;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -181,7 +182,8 @@ public class EAIServiceMonitor implements Lifecycle {
 		cal.set(Calendar.SECOND, 0);
 
 		this.timer = new Timer("EAIServiceMonitorTimer");
-		this.timer.scheduleAtFixedRate(this.checker, cal.getTime(), 600000);
+		// 타이머 변경
+		this.timer.scheduleAtFixedRate(this.checker, cal.getTime(), 10 * 60 * 1000L);
 
 		this.writer = new MonitorWriteChecker();
 		this.writer.setEAIServiceMonitor(this);
@@ -361,6 +363,14 @@ public class EAIServiceMonitor implements Lifecycle {
 				bwkVO.put(eaiSvcCd, monitor);
 				bwkClss.put(bwkCls, bwkVO);
 			}
+
+			//----------------------------------------------------------
+			// 2025.10.24 sim
+			// 거래 통계 10분 - 메모리 집계
+			//----------------------------------------------------------
+			StatsRollupAdapter.rollup(msg);
+			//----------------------------------------------------------
+
 		} catch (Exception e) {
 			String errorText = ErrorCodeHandler.getMessage("RECEAICMT204");
 			if (logger.isError())

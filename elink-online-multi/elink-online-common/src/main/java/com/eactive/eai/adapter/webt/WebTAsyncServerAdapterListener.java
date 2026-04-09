@@ -31,7 +31,7 @@ public class WebTAsyncServerAdapterListener extends AdapterListenerSupport {
 				portNumber = Integer.parseInt(prop.getProperty(PORT_NUMBER));
 			} catch (Exception e) {
 				throw new Exception(
-						"WebTAsyncServerAdapterListener | port.number 설정 오류 : " + prop.getProperty(PORT_NUMBER));
+						"WebTAsyncServerAdapterListener | port.number 설정 오류 : " + prop.getProperty("port.number"));
 			}
 
 			try {

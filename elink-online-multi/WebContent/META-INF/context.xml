@@ -26,13 +26,30 @@
     <!-- url: The JDBC connection url for connecting to your MySQL database.
          -->
 
-  <!-- FEP -->
-  <!-- <Resource name="jdbc/nofapp" auth="Container" type="javax.sql.DataSource"
-               maxTotal="20" maxIdle="10" maxWaitMillis="10000"
-               username="fep" password="fepadmin" driverClassName="oracle.jdbc.driver.OracleDriver"
-               url="jdbc:oracle:thin:@localhost:1521:XE"/> -->
-  <Resource name="jndi/DFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
-				maxTotal="20" maxIdle="10" maxWaitMillis="10000"
-				username="fep" password="fepadmin" driverClassName="oracle.jdbc.OracleDriver"
-				url="jdbc:oracle:thin:@//localhost:1521/ORCLPDB1"/>
+  <!-- MCC 
+  <Resource name="jndi/DMCC_IIAAPP_N" auth="Container" type="javax.sql.DataSource"
+               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+               username="mci" password="mciadmin" driverClassName="org.postgresql.Driver"
+               url="jdbc:postgresql://192.168.8.21:5433/mci"/>
+  -->
+    <Resource name="jndi/DMCI_IIAAPP_N" auth="Container" type="javax.sql.DataSource"
+              maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+              username="mci" password="mciadmin" driverClassName="org.postgresql.Driver"
+              url="jdbc:postgresql://localhost:5433/mci"/>
+    <!-- MCU -->
+    <!--   <Resource name="jndi/DMCU_IIAAPP_N" auth="Container" type="javax.sql.DataSource" -->
+    <!--                maxTotal="10" maxIdle="10" maxWaitMillis="10000" -->
+    <!--                username="IIUPKG" password="IIUPKG" driverClassName="oracle.jdbc.OracleDriver" -->
+    <!--                url="jdbc:oracle:thin:@//192.168.8.101:1521/hanacap"/> -->
+    <!-- EAI -->
+    <Resource name="jndi/DEAI_IICAPP_N" auth="Container" type="javax.sql.DataSource"
+              maxTotal="10" initialSize="10" maxIdle="10" maxActive="10" maxWaitMillis="10000"
+              poolPreparedStatements="true" validationQuery="SELECT 1" validationInterval="600000"
+              username="eai" password="eaiadmin" driverClassName="org.postgresql.Driver"
+              url="jdbc:postgresql://localhost:5433/eai"/>
+    <!-- FEP -->
+    <Resource name="jndi/DFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
+              maxTotal="10" maxIdle="10" maxWaitMillis="10000"
+              username="fep" password="fepadmin" driverClassName="org.postgresql.Driver"
+              url="jdbc:postgresql://localhost:5433/fep"/>
 </Context>

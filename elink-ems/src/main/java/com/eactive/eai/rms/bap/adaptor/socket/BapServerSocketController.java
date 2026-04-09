@@ -50,7 +50,7 @@ public class BapServerSocketController extends BapBaseAnnotationController  {
 	}
 
 	@RequestMapping(value= "/bap/adapter/socket/serverStatus.json", params = "cmd=TRANSACTION")
-	public ModelAndView control(HttpServletRequest request, String startStop, String group, String adapter) throws Exception {
+	public ModelAndView control(HttpServletRequest request, @RequestParam(name = "startStop", required = false) String startStop, @RequestParam(name = "group", required = false) String group, @RequestParam(name = "adapter", required = false) String adapter) throws Exception {
 		
 		String[] args = new String[3];
 		args[0] = startStop;

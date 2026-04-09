@@ -19,10 +19,17 @@ import lombok.NoArgsConstructor;
 public class CompanyId implements Serializable {
 	private static final long serialVersionUID = 1L;
 
+	@Column(nullable = false, length = 3)
+	@Comment("그룹회사코드")
+	private String groupCoCd;
 
 	@Column(nullable = false, length = 20)
-	@Comment("대외기관코드")
+	@Comment("업체코드")
 	private String companyCode;
+
+	@Column(nullable = false, length = 3)
+	@Comment("어플리케이션 코드")
+	private String appCode;
 
 	@Column(nullable = false, length = 3)
 	@Comment("업무구분코드")

@@ -19,21 +19,9 @@ public class CompanyService extends AbstractDataService<Company, CompanyId, Comp
 
 		BooleanExpression predicate = qCompany.companyName.containsIgnoreCase(companyUISearch.getSearchCompanyName())
 								.and(qCompany.id.companyCode.containsIgnoreCase(companyUISearch.getSearchCompanyCode())
+								.and(qCompany.id.appCode.containsIgnoreCase(companyUISearch.getSearchAppCode()))
 								.and(qCompany.id.bzwkDstCode.contains(companyUISearch.getSearchBzwkDstcode())));
 
 		return repository.findAll(predicate, pageable);
 	}
-	
-	public Page<Company> findAll(Pageable pageable, CompanyUISearch companyUISearch) {
-
-		QCompany qCompany = QCompany.company;
-
-		BooleanExpression predicate = qCompany.companyName.containsIgnoreCase(companyUISearch.getSearchCompanyName())
-								.and(qCompany.id.companyCode.containsIgnoreCase(companyUISearch.getSearchCompanyCode())
-								.and(qCompany.id.bzwkDstCode.contains(companyUISearch.getSearchBzwkDstcode())));
-
-		return repository.findAll(predicate, pageable);
-	}
-	
-	
 }

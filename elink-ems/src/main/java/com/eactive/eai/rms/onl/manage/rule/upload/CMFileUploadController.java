@@ -492,7 +492,7 @@ public class CMFileUploadController extends OnlBaseAnnotationController implemen
     					throw new Exception("어댑터가 해당서버에 존재하지 않습니다. "+interfaceAdapters.toString());
     				}
     				//어댑터 인스턴스비교
-    				//loaderService.adptInstValid(dt,map);
+    				loaderService.adptInstValid(dt,map);
     			}
     		}
     	}    	

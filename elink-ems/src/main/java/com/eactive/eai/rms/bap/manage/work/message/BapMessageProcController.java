@@ -90,7 +90,7 @@ public class BapMessageProcController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/work/messageProcMan.json",params = "cmd=INSERT")
 	public ModelAndView insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData, String sysConnList ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "sysConnList", required = false) String sysConnList ) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -113,7 +113,7 @@ public class BapMessageProcController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/work/messageProcMan.json",params = "cmd=UPDATE")
 	public ModelAndView update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData, String sysConnList ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "sysConnList", required = false) String sysConnList ) throws Exception {
 
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")

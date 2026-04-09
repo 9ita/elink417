@@ -130,21 +130,28 @@ public abstract class RequestProcessorSupport implements Processor
 		} catch(Exception e) {
 			increaseErrCount();
 			esbLogger.error("execute error", e);
+			String msg = "";
 			if (StringUtils.equalsAny(messageType, MessageType.JSON, MessageType.XML)) {
 				throw new HttpStatusException(e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR.value());
 			} else {
-				String msg = ExceptionHandler.handle(e.getMessage());
-				if (message instanceof byte[]) {
-					byte[] response = null;
-					try {
-						response = msg.getBytes(encode);
-					} catch (Exception ex) {
-						return msg.getBytes();
-					}
-					return response;
-				} else {
-					return msg;
+				msg = ExceptionHandler.handle(e.getMessage());
+			}
+					
+			if(message instanceof byte[]) {
+				byte[] response = null;
+//				if(MessageUtil.isUTF8(messageType)) {
+//					encode = "utf-8"; 
+//				}
+				try {
+					response = msg.getBytes(encode);
 				}
+				catch(Exception ex) {
+					return msg.getBytes();
+				}				
+				return response;
+			}
+			else {
+				return msg;
 			}
 		} finally {
 			long msgSndTm = System.currentTimeMillis();
@@ -400,7 +407,7 @@ public abstract class RequestProcessorSupport implements Processor
 				if(retMsgObject == null) {
 					return "";
 				}
-				else if(retMsgObject instanceof String) {
+				else if(message instanceof String) {
 					String xmlString = (String)retMsgObject;
 					if(xmlString.indexOf("<?") == -1 && xmlString.indexOf("?>") == -1) {
 						xmlString = "<?xml version=\"1.0\" encoding=\""+ charset +"\"?>"
@@ -408,7 +415,7 @@ public abstract class RequestProcessorSupport implements Processor
 					}
 					return xmlString;
 				}
-				else if(retMsgObject instanceof byte[]) {
+				else if(message instanceof byte[]) {
 					String xmlString = null;
 					try {
 						xmlString = new String( (byte[])retMsgObject, charset );

@@ -22,8 +22,6 @@ import com.eactive.eai.rms.data.entity.onl.adapter.AdapterGroupService;
 import com.eactive.eai.rms.data.entity.onl.adapter.AdapterService;
 import com.eactive.eai.rms.onl.transaction.gwlog.GwLogUI;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
-import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -84,7 +82,6 @@ import com.eactive.eai.util.HexaConverter;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
 
 import com.eactive.eai.rms.onl.transaction.tracking.mapper.HttpAdapterExtraLogUIMapper;
-import com.eactive.eai.rms.onl.transaction.tracking.ui.HttpAdapterExtraHeaderUI;
 import com.eactive.eai.rms.onl.transaction.tracking.ui.HttpAdapterExtraLogUI;
 
 @Service("dbTrackingService")
@@ -223,7 +220,6 @@ public class DbTrackingService extends BaseService {
 		String data = "";
 		// mdclData 선언은 되어 있으나 사용하지 않음. 20204.04.04
 		// String mdclData = "";
-		String httpMeta = "";
 		String[] split = bizData.split("[|]");
 
 		// 최종적으로는 3개여야됨
@@ -235,10 +231,9 @@ public class DbTrackingService extends BaseService {
 			data = split[1];
 		}
 
-		if (split.length > 2) {
+		// if (split.length > 2) {
 		// mdclData = split[2];
-			httpMeta = split[2];
-		}
+		// }
 
 		if (split.length > 3) {
 			header = split[3];
@@ -250,7 +245,18 @@ public class DbTrackingService extends BaseService {
 
 			try {
 //				data = new String(HexaConverter.hexaToBytes(data), "EUC-KR");
-				data = crypto.decrypt(data, Charset.forName("EUC-KR"));
+//				data = crypto.decrypt(data, Charset.forName("EUC-KR"));
+				String msgType ="";
+				String msgEncode ="MS949";
+				String[] datas ;
+				if (data.startsWith("[")){
+					datas = data.split("]");
+					String[] msg = datas[0].replaceAll("\\[","").split(",");
+					msgType = msg[0];
+					msgEncode = msg[1];
+					data = datas[1];
+				}
+				data = crypto.decrypt(data, Charset.forName(msgEncode));				
 			} catch (Exception e) {
 				logger.info("ScpDbAgent decrypt error ", e);
 			}
@@ -265,7 +271,18 @@ public class DbTrackingService extends BaseService {
 
 			try {
 //				header = new String(HexaConverter.hexaToBytes(header),"euc-kr");
-				header = crypto.decrypt(header, Charset.forName("EUC-KR"));
+//				header = crypto.decrypt(header, Charset.forName("EUC-KR"));
+				String msgType ="";
+				String msgEncode ="MS949";
+				String[] headers ;
+				if (header.startsWith("[")){
+					headers = header.split("]");
+					String[] msg = headers[0].replaceAll("\\[","").split(",");
+					msgType = msg[0];
+					msgEncode = msg[1];
+					header = headers[1];
+				}
+				header = crypto.decrypt(header, Charset.forName(msgEncode));				
 			} catch (Exception e) {}
 
 			String stdLayout = eaiLogUI.getStdlayoutname();
@@ -290,43 +307,6 @@ public class DbTrackingService extends BaseService {
 
 		// SUBHEADER
 		setSubMessageLog(eaiLogDetailSearch, eaiLogUI);
-		
-		// HTTPMETA
-		if (StringUtils.isNotBlank(httpMeta)) {
-			try {
-				httpMeta = crypto.decrypt(httpMeta, Charset.forName("EUC-KR"));
-			} catch (Exception e) {
-				logger.info("ScpDbAgent decrypt error ", e);
-			}
-
-			try {
-				JSONObject httpMetaObj = (JSONObject) JSONValue.parse(httpMeta);
-				HttpAdapterExtraLogUI httpMetaUi = new HttpAdapterExtraLogUI();
-				httpMetaUi.setHttpMethod((String) httpMetaObj.get("Method"));
-				httpMetaUi.setUrl((String) httpMetaObj.get("Url"));
-				String statusStr = (String) httpMetaObj.get("Status");
-				if (NumberUtils.isParsable(statusStr)) {
-					httpMetaUi.setHttpStatus(Integer.parseInt(statusStr));
-				}
-
-				JSONObject headersObj = (JSONObject) httpMetaObj.get("Headers");
-				if (headersObj != null) {
-					List<HttpAdapterExtraHeaderUI> headerList = new ArrayList<>();
-					for (Object key : headersObj.keySet()) {
-						JSONArray headerValueArr = (JSONArray) headersObj.get((String) key);
-						HttpAdapterExtraHeaderUI headerUi = new HttpAdapterExtraHeaderUI((String) key,
-								headerValueArr.toString());
-						headerList.add(headerUi);
-					}
-					httpMetaUi.setHeaderList(headerList);
-				}
-
-				eaiLogUI.setHttpMeta(httpMetaUi);
-			} catch (Exception e) {
-				logger.error("HTTP_META parsing error", e);
-			}
-		}
-
 		return eaiLogUI;
 	}
 

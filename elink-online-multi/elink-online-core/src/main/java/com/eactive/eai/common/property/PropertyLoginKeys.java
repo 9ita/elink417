@@ -11,7 +11,7 @@ package com.eactive.eai.common.property;
 * @see : 
 * @since   :JDK v1.4.2
 */
-public interface PropertyLoginKeys 
+public abstract class PropertyLoginKeys
 { 
 	//로그인 및 로그아웃
 	public static String LOGIN                = "LOGIN";
@@ -21,6 +21,8 @@ public interface PropertyLoginKeys
 	public static String LOGIN_VALIDATION_YN  = "LOGIN_VALIDATION_YN";
 	public static String LOGIN_DUP_CHECK_YN   = "LOGIN_DUP_CHECK_YN";
 	public static String UUID_VALIDATION_YN   = "UUID_VALIDATION_YN";
+	public static String LOGIN_POLICY         = "LOGIN_POLICY";
+	public static String LOGIN_POLLING_CHECK_YN = "LOGIN_POLLING_CHECK_YN";
 
 	//메시지 및 코드
 	public static String DUPLICATE_LOGIN_CODE  = "DUPLICATE_LOGIN_CODE";
@@ -51,7 +53,51 @@ public interface PropertyLoginKeys
 	//결과추출항목(표준전문)
 	public static String BEGIN_BRN_CD         = "BEGIN_BRN_CD";  // 소속국
 	public static String BEGIN_ROFC_CD        = "BEGIN_ROFC_CD"; //소속청
-	
-	
+
+	public static String getCustomUserId(String userId, String uuid){
+		String customUseriId = null;
+		if (isLoginDupCheck()) {
+			customUseriId = userId;
+		} else {
+			customUseriId = userId + "_" + uuid;
+		}
+		return customUseriId;
+	}
+	public static boolean isLoginDupCheck(){
+		String dupCheckYn = PropManager.getInstance().getProperties(PropertyLoginKeys.LOGIN).getProperty(PropertyLoginKeys.LOGIN_DUP_CHECK_YN, "N");
+		if ("Y".equalsIgnoreCase(dupCheckYn)){
+			return true;
+		}
+		return false;
+	}
+	public static boolean isLoginValidation(){
+		String loginValidationYn = PropManager.getInstance().getProperties(PropertyLoginKeys.LOGIN).getProperty(PropertyLoginKeys.LOGIN_VALIDATION_YN, "N");// 로그인 validation
+		if ("Y".equalsIgnoreCase(loginValidationYn)){
+			return true;
+		}
+		return false;
+	}
+	public static boolean isUuidValidation(){
+		String uuidValidationYn = PropManager.getInstance().getProperties(PropertyLoginKeys.LOGIN).getProperty(PropertyLoginKeys.UUID_VALIDATION_YN, "N");// uuid validation
+		if ("Y".equalsIgnoreCase(uuidValidationYn)){
+			return true;
+		}
+		return false;
+	}
+	public static boolean isLoginPollingCheck(){
+		String loginPollingCheckYn = PropManager.getInstance().getProperties(PropertyLoginKeys.LOGIN).getProperty(PropertyLoginKeys.LOGIN_POLLING_CHECK_YN, "N");// uuid validation
+		if ("Y".equalsIgnoreCase(loginPollingCheckYn)){
+			return true;
+		}
+		return false;
+	}
+	public static boolean isLoginLogging(){
+		String loginLoggingYn = PropManager.getInstance().getProperties(PropertyLoginKeys.LOGIN).getProperty(PropertyLoginKeys.LOGIN_LOGGING_YN, "N");// uuid validation
+		if ("Y".equalsIgnoreCase(loginLoggingYn)){
+			return true;
+		}
+		return false;
+	}
+
 	
 } 

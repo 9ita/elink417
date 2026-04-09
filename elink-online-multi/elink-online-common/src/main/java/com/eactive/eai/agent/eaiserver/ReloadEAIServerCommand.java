@@ -30,8 +30,12 @@ public class ReloadEAIServerCommand extends Command {
 			String name = null;
 
 			name = (String) args;
-			if (name != null) {
-				manager.reloadEAIServer(name);
+			if(name != null){
+				if("ALL".equals(name)){
+					manager.reload();
+				}else{
+					manager.reloadEAIServer(name);
+				}
 			}
 
 		} catch (Exception e) {

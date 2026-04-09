@@ -1,6 +1,6 @@
-<%@ page import="java.util.*"%>
+﻿<%@ page import="java.util.*"%>
 <%@ page import="com.eactive.eai.common.message.*,java.text.SimpleDateFormat"%>
-<%@ page import="javax.jms.*,com.eactive.eai.flowcontrol.jms.*,javax.naming.*"%>
+<%@ page import="jakarta.jms.*,com.eactive.eai.flowcontrol.jms.*,javax.naming.*"%>
 <%@ page language="java" contentType="text/html;charset=utf-8"%>
 <%!
 public final static String JMS_FACTORY = "com.eactive.eai.common.FlowRouterConnectionFactory";
@@ -15,7 +15,7 @@ public ArrayList displayQueue(String queueName, String mSelector, int maxCount) 
 	QueueConnection qcon = null;
 	QueueSession qsession = null;
 	QueueBrowser qbrowser = null;
-	javax.jms.Queue queue = null;
+	jakarta.jms.Queue queue = null;
 	
 	int count = 0;
 	try {
@@ -29,7 +29,7 @@ public ArrayList displayQueue(String queueName, String mSelector, int maxCount) 
 	    qcon = qconFactory.createQueueConnection();
 	    
 	    qsession = qcon.createQueueSession(false, Session.AUTO_ACKNOWLEDGE);
-	    queue = (javax.jms.Queue) ctx.lookup(queueName);
+	    queue = (jakarta.jms.Queue) ctx.lookup(queueName);
 		
 		if(mSelector != null && mSelector.length() > 0) {
 	    	qbrowser = qsession.createBrowser(queue, mSelector);
@@ -117,7 +117,7 @@ public ArrayList purgeQueue(String queueName, String mSelector, int purgeSize, b
 	QueueConnection qcon = null;
 	QueueSession qsession = null;
 	QueueReceiver qreceiver = null;
-	javax.jms.Queue queue = null;
+	jakarta.jms.Queue queue = null;
 	
 	long sTime = System.currentTimeMillis();
 	
@@ -136,7 +136,7 @@ public ArrayList purgeQueue(String queueName, String mSelector, int purgeSize, b
 	    qcon = qconFactory.createQueueConnection();
 	    
 	    qsession = qcon.createQueueSession(false, Session.AUTO_ACKNOWLEDGE);
-	    queue = (javax.jms.Queue) ctx.lookup(queueName);
+	    queue = (jakarta.jms.Queue) ctx.lookup(queueName);
 		
 		if(mSelector != null && mSelector.length() > 0) {
 			qreceiver = qsession.createReceiver(queue, mSelector);

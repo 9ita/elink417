@@ -223,6 +223,10 @@ public class GWRequestProcessor extends RequestProcessorSupport {
 
 				if (isSync || isError) {
 					adapterLog(new GatewayLogVO(outboundEaiBizCode, uuid,"300", outboundAdapterGroupName, "RECV", outboundEncode, errMsg, msgKey, traceKey), resObject);//outbound 수신 - 300
+				}else{
+					if (!isSync && (outboundAdapterType.equals(Keys.TYPE_HTTP) || outboundAdapterType.equals(Keys.TYPE_HTTP_CUSTOM))){
+						adapterLog(new GatewayLogVO(outboundEaiBizCode, uuid,"201", outboundAdapterGroupName, "RECV", outboundEncode, errMsg, msgKey, traceKey), resObject);//async 시간 - 299
+					}
 				}
 			}
 
@@ -231,7 +235,7 @@ public class GWRequestProcessor extends RequestProcessorSupport {
 			}
 		}catch(GWException e){
 			GWErrorVO errorVo1 = e.getExceptionVo();
-			adapterLog(new GatewayLogVO(errorVo1.getEaiBizCode(), uuid,"900", errorVo1.getAdpater(), errorVo1.getIo(), errorVo1.getEncode(), errorVo1.getErrMsg(), msgKey, traceKey), "");
+			adapterLog(new GatewayLogVO(errorVo1.getEaiBizCode(), uuid,"900", errorVo1.getAdapter(), errorVo1.getIo(), errorVo1.getEncode(), errorVo1.getErrMsg(), msgKey, traceKey), "");
 			resObject = errorVo1.getErrMsg();
 		}catch(Exception e){
 			adapterLog(new GatewayLogVO("UNKNOW", uuid,"900", inboundAdapterName, "UNKOWN", "EUC-KR", e.getMessage(),msgKey, traceKey), "");

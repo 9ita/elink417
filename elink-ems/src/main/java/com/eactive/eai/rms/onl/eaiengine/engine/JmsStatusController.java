@@ -55,8 +55,8 @@ public class JmsStatusController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/eaiengine/process/jmsStatus.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request, String command, String searchEaiSevrInstncName,
-			String searchName, String searchDepth) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request, @RequestParam(name = "command", required = false) String command, @RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName,
+			@RequestParam(name = "searchName", required = false) String searchName, @RequestParam(name = "searchDepth", required = false) String searchDepth) throws Exception {
 
 		String serverNm = DataSourceContextHolder.getDataSourceType().getName();
 		String keyVal = "JMX.SERVER." + serverNm;

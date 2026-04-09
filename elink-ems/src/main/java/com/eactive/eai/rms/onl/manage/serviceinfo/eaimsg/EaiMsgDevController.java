@@ -113,7 +113,7 @@ public class EaiMsgDevController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/eaiMsgDevMan.json", params = "cmd=LIST_INIT")
-	private ModelAndView listInitCombo(HttpServletRequest request, HttpServletResponse response, String codeGroupArr)
+	private ModelAndView listInitCombo(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "codeGroupArr", required = false) String codeGroupArr)
 			throws Exception {
 
 		List<String> codeGroupList = new ArrayList<String>();

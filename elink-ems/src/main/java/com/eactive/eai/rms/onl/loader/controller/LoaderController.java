@@ -40,7 +40,7 @@ import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.log4j.Logger;
-import org.jdom2.Element;
+import org.jdom.Element;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
@@ -118,7 +118,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=layout","control=upload"})
-    public ModelAndView layoutLoad(HttpServletRequest request, HttpServletResponse response ,String method, String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView layoutLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "method", required = false) String method, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
     	long sTotalTime = System.currentTimeMillis();
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
@@ -225,7 +225,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=transform","control=upload"})
-    public ModelAndView transformLoad(HttpServletRequest request, HttpServletResponse response ,String method, String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView transformLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "method", required = false) String method, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
     	long sTotalTime = System.currentTimeMillis();
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
@@ -324,7 +324,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=upload"})
-    public ModelAndView interfaceLoad(HttpServletRequest request, HttpServletResponse response ,String method, String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView interfaceLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "method", required = false) String method, @RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
     	long sTotalTime = System.currentTimeMillis();
     	//logger.info("------------- INTERFACE --------------");
         boolean isJSONResult=false;
@@ -360,7 +360,7 @@ public class LoaderController implements InterceptorSkipController {
         		if(dt != null){
         			//취약점소스 수정 2020.08.27
         			DataSourceContextHolder.setDataSourceType(dt);
-        		//	loaderService.insertInterfaceLoading(dt,path , fileName );
+        			loaderService.insertInterfaceLoading(dt,path , fileName );
         		}
         		
         	}
@@ -457,7 +457,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=adapter","control=upload"})
-    public ModelAndView adapterLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String fileName ) throws Exception {
+    public ModelAndView adapterLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_UPLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + "TST" + File.separator + FileWriteUtil.ADAPTER + File.separator ;
         boolean isJSONResult=false;
@@ -520,7 +520,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=adapter","control=uploadSync"})
-    public ModelAndView adapterLoadSync(HttpServletRequest request, HttpServletResponse response ,String serviceType , String fileName ) throws Exception {
+    public ModelAndView adapterLoadSync(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
     	String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_UPLOAD_PATH);
     	String path = iomapPath + serviceType + File.separator + "TST" + File.separator + FileWriteUtil.ADAPTER + File.separator ;
         boolean isJSONResult=false;
@@ -602,7 +602,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=adapter","control=uploadall"})
-    public ModelAndView adapterLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ) throws Exception {
+    public ModelAndView adapterLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_UPLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + "TST" + File.separator + FileWriteUtil.ADAPTER + File.separator ;
         boolean isJSONResult=false;
@@ -694,7 +694,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=layout","control=download"})
-    public ModelAndView layoutDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView layoutDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.LAYOUT + File.separator ;
         boolean isJSONResult=false;
@@ -756,7 +756,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=layout","control=downloadall"})
-    public ModelAndView layoutDownLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ) throws Exception {
+    public ModelAndView layoutDownLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
         	isJSONResult = true;
@@ -818,7 +818,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=transform","control=download"})
-    public ModelAndView transformDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView transformDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.TRANSFORM + File.separator ;
         boolean isJSONResult=false;
@@ -881,7 +881,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=transform","control=downloadall"})
-    public ModelAndView transformDownLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ) throws Exception {
+    public ModelAndView transformDownLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
         	isJSONResult = true;
@@ -940,7 +940,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=download"})
-    public ModelAndView interfaceDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView interfaceDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.INTERFACE + File.separator ;
         boolean isJSONResult=false;
@@ -1003,7 +1003,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=interface","control=downloadall"})
-    public ModelAndView interfaceDownLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ) throws Exception {
+    public ModelAndView interfaceDownLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ) throws Exception {
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
         	isJSONResult = true;
@@ -1063,7 +1063,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=adapter","control=download"})
-    public ModelAndView adapterDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView adapterDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
 
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + "TST" + File.separator + FileWriteUtil.ADAPTER + File.separator ;
@@ -1128,7 +1128,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=adapter","control=downloadall"})
-    public ModelAndView adapterDownLoadAll(HttpServletRequest request, HttpServletResponse response ,String serviceType ,String like ) throws Exception {
+    public ModelAndView adapterDownLoadAll(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType ,@RequestParam(name = "like", required = false) String like ) throws Exception {
 
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + "TST" + File.separator + FileWriteUtil.ADAPTER + File.separator ;
@@ -1192,7 +1192,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=admin","control=upload"})
-    public ModelAndView adminLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView adminLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
 
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_UPLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.ADMIN + File.separator ;
@@ -1251,7 +1251,7 @@ public class LoaderController implements InterceptorSkipController {
      * @throws Exception
      */
     @RequestMapping( params ={"cmd=admin","control=download"})
-    public ModelAndView adminDownLoad(HttpServletRequest request, HttpServletResponse response ,String serviceType , String bzwkDstcd, String fileName ) throws Exception {
+    public ModelAndView adminDownLoad(HttpServletRequest request, HttpServletResponse response ,@RequestParam(name = "serviceType", required = false) String serviceType , @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName ) throws Exception {
 
         String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
         String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.ADMIN + File.separator ;
@@ -1310,25 +1310,25 @@ public class LoaderController implements InterceptorSkipController {
     
     @RequestMapping(params ={"cmd=interface","control=file-upload"}, method = RequestMethod.POST)
 	public ModelAndView uploadInterfaceFile(@RequestParam("file") MultipartFile multipartFile,
-			String serviceType, String bzwkDstcd, String cmd) throws Exception {
+			@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "cmd", required = false) String cmd) throws Exception {
 		return uploadeFile(multipartFile, serviceType, bzwkDstcd, cmd);
 	}
     
     @RequestMapping(params ={"cmd=layout","control=file-upload"}, method = RequestMethod.POST)
     public ModelAndView uploadLayoutFile(@RequestParam("file") MultipartFile multipartFile,
-    		String serviceType, String bzwkDstcd, String cmd) throws Exception {
+    		@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "cmd", required = false) String cmd) throws Exception {
     	return uploadeFile(multipartFile, serviceType, bzwkDstcd, cmd);
     }
     
     @RequestMapping(params ={"cmd=transform","control=file-upload"}, method = RequestMethod.POST)
     public ModelAndView uploadTransformFile(@RequestParam("file") MultipartFile multipartFile,
-    		String serviceType, String bzwkDstcd, String cmd) throws Exception {
+    		@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "cmd", required = false) String cmd) throws Exception {
     	return uploadeFile(multipartFile, serviceType, bzwkDstcd, cmd);
     }
     
     @RequestMapping(params ={"cmd=adapter","control=file-upload"}, method = RequestMethod.POST)
     public ModelAndView uploadAdapterFile(@RequestParam("file") MultipartFile multipartFile,
-    		String serviceType, String bzwkDstcd, String cmd) throws Exception {
+    		@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "cmd", required = false) String cmd) throws Exception {
     	return uploadeFile(multipartFile, serviceType, bzwkDstcd, cmd);
     }
     
@@ -1373,8 +1373,8 @@ public class LoaderController implements InterceptorSkipController {
 	 */
 	@SuppressWarnings("deprecation")
 	@RequestMapping(params = { "cmd=schedule", "control=upload" })
-	public ModelAndView scheduleDeployDataApply(HttpServletRequest request, HttpServletResponse response, String userId,
-			String userIp, String serviceType, String cmTitle, String cmDate, String cmTime, String items)
+	public ModelAndView scheduleDeployDataApply(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "userId", required = false) String userId,
+			@RequestParam(name = "userIp", required = false) String userIp, @RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "cmTitle", required = false) String cmTitle, @RequestParam(name = "cmDate", required = false) String cmDate, @RequestParam(name = "cmTime", required = false) String cmTime, @RequestParam(name = "items", required = false) String items)
 			throws Exception {
 		try {
 			if (StringUtils.isBlank(items)) {
@@ -1442,7 +1442,7 @@ public class LoaderController implements InterceptorSkipController {
 	 */
 	@SuppressWarnings("rawtypes")
 	@RequestMapping( params ={"cmd=interface","control=downloadfull"})
-	public ModelAndView interfaceDownLoadFully(String serviceType, String interfaceId) throws Exception {
+	public ModelAndView interfaceDownLoadFully(@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "interfaceId", required = false) String interfaceId) throws Exception {
 		DataSourceType dt = DataSourceTypeManager.getDataSourceType(serviceType);
 		DataSourceContextHolder.setDataSourceType(dt);
 
@@ -1509,7 +1509,7 @@ public class LoaderController implements InterceptorSkipController {
 	 * @throws Exception
 	 */
 	@RequestMapping( params ={"cmd=interface","control=uploadfull"})
-	public ModelAndView interfaceLoadFully(String serviceType, String bizCode, String interfaceId) throws Exception {
+	public ModelAndView interfaceLoadFully(@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bizCode", required = false) String bizCode, @RequestParam(name = "interfaceId", required = false) String interfaceId) throws Exception {
 		DataSourceType dt = DataSourceTypeManager.getDataSourceType(serviceType);
 		DataSourceContextHolder.setDataSourceType(dt);
 

@@ -153,7 +153,7 @@ public class BapHolidayController extends BapBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bap/admin/schedule/holidayMan.json",params = "cmd=LIST_ORGAN_FILE")
     public ModelAndView initOrganFileCombo( HttpServletRequest request,
-            HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
     	
 		List<Map<String, Object>> bjobMsgDstcd     = service.selectBjobMsgDstcd(bjobBzwkDstcd);
 		List<Map<String, Object>> osidInstiDstcd   = service.selectOsidInstiDstcd(bjobBzwkDstcd);
@@ -168,7 +168,7 @@ public class BapHolidayController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/schedule/holidayMan.json",params = "cmd=LIST_SEND_RECV")
     public ModelAndView initSendRecvCombo( HttpServletRequest request,
-            HttpServletResponse response, String bjobMsgDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobMsgDstcd", required = false) String bjobMsgDstcd) throws Exception {
     	
 		List<Map<String, Object>> bjobPtrnDstcd     = service.selectBjobPtrnDstcd(bjobMsgDstcd);
         

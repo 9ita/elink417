@@ -99,8 +99,8 @@ public class SocketConnectionController extends BaseController {
 	@PostMapping(value = "/onl/adapter/socket/socketConnection.json", params = "cmd=LIST")
 	public ResponseEntity<GridResponse<HashMap<String, Object>>> selectList(
 							HttpServletRequest request,
-							String searchEaiSevrInstncName,
-							String searchAdptrBzwkGroupName) {
+							@RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName,
+							@RequestParam(name = "searchAdptrBzwkGroupName", required = false) String searchAdptrBzwkGroupName) {
 
 		List<EAIServer> serverList = new ArrayList<>();
 
@@ -136,10 +136,10 @@ public class SocketConnectionController extends BaseController {
 	@PostMapping(value = "/onl/adapter/socket/socketConnection.json", params = "cmd=TRANSACTION_STARTSTOP")
 	public ResponseEntity<SimpleResponse> transactionStartStop(
 							HttpServletRequest request,
-							String searchEaiSevrInstncName,
-							String adptrBzwkGroupName, String adptrBzwkName,
-							String remoteAddress,
-							String localAddress, String session)
+							@RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName,
+							@RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName, @RequestParam(name = "adptrBzwkName", required = false) String adptrBzwkName,
+							@RequestParam(name = "remoteAddress", required = false) String remoteAddress,
+							@RequestParam(name = "localAddress", required = false) String localAddress, @RequestParam(name = "session", required = false) String session)
 							throws Exception {
 
 		EAIServer eaiServer = eaiServerService.getByEaiSevrInstncName(

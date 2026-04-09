@@ -53,7 +53,7 @@ public class SysDomainController extends OnlBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/onl/admin/common/sysDomainMan.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchSysDomnName, String searchSysDomnDesc) throws Exception {
+			JsonPageVo pageVo ,@RequestParam(name = "searchSysDomnName", required = false) String searchSysDomnName, @RequestParam(name = "searchSysDomnDesc", required = false) String searchSysDomnDesc) throws Exception {
 		
 		HashMap map = service.selectList( pageVo.getStartNum(), pageVo.getEndNum(), searchSysDomnName, searchSysDomnDesc);
 		
@@ -72,7 +72,7 @@ public class SysDomainController extends OnlBaseAnnotationController  {
 
 	@RequestMapping(value= "/onl/admin/common/sysDomainMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String sysDomnName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "sysDomnName", required = false) String sysDomnName) throws Exception {
 		
 		HashMap map = service.selectDetail(sysDomnName);
 
@@ -98,7 +98,7 @@ public class SysDomainController extends OnlBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/onl/admin/common/sysDomainMan.json",params = "cmd=DELETE")
 	private String delete(HttpServletRequest request,
-			HttpServletResponse response, String sysDomnName ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "sysDomnName", required = false) String sysDomnName ) throws Exception {
 		HashMap paramMap = new HashMap();
 		paramMap.put("sysDomnName", sysDomnName);		
 		service.delete(paramMap);

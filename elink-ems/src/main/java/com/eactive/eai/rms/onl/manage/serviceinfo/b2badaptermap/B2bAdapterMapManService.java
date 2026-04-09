@@ -114,9 +114,9 @@ public class B2bAdapterMapManService extends BaseService {
 	}
 
 	public Map<String, List<?>> selectListDetailCombo() {
-		List<Map<String, String>> instanceList = eaiServerInfoService.findEaiSevrInstncNames();// EAI 서버 인스턴스명
-		List<AdapterGroupUI> ouAdapterList = adapterManService.selectListComboForAdptrIoDstcd("OU");// 수동시스템인터페이스유형
-		List<ComboVo> extList = comboService.getFromB2BService();// 기관코드
+		List<Map<String, String>> instanceList = eaiServerInfoService.findEaiSevrInstncNames();// EAI ?쒕쾭 ?몄뒪?댁뒪紐?
+		List<AdapterGroupUI> ouAdapterList = adapterManService.selectListComboForAdptrIoDstcd("OU");// ?섎룞?쒖뒪?쒖씤?고럹?댁뒪?좏삎
+		List<ComboVo> extList = comboService.getFromB2BService();// 湲곌?肄붾뱶
 
 		HashMap<String, List<?>> map = new HashMap<>();
 		map.put("instanceList", instanceList);

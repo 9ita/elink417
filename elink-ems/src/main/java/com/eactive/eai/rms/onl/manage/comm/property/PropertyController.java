@@ -55,7 +55,7 @@ public class PropertyController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/propertyMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<PropertyGroupUI> selectDetail(String prptyGroupName) {
+	public ResponseEntity<PropertyGroupUI> selectDetail(@RequestParam(name = "prptyGroupName", required = false) String prptyGroupName) {
 		PropertyGroupUI propertyGroupUI = propertyManService.selectDetail(prptyGroupName);
 		return ResponseEntity.ok(propertyGroupUI);
 	}

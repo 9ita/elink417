@@ -169,7 +169,7 @@ public class JmsQueueMonitorManController extends OnlBaseAnnotationController {
     }
 	@RequestMapping(value= "/onl/admin/service/jmsQueueMonitorMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String nonSynczTranQueName , String sevrInstncName ) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "nonSynczTranQueName", required = false) String nonSynczTranQueName , @RequestParam(name = "sevrInstncName", required = false) String sevrInstncName ) throws Exception {
 		
 		HashMap map = service.selectDetail(nonSynczTranQueName ,sevrInstncName);
 		ModelAndView modelAndView = new ModelAndView("jsonView",map);	

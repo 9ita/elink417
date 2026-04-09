@@ -2,8 +2,6 @@ package com.eactive.eai.adapter.http;
 
 import org.apache.commons.lang3.StringUtils;
 
-import com.eactive.eai.outbound.HTTPProcess;
-
 public class HttpStatusException extends Exception {
 	/**
 	 * 
@@ -53,7 +51,7 @@ public class HttpStatusException extends Exception {
 
 	public String getCode() {
 		if (StringUtils.isBlank(code)) {
-			return HTTPProcess.STATUS_ERROR;
+			return String.format("Http Status: %d", status);
 		} else {
 			return code;
 		}

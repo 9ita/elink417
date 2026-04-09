@@ -19,6 +19,7 @@ import org.springframework.validation.BindingResult;
 import org.springframework.validation.FieldError;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
@@ -61,7 +62,7 @@ public class LifecycleController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/lifecycleMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<LifecycleUI> selectDetail(String lifeCyclClsName) {
+	public ResponseEntity<LifecycleUI> selectDetail(@RequestParam(name = "lifeCyclClsName", required = false) String lifeCyclClsName) {
 		LifecycleUI lifecycleUI = lifecycleManService.selectDetail(lifeCyclClsName);
 		return ResponseEntity.ok(lifecycleUI);
 	}

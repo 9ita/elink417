@@ -60,7 +60,7 @@ public class CmService extends OnlBaseService {
     			String data = fileName.substring(0,fileName.length()-4);
     			al.add(data);
     			logger.info("CmService interface : fileName =" + fileName +" , data =" + data +" , path = "+ path);
-    			//loaderService.insertInterfaceLoading(dt,path , fileName);
+    			loaderService.insertInterfaceLoading(dt,path , fileName);
     			HashMap map = (HashMap)loaderService.parse(path + fileName);
     			ArrayList<HashMap> list = (ArrayList<HashMap>)map.get("TSEAIHS04");
     			if (list != null && list.size()>0){

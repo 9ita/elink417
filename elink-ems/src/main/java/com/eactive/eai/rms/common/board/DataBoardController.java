@@ -102,7 +102,7 @@ public class DataBoardController extends BaseAnnotationController  {
 	
 	@RequestMapping(value= "/common/board/dataBoardMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, int seqNo, String replay) throws Exception {
+			HttpServletResponse response, @RequestParam("seqNo") int seqNo, @RequestParam(name = "replay", required = false) String replay) throws Exception {
 		HashMap map = null;
 		String userId = SessionManager.getUserId(request);
 		if(seqNo > 0) {
@@ -199,7 +199,7 @@ public class DataBoardController extends BaseAnnotationController  {
 	
 	@RequestMapping(value= "/common/board/dataBoardMan.file", params = "cmd=DOWNLOAD")
     public void fileDownload(HttpServletRequest request,
-			HttpServletResponse response, int seqNo, String path) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "seqNo", required = false) int seqNo, @RequestParam(name = "path", required = false) String path) throws Exception {
 		HashMap map = (HashMap)service.selectDetail(seqNo,"","TSEAIRB03");
 		
 		if(map == null) {

@@ -4,7 +4,6 @@ import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.Properties;
 
-// Jeus 업데이트 후 jakarta 변경, 2026.02.19
 import javax.resource.NotSupportedException;
 import javax.transaction.xa.XAException;
 import javax.transaction.xa.XAResource;

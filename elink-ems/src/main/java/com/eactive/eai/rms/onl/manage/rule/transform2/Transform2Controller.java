@@ -103,7 +103,7 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST_INIT_COMBO")
-	public ResponseEntity<Map<String, Object>> initCombo(HttpServletRequest request, String eaiSvcName, String cnvsnName) {
+	public ResponseEntity<Map<String, Object>> initCombo(HttpServletRequest request, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "cnvsnName", required = false) String cnvsnName) {
 
 		String roleId = SessionManager.getRoleIdString(request);
 		String isAdmin = "N";
@@ -148,14 +148,14 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST_LAYOUT_ITEM")
-	public ResponseEntity<GridResponse<LayoutItemUI>> listLayoutItem(String loutName) {
+	public ResponseEntity<GridResponse<LayoutItemUI>> listLayoutItem(@RequestParam(name = "loutName", required = false) String loutName) {
 		List<LayoutItemUI> list = service.selectLayoutItems(loutName);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<TransformUI>> list(Pageable pageable, String searchCnvsnName,
-			String searchCnvsnDesc, String searchBizCode, String searchIfSvcCd) {
+	public ResponseEntity<GridResponse<TransformUI>> list(Pageable pageable, @RequestParam(name = "searchCnvsnName", required = false) String searchCnvsnName,
+			@RequestParam(name = "searchCnvsnDesc", required = false) String searchCnvsnDesc, @RequestParam(name = "searchBizCode", required = false) String searchBizCode, @RequestParam(name = "searchIfSvcCd", required = false) String searchIfSvcCd) {
 
 		Page<TransformUI> page = service
 				.selectList(pageable, searchCnvsnName, searchCnvsnDesc, searchBizCode, searchIfSvcCd);
@@ -190,7 +190,7 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String cnvsnName, String eaiSvcName, String cnvsnType) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "cnvsnName", required = false) String cnvsnName, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "cnvsnType", required = false) String cnvsnType) {
 
 		service.delete(cnvsnName, eaiSvcName, cnvsnType);
 
@@ -215,7 +215,7 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=DELETE_LIST")
-	public ResponseEntity<SimpleResponse> deleteMulti(String[] cnvsnNames, String[] eaiSvcNames, String[] cnvsnTypes) {
+	public ResponseEntity<SimpleResponse> deleteMulti(@RequestParam(name = "cnvsnNames", required = false) String[] cnvsnNames, @RequestParam(name = "eaiSvcNames", required = false) String[] eaiSvcNames, @RequestParam(name = "cnvsnTypes", required = false) String[] cnvsnTypes) {
 		String message = "";
 
 		int idx = 0;
@@ -251,14 +251,14 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST_TRANSFORM_SOURCE_RESULT")
-	public ResponseEntity<GridResponse<TransformSourceResultUI>> transformSourceResult(String cnvsnName) {
+	public ResponseEntity<GridResponse<TransformSourceResultUI>> transformSourceResult(@RequestParam(name = "cnvsnName", required = false) String cnvsnName) {
 		List<TransformSourceResultUI> list = service.selectTransformSourceResult(cnvsnName);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST_TRANSFORM_ITEM")
-	public ResponseEntity<GridResponse<LayoutItemUI>> transformItem(String cnvsnName, String loutName,
-			String srcLayoutName) {
+	public ResponseEntity<GridResponse<LayoutItemUI>> transformItem(@RequestParam(name = "cnvsnName", required = false) String cnvsnName, @RequestParam(name = "loutName", required = false) String loutName,
+			@RequestParam(name = "srcLayoutName", required = false) String srcLayoutName) {
 		List<LayoutItemUI> list = service.selectTransformItems(cnvsnName, loutName, srcLayoutName);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}
@@ -302,7 +302,7 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<SimpleResponse> initialize(String cnvsnName) {
+	public ResponseEntity<SimpleResponse> initialize(@RequestParam(name = "cnvsnName", required = false) String cnvsnName) {
 		String message;
 		try {
 			CommonCommand command = new CommonCommand("com.eactive.eai.agent.transformer.ReloadTransformCommand", cnvsnName);
@@ -315,7 +315,7 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.json", params = "cmd=LIST_INITIALIZE")
-	public ResponseEntity<SimpleResponse> listInitialize(String[] chkItems) {
+	public ResponseEntity<SimpleResponse> listInitialize(@RequestParam(name = "chkItems", required = false) String[] chkItems) {
 
 		Vector<String> vec = new Vector<>();
 		for (String chkItem : chkItems) {
@@ -372,8 +372,8 @@ public class Transform2Controller extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/rule/transform2/transform2Man.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(String searchCnvsnName, String searchCnvsnDesc, String searchBizCode,
-			String searchIfSvcCd) throws Exception {
+	public ModelAndView listGridToExcel(@RequestParam(name = "searchCnvsnName", required = false) String searchCnvsnName, @RequestParam(name = "searchCnvsnDesc", required = false) String searchCnvsnDesc, @RequestParam(name = "searchBizCode", required = false) String searchBizCode,
+			@RequestParam(name = "searchIfSvcCd", required = false) String searchIfSvcCd) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<>();
 		List<Map<String, Object>> datas = service
 				.selectListToExcel(searchCnvsnName, searchCnvsnDesc, searchBizCode, searchIfSvcCd);

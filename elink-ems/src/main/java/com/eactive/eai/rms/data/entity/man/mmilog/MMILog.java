@@ -20,36 +20,43 @@ import lombok.EqualsAndHashCode;
 
 @Entity
 @Table(name = "tseairm26")
-@org.hibernate.annotations.Table(appliesTo = "tseairm26", comment = "EIMS 배포 이력")
+@org.hibernate.annotations.Table(appliesTo = "tseairm26", comment = "EIMS 배포 로그")
 public class MMILog extends AbstractEntity<MMILogId> implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@EmbeddedId
 	private MMILogId id;
 
-	@Column(length = 5)
-	@Comment("버전정보")
-	private String verinfo;
+	@Column(nullable = false, length = 1)
+	@Comment("서버구분코드")
+	private String eaiSevrDstcd;
 
-	@Column(length = 1)
-	@Comment("액션유형 (U:업로드, D:삭제)")
-	private String actionType;
+	@Column(nullable = false, length = 1000)
+	@Comment("변환명")
+	private String cnvsnName;
+
+	@Column(nullable = false, length = 1000)
+	@Comment("레이아웃명")
+	private String loutName;
+
+	@Lob
+	//@Column(nullable = false) // for oracle
+	@Column(nullable = false, columnDefinition = "TEXT")
+	@Comment("요청내용")
+	private String reqDstcd;
+
+	@Lob
+	//@Column(nullable = false) // for oracle
+	@Column(nullable = false, columnDefinition = "TEXT")
+	@Comment("응답내용")
+	private String resDstcd;
+
+	@Column(length = 30)
+	@Comment("인터페이스 ID")
+	private String interfaceId;
 
 	@Column(length = 10)
 	@Comment("배포자 ID")
 	private String deployId;
-
-	@Lob
-	@Column
-	@Comment("원본 데이터")
-	private String content;
-
-	@Column(length = 10)
-	@Comment("처리결과코드")
-	private String resultCd;
-
-	@Column(length = 500)
-	@Comment("처리결과메시지")
-	private String resultMsg;
 
 }

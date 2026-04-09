@@ -24,12 +24,6 @@ public class HttpClientAdapterServiceFactory {
 		AdapterPropManager manager = AdapterPropManager.getInstance();
 		Properties outboundProp = manager.getProperties(info.getPropGroupName());
 		String className = outboundProp.getProperty(HttpClientAdapterServiceKey.HTTP_TYPE);
-		
-		String classNameSuffix = outboundProp.getProperty(HttpClientAdapterServiceKey.HTTP_TYPE_SUFFIX);
-		if (StringUtils.isNotBlank(classNameSuffix)) {
-			className += classNameSuffix.trim();
-		}
-		
 		HttpClientAdapterService service = null;
 		if (adapters.containsKey(adapterName)) {
 			service = adapters.get(adapterName);
@@ -47,12 +41,6 @@ public class HttpClientAdapterServiceFactory {
 		AdapterPropManager manager = AdapterPropManager.getInstance();
 		Properties outboundProp = manager.getProperties(info.getPropGroupName());
 		String className = outboundProp.getProperty(HttpClientAdapterServiceKey.HTTP_TYPE);
-		
-		String classNameSuffix = outboundProp.getProperty(HttpClientAdapterServiceKey.HTTP_TYPE_SUFFIX);
-		if (StringUtils.isNotBlank(classNameSuffix)) {
-			className += classNameSuffix.trim();
-		}
-		
 		//Context type 과 Properties type 분기
 		if (className.contains("HttpClient5")){
 			return createFactoryForContext(className, info);
@@ -184,8 +172,6 @@ public class HttpClientAdapterServiceFactory {
 			} catch (NumberFormatException e) {
 				throw new Exception(context.getAdapterName() + " | " + HttpClientAdapterContext.CONNECTION_TIMEOUT+ " | " + e.getMessage());
 			}
-		} else {
-			context.setConnectionTimeout(HttpClientAdapterServiceKey.DEFAULT_CONNECTION_TIMEOUT);
 		}
 		/**
 		 * HTTP_TIME_OUT
@@ -199,8 +185,6 @@ public class HttpClientAdapterServiceFactory {
 			} catch (NumberFormatException e) {
 				throw new Exception(context.getAdapterName() + " | " + HttpClientAdapterContext.HTTP_TIME_OUT+ " | " + e.getMessage());
 			}
-		} else {
-			context.setTimeout(HttpClientAdapterServiceKey.DEFAULT_TIME_OUT);
 		}
 		/**
 		 * CONTENT_TYPE
@@ -245,7 +229,7 @@ public class HttpClientAdapterServiceFactory {
 				throw new Exception(context.getAdapterName() + " | " + HttpClientAdapterContext.MAX_TOTAL_CONNECTIONS + " | " + e.getMessage());
 			}
 		}else{
-			context.setMaxTotalConnections(HttpClientAdapterServiceKey.DEFAULT_MAX_TOTAL_CONNECTIONS);
+			context.setMaxTotalConnections(100);
 		}
 		/**
 		 * MAX_CONNECTION_PER_HOST
@@ -402,28 +386,10 @@ public class HttpClientAdapterServiceFactory {
 			}
 		}
 		/**
-		 * ADAPTER_REQUEST_FILTERS
+		 * INBOUND_HEADER_TRANS_KEYS
 		 */
-		if (!"".equals(prop.getProperty(HttpClientAdapterContext.ADAPTER_REQUEST_FILTERS, "").trim())) {
-			context.setAdapterRequestFilters(prop.getProperty(HttpClientAdapterContext.ADAPTER_REQUEST_FILTERS, context.getAdapterRequestFilters()).trim());
-		}
-		/**
-		 * ADAPTER_RESPONSE_FILTERS
-		 */
-		if (!"".equals(prop.getProperty(HttpClientAdapterContext.ADAPTER_RESPONSE_FILTERS, "").trim())) {
-			context.setAdapterResponseFilters(prop.getProperty(HttpClientAdapterContext.ADAPTER_RESPONSE_FILTERS, context.getAdapterResponseFilters()).trim());
-		}
-		/**
-		 * ADAPTER_FILTER_PARAMETERS
-		 */
-		if (!"".equals(prop.getProperty(HttpClientAdapterContext.ADAPTER_FILTER_PARAMETERS, "").trim())) {
-			context.setAdapterFilterParameters(prop.getProperty(HttpClientAdapterContext.ADAPTER_FILTER_PARAMETERS, context.getAdapterFilterParameters()).trim());
-		}
-		/**
-		 * RELAY_REQUEST_HEADER_KEYS
-		 */
-		if (!"".equals(prop.getProperty(HttpClientAdapterContext.RELAY_REQUEST_HEADER_KEYS, "").trim())) {
-			context.setRelayRequestHeaderKeys(prop.getProperty(HttpClientAdapterContext.RELAY_REQUEST_HEADER_KEYS, context.getRelayRequestHeaderKeys()).trim());
+		if (!"".equals(prop.getProperty(HttpClientAdapterContext.INBOUND_HEADER_TRANS_KEYS, "").trim())) {
+			context.setInboundHeaderTransKeys(prop.getProperty(HttpClientAdapterContext.INBOUND_HEADER_TRANS_KEYS, context.getInboundHeaderTransKeys()).trim());
 		}
 
 		return context;

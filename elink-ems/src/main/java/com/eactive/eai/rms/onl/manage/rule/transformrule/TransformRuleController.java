@@ -97,7 +97,7 @@ public class TransformRuleController extends BaseController {
 	}    
     @RequestMapping(value= "/onl/admin/rule/transformRuleMan.json",params = "cmd=LIST_COMBO")
     public ModelAndView initCombo( HttpServletRequest request,
-            HttpServletResponse response,String eaiSvcName) throws Exception {
+            HttpServletResponse response,@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		Map resultMap = new HashMap();
 		resultMap.put("eaiSvcNameRows" , "");
 		

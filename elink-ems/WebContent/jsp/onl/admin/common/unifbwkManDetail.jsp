@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ taglib uri="http://www.springframework.org/tags" prefix="spring"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
@@ -211,6 +211,14 @@ var url_view = '<c:url value="/onl/admin/common/unifbwkMan.view" />';
 							<td><input type="text" name="bzwkDsticDesc" /></td>
 						</tr>
 						<tr>
+							<th><%= localeMessage.getString("unifbwk.trackAsisKey1") %></th>
+							<td><input type="text" name="trackAsisKey1Name" readonly/></td>
+						</tr>
+						<tr>
+							<th><%= localeMessage.getString("unifbwk.trackAsisKey2") %></th>
+							<td><input type="text" name="trackAsisKey2Name" readonly/></td>
+						</tr>
+						<tr>
 							<th><%= localeMessage.getString("unifbwk.rsempName") %></th>
 							<td><input type="text" name="rsEmpName" /></td>
 						</tr>
@@ -219,17 +227,9 @@ var url_view = '<c:url value="/onl/admin/common/unifbwkMan.view" />';
 							<td><input type="text" name="rsPblpsncntpcTnt" /></td>
 						</tr>
 						<tr>
-							<th><%= localeMessage.getString("unifbwk.trackAsisKey1") %></th>
-							<td><input type="text" name="trackAsisKey1Name"/></td>
-						</tr>
-						<%--<tr>
-							<th><%= localeMessage.getString("unifbwk.trackAsisKey2") %></th>
-							<td><input type="text" name="trackAsisKey2Name" readonly/></td>
-						</tr>
-						<tr>
 							<th><%= localeMessage.getString("unifbwk.groupCoCd") %></th>
 							<td><input type="text" name="groupCoCd" /></td>
-						</tr> --%>
+						</tr>
 						<tr>
 							<th><%= localeMessage.getString("unifbwkDetail.inputType") %></th>
 							<td>

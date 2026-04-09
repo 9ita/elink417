@@ -64,7 +64,7 @@ public class EaiEngineController extends BaseController{
 	
 	@RequestMapping(value= "/onl/eaiengine/process/eaiEngineStatus.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			Pageable pageable ,String command
+			Pageable pageable ,@RequestParam(name = "command", required = false) String command
 			) throws Exception {
 		
 		String serverNm = DataSourceContextHolder.getDataSourceType().getName();

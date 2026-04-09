@@ -27,7 +27,7 @@ public class AdapterMainController {
     private static final Logger logger = Logger.getLogger(AdapterMainController.class);
 
     @ModelAttribute
-    public void initServiceKey(HttpServletRequest request, String service) {
+    public void initServiceKey(HttpServletRequest request, @RequestParam(name = "service", required = false) String service) {
         request.getSession().setAttribute(CommonConstants.SERVICE_TYPE_KEY,
             service);        
     }
@@ -167,7 +167,7 @@ public class AdapterMainController {
     @RequestMapping(params = { "adapterType=STATUS" })
     public String status(HttpServletRequest request,
             @RequestParam(required = true) String serviceType, 
-            String mod, ModelMap model) {
+            @RequestParam(name = "mod", required = false) String mod, ModelMap model) {
         model.addAttribute("mainPage", request.getContextPath() + 
         		"/onl/adapter/socket/socketStatus.view");
         if(mod != null)
@@ -187,7 +187,7 @@ public class AdapterMainController {
      */
     @RequestMapping(params = { "adapterType=TRACKING" })
     public String tracking(HttpServletRequest request,
-            @RequestParam(required = true) String bwk, String svcName,
+            @RequestParam(required = true) String bwk, @RequestParam(name = "svcName", required = false) String svcName,
             ModelMap model) {
 
     	String serviceType = DataSourceContextHolder.getDataSourceType().getName();

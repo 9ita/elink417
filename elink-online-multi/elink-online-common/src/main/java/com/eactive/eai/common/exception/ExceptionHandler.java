@@ -17,7 +17,6 @@ import com.eactive.eai.common.message.ServiceMessage;
 import com.eactive.eai.common.util.Logger;
 import com.eactive.eai.common.util.MessageUtil;
 import com.eactive.eai.common.util.SMSLogUtil;
-import com.eactive.eai.message.StandardMessage;
 import com.eactive.eai.message.manager.StandardMessageManager;
 import com.eactive.eai.transformer.engine.TransformEngine;
 import com.eactive.eai.transformer.engine.Transformer;
@@ -578,48 +577,6 @@ public class ExceptionHandler {
 		return error;
 
 	}
-	
-	// for woori-ofep
-	private static String errorTransForOfep(String errCode, String errMsg, String sngSysItfTp, String msgObject,
-			String SourceType, String TargetType, String TransID, StandardMessage standardMessage) throws Exception {
-		if (logger.isInfo()) {
-			logger.info("ExceptionHandler] errorTrans SourceType=>" + SourceType);
-			logger.info("ExceptionHandler] errorTrans TargetType=>" + TargetType);
-		}
-
-		String msg = msgObject;
-		String error = null;
-
-		String tmpErrCode = "[errCd]" + errCode + "[/errCd]";
-		String tmpErrMsg = "[errMsg]" + errMsg + "[/errMsg]";
-		String tmpSngSysItfTp = "[GstatSysAdptrBzwkGroupName]" + sngSysItfTp + "[/GstatSysAdptrBzwkGroupName]";
-		String tmpdatafront = "[data]";
-		String tmpdataback = "[/data]";
-
-		if (TargetType.equals(MessageType.ASC) || TargetType.equals(MessageType.EBC)) {
-			StringBuilder sb = new StringBuilder();
-			sb.append(tmpErrCode);
-			sb.append(tmpErrMsg);
-			sb.append(tmpSngSysItfTp);
-			sb.append(tmpdatafront);
-			if (msg != null) {
-				sb.append(msg);
-			}
-			sb.append(tmpdataback);
-			error = sb.toString();
-		} else if (TargetType.equals(MessageType.JSON)) {
-			error = MessageUtil.makeJsonErrorMessageForOfep(errCode, errMsg, standardMessage);
-		} else if (TargetType.equals(MessageType.XML)) {
-			error = MessageUtil.makeXmlErrorMessageForOfep(errCode, errMsg, "UTF-8", standardMessage);
-		} else if (TargetType.equals(MessageType.JOB)) {
-			throw new Exception("not support JOB MessageType ");
-		} else if (TargetType.equals(MessageType.FML)) {
-			throw new Exception("not support FML MessageType ");
-		} else if (TargetType.equals(MessageType.F32)) {
-
-		}
-		return error;
-	}
 
 	/**
 	 * 1. 기능 : 에러 메시지를 조합하는 메소드 2. 처리 개요 : - 에러 메시지를 조합한다. 3. 주의사항
@@ -807,11 +764,8 @@ public class ExceptionHandler {
 				// messageType 이 source ,messageTypeTarget이 target
 				if (logger.isInfo())
 					logger.info("ExceptionHandler] 요청 에러변환(errorTrans)");
-//				error = errorTrans(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeSource, messageTypeSource,
-//						eaiMessage.getCurrentSvcMsg().getCnvMsgID());
-				// for woori-ofep
-				error = errorTransForOfep(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeSource, messageTypeSource,
-						eaiMessage.getCurrentSvcMsg().getCnvMsgID(), eaiMessage.getStandardMessage());
+				error = errorTrans(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeSource, messageTypeSource,
+						eaiMessage.getCurrentSvcMsg().getCnvMsgID());
 			} else {
 				if (logger.isInfo()) {
 					StringBuilder sb = new StringBuilder();
@@ -832,11 +786,8 @@ public class ExceptionHandler {
 				// messageTypeTarget이 이 source ,messageType이 target
 				if (logger.isInfo())
 					logger.info("ExceptionHandler] 응답 에러변환(errorTrans)");
-//				error = errorTrans(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeTarget, messageTypeSource,
-//						eaiMessage.getCurrentSvcMsg().getBsRspCnvMsgID());
-				// for woori-ofep
-				error = errorTransForOfep(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeTarget, messageTypeSource,
-						eaiMessage.getCurrentSvcMsg().getBsRspCnvMsgID(), eaiMessage.getStandardMessage());
+				error = errorTrans(errCode, errMsg, sngSysItfTp, tmpMsg, messageTypeTarget, messageTypeSource,
+						eaiMessage.getCurrentSvcMsg().getBsRspCnvMsgID());
 			}
 		} catch (Exception e) {
 			if (logger.isError())
@@ -881,8 +832,6 @@ public class ExceptionHandler {
 				if (logger.isInfo())
 					logger.info("ExceptionHandler] handler String xml tag add " + error);
 			}
-			StandardMessageManager standardManager = StandardMessageManager.getInstance();
-			standardManager.getMessageCoordinator().coordinateSetStandardMessageError(eaiMessage.getStandardMessage(), eaiMessage.getMapper(), errCode, errMsg);
 		}
 
 		resultEAIMessage = eaiMessage;

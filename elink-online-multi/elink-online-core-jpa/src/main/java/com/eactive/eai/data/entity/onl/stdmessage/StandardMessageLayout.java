@@ -29,6 +29,7 @@ import lombok.EqualsAndHashCode;
 @DynamicInsert
 @DynamicUpdate
 @Table(name = "std_msg_lout")
+@org.hibernate.annotations.Table(appliesTo = "std_msg_lout", comment = "표준전문 레이아웃")
 public class StandardMessageLayout extends AbstractEntity<String> {
 
 	private static final long serialVersionUID = 1L;

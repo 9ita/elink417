@@ -86,14 +86,14 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	 * @throws Exception
 	 */
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<FieldExtractInfoUI>> selectList(String searchEaiSvcName,
+	public ResponseEntity<GridResponse<FieldExtractInfoUI>> selectList(@RequestParam(name = "searchEaiSvcName", required = false) String searchEaiSvcName,
 																	   @PageableDefault Pageable pageable) {
 		Page<FieldExtractInfoUI> page = service.selectList(searchEaiSvcName, pageable);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<Map<String, Object>> selectDetail(String eaiSvcName, String etractDstcd) {
+	public ResponseEntity<Map<String, Object>> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "etractDstcd", required = false) String etractDstcd) {
 
 		List<FieldExtractInfoUI> list = service.selectDetailForGW(eaiSvcName, etractDstcd);
 		//하단레이아웃가져오기
@@ -106,7 +106,7 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=INSERT")
-	public String insert(FieldExtractInfoUI fieldExtractInfoUI, String[] bzwkFldName) throws Exception {
+	public String insert(FieldExtractInfoUI fieldExtractInfoUI, @RequestParam(name = "bzwkFldName", required = false) String[] bzwkFldName) throws Exception {
 		fieldExtractInfoUI.setBzwkFldNames(bzwkFldName);
 		service.insert(fieldExtractInfoUI);
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.bizkey.ReloadBizKeyCommand",
@@ -118,7 +118,7 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=UPDATE")
-	public String update(FieldExtractInfoUI fieldExtractInfoUI, String[] bzwkFldName) throws Exception {
+	public String update(FieldExtractInfoUI fieldExtractInfoUI, @RequestParam(name = "bzwkFldName", required = false) String[] bzwkFldName) throws Exception {
 
 		fieldExtractInfoUI.setBzwkFldNames(bzwkFldName);
 
@@ -132,7 +132,7 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=DELETE")
-	public String delete(String eaiSvcName, String etractDstcd) throws Exception {
+	public String delete(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "etractDstcd", required = false) String etractDstcd) throws Exception {
 
 		service.delete(eaiSvcName, etractDstcd);
 		CommonCommand command = new CommonCommand(RemoveBizKeyCommand.class.getName(), eaiSvcName + "," + etractDstcd);
@@ -183,7 +183,7 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=INITIALIZE")
-	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, String eaiSvcName)
+	public ModelAndView initialize(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName)
 			throws Exception {
 
 		CommonCommand command = new CommonCommand("com.eactive.eai.agent.bizkey.ReloadBizKeyCommand", eaiSvcName);
@@ -216,13 +216,13 @@ public class GwFieldExtractInfoController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=DETAIL_LAYOUT")
-	public ResponseEntity<GridResponse<LayoutPopupUI>> selectDetailLauout(String loutName) {
+	public ResponseEntity<GridResponse<LayoutPopupUI>> selectDetailLauout(@RequestParam(name = "loutName", required = false) String loutName) {
 		Page<LayoutPopupUI> page = service.selectLayoutItems(loutName);
 		return ResponseEntity.ok(new GridResponse<>(page));
 	}
 
 	@PostMapping(value = "/onl/admin/service/gwFieldExtractInfoMan.json", params = "cmd=LIST_REF")
-	public ModelAndView selectRef(HttpServletRequest request, HttpServletResponse response, String eaiSvcName) {
+	public ModelAndView selectRef(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		List<EAIReferenceMessageUI> refList = eaiMsgManService.selectListRef(eaiSvcName, 1);
 		HashMap<String, Object> map = new HashMap<>();
 		map.put("refList", refList);

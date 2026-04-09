@@ -59,7 +59,7 @@ public class RoleController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/role/roleMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<RoleUI> selectDetail(String roleId) {
+	public ResponseEntity<RoleUI> selectDetail(@RequestParam(name = "roleId", required = false) String roleId) {
 		RoleUI roleUI = roleManService.selectDetail(roleId);
 		return ResponseEntity.ok(roleUI);
 	}
@@ -85,7 +85,7 @@ public class RoleController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/role/roleMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String roleId) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "roleId", required = false) String roleId) {
 		roleManService.delete(roleId);
 		return ResponseEntity.ok().build();
 	}
@@ -106,7 +106,7 @@ public class RoleController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/role/roleMan.json", params = "cmd=TRANSACTION_ROLE_MENU")
-	public ResponseEntity<String> update(String roleId, String gridData) throws Exception {
+	public ResponseEntity<String> update(@RequestParam(name = "roleId", required = false) String roleId, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
       List<Map<String, String>> roleMenuList = menuReadMapper.readValue(gridData, new TypeReference<List<Map<String, String>>>() {});
 		roleManService.transactionRoleMenu(roleId, roleMenuList);
 		return ResponseEntity.ok().build();

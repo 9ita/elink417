@@ -16,7 +16,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import org.apache.commons.lang.time.StopWatch;
 import org.apache.commons.lang3.StringUtils;
-import org.apache.mina.common.ByteBuffer;
 import org.json.simple.JSONObject;
 import org.json.simple.JSONValue;
 
@@ -32,7 +31,6 @@ import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceSupport;
 import com.eactive.eai.common.dao.DAOException;
 import com.eactive.eai.common.dao.DAOFactory;
 import com.eactive.eai.common.exception.ExceptionUtil;
-import com.eactive.eai.common.message.EAIMessage;
 import com.eactive.eai.common.message.MessageType;
 import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.property.PropertyLoginKeys;
@@ -58,6 +56,7 @@ import com.eactive.eai.message.parser.StandardReader;
 import com.eactive.eai.message.service.InterfaceMapper;
 import com.ext.eai.common.stdmessage.STDMessageErrorKeys;
 import com.ext.eai.common.stdmessage.STDMessageKeys;
+import org.springframework.util.StreamUtils;
 
 public class HttpAdapterServiceChannel extends HttpAdapterServiceSupport {
 
@@ -68,10 +67,6 @@ public class HttpAdapterServiceChannel extends HttpAdapterServiceSupport {
 		EAIServerManager eaiServerManager = EAIServerManager.getInstance();
 		instid = eaiServerManager.getInstId();
 		serverName = eaiServerManager.getLocalServerName();
-	}
-	
-	public HttpAdapterServiceChannel() {
-		super.logNewBody = true; // body 데이터가 조작되는지 여부
 	}
 	
 	/**
@@ -152,8 +147,7 @@ public class HttpAdapterServiceChannel extends HttpAdapterServiceSupport {
 				
 	            // 로컬 서비스 호출
 	            logger.warn("HttpAdapterServiceChannel] REAL CALL HttpSession userId = " + bundle.getUserId() + ", message = " + new String(bundle.getRequestBytes(), bundle.getEncode()));
-	            Properties prop = new Properties();
-	            Object obj = service(adptGrpName, adptName, bundle.getRequestBytes(), prop, request, response );
+	            Object obj = service(adptGrpName, adptName, bundle.getRequestBytes(), new Properties(), request, response );
 	            AdapterManager manager = AdapterManager.getInstance();
 	            AdapterGroupVO group = manager.getAdapterGroupVO(adptGrpName);
 	            
@@ -194,13 +188,6 @@ public class HttpAdapterServiceChannel extends HttpAdapterServiceSupport {
 
 				response.setContentType("application/json"); // FIXME ContentType application/json으로 임시 셋팅 추후 어댑터 설정으로 변경 필요
 				response.setCharacterEncoding(bundle.getEncode()); // UI와 통신시(UTF-8) 변환오류로 ENCODE 제거
-				
-				// 400 logging
-				EAIMessage resEaiMsg = (EAIMessage) prop.get("EAI_MESSAGE_FOR_LOGGING");
-				if (resEaiMsg != null) {
-					writeResponseLog(responseData, bundle.getEncode(), resEaiMsg, request, response, adptGrpName);
-				}
-				
 				response.getWriter().print(responseData);
 				
 				if (logger.isDebug()) {
@@ -645,30 +632,7 @@ class ChannelServiceDataBundle {
 	
 	private byte[] requestBytesSetting(HttpServletRequest request) throws IOException {
 		
-		byte[] result = null;
-		
-		ServletInputStream sis = request.getInputStream();
-		ByteBuffer bb = ByteBuffer.allocate(1024).setAutoExpand(true);
-		int i = 0;
-		byte[] cbuf = new byte[1024];
-		while ((i = sis.read(cbuf, 0, 1024)) != -1) {
-			if (i == 1024) {
-				bb.put(cbuf);
-			} else {
-				byte[] tail = new byte[i];
-				System.arraycopy(cbuf, 0, tail, 0, i);
-				bb.put(tail);
-			}
-		}
-		result = new byte[bb.position()];
-		bb.position(0);
-		bb.get(result);
-		try {
-			bb.release();
-		}catch(Exception e){
-
-		}
-		return result;
+		return StreamUtils.copyToByteArray(request.getInputStream());
 	}
 
 	private byte[] requestBytesFromParameterValue(String paramValue, String urlDecodeYn, String encode) throws ServletException, UnsupportedEncodingException {
@@ -906,19 +870,12 @@ class ChannelResponseDivider {
 		}
 		
 		if (!(loginTransaction || skipTransaction)) {
-			
-			// FIXME : 로그인 여부를 체크할 것인가 ?
-			PropManager pManager = PropManager.getInstance();
-			Properties prop = pManager.getProperties(PropertyLoginKeys.LOGIN);
-			String LOGIN_VALIDATION_YN = prop.getProperty(PropertyLoginKeys.LOGIN_VALIDATION_YN, "N");// 로그인 validation
-			String UUID_VALIDATION_YN = prop.getProperty(PropertyLoginKeys.UUID_VALIDATION_YN, "N");// uuid validation
-			
-			if ("Y".equals(LOGIN_VALIDATION_YN)) {
+			if (PropertyLoginKeys.isLoginValidation()) {
 				SessionVO sessionVo = SessionManager.getInstance().getLogin(userId);
 				if(sessionVo == null) {
 					return ResponseType_Phase1.LoginValidation;
 				}
-			}else if ("Y".equals(UUID_VALIDATION_YN)) {
+			}else if (PropertyLoginKeys.isUuidValidation()) {
 				//UUID validation 추가
 				SessionVO sessionVo = SessionManager.getInstance().getHttpLogin(uuid);
 				if (sessionVo == null || !userId.equals(sessionVo.getLoginUserId())) {

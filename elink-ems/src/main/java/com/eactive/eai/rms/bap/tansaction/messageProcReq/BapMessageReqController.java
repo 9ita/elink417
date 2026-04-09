@@ -80,7 +80,7 @@ public class BapMessageReqController extends BapBaseAnnotationController  {
 	 * @throws Exception
 	 */
 	@RequestMapping(value= "/bap/transaction/messageReqMan.json", params = "cmd=TRANSACTION_RESEND")
-	public ModelAndView resend(HttpServletRequest request, String bjobDmndMsgID, String sndRecvFileName) throws Exception
+	public ModelAndView resend(HttpServletRequest request, @RequestParam(name = "bjobDmndMsgID", required = false) String bjobDmndMsgID, @RequestParam(name = "sndRecvFileName", required = false) String sndRecvFileName) throws Exception
 	{
 		Map<String, Object> returnMap = new HashMap<String, Object>();
 		String systemMode = System.getProperty("eai.systemmode");

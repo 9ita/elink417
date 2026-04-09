@@ -1,30 +1,33 @@
 package com.eactive.eai.adapter.http.client.impl;
 
-import java.net.ConnectException;
-import java.net.SocketTimeoutException;
-import java.util.Properties;
-
+import com.eactive.eai.adapter.AdapterErrorCodeThreadLocal;
+import com.eactive.eai.adapter.http.HttpMemoryLogger;
+import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
+import com.eactive.eai.adapter.http.client.HttpClient5TempPropVO;
+import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
+import com.eactive.eai.common.TransactionContextKeys;
+import com.eactive.eai.common.util.CommonLib;
+import com.eactive.eai.common.util.MessageUtil;
+import com.eactive.eai.env.ElinkConfig;
+import com.eactive.eai.message.service.InterfaceMapper;
 import org.apache.commons.httpclient.HttpStatus;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.time.StopWatch;
 import org.apache.hc.client5.http.classic.methods.HttpPost;
 import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
 import org.apache.hc.core5.http.ContentType;
+import org.apache.hc.core5.http.HttpEntity;
+import org.apache.hc.core5.http.HttpHost;
+import org.apache.hc.core5.http.io.entity.EntityUtils;
 import org.apache.hc.core5.http.io.entity.StringEntity;
+import org.apache.hc.core5.http.protocol.HttpContext;
 
-import com.eactive.eai.adapter.AdapterErrorCodeThreadLocal;
-import com.eactive.eai.adapter.http.HttpMemoryLogger;
-import com.eactive.eai.adapter.http.client.HttpClient5AdapterServiceSupport;
-import com.eactive.eai.adapter.http.client.HttpClient5ResponseVO;
-import com.eactive.eai.adapter.http.client.HttpClient5TempPropVO;
-import com.eactive.eai.common.util.CommonLib;
-import com.eactive.eai.common.util.MessageUtil;
-import com.eactive.eai.env.ElinkConfig;
-import com.eactive.eai.message.service.InterfaceMapper;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.util.Properties;
 
 public class HttpClient5AdapterServiceMsa extends HttpClient5AdapterServiceSupport {
-	private static final boolean LOG_NEW_BODY = true; // body 데이터가 조작되는지 여부
-	
 	public Object execute(Properties prop, Object data, Properties tempProp) throws Exception {
 		HttpClient5TempPropVO tempPropVo = super.setting(prop, tempProp);
 
@@ -41,6 +44,22 @@ public class HttpClient5AdapterServiceMsa extends HttpClient5AdapterServiceSuppo
 		boolean isAsync = false;
 		if (RESPONSE_TYPE_ASYNC.equals(context.getResponseType())) {
 			isAsync = true;
+		}
+
+		RequestConfig.Builder requestConfigBuilder = RequestConfig.custom();
+
+//		boolean useForwardProxy = StringUtils.equalsIgnoreCase(prop.getProperty("FORWARD_PROXY_USE_YN", "N"), "Y");
+//		String forwardProxyUrl = prop.getProperty("FORWARD_PROXY_URL");
+
+		if(context.isForwardProxyUse()) {
+			java.net.URL proxyUrl = new java.net.URL(context.getForwardProxyUrl());
+
+			// 프로토콜, 호스트, 포트 추출
+			String protocol = proxyUrl.getProtocol();
+			String host = proxyUrl.getHost();
+			int port = proxyUrl.getPort();
+			HttpHost proxy = new HttpHost(protocol,host, port);
+			requestConfigBuilder.setProxy(proxy);
 		}
 
 		String sendData = "";
@@ -70,10 +89,10 @@ public class HttpClient5AdapterServiceMsa extends HttpClient5AdapterServiceSuppo
 		}
 
 		HttpPost method = new HttpPost(msaUrl);
-//		// POST 요청 본문 설정
-//		if (sendData != null) {
-//			method.setEntity(new StringEntity(sendData, contentTypeObj));
-//		}
+		// POST 요청 본문 설정
+		if (sendData != null) {
+			method.setEntity(new StringEntity(sendData, contentTypeObj));
+		}
 
 		if (tempPropVo.getAdapterHeaders() != null) {
 			for (String key : tempPropVo.getAdapterHeaders().keySet()) {
@@ -85,41 +104,51 @@ public class HttpClient5AdapterServiceMsa extends HttpClient5AdapterServiceSuppo
 			logger.info("" + CONTENT_TYPE_KEY + "(" + contentTypeObj + ")");
 		}
 
-		configureHttpClient(RequestConfig.custom(), tempPropVo, method);
+		configureHttpClient(requestConfigBuilder, tempPropVo, method);
 
 		int status = -1;
 
 		try {
-			if (logger.isDebug() && tempPropVo.isTestCallYn()) {
+			if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
 				logger.debug(
 						"SEND (" + context.getAdapterGroupName() + ") = [" + sendData + "]");
 				logger.debug("SEND (" + context.getAdapterGroupName() + ") = "
-						+ CommonLib.getDumpMessage(sendData));
+						+ CommonLib.getDumpMessage(sendData,context.getMessageEncode()));
 			}
 			StopWatch stopWatch = new StopWatch();
 			stopWatch.start();
 
 			if (context.getTraceLevel() >= 3) {
 				HttpMemoryLogger.txlog(context.getAdapterGroupName() + context.getAdapterName(),
-						"SEND [" + sendData + "]" + CommonLib.getDumpMessage(sendData));
+						"SEND [" + sendData + "]" + CommonLib.getDumpMessage(sendData,context.getMessageEncode()));
 			}
 
+			String uuid = tempProp.getProperty(TransactionContextKeys.TRANSACTION_UUID);
+			String transactionPattern = tempProp.getProperty(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
+			String sendRecvDivision = tempProp.getProperty(InterfaceMapper.SEND_RECV_DIVISION);
+			HttpContext httpcontext = createHttpContext(uuid,transactionPattern,sendRecvDivision);
 			String responseCharSet = null;
 			byte[] responseMessage = null;
-			try {
-				HttpClient5ResponseVO response = executeHttpClient5(this.client, method, sendData, contentTypeObj,
-						tempProp, LOG_NEW_BODY);
-				status = response.getStatus();
-				responseMessage = response.getMessageBytes();
-				if (responseMessage != null) {
-					ContentType contentType = ContentType.parse(response.getContentType());
+			try (CloseableHttpResponse response = (CloseableHttpResponse) this.client.execute(method, httpcontext)) {
+				status = response.getCode();
+				HttpEntity entity = response.getEntity();
+				if (entity != null) {
+					// Get ContentType and Charset
+					ContentType contentType = ContentType.parse(entity.getContentType());
 					String charset = (contentType != null && contentType.getCharset() != null)
 							? contentType.getCharset().toString()
 							: null;
 					responseCharSet = getResponseCharSet(charset, context.getAdapterGroupName());
+					responseMessage = EntityUtils.toByteArray(entity);
+				}
+
+				if (logger.isDebug()) {
+					logger.debug("[received status]" + status);
+					logger.debug("HttpClient5AdapterServiceMsa] RECV (" + context.getAdapterGroupName() + ") = [" + new String(responseMessage,context.getMessageEncode()) + "]"
+							+ CommonLib.getDumpMessage(responseMessage));
 				}
 			} catch (ConnectException e) {
-				if (logger.isDebug() && tempPropVo.isTestCallYn()) {
+				if (logger.isDebug() && !tempPropVo.isTestCallYn()) {
 					logger.debug("HttpClient5AdapterServiceMsa] responseType =" + context.getResponseType());
 				}
 				throw e;

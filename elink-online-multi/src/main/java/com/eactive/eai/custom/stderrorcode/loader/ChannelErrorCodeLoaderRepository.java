@@ -10,6 +10,6 @@ import com.eactive.eai.data.jpa.BaseRepository;
 
 public interface ChannelErrorCodeLoaderRepository extends BaseRepository<ChannelErrorCode, String> {
 
-	   @Query("from ChannelErrorCode where err_tlg_lan_dscd ='KOR' and err_cd_us_yn ='Y' and  err_cd_apl_dt <= :pNow and del_yn = 'N' order by std_err_cd ")
-	   List<ChannelErrorCode> selectAll(@Param("pNow")String now);
+	@Query("select c from ChannelErrorCode c where c.ERR_TLG_LAN_DSCD = 'KOR' and c.ERR_CD_US_YN = 'Y' and c.ERR_CD_APL_DT <= :pNow and c.DEL_YN = 'N' order by c.STD_ERR_CD")
+	List<ChannelErrorCode> selectAll(@Param("pNow") String now);
 }

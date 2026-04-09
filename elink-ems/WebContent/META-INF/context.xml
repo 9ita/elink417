@@ -52,16 +52,123 @@
     <!-- url: The JDBC connection url for connecting to your MySQL database.
          -->
 	<!-- git update-index - -skip-worktree context.xml -->
-	
+	<!-- MCI -->
+	<Resource name="jndi/DMCI_IIAAPP_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="mci" password="mciadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/mci" />
+	<!-- MCU -->
+	<Resource name="jndi/DMCU_IIAAPP_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+        validationInterval="60000"
+		username="mci" password="mciadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/mci" />
+	<!-- EAI -->
+	<Resource name="jndi/DEAI_IICAPP_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="eai" password="eaiadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/eai" />
 	<!-- FEP -->
-	<!-- 2026.03.13 JDBC 호환성: Oracle 19c + ojdbc8 기준으로 구형 driver 클래스명을 표준 OracleDriver로 변경한다. -->
-	<Resource name="jndi/DFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
-               maxTotal="20" maxIdle="10" maxWaitMillis="10000"
-               username="fep" password="fepadmin" driverClassName="oracle.jdbc.OracleDriver"
-               url="jdbc:oracle:thin:@//192.168.10.117:1521/ORCLCDB"/>
+	<Resource name="jndi/DFEP_IIBAPP_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="fep" password="fepadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/fep" />
+	<!-- OPA -->
+	<Resource name="jndi/DOPA_IIFAPP_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="opa" password="opaadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/opa" />
 	<!-- 모니터링 -->
-	<Resource name="jndi/DEAI_IFMPKG_N" auth="Container" type="javax.sql.DataSource"
-               maxTotal="20" maxIdle="10" maxWaitMillis="10000"
-               username="ems" password="emsadmin" driverClassName="oracle.jdbc.OracleDriver"
-               url="jdbc:oracle:thin:@//192.168.10.117:1521/ORCLCDB"/>
+<!-- 	<Resource name="jndi/DEAI_IFMPKG_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="ems" password="emsadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://localhost:5433/ems" /> -->
+		
+		<!-- 모니터링 -->
+	<Resource name="jndi/DEAI_IFMPKG_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+		testOnReturn="false" 
+		testWhileIdle="true" 
+		timeBetweenEvictionRunsMillis="60000" 
+		numTestsPerEvictionRun="5"         
+		validationQuery="select 1" 
+		username="eai" password="eaiadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/eai?currentSchema=ems" />
+	<!-- BAT -->
+	<Resource name="jndi/DEAI_IICBAT_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="fep" password="fepadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/fep" />
+	<!-- BAP -->
+	<Resource name="jndi/DFEP_IIBBAT_N" auth="Container"
+		type="javax.sql.DataSource" maxTotal="10" maxIdle="10"
+		maxWaitMillis="10000" 
+		testOnBorrow="false"
+        testOnReturn="false" 
+        testWhileIdle="true" 
+        timeBetweenEvictionRunsMillis="60000" 
+        numTestsPerEvictionRun="5"         
+        validationQuery="select 1" 
+		username="fep" password="fepadmin"
+		driverClassName="org.postgresql.Driver"
+		url="jdbc:postgresql://192.168.10.117:5433/fep" />
 </Context>

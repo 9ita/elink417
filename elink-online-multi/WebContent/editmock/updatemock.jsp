@@ -1,7 +1,7 @@
-<%@page import="org.apache.commons.io.IOUtils"%>
+﻿<%@page import="org.apache.commons.io.IOUtils"%>
 <%@ page language="java" contentType="application/json; charset=utf-8"%>
 <%@ page
-	import="java.io.*,java.util.*,javax.servlet.*,javax.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
+	import="java.io.*,java.util.*,jakarta.servlet.*,jakarta.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
 <%
 final String MOCK_FILE_DIR="/tmp/mock/";
 File mockDir = new File(MOCK_FILE_DIR);
@@ -9,7 +9,7 @@ String fileName = request.getParameter("file")+".json";
 String contentStr = request.getParameter("content");
 if(!mockDir.exists()){
 	if(mockDir.mkdirs() == false){
-		System.err.println("폴더 생성 실패");
+		System.err.println("?대뜑 ?앹꽦 ?ㅽ뙣");
 		return ;
 	}
 }

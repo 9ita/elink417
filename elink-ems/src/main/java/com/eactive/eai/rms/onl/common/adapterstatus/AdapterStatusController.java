@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.View;
 
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
@@ -37,7 +38,7 @@ public class AdapterStatusController extends OnlBaseAnnotationController impleme
 
 
 	@RequestMapping(value= "/adapterStatus.do")
-	private View selectDetail(HttpServletRequest request, HttpServletResponse response,String status) throws Exception {
+	private View selectDetail(HttpServletRequest request, HttpServletResponse response,@RequestParam(name = "status", required = false) String status) throws Exception {
 		/* 전문
 		String adapterNameIn    = null ;  //어댑터명 인바운드    (40)
 		String adapterNameOut   = null ;  //어댑터명 아웃바운드  (40)

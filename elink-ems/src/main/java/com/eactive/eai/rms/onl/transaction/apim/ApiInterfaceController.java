@@ -58,7 +58,7 @@ public class ApiInterfaceController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value= "/onl/transaction/apim/apiInterfaceMan.json",params = "cmd=DETAIL")
-	public ResponseEntity<ApiInterfaceUI> selectDetail(String eaiSvcName) throws Exception {
+	public ResponseEntity<ApiInterfaceUI> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		ApiInterfaceUI apiInterfaceUI = service.selectDetail(eaiSvcName);
 		return ResponseEntity.ok(apiInterfaceUI);
 	}
@@ -78,13 +78,13 @@ public class ApiInterfaceController extends OnlBaseAnnotationController {
 	}		
 	
 	@PostMapping(value= "/onl/transaction/apim/apiInterfaceMan.json",params = "cmd=DETAIL_ADAPTER_INFO")
-	public ResponseEntity<Map<String, Object>> getHttpAdapterInfo(String adapterGroupName) throws Exception {
+	public ResponseEntity<Map<String, Object>> getHttpAdapterInfo(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
 		Map<String, Object> map = service.getHttpAdapterInfo(adapterGroupName);
 		return ResponseEntity.ok(map);
 	}
 	
 	@PostMapping(value= "/onl/transaction/apim/apiInterfaceMan.json",params = "cmd=DETAIL_ADAPTER_GROUP")
-	public ResponseEntity<AdapterGroupUI> selectAdapterGroupDetail(String adapterGroupName) throws Exception {
+	public ResponseEntity<AdapterGroupUI> selectAdapterGroupDetail(@RequestParam(name = "adapterGroupName", required = false) String adapterGroupName) throws Exception {
 		return ResponseEntity.ok(service.selectAdapterGroupDetail(adapterGroupName));
 	}
 
@@ -246,7 +246,7 @@ public class ApiInterfaceController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/transaction/apim/apiInterfaceMan.json", params = "cmd=INSERT_CLONE")
-	public ResponseEntity<?>  cloneApiInterface(String orgApiInterfaceId, String newBizCode, String newApiInterfaceId, String newInboundHttpMethod, String newInboundRestPath) throws BizException {
+	public ResponseEntity<?>  cloneApiInterface(@RequestParam(name = "orgApiInterfaceId", required = false) String orgApiInterfaceId, @RequestParam(name = "newBizCode", required = false) String newBizCode, @RequestParam(name = "newApiInterfaceId", required = false) String newApiInterfaceId, @RequestParam(name = "newInboundHttpMethod", required = false) String newInboundHttpMethod, @RequestParam(name = "newInboundRestPath", required = false) String newInboundRestPath) throws BizException {
 		try {
 			ApiInterfaceUI orgApiInterfaceUI = service.selectDetail(orgApiInterfaceId);
 			ApiInterfaceUI apiInterfaceUI = service.cloneApiInterface(orgApiInterfaceUI, newBizCode, newApiInterfaceId, newInboundHttpMethod, newInboundRestPath);

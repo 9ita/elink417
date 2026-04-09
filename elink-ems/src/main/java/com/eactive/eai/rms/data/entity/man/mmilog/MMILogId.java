@@ -19,7 +19,7 @@ import lombok.NoArgsConstructor;
 public class MMILogId implements Serializable {
 	private static final long serialVersionUID = 1L;
 
-	@Column(length = 17)
+	@Column(length = 16)
 	@Comment("배포수신시각")
 	private String msgDpstHms;
 

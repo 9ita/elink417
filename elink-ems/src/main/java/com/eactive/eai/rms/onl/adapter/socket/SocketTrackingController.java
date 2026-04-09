@@ -69,7 +69,7 @@ public class SocketTrackingController extends BaseController{
 	
 	@RequestMapping(value= "/onl/adapter/socket/socketTracking.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String searchEaiSevrInstncName 
+			JsonPageVo pageVo ,@RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName 
 			) throws Exception {
 		
 		EAIServer selectedServer = eaiServerService.getByEaiSevrInstncName(searchEaiSevrInstncName);
@@ -101,8 +101,8 @@ public class SocketTrackingController extends BaseController{
 	}	
 	@RequestMapping(value= "/onl/adapter/socket/socketTracking.json", params = "cmd=TRANSACTION_STARTSTOP")
 	public ModelAndView transactionStartStop(HttpServletRequest request,
-			String searchEaiSevrInstncName, String adptrBzwkGroupName,
-			String adptrBzwkName, String level) throws Exception {
+			@RequestParam(name = "searchEaiSevrInstncName", required = false) String searchEaiSevrInstncName, @RequestParam(name = "adptrBzwkGroupName", required = false) String adptrBzwkGroupName,
+			@RequestParam(name = "adptrBzwkName", required = false) String adptrBzwkName, @RequestParam(name = "level", required = false) String level) throws Exception {
 		
 		EAIServer selectedServer = eaiServerService.getByEaiSevrInstncName(searchEaiSevrInstncName);
 		String url = "http://" + selectedServer.getEaisevrip() + ":"

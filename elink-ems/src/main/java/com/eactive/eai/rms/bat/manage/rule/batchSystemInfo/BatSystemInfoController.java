@@ -97,7 +97,7 @@ public class BatSystemInfoController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/batchSystemInfo/batchSystemInfoMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String envRdvs, String systemCd, String batchType, String useYN) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "envRdvs", required = false) String envRdvs, @RequestParam(name = "systemCd", required = false) String systemCd, @RequestParam(name = "batchType", required = false) String batchType, @RequestParam(name = "useYN", required = false) String useYN) throws Exception {
 		if(useYN.equals("사용") == true) {
 			useYN = "1";
 		} else {
@@ -113,7 +113,7 @@ public class BatSystemInfoController extends BatBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bat/admin/batchSystemInfo/batchSystemInfoMan.json",params = "cmd=INSERT")
 	public ModelAndView insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 		
 		String userid = SessionManager.getUserId(request);
 		map.put("userid", userid);
@@ -129,7 +129,7 @@ public class BatSystemInfoController extends BatBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bat/admin/batchSystemInfo/batchSystemInfoMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData) throws Exception {
 		String userid = SessionManager.getUserId(request);
 		map.put("userid", userid);
     	Gson gson = new Gson();
@@ -149,7 +149,7 @@ public class BatSystemInfoController extends BatBaseAnnotationController  {
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/bat/admin/batchSystemInfo/batchSystemInfoMan.json",params = "cmd=LIST_DELETE")
 	public String deleteList(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String,Object> map, String delList) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String,Object> map, @RequestParam(name = "delList", required = false) String delList) throws Exception {
 		Gson gson = new Gson();
 		HashMap<String,Object>[] delArr =  gson.fromJson(delList, HashMap[].class);
 		for(HashMap<String, Object> delO : delArr) {

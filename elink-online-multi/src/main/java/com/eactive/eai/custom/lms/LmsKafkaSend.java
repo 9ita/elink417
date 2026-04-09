@@ -10,17 +10,17 @@
 //import org.springframework.context.annotation.Profile;
 //import org.springframework.stereotype.Service;
 //
-//import javax.annotation.PostConstruct;
-//import javax.annotation.PreDestroy;
+//import jakarta.annotation.PostConstruct;
+//import jakarta.annotation.PreDestroy;
 //import java.util.Map;
 //import java.util.Properties;
 //
 ///** 
-//* 1. 기능 : 카카오 뱅크 통합로깅 Service
-//* 2. 처리 개요 : 
-//*     - 카카오 뱅크 통합로깅   
+//* 1. 湲곕뒫 : 移댁뭅??諭낇겕 ?듯빀濡쒓퉭 Service
+//* 2. 泥섎━ 媛쒖슂 : 
+//*     - 移댁뭅??諭낇겕 ?듯빀濡쒓퉭   
 //*         
-//* 3. 주의사항 
+//* 3. 二쇱쓽?ы빆 
 //*/
 //
 //@Service
@@ -82,3 +82,4 @@
 //}
 //
 //
+

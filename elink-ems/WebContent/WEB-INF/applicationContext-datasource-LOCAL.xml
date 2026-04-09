@@ -52,7 +52,7 @@
     p:jndiName="jndi/DMCU_IIAAPP_N" 
     p:render="ONL,COM"
     p:category="ONL"
-    />
+    /> -->
   <bean
     id="EAI"
     class="com.eactive.eai.rms.common.datasource.DataSourceType"
@@ -64,7 +64,8 @@
     p:jndiName="jndi/DEAI_IICAPP_N" 
     p:render="ONL,COM"
     p:category="ONL"
-    /> -->
+    />
+    <!-- 
   <bean
     id="FEP"
     class="com.eactive.eai.rms.common.datasource.DataSourceType"
@@ -77,7 +78,6 @@
     p:render="ONL,COM"
     p:category="ONL"
     />
-    <!--
    <bean
      id="OPA"
      class="com.eactive.eai.rms.common.datasource.DataSourceType"
@@ -136,18 +136,17 @@
   <!-- java:comp/env/ -->
      
   <!-- RMS_DEFAULT -->
-  <!-- [수정 2026-01-22] MONITORING 스키마를 FEP로 변경 (EMS 테이블을 FEP 스키마로 통합) -->
   <bean
     id="MONITORING"
     class="com.eactive.eai.rms.common.datasource.DataSourceType"
     p:name="MONITORING"
     p:text="MONITORING"
-    p:schema="FEP"
+    p:schema="EMS"
     p:dynamic="false"
-    p:online="false"
-    p:jndiName="jndi/DFEP_IIBAPP_N"
+    p:online="false"    
+    p:jndiName="jndi/DEAI_IFMPKG_N" 
     p:category="MON"
-
+    
     />        
     
   <!-- BATCH(EAI)    --> 
@@ -162,7 +161,7 @@
     p:schema="IFMPKG"
     p:dynamic="false"
     p:online="false"    
-    p:jndiName="jndi/DEAI_IFMPKG_N" 
+    p:jndiName="jndi/DEAI_IICAPP_N" 
     p:category="META"
     
     />   

@@ -64,7 +64,7 @@ public class EaiMsgEasyDeleteController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/admin/service/eaiMsgEasyDelete.json", params = "cmd=DETAIL_INIT")
-	public ResponseEntity<EAIMessageUI> detailInit(String eaiSvcName) {
+	public ResponseEntity<EAIMessageUI> detailInit(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		EAIMessageUI eaiMessageUI = eaiMsgManService.selectDetail(eaiSvcName);
 		return ResponseEntity.ok(eaiMessageUI);
 	}

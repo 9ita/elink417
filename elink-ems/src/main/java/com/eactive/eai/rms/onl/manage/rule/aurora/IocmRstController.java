@@ -54,7 +54,7 @@ public class IocmRstController extends OnlBaseAnnotationController {
 	}
 	
 	@RequestMapping(value= "/onl/admin/rule/iocmRstMan.json", params = "cmd=LIST")
-	public ModelAndView selectList(HttpServletRequest request, String searchApCode, String searchPkgNumber, String searchStartDate, String searchEndDate) throws Exception {
+	public ModelAndView selectList(HttpServletRequest request, @RequestParam(name = "searchApCode", required = false) String searchApCode, @RequestParam(name = "searchPkgNumber", required = false) String searchPkgNumber, @RequestParam(name = "searchStartDate", required = false) String searchStartDate, @RequestParam(name = "searchEndDate", required = false) String searchEndDate) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		
 		List cmList = new ArrayList();
@@ -73,7 +73,7 @@ public class IocmRstController extends OnlBaseAnnotationController {
 	}
 	
 	@RequestMapping(value= "/onl/admin/rule/iocmRstMan.json", params = "cmd=LIST_FILE")
-	public ModelAndView fileList(HttpServletRequest request, String apCode, String pkgNumber) throws Exception {
+	public ModelAndView fileList(HttpServletRequest request, @RequestParam(name = "apCode", required = false) String apCode, @RequestParam(name = "pkgNumber", required = false) String pkgNumber) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		String userId = SessionManager.getUserId(request);
 		Properties prop = monitoringContext.getProperties();

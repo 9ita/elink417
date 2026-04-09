@@ -5,6 +5,7 @@ import lombok.Data;
 @Data
 public class CompanyUISearch {
 
+	private String searchAppCode;
 
 	private String searchBzwkDstcode;
 

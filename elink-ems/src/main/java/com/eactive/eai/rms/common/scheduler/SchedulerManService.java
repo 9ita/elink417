@@ -122,7 +122,6 @@ public class SchedulerManService extends BaseService {
 
          result.setOnMemory("true");
 
-         // 2026.03.12 Quartz 호환성: Quartz 2.5에서 사용하는 JobDetail 상태 조회 메서드명으로 맞춘다.
          result.setIsConcurrentExectionDisallowed(String.valueOf(jobDetail.isConcurrentExecutionDisallowed()));
          result.setIsPersistJobDataAfterExecution(String.valueOf(jobDetail.isPersistJobDataAfterExecution()));
          result.setIsDurable(String.valueOf(jobDetail.isDurable()));

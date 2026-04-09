@@ -48,7 +48,7 @@ public class JdbcStatusController extends BaseController {
 	
 	@RequestMapping(value= "/onl/eaiengine/process/jdbcStatus.json", params = "cmd=LIST")
 	private ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo ,String command
+			JsonPageVo pageVo ,@RequestParam(name = "command", required = false) String command
 			) throws Exception {
 		
 		String serverNm = DataSourceContextHolder.getDataSourceType().getName();

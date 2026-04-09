@@ -22,6 +22,7 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.ServletRequestUtils;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.View;
 
 import com.eactive.eai.rms.common.context.MonitoringContext;
@@ -79,7 +80,7 @@ public class NewDashboardMainController {
 	}
 
     @RequestMapping(path = "/dashboard2.do", params = "cmd=main")
-    public View mainProc(ModelMap modelMap, HttpServletRequest request, HttpServletResponse response, String cmd, String type) {        
+    public View mainProc(ModelMap modelMap, HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "cmd", required = false) String cmd, @RequestParam(name = "type", required = false) String type) {        
         try {
         	// 한글처리 관련
         	response.setContentType("text/xml;charset=utf-8"); 
@@ -640,7 +641,7 @@ public class NewDashboardMainController {
     
     @RequestMapping(path = "/dashboard2.do", params = "cmd=sub")
     public View subProc(ModelMap modelMap, HttpServletRequest request,
-            HttpServletResponse response, String cmd, String type) {        
+            HttpServletResponse response, @RequestParam(name = "cmd", required = false) String cmd, @RequestParam(name = "type", required = false) String type) {        
         try {
 
         	// 한글처리 관련

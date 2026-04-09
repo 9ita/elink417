@@ -7,6 +7,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import com.eactive.eai.rms.common.base.OnlBaseAnnotationController;
 import com.eactive.eai.rms.common.vo.GridResponse;
@@ -33,13 +34,13 @@ public class CodeManController extends OnlBaseAnnotationController {
 	}
 
 	@PostMapping(value = "/onl/admin/common/codeMan.json", params = "cmd=LIST")
-	public ResponseEntity<GridResponse<CodeGroupUI>> selectList(String searchName) {
+	public ResponseEntity<GridResponse<CodeGroupUI>> selectList(@RequestParam(name = "searchName", required = false) String searchName) {
 		List<CodeGroupUI> codeGroupUI = codeManService.selectCodeGroupList(searchName);
 		return ResponseEntity.ok(new GridResponse<>(codeGroupUI));
 	}
 
 	@PostMapping(value = "/onl/admin/common/codeMan.json", params = "cmd=LIST_TREE")
-	public ResponseEntity<GridResponse<CodeUI>> selectCodeTreeList(String searchCodeGroup) {
+	public ResponseEntity<GridResponse<CodeUI>> selectCodeTreeList(@RequestParam(name = "searchCodeGroup", required = false) String searchCodeGroup) {
 		List<CodeUI> list = codeManService.selectCodeTreeList(searchCodeGroup);
 		return ResponseEntity.ok(new GridResponse<>(list));
 	}

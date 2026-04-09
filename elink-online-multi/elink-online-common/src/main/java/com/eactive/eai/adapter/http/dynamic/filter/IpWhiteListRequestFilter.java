@@ -16,6 +16,7 @@ import com.eactive.eai.util.IpUtil;
 
 public class IpWhiteListRequestFilter implements HttpAdapterRequestFilter {
 	static Logger logger = Logger.getLogger(Logger.LOGGER_ADAPTER);
+	private static final String ERROR_AUTHORIZATION_FAIL = "RECEAIFAR001";
 
 	@Override
 	public boolean beforeRequestLogging() {
@@ -27,24 +28,24 @@ public class IpWhiteListRequestFilter implements HttpAdapterRequestFilter {
 			HttpServletRequest request, HttpServletResponse response) throws Exception {
 		String clientId = assignClientId(prop, request);
 		if (StringUtils.isBlank(clientId)) {
-			throw new JwtAuthException(JwtAuthRequestFilter.ERROR_AUTHORIZATION_FAIL, "Can not find clientId info");
+			throw new JwtAuthException(ERROR_AUTHORIZATION_FAIL, "Can not find clientId info");
 		}
 
 		String requestIp = getClientIp(request);
 		try {
-			ClientVO client = (ClientVO) OAuth2Manager.getInstance().getClientDeatilsStore().get(clientId);
+			ClientVO client = OAuth2Manager.getInstance().getClientDeatilsStore().get(clientId);
 			if (client == null) {
-				throw new JwtAuthException(JwtAuthRequestFilter.ERROR_AUTHORIZATION_FAIL, "Can not find client info");
+				throw new JwtAuthException(ERROR_AUTHORIZATION_FAIL, "Can not find client info");
 			}
 
 			String allowedIps = client.getAllowedIps();
 			if (StringUtils.isBlank(allowedIps)) {
-				throw new JwtAuthException(JwtAuthRequestFilter.ERROR_AUTHORIZATION_FAIL,
+				throw new JwtAuthException(ERROR_AUTHORIZATION_FAIL,
 						"Allowed IP is not set in client info");
 			}
 
 			if (!IpUtil.isMatchIp(allowedIps, requestIp)) {
-				throw new JwtAuthException(JwtAuthRequestFilter.ERROR_AUTHORIZATION_FAIL,
+				throw new JwtAuthException(ERROR_AUTHORIZATION_FAIL,
 						"This IP was not allowed-" + requestIp);
 			}
 		} catch (JwtAuthException e) {
@@ -52,7 +53,7 @@ public class IpWhiteListRequestFilter implements HttpAdapterRequestFilter {
 			throw e;
 		} catch (Exception e) {
 			logger.error(e.getMessage());
-			throw new JwtAuthException(JwtAuthRequestFilter.ERROR_AUTHORIZATION_FAIL,
+			throw new JwtAuthException(ERROR_AUTHORIZATION_FAIL,
 					"Client IP check failed-" + requestIp);
 		}
 
@@ -73,10 +74,8 @@ public class IpWhiteListRequestFilter implements HttpAdapterRequestFilter {
 	private String assignClientId(Properties prop, HttpServletRequest request) {
 		String clientId = null;
 		try {
-			// 이전 filter에서 셋팅한 clientId 확보
 			clientId = prop.getProperty(HttpAdapterServiceSupport.PROPERTIES_NAME_CLIENT_ID);
 
-			// 이전 filter에서 셋팅한 값이 없다면 header 정보에서 확보
 			if (StringUtils.isBlank(clientId)) {
 				clientId = request.getHeader(HttpAdapterServiceSupport.HEADER_NAME_CLIENT_ID);
 			}

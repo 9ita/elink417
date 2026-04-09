@@ -1,6 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%
 	response.setHeader("Pragma", "No-cache");
@@ -24,7 +24,6 @@ var prptyDomain =[];		//도메인 정보를 전역변수로 선언함
 var isDetail = false;
 var lastRadioVal = {};		//라디오박스의 최종값 저장(네임:값)
 
-var checkError = 0;
 var validateNameResult = -1;
 
 //어댑터 갯수
@@ -47,7 +46,6 @@ function isValid(){
 		if(validateNameResult > 0) {
 			var r = confirm("어댑터 그룹명이 표준에 맞지 않습니다.\n그래도 저장하시겠습니까 ?");
 			if (r == false) {
-				validateNameResult = -1;
 				$('input[name=ADPTRBZWKGROUPNAME]').focus();
 				return;		
 			}
@@ -59,25 +57,12 @@ function isValid(){
 		$('select[name=ADPTRCD]').focus();
 		return false;
 	}
-
-	// [수정 2026-01-11] 	if($("input[name=INPUTDSTCD]").val() == "EXT" && $("input[name=OSIDINSTINO]").val() == ""){
-	// [수정 2026-01-11] 		alert("대외기관코드를 입력해주세요");
-	// [수정 2026-01-11] 		return false;
-	// [수정 2026-01-11] 	}
 	
 	if($('input[name=ADPTRNICKNAME]').val() == ""){
 		alert("<%=localeMessage.getString("adapterDetail.checkRequierd5")%>");
 		$('input[name=ADPTRNICKNAME]').focus();
 		return false;
 	}
-	
-	if($('input[name=ADPTRBZWKNAME]').val() == ""){
-		alert("<%=localeMessage.getString("adapterDetail.checkRequierd7")%>");
-		$('input[name=ADPTRBZWKNAME]').focus();
-		return false;
-	}
-	
-	
 	return true;
 }
 
@@ -123,134 +108,75 @@ function extractNickNamePrefix() {
 }
 
 function validateName(){
-	checkError = 0;
+	var checkError = 0;
 	var adapterName = $('input[name=ADPTRBZWKGROUPNAME]').val();
 	var eaiBzwkDstCd = $('select[name=EAIBZWKDSTCD]').val().trim();
 	var adapterIoCode = $('select[name=ADPTRIODSTCD]').val();
 	var adapterCode = $('select[name=ADPTRCD]').val();
 	
+	if(eaiBzwkDstCd.length == 4){
+		eaiBzwkDstCd = eaiBzwkDstCd.substring(1);
+	}
 	
-/* 	var alertMessage = 
-*	1) 대외기관:  [EX : 대내외구분2]_[기관코드4]_[대외업무코드4]_[C/S : 클라이언트/서버 구분1]_[포트번호]_[시퀀스2] 
-*   2) 내부 백엔드시스템:  [IN : 대내외구분2]_[시스템코드3]_[프로토콜종류3]_[C/S : 클라이언트/서버 구분1]_[포트번호]_[시퀀스2]
-*/
-	var alertMessage = "";
+// 	var alertMessage = "* 어댑터 명명규칙\n\"_[업무구분코드]_[IN/OUT 구분]_[어댑터 유형]_[통신타입]\"\n"; //Adapter naming rules
+	var alertMessage = "<%=localeMessage.getString("adapterDetail.namingRule")%>";
 	if(adapterName.length > 0)  {
 		adapterName = adapterName.trim();
 	}
 	
 	if(adapterName.length == 0 ) {
-		alert("어댑터 명을 입력해주세요.");
+		checkError++;
+		alert(alertMessage);
 		return;
+	}
+	
+	if(adapterName.substring(0, 1) == "_" ) {
+		adapterName = adapterName.substring(1);
 	}
 	var names = adapterName.split("_");
-	if(names.length > 18) {
-		alert("어댑터명 길이는 최대 23자리 입니다.");
-		return;
+	
+	if(names.length < 4) {
+		checkError++;
 	}
 	else {
-		if(!(names[0] == "EX" || names[0] == "IN")) {
-		
-			alertMessage += "대내외 구분코드 EX/IN으로 입력부탁드립니다. (입력 값 :" + names[0] +")";
-		
-		}else if(names[0] == "EX") {
-			if(names[1] == null){
-				alertMessage += "\n 대외 코드 길이를 입력해주세요";
-				checkError++;
-			}else if(names[1].length != 4){
-				alertMessage +="\n 대외 코드 길이는 4자리입니다.(입력한 대내외 구분 코드 : "+ names[0] +"입력한 대외코드 : " + names[1]+" )";
-				checkError++;
-			}
-			if(names[2] == null){
-				alertMessage += "\n 기관코드 입력해주세요 (4자리)";
-				checkError++;
-				
-			}else if(names[2].length != 4){
-				alertMessage += "\n 기관코드 길이를 확인해주세요 입력된 기관코드 길이 : "+ names[2].length+")";
-				checkError++;
-			}
-			alertMessage = adapterGroupNameVaild(names, alertMessage);
-			
-		}else{
-			if(names[1] == null){
-				alertMessage += "\n 시스템 코드 길이를 입력해주세요";
-				checkError++;
-			}else if(names[1].length != 3){
-				alertMessage += "\n 시스템 코드길이는 3자리입니다.(입력한 대내외 구분 코드 : "+ names[0] +"입력한 대외코드 : " + names[1] +")";
-				checkError++;
-			}
-		    if(names[2] == null){
-				alertMessage += "\n 프로토콜 종류를 입력해주세요[HTT/NET/RST/WBT]";
-				checkError++;
-			}else if(names[2].length != 3 && !(names[2] == 'HTT' || names[2] == 'NET' || names[2] == 'RST' || names[2] == 'WBT')){
-				alertMessage += "\n [HTT/NET/RST/WBT] 프로토콜 명칭을 확인 후 올바르게 입력해주세요 (입력코드 : " + names[3-i] +")";
-				checkError++;
-			}
-		    
-			alertMessage = adapterGroupNameVaild(names, alertMessage);
+		if(names[0] != eaiBzwkDstCd) {
+			checkError++;
+			alertMessage = alertMessage + "\n - 업무구분코드 (" +eaiBzwkDstCd +")와 어댑터명이 일치하지 않음 (" + names[0] +")";
 		}
-	
+		
+		if( !((names[1] == "IO") ||(names[1] == "OU" && adapterIoCode =="O") || (names[1] == "IN" && adapterIoCode =="I") ) ) {
+			checkError++;
+			alertMessage = alertMessage + "\n - IN/OUT 구분 (" + adapterIoCode +")과 어댑터명이 일치하지 않음 (" + names[1] +")";
+		}
+		
+		if(names[2] != adapterCode) {
+			checkError++;
+			alertMessage = alertMessage + "\n - 어댑터 유형 (" + adapterCode +")과 어댑터명이 일치하지 않음 (" + names[2] +")";
+		}
+		
+		if(names[3].length >= 3) {
+			var tranType = names[3].substring(0,3);
+			
+			if( !(tranType == 'SyS' || tranType == 'SyC' || tranType == 'AsS' || tranType == 'AsC') ) {
+				checkError++;
+				alertMessage = alertMessage + "\n - 통신타입 (SyS, SyC, AsS, AsC)과 어댑터명이 일치하지 않음 (" + names[3] +")";
+			}
+		}
+		else {
+			checkError++;
+			alertMessage = alertMessage + "\n - 통신타입 (SyS, SyC, AsS, AsC)과 어댑터명이 일치하지 않음 (" + names[3] +")";
+		}
 	}
-	if(checkError == 0 ){
-		alert("어댑터그룹명이 표준에 맞게 입력되었습니다.");
-	}else {
-		validateNameResult = checkError;
+	
+	if(checkError > 0) {
 		alert(alertMessage);
 	}
-	return validateNameResult;
-}
-function adapterGroupNameVaild(names, alertMessage){
-	if(names[3] == null){
-		alertMessage += "\n C:클라이언트/S:서버 구분코드 1자리 입력해주세요";
-		checkError++;
-	}else if(names[3].length != 1 && !(names[3] == 'S' || names[3] == 'C')){
-		alertMessage += "\n C:클라이언트/S:서버 구분코드 올바르게 입력해주세요 (입력코드 : " + names[3]+")";
-		checkError++;
+	else {
+		alertMessage = alertMessage + "\n 어댑터그룹명이 표준에 맞게 입력되었습니다."; //Adapter group name is entered correctly.
+		alert(alertMessage);
 	}
-	/* if(names[5] == null){
-		alertMessage += "I:inbound/O:outbound IN/OUT 구분 코드 1자리 입력해주세요";
-		checkError++;
-	}else if(names[5].length != 1 && !(names[5] == 'I' || names[5] == 'O')){
-		alertMessage += "I:inbound/O:outbound IN/OUT 구분 코드 올바르게 입력해주세요 (입력코드 : " + names[5]+")";
-		checkError++;
-	}
-	if(names[6] == null){
-		alertMessage += "\n S:Sync(동기)/A:Async(비동기) 구분 코드 1자리 입력해주세요";
-		checkError++;
-	}else if(names[6].length == 1 && !(names[6] == 'A' || names[6] == 'S')){
-		alertMessage += "\n S:Sync(동기)/A:Async(비동기) 구분 코드 1자리 입력해주세요 올바르게 입력하세요 (입력코드 : " + names[6]+")";
-		checkError++;
-	} */
-	if(names[4] == null || !/^\d+$/.test(names[4]) || Number(names[4]) < 0 || Number(names[4]) > 65535){
-		alertMessage += "\n 포트번호를 입력해주세요 (입력코드 : " + names[4] +" ) 포트 범위 : (0 ~ 65535)";
-		checkError++;
-	}
-	if(names[5] == null){
-		alertMessage += "\n 시퀀스번호를 2자리 입력해주세요 (01 ~ 99)";
-		checkError++;
-	}else if(names[5].length != 2 || !/^\d+$/.test(names[5]) || Number(names[5]) < 0 || Number(names[5]) > 99){
-		alertMessage += "\n 시퀀스 번호는 최대 99까지 입니다. (입력코드 : " + names[5] +" )";
-		checkError++;
-	}
-	return alertMessage;
-}
-
-function osidinstiSet(ret){
-    companyCode = ret['key'];
-    companyName = ret['companyName'];
-    bzwkdstcode = ret['bzwkdstcode'];
-    companyItContactName = ret['companyItContactName'];
-    companyItContactTelno = ret['companyItContactTelno'];
-
-	$("input[name=OSIDINSTINO]").val(companyCode);
-	$("input[name=OSIDINSTINO2]").val(companyCode);
-	$("input[name=ADPTRINSTICODE]").val(companyName);
-	
-	$("input[name=OSIDINSTIBZWKRSEMPNAME]").val(companyItContactName);
-	$("input[name=OSIDINSTITELNO]").val(companyItContactTelno);
-	
-	$("select[name=EAIBZWKDSTCD]").val(bzwkdstcode);
-	$("select[name=OSIDINSTIYN]").val('Y');
+	validateNameResult = checkError; 
+	return checkError;
 }
 
 function localSave(){
@@ -320,6 +246,7 @@ function chkAdapterCnt(type){
 	
 }
 
+
 function init(key,callback){
 	$.ajax({  
 		type : "POST",
@@ -332,8 +259,6 @@ function init(key,callback){
 			new makeOptions("CODE","NAME").setObj($("select[name=ADPTRMSGDSTCD]")).setFormat(codeName3OptionFormat).setData(json.msgTypeRows).rendering();			// 메시지타입
 			new makeOptions("CODE","NAME").setObj($("select[name=MSGENCODE]")).setFormat(codeName3OptionFormat).setNoValueInclude(true).setData(json.msgEncodeRows).rendering();    // 메시지문자셋
 			new makeOptions("CODE","NAME").setObj($("select[name=EAISEVRINSTNCNAME]")).setData(json.instanceRows).rendering();										// 서버인스턴스명
-
-			new makeOptions("CODE","NAME").setObj($("select[name=SYSCD]")).setFormat(codeName3OptionFormat).setNoValueInclude(true).setData(json.systemCodeRows).rendering();		// 시스템코드
 			
 			new makeOptions("CODE","NAME").setObj($("select[name=ADPTRIODSTCD]")).setData(json.adptrIoDstcdRows).setFormat(codeName3OptionFormat).rendering();		// IN/OUT 구분
 			new makeOptions("CODE","NAME").setObj($("select[name=ADPTRMSGPTRNCD]")).setData(json.adptrMsgPtrnCdRows).setFormat(codeName3OptionFormat).rendering();	// 표준/비표준 구분
@@ -362,11 +287,6 @@ function init(key,callback){
 			{
 				$("input[name=REFCLSNAME]").val(json.refClsName);	// 어댑터 신규 입력할 때 참조 클래스명 default setting.
 				setSearchable(selectName);	// 콤보에 searchable 설정
-				// 신규 입력 시 기본적으로 대외기관코드 필드 표시
-				$(".osidinstinoCell").show();
-				$("#syscdRow").show();
-				// [추가 2026-01-13] 신규 입력 시 비동기 여부 기본값 '사용안함(0)' 설정
-				$("select[name=pairAdapterYn]").val("0");
 			}
 
 			if(typeof callback === 'function') {
@@ -392,7 +312,6 @@ function detail(key){
 		    , ADPTRBZWKGROUPNAME : key
 		    },
 		success:function(json){
-			debugger;
 			var detail = json;
 			var adapters = json.adapters;
 			var prop = json.adapters[0].adapterProps;
@@ -422,15 +341,11 @@ function detail(key){
 				
 				$(this).val(detail[name]);
 				
-				//컬럼TYPE CHAR 빈값일경우 trim 처리 ( 대외기관번호,OSIDINSTITELNO 대외기관전화번호)
+				//컬럼TYPE CHAR 빈값일경우 trim 처리 (OSIDINSTINO 대외기관번호,OSIDINSTITELNO 대외기관전화번호)
 				if(name == 'OSIDINSTINO' || name == 'OSIDINSTITELNO'){
 					if (detail[name]) {
 						$(this).val(detail[name].trim());
 					}
-				}
-				
-				if(name == 'OSIDINSTINO2'){
-					$('input[name=OSIDINSTINO2]').val($('input[name=OSIDINSTINO]').val());
 				}
 				
 				//모니터링 조건설정
@@ -453,9 +368,9 @@ function detail(key){
 			//어댑터별칭
 			$("input[name=ORGADPTRNICKNAME]").val(org_adptNickNm);
 			
-			inputdstcdChk($("input[name=INPUTDSTCD]").val());
+			
 			//모니터링 조건설정 set
-/* 			if(moniTmp != ""){
+			if(moniTmp != ""){
 				moniTmp = moniTmp.split(",");
 				if(moniTmp[0]=="N"){
 					$("input:radio[name=MONICONDIYN]").eq(0).attr("checked",true);
@@ -472,22 +387,18 @@ function detail(key){
 			if($("select[name=MONIUSEYN]").val() == "N"){
 				//$("select[name=MONICNDNCTNT]").val("EVERY");
 				//$(".conditionYn").attr("disabled",true);
-			} */
+			}
 			
-			//대외기관 여부
-			/* if(osidinstiYn =="Y"){
+			//대외기관 여부 
+			if(osidinstiYn =="Y"){
 				$("input[name=OSIDINSTITELNO]").attr("readonly",false);
 				$("input[name=OSIDINSTIBZWKRSEMPNAME]").attr("readonly",false);
 			}else{
 				$("input[name=OSIDINSTITELNO]").attr("readonly",true);
 				$("input[name=OSIDINSTIBZWKRSEMPNAME]").attr("readonly",true);
-			} */
-
-			// 대외기관 여부에 따라 대외기관코드/시스템코드 필드 표시 설정
-			// 대외기관코드와 시스템코드 모두 항상 표시
-			$("input[name=OSIDINSTINO]").closest('tr').show();
-			$("#syscdRow").show();
-
+			}
+			
+			
 			//adapter
 			if (adapters.length > 0){
 				$("#adapter input,#adapter select").not('select[name=ADAPTERLIST]').each(function(){
@@ -638,15 +549,6 @@ function nullFormatter(cellvalue, options, rowData){
 	}
 	return cellvalue;
 }
-function inputdstcdChk(inputdstcd){
-	// 대외기관코드와 시스템코드 모두 항상 표시
-	$(".osidinstinoCell").show();
-	$("#syscdRow").show();
-
-	// 대외기관코드 버튼 항상 활성화
-	$("#btn_search").prop("disabled", false);
-	$("#btn_add").prop("disabled", false);
-}
 function gridRendering(){
 	$('#grid').jqGrid({
 		datatype:"local",
@@ -760,7 +662,7 @@ $(document).ready(function() {
 			if (r == false) return;
 		}
 		
-		/* //모니터링 사용여부설정  EX) N,EVERY,0000,2359
+		//모니터링 사용여부설정  EX) N,EVERY,0000,2359
 		var moniCndnCtNt = "";
 		var idx = "";
 		idx = $("input:radio[name='MONICONDIYN']:checked").index();
@@ -772,8 +674,8 @@ $(document).ready(function() {
 		}
 		moniCndnCtNt += "," + $("select[name=MONIOPTION]").val();
 		moniCndnCtNt += "," + $("input[name=STARTHHMM]").val().replace(":","");
-		moniCndnCtNt += "," + $("input[name=ENDHHMM]").val().replace(":",""); 
-		$("input:hidden[name=MONICNDNCTNT]").val(moniCndnCtNt);*/
+		moniCndnCtNt += "," + $("input[name=ENDHHMM]").val().replace(":","");
+		$("input:hidden[name=MONICNDNCTNT]").val(moniCndnCtNt);
 		
 		
 		//공통부만 form으로 구성
@@ -784,26 +686,16 @@ $(document).ready(function() {
 		//TAS어댑터여부 null
 		if($("select[name=TESTMASTERYN]").val() == null){
 			postData.push({ name: "TESTMASTERYN" , value:""});
-		}
-
+		} 
+		
 		//EAI서버구분코드
 		if($("select[name=EAISEVRDSTCD]").val() == null){
 			postData.push({ name: "EAISEVRDSTCD" , value:""});
-		}
-
+		} 
+		
 		//DR대상 어댑터여부
 		if($("select[name=DRADPTRYN]").val() == null){
 			postData.push({ name: "DRADPTRYN" , value:""});
-		}
-
-		//시스템 코드
-		if($("select[name=SYSCD]").val() == null){
-			postData.push({ name: "SYSCD" , value:""});
-		}
-
-		//IN/OUT pair Adapter 사용 여부
-		if($("select[name=pairAdapterYn]").val() == null){
-			postData.push({ name: "pairAdapterYn" , value:""});
 		} 
 		
 		
@@ -854,28 +746,18 @@ $(document).ready(function() {
 		//TAS어댑터여부 null
 		if($("select[name=TESTMASTERYN]").val() == null){
 			postData.push({ name: "TESTMASTERYN" , value:"0"});
-		}
-
+		} 
+		
 		//EAI서버구분코드
 		if($("select[name=EAISEVRDSTCD]").val() == null){
 			postData.push({ name: "EAISEVRDSTCD" , value:""});
 		}
-
+		
 		//DR대상 어댑터여부
 		if($("select[name=DRADPTRYN]").val() == null){
 			postData.push({ name: "DRADPTRYN" , value:""});
-		}
-
-		//시스템 코드
-		if($("select[name=SYSCD]").val() == null){
-			postData.push({ name: "SYSCD" , value:""});
-		}
-
-		//IN/OUT pair Adapter 사용 여부
-		if($("select[name=pairAdapterYn]").val() == null){
-			postData.push({ name: "pairAdapterYn" , value:""});
-		}
-
+		} 
+		
 		//복제인지 신규인지 체크
 		if(flag == 'btn_clone'){
 			postData.push({ name: "CLONEYN" , value:"Y"});
@@ -961,33 +843,6 @@ $(document).ready(function() {
 
 		}
 	});
-	
-	$("select[name=EAIBZWKDSTCD]").change(function(){
-
-		$("input[name=OSIDINSTINO]").val("");
-		$("input[name=OSIDINSTINO2]").val("");
-		$("input[name=ADPTRINSTICODE]").val("");
-		$("select[name=SYSCD]").val("");
-
-		$.ajax({
-			type : "POST",
-			url:url,
-			dataType:"text",
-			data:{cmd: 'DETAIL_BIZ_INPUTDSTCD'
-			     , eaibzwkdstcd : $('select[name=EAIBZWKDSTCD]').val()
-			},
-			success:function(inputdstcd){
-				inputdstcdChk(inputdstcd);
-				$("input[name=INPUTDSTCD]").val(inputdstcd);
-
-			},
-			error:function(e){
-				alert(e.responseText);
-			}
-		});
-
-	});
-	
 	$("#btn_pop_new").click(function(){
 		// 어댑터명 입력 확인
 		if($("input[name=ADPTRBZWKNAME]").val() == ""){
@@ -1088,48 +943,30 @@ $(document).ready(function() {
 	});
 	
  	$("#btn_search").click(function(){
-			var key = "";
-			var args = new Object();
-	    	args['eaibzwkdstcd'] = $("select[name=EAIBZWKDSTCD]").val();
-	    	var url = '<c:url value="/onl/admin/service/companyMan.view" />';
-		    url = url + "?cmd=POPUP";
-		    var ret = showModal(url,args,800,1300, function(arg){
-		    	var args = null;
-		        if(arg == null || arg == undefined ) {//chrome
-		            args = this.dialogArguments;
-		            args.returnValue = this.returnValue;
-		        } else {//ie
-		            args = arg;
-		        }
-		        if( !args || !args.returnValue ) return;
-		         
-		        var ret = args.returnValue;
-		        
-		        osidinstiSet(ret);
-		    });
-		
-	});
- 	
- 	$("#btn_add").click(function(){
-			var key = "";
-			var args = new Object();
-	    	args['eaibzwkdstcd'] = $("select[name=EAIBZWKDSTCD]").val();
-	    	args['companyCode'] = $("input[name=OSIDINSTINO]").val();
-	    	var url = '<c:url value="/onl/admin/service/companyMan.view" />';
-		    url = url + "?cmd=DETAILPOPUP";
-		    var ret = showModal(url,args,800,1300, function(arg){
-		    	var args = null;
-		        if(arg == null || arg == undefined ) {//chrome
-		            args = this.dialogArguments;
-		            args.returnValue = this.returnValue;
-		        } else {//ie
-		            args = arg;
-		        }
-		        if( !args || !args.returnValue ) return;
-		         
-		        var ret = args.returnValue;
-		        osidinstiSet(ret);
-		    });
+		var key = "";
+		var args = new Object();
+    	args['codeName'] = $("input[name=ADPTRBZWKGROUPDESC]").val();
+    	args['codeGroup'] = 'ADPTR_DESC';
+    	args['codeGroupName'] = '대외기관명';
+    	var url = '<c:url value="/common/acl/monitoringCode/monitoringCodeMan.view" />';
+	    url = url + "?cmd=SEARCH POPUP";
+	    var ret = showModal(url,args,500,630, function(arg){
+	    	var args = null;
+	        if(arg == null || arg == undefined ) {//chrome
+	            args = this.dialogArguments;
+	            args.returnValue = this.returnValue;
+	        } else {//ie
+	            args = arg;
+	        }
+	        
+	        if( !args || !args.returnValue ) return;
+	         
+	        var ret = args.returnValue;
+	        code = ret['code'];
+	        codeName = ret['codeName'];
+			$("input[name=ADPTRINSTICODE]").val(code);
+			$("input[name=ADPTRINSTINAME]").val(codeName);
+	    });
 	});
  	
     $("#btn_pop_validate").click(function(){
@@ -1183,27 +1020,21 @@ $(document).ready(function() {
 		}
 	});
 	
-	//대외기관여부
+	//대외기관여부 
 	$("select[name=OSIDINSTIYN]").change(function(){
 		var osidinstiYn = $(this).val();
-
-		// 대외기관코드와 시스템코드 모두 항상 표시
-		$("input[name=OSIDINSTINO]").closest('tr').show();
-		$("#syscdRow").show();
-
+		
 		if(osidinstiYn =="Y"){
-			// 대외기관인 경우
 			$("input[name=OSIDINSTITELNO]").attr("readonly",false);
 			$("input[name=OSIDINSTIBZWKRSEMPNAME]").attr("readonly",false);
 		}else{
-			// 대외기관이 아닌 경우
 			$("input[name=OSIDINSTITELNO]").attr("readonly",true);
 			$("input[name=OSIDINSTIBZWKRSEMPNAME]").attr("readonly",true);
 		}
 	});
 	
 	//대외기관정보 DB만 수정
-<%-- 	$("#btn_update").click(function(){
+	$("#btn_update").click(function(){
 		// Modify the info to DB only. proceed?
 		if (confirm("해당 어댑터의 정보를 DB만 변경합니다. \n수정하시겠습니까? ") != true) 
 			return;
@@ -1256,7 +1087,7 @@ $(document).ready(function() {
 				alert(e.responseText);
 			}
 		}); 
-	}); --%>
+	});
 
 	$("#btn_json_export").click(function () {
 		const uri = url + '?cmd=DETAIL_EXPORT_TO_JSON';
@@ -1290,15 +1121,13 @@ $(document).ready(function() {
 <%-- 					<img src="<c:url value="/img/btn_previous.png"/>" alt="" id="btn_previous" level="R" status="DETAIL,NEW"/> --%>
 				</div>
 				<div class="title_adptdetail"><%=localeMessage.getString("adapterDetail.title6")%></div>						
+				
 				<form id="ajaxForm">
 					<div class="table_row_title"><%=localeMessage.getString("adapterDetail.title2")%></div>
-					<span style="color:blue;"><%=localeMessage.getString("adapterDetail.namingRule1")%></span><br>
-					<span style="color:blue;"><%=localeMessage.getString("adapterDetail.namingRule2")%></span><br>
-					<span style="color:blue;"><%=localeMessage.getString("adapterDetail.namingRule3")%></span>
-				<%
-					String adptrBzwkGroupName = request.getParameter("adptrBzwkGroupName");
-					if(adptrBzwkGroupName != null && adptrBzwkGroupName.length() > 0) {
-				%>					
+<%
+	String adptrBzwkGroupName = request.getParameter("adptrBzwkGroupName");
+	if(adptrBzwkGroupName != null && adptrBzwkGroupName.length() > 0) {
+%>					
 					<table id="detail" class="table_row"  cellspacing="0" >
 						<tr level="W" >
 							<td colspan="4">
@@ -1389,27 +1218,9 @@ $(document).ready(function() {
 									<select name="SPCFCLUUSEYN"></select>
 								</div>
 							</td>
-							<th class="osidinstinoCell"><%=localeMessage.getString("adapterDetail.osidinstino")%></th>
-							<td class="osidinstinoCell">
-								<input type="text" name="OSIDINSTINO" style="width:10%" readonly="readonly"/>
-								<input type="hidden" name="INPUTDSTCD" style="width:10%" readonly="readonly"/>
-<%-- 								<img src="<c:url value="/img/btn_pop_search.png"/>" alt="" id="btn_search" level="R" status="DETAIL,NEW" class="btn_img" style="width:10%"/> --%>
-								<button type="button" class="cssbtn smallBtn2" id="btn_search" style="vertical-align:middle; font-weight:bold; width:10%;" level="R" status="DETAIL,NEW"><i class="material-icons">search</i><%= localeMessage.getString("button.search") %></button>
-								<button type="button" class="cssbtn smallBtn2" id="btn_add" style="vertical-align:middle; font-weight:bold; width:16%;" level="R" status="DETAIL,NEW"><i class="material-icons">add</i><%= localeMessage.getString("button.orgInfoAdd") %></button>
-							</td>
-						</tr>
-						<tr id="syscdRow">
-							<th>비동기 여부</th>
+							<th><%=localeMessage.getString("adapterDetail.osidinstino")%></th>
 							<td>
-								<div class="select-style">
-									<select name="pairAdapterYn"></select>
-								</div>
-							</td>
-							<th>시스템 코드</th>
-							<td>
-								<div class="select-style">
-									<select name="SYSCD"></select>
-								</div>
+								<input type="text" name="OSIDINSTINO"> 
 							</td>
 						</tr>
 						<tr>
@@ -1419,9 +1230,11 @@ $(document).ready(function() {
 									<select name="TESTMASTERYN"></select>
 								</div>
 							</td>
-							<th><%=localeMessage.getString("adapterDetail.companycodedata")%></th>
+							<th><%=localeMessage.getString("adapterDetail.adptrnickname")%></th>
 							<td>
-								<input type="text" name="COMPANYCODEDATA"/>
+							<img id="btn_searchnick" src="<c:url value="/img/icon_detail.png" />" class="btn_img"  level="W" status="DETAIL,NEW" />
+								<input type="text" name="ADPTRNICKNAME"  style="width:calc(100% - 25px);"/> 
+								<input type="hidden" name="ORGADPTRNICKNAME" > 
 							</td>
 						</tr>
 						<tr>
@@ -1431,16 +1244,17 @@ $(document).ready(function() {
 <!-- 								<input type="text" name="ADPTRINSTINAME"   style="width:77%" readonly> -->
 <%-- 								<img src="<c:url value="/img/btn_pop_search.png"/>" alt="" id="btn_search" level="R" status="DETAIL,NEW" class="btn_img" style="width:10%"/> --%>
 <!-- 							</td> -->
-							<th width="15%"><%=localeMessage.getString("adapterDetail.adptrbzwkgroupdesc")%></th>
-							<td width="35%">
-								<input type="text" name="ADPTRBZWKGROUPDESC">
+							<th><%=localeMessage.getString("adapterDetail.companycodedata")%></th>
+							<td>
+								<input type="text" name="COMPANYCODEDATA"/>
 							</td>
-							<%-- <th><%=localeMessage.getString("adapterDetail.bidinterface")%></th>
+							<th><%=localeMessage.getString("adapterDetail.bidinterface")%></th>
 							<td>
 								<input type="text" name="BIDINTERFACE"/>
-							</td> --%>
+							</td>
 						</tr>
-					<c:if test="${param.serviceType.endsWith('GW')}">
+
+<c:if test="${param.serviceType.endsWith('GW')}">
 						<tr>
 							<th><%=localeMessage.getString("adapterDetail.linkedAdapterGroup")%></th>
 							<td>
@@ -1455,27 +1269,53 @@ $(document).ready(function() {
 								</div>
 							</td>
 						</tr>
+						<tr>
+							<th><%=localeMessage.getString("adapterDetail.pairAdapterYn")%></th>
+							<td>
+								<div class="select-style">
+									<select name="pairAdapterYn"></select>
+								</div>
+							</td>
+							<th></th>
+							<td>
+							</td>
+						</tr>
 </c:if>
 					</table>
-						<!--부가 정보  -->
+						
 					<div class="table_row_title">
 						<table><tr>
 							<td class="table_row_title">
 								<%=localeMessage.getString("adapterDetail.additional")%>
 							</td>
-							<%-- <td>
+							<td>&nbsp;</td>
+							<td>
 								<button type="button" class="cssbtn smallBtn2" id="btn_update" style="vertical-align:middle; font-weight:bold;" level="W" status="DETAIL,NEW"><i class="material-icons">save</i><%= localeMessage.getString("button.modify") %></button>
-							</td> --%>
+							</td>
+							<td>&nbsp;</td>
 							<td>&nbsp;<span style="color:black;"><%=localeMessage.getString("adapterDetail.additionalText")%></span></td><td>&nbsp;</td>
 						</tr></table>		
 					</div>
 					<table id="detail" class="table_row"  cellspacing="0"  >
 						<tr>
-							<th><%=localeMessage.getString("adapterDetail.osidinstiName")%></th>
+							<th width="15%"><%=localeMessage.getString("adapterDetail.adptrbzwkgroupdesc")%></th>
+							<td width="35%">
+								<input type="text" name="ADPTRBZWKGROUPDESC">
+							</td>
+							<th width="15%"><%=localeMessage.getString("adapterDetail.eaisevrdstcd")%></th>
+							<td width="35%" colspan="3">
+								<div class="select-style">
+									<select name="EAISEVRDSTCD"></select>
+								</div>
+							</td>
+						</tr>
+						<tr>
+							<th><%=localeMessage.getString("adapterDetail.adptrInstiCode")%></th>
 							<td>
-								<input type="text" name="OSIDINSTINO2"   style="width:10%" readonly>
-								<input type="text" name="ADPTRINSTICODE"   style="width:50%" readonly>
-								<%-- <button type="button" class="cssbtn smallBtn2" id="btn_search" style="vertical-align:middle; font-weight:bold; width:10%;" level="R" status="DETAIL,NEW"><i class="material-icons">search</i><%= localeMessage.getString("button.search") %></button> --%>
+								<input type="text" name="ADPTRINSTICODE"   style="width:10%" readonly>
+								<input type="text" name="ADPTRINSTINAME"   style="width:50%" readonly>
+<%-- 								<img src="<c:url value="/img/btn_pop_search.png"/>" alt="" id="btn_search" level="R" status="DETAIL,NEW" class="btn_img" style="width:10%"/> --%>
+								<button type="button" class="cssbtn smallBtn2" id="btn_search" style="vertical-align:middle; font-weight:bold; width:10%;" level="R" status="DETAIL,NEW"><i class="material-icons">search</i><%= localeMessage.getString("button.search") %></button>
 							</td>
 							<th style="width:180px;"><%=localeMessage.getString("adapterDetail.osidinstiyn")%></th>
 							<td style="width:505px;">
@@ -1487,13 +1327,13 @@ $(document).ready(function() {
 						<tr>
 							
 							<th style="width:160px;"><%=localeMessage.getString("adapterDetail.osidinstibzwkrsempname")%></th>
-							<td><input type="text" name="OSIDINSTIBZWKRSEMPNAME" readonly="readonly"/> </td>
+							<td><input type="text" name="OSIDINSTIBZWKRSEMPNAME"/> </td>
 							<th style="width:180px;"><%=localeMessage.getString("adapterDetail.osidinstitelno")%></th>
 							<td>
-								<input type="text" name="OSIDINSTITELNO" readonly="readonly"/> 
+								<input type="text" name="OSIDINSTITELNO"> 
 							</td>
 						</tr>
-						<%-- <tr>
+						<tr>
 							<th><%=localeMessage.getString("adapterDetail.moniuseyn")%></th>
 							<td >
 								<div class="select-style">
@@ -1531,7 +1371,7 @@ $(document).ready(function() {
 								<input type="text" name="CIRNUMBER" style="width:80%;"> <span style="color:black;">&nbsp;( , <%=localeMessage.getString("adapterDetail.additionalText2")%>)</span> 
 							</td>
 							
-						</tr> --%>
+						</tr>
 					</table>
 					</form>
 					
@@ -1543,7 +1383,7 @@ $(document).ready(function() {
 							<td>&nbsp;</td>
 							<td><span style="color:black;" id="adaptersCnt"></span></td><td>&nbsp;</td>
 						</tr></table>		
-					</div> 
+					</div>
 					
 					<!-- 어댑터-->
 					<table id="adapter" class="table_row"  cellspacing="0"  >

@@ -1,6 +1,6 @@
-<%@ page language="java" contentType="application/json; charset=utf-8"%>
+﻿<%@ page language="java" contentType="application/json; charset=utf-8"%>
 <%@ page
-	import="java.io.*,java.util.*,javax.servlet.*,javax.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
+	import="java.io.*,java.util.*,jakarta.servlet.*,jakarta.servlet.http.*,org.json.simple.*,org.apache.mina.common.ByteBuffer,org.apache.commons.io.FileUtils"%>
 <%
 final String MOCK_FILE_DIR="/tmp/mock/";
 
@@ -31,8 +31,8 @@ JSONObject headerObj =(JSONObject)reqJsonObj.get("Header");
 JSONObject systemHeaderObj =(JSONObject)headerObj.get("systemHeader");
 String mciInterfaceId =(String)systemHeaderObj.get("MCI_INTF_ID");
 
-String tlgrTypeCode =(String)systemHeaderObj.get("TLGR_TYP_DVSN_CD"); //전문유형구분코드
-String lvolDataProcDvsnCode =(String)systemHeaderObj.get("LVOL_DAT_PRCS_DVSN_CD"); //대량데이터처리구분코드
+String tlgrTypeCode =(String)systemHeaderObj.get("TLGR_TYP_DVSN_CD"); //?꾨Ц?좏삎援щ텇肄붾뱶
+String lvolDataProcDvsnCode =(String)systemHeaderObj.get("LVOL_DAT_PRCS_DVSN_CD"); //??됰뜲?댄꽣泥섎━援щ텇肄붾뱶
 
 String guid = (String)systemHeaderObj.get("GUID"); //GUID
 String frstGuid = (String)systemHeaderObj.get("FRST_GUID"); //FRST_GUID

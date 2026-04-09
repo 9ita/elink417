@@ -103,7 +103,7 @@ public class SnaAdapterController extends OnlBaseAnnotationController {
 	
 	@RequestMapping(value= "/onl/admin/adapter/snaAdapterMan.json",params = "cmd=DETAIL")
 	private ResponseEntity<AdapterGroupUI> selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String ADPTRBZWKGROUPNAME) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "ADPTRBZWKGROUPNAME", required = false) String ADPTRBZWKGROUPNAME) throws Exception {
 		
 		throw new BizException("jpa 적용 후 테스트 되지 않음. jsp에 수정 사항 있음");
 //		AdapterGroupUI adapterGroupUI = adapterManService.selectDetail(ADPTRBZWKGROUPNAME);
@@ -225,7 +225,7 @@ public class SnaAdapterController extends OnlBaseAnnotationController {
 	
 	@RequestMapping(value = "/onl/admin/adapter/snaAdapterMan.json", params = "cmd=UPDATE_ADAPTER_BIZ")
 	public ModelAndView updateListBiz(HttpServletRequest request,
-			HttpServletResponse response,String gridData ,String prptygroupName, String adptrbzwkgroupname , String eaiSevrInstncName) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "gridData", required = false) String gridData ,@RequestParam(name = "prptygroupName", required = false) String prptygroupName, @RequestParam(name = "adptrbzwkgroupname", required = false) String adptrbzwkgroupname , @RequestParam(name = "eaiSevrInstncName", required = false) String eaiSevrInstncName) throws Exception {
 		
 		HashMap<String,Object> paramMap = new HashMap<String,Object>();
 		

@@ -13,7 +13,7 @@ import java.util.HashMap;
 
 
 /** 
-* 1. 기능 : SNAAdpaterManager(WCA) 관리, Singleton 패턴
+* 1. 기능 : SNAAdapterManager(WCA) 관리, Singleton 패턴
 * 2. 처리 개요 : 
 * 3. 주의사항
 *

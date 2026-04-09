@@ -75,7 +75,7 @@ public class BapBizGbnController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/work/bizGbnMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
 		
 		HashMap<String, Object> map = service.selectDetail(bjobBzwkDstcd);
 
@@ -86,7 +86,7 @@ public class BapBizGbnController extends BapBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bap/admin/work/bizGbnMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
     	Gson gson = new Gson();
 
 
@@ -109,7 +109,7 @@ public class BapBizGbnController extends BapBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bap/admin/work/bizGbnMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> map, String gridData ) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 
 
     	Gson gson = new Gson();
@@ -192,7 +192,7 @@ public class BapBizGbnController extends BapBaseAnnotationController  {
 	
 	@RequestMapping(value= "/bap/admin/work/bizGbnMan.json",params = "cmd=LIST_PROP")
     public ModelAndView selectProp( HttpServletRequest request,
-            HttpServletResponse response, String bjobBzwkDstcd) throws Exception {
+            HttpServletResponse response, @RequestParam(name = "bjobBzwkDstcd", required = false) String bjobBzwkDstcd) throws Exception {
     	
 		HashMap<String, Object> map = service.selectProp(bjobBzwkDstcd);
 

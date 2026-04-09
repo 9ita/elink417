@@ -47,7 +47,7 @@ public class ComLifecycleController extends BapBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bap/admin/common/comLifecycleMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo , String searchSvrDstcd) throws Exception {
+			JsonPageVo pageVo , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
@@ -70,7 +70,7 @@ public class ComLifecycleController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/common/comLifecycleMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> paramMap, String searchSvrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> paramMap, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			map = batService.selectDetail(paramMap);
@@ -84,7 +84,7 @@ public class ComLifecycleController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/comLifecycleMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String,Object> map  , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String,Object> map  , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			batService.insert(map);
 		}else{
@@ -96,7 +96,7 @@ public class ComLifecycleController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/common/comLifecycleMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String,Object> map , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String,Object> map , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			batService.update(map);
 		}else{
@@ -107,7 +107,7 @@ public class ComLifecycleController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/common/comLifecycleMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String,Object> map , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String,Object> map , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			batService.delete(map);
 		}else{

@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.ModelMap;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.rms.common.datasource.DataSourceContextHolder;
@@ -31,7 +32,7 @@ public class DashboardErrorController {
     
     @RequestMapping("/dashboard2/popupError.do")
     public String mainProc(ModelMap modelMap, HttpServletRequest request,
-            HttpServletResponse response, String cmd, String type) {        
+            HttpServletResponse response, @RequestParam(name = "cmd", required = false) String cmd, @RequestParam(name = "type", required = false) String type) {        
         try {
         	response.setHeader("Pragma", "No-cache");
     		response.setHeader("Cache-Control", "no-cache");
@@ -122,7 +123,7 @@ public class DashboardErrorController {
     }
 
     @RequestMapping(value= "/dashboard2/timeoutError.json")
-	public ModelAndView timeoutError(HttpServletRequest request, HttpServletResponse response, String adt, String domainType) throws Exception {
+	public ModelAndView timeoutError(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "adt", required = false) String adt, @RequestParam(name = "domainType", required = false) String domainType) throws Exception {
     	
     	HashMap<String,Object> map = new HashMap<String,Object>();
     	

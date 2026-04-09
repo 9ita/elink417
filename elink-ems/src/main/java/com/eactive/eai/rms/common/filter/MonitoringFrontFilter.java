@@ -75,7 +75,6 @@ public class MonitoringFrontFilter implements Filter {
 				|| uri.indexOf(request.getContextPath() + "/layoutSync.do") > -1
 				|| uri.indexOf(request.getContextPath() + "/layoutSyncB.do") > -1
 				|| uri.indexOf(request.getContextPath() + "/loader.do") > -1
-				|| uri.indexOf(request.getContextPath() + "/loader2.do") > -1
 				|| uri.indexOf(request.getContextPath() + "/loader.json") > -1
 				|| uri.indexOf(request.getContextPath() + "/loaderBAP.do") > -1  //일괄전송
 				|| uri.indexOf(request.getContextPath() + "/loaderBAP.json") > -1				

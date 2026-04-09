@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.common.util.DatetimeUtil;
@@ -38,7 +39,7 @@ public class CmBATController implements InterceptorSkipController{
     private CmBATService cmBatService;    
 
 	@RequestMapping(params = { "cmd=load" })
-	public ModelAndView load(HttpServletRequest request, String deployId, String serviceType, String appCode, String rollbackYn) throws Exception {
+	public ModelAndView load(HttpServletRequest request, @RequestParam(name = "deployId", required = false) String deployId, @RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "appCode", required = false) String appCode, @RequestParam(name = "rollbackYn", required = false) String rollbackYn) throws Exception {
         boolean isJSONResult=false;
         if (request.getRequestURI().endsWith("json")){
         	isJSONResult = true;

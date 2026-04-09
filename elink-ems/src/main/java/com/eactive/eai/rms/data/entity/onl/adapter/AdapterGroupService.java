@@ -7,7 +7,6 @@ import java.util.Optional;
 import jakarta.transaction.Transactional;
 
 import org.apache.commons.lang3.StringUtils;
-import org.hibernate.Hibernate;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -114,10 +113,11 @@ public class AdapterGroupService extends AbstractDataService<AdapterGroup, Strin
 
 	public Iterable<AdapterGroup> findByAdptrIoDstcd(String adptrIoDstcd) {
 		QAdapterGroup ag = QAdapterGroup.adapterGroup;
-		BooleanExpression ex1 = ag.adptriodstcd.eq(adptrIoDstcd);
-		BooleanExpression ex2 = ag.adptrbzwkgroupname.ne("SOCKET_MONITOR");
+		BooleanExpression ex1 = ag.adptrbzwkgroupname.contains("_IO_");
+		BooleanExpression ex2 = ag.adptrbzwkgroupname.contains("_IO{");
+		BooleanExpression ex3 = ag.adptrbzwkgroupname.contains("_" + adptrIoDstcd + "_");
 
-		return repository.findAll(ex1.and(ex2));
+		return repository.findAll(ex1.or(ex2).or(ex3));
 	}
 
 	public List<Adapter> updateSingleNode(String node) {
@@ -311,30 +311,5 @@ public class AdapterGroupService extends AbstractDataService<AdapterGroup, Strin
 				.orderBy(qAdapterGroup.adptrbzwkgroupname.asc());
 
 		return query.fetch();
-	}
-
-	/**
-	 * [신규 2026-01-02] Lazy Loading 해결: adapters 컬렉션을 Fetch Join으로 함께 조회
-	 * [수정 2026-01-03] AdapterProps를 Service 레벨에서 초기화 (트랜잭션 전파 문제 해결)
-	 *
-	 * @param adptrbzwkgroupname 어댑터 그룹명
-	 * @return AdapterGroup with adapters, adapterPropGroup, adapterProps eagerly loaded
-	 */
-	public Optional<AdapterGroup> findByIdWithAdapters(String adptrbzwkgroupname) {
-		Optional<AdapterGroup> agOpt = repository.findByIdWithAdapters(adptrbzwkgroupname);
-
-		// [추가 2026-01-03] Service 레벨(트랜잭션 내)에서 AdapterProps 초기화
-		if (agOpt.isPresent()) {
-			AdapterGroup ag = agOpt.get();
-			if (ag.getAdapters() != null) {
-				for (Adapter adapter : ag.getAdapters()) {
-					if (adapter.getAdapterPropGroup() != null) {
-						Hibernate.initialize(adapter.getAdapterPropGroup().getAdapterProps());
-					}
-				}
-			}
-		}
-
-		return agOpt;
 	}
 }

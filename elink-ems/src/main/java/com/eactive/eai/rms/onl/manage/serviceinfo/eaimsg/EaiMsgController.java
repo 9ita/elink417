@@ -116,7 +116,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=DETAIL")
-	public ResponseEntity<EAIMessageUI> selectDetail(String eaiSvcName) {
+	public ResponseEntity<EAIMessageUI> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		EAIMessageUI eaiMessageUI = service.selectDetail(eaiSvcName);
 		return ResponseEntity.ok(eaiMessageUI);
 	}
@@ -141,7 +141,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=CHANGE_TRANTYPE")
-	public ResponseEntity<Void> updateTranType(String eaiSvcName, String tranType) throws Exception {
+	public ResponseEntity<Void> updateTranType(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "tranType", required = false) String tranType) throws Exception {
 
 		service.updateTranType(eaiSvcName, tranType);
 		CommonCommand command = new CommonCommand(ReloadEAIMessageCommand.class.getName(), eaiSvcName);
@@ -150,7 +150,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String eaiSvcName) throws Exception {
+	public ResponseEntity<Void> delete(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		service.delete(eaiSvcName);
 		CommonCommand command = new CommonCommand(RemoveEAIMessageCommand.class.getName(), eaiSvcName);
 		agentUtilService.broadcast(command);
@@ -158,13 +158,13 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=DETAIL_SVC")
-	public ResponseEntity<ServiceMessageUI> selectDetailSvc(String eaiSvcName, Integer svcPrcssNo) {
+	public ResponseEntity<ServiceMessageUI> selectDetailSvc(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName, @RequestParam(name = "svcPrcssNo", required = false) Integer svcPrcssNo) {
 		ServiceMessageUI map = service.selectDetailSvc(eaiSvcName, svcPrcssNo);
 		return ResponseEntity.ok(map);
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=DETAIL_SVC_ALL")
-	public ResponseEntity<EAIMessageUI> selectDetailSvcAll(String eaiSvcName) {
+	public ResponseEntity<EAIMessageUI> selectDetailSvcAll(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		return selectDetail(eaiSvcName);
 	}
 
@@ -218,7 +218,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=LIST_INIT")
-	public ResponseEntity<Map<String, Object>> listInitCombo(String codeGroupArr) {
+	public ResponseEntity<Map<String, Object>> listInitCombo(@RequestParam(name = "codeGroupArr", required = false) String codeGroupArr) {
 
 		List<String> codeGroupList = Optional
 				.ofNullable(codeGroupArr)
@@ -249,7 +249,7 @@ public class EaiMsgController extends BaseController {
 		List<ComboVo> listFlowControl = comboService.getFromRouting("F");// Flow Control 라우팅명
 		List<ComboVo> listUnitType = comboService.getFromCode("UNIT_TYPE");// 거래유형
 		List<ComboVo> listInternalExternalDvcd = comboService.getFromCode("EAI_INOUT_TYPE");// 보조 로그 사용여부
-		List<AdapterGroupUI> listInAdapter = adapterManService.selectListComboForAdptrIoDstcd("I");// 기동 인터페이스 유형
+		List<AdapterGroupUI> listInAdapter = adapterManService.selectListComboForAdptrIoDstcd("IN");// 기동 인터페이스 유형
 		List<ComboVo> listServerLogLevel = comboService.getFromCode("SERVER_LOG_LEVEL");// 서버로그 레벨
 		List<ComboVo> listSvcLogLevel = comboService.getFromCode("SVC_LOG_LEVEL");// 서비스 로그레벨
 		List<ComboVo> listSim = comboService.getFromCode("SIM_YN");// 시뮬레이터 여부
@@ -259,7 +259,7 @@ public class EaiMsgController extends BaseController {
 		// 수동업무구분 <==같이
 		// List listPsvId = comboService.selectListComboForTable("TSEAISY01",
 		// "SYSDOMNNAME","SYSDOMNDESC");//수동시스템ID
-		List<AdapterGroupUI> listOuAdapter = adapterManService.selectListComboForAdptrIoDstcd("O");// 수동시스템인터페이스유형
+		List<AdapterGroupUI> listOuAdapter = adapterManService.selectListComboForAdptrIoDstcd("OU");// 수동시스템인터페이스유형
 		List<ComboVo> listFailOverCls = comboService.getFromCode("FAIL_OVER_CLS");// FailOver여부
 		List<ComboVo> listCnvExistNot = comboService.getFromCode("CNV_EXIST_NOT");// 변환유무
 		List<ComboVo> listBsRspCnvExistNot = comboService.getFromCode("BS_RSP_CNV_EXIST_NOT");// 기본응답변환유무
@@ -309,7 +309,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=LIST_SVC")
-	public ResponseEntity<Map<String, Object>> selectListSvc(String eaiSvcName) throws Exception {
+	public ResponseEntity<Map<String, Object>> selectListSvc(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 
 		List<ServiceMessageUI> list = service.selectListSvc(eaiSvcName);
 		Map<String, Object> resultMap = new HashMap<>();
@@ -331,7 +331,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=INITIALIZE")
-	public ResponseEntity<Map<String, Object>> initialize(String eaiSvcName) throws Exception {
+	public ResponseEntity<Map<String, Object>> initialize(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) throws Exception {
 		CommonCommand command = new CommonCommand(ReloadEAIMessageCommand.class.getName(), eaiSvcName);
 		Map<String, Object> returnMap = agentUtilService.broadcast(command);
 
@@ -342,7 +342,7 @@ public class EaiMsgController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/admin/service/eaiMsgMan.json", params = "cmd=LIST_INITIALIZE")
-	public ResponseEntity<Map<String, Object>> listInitialize(String chkItems) throws Exception {
+	public ResponseEntity<Map<String, Object>> listInitialize(@RequestParam(name = "chkItems", required = false) String chkItems) throws Exception {
 		CommonCommand command = new CommonCommand(ReloadEAIMessageCommand.class.getName(), chkItems);
 		Map<String, Object> returnMap = agentUtilService.broadcast(command);
 		Map<String, Object> map = new HashMap<>();

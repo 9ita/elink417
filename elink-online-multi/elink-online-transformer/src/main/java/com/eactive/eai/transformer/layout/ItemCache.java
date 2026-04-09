@@ -1,23 +1,38 @@
 package com.eactive.eai.transformer.layout;
 
+import java.time.Duration;
+
 import com.eactive.eai.transformer.util.Logger;
 
-import net.sf.ehcache.Cache;
-import net.sf.ehcache.CacheException;
-import net.sf.ehcache.CacheManager;
-import net.sf.ehcache.Element;
+import org.ehcache.Cache;
+import org.ehcache.CacheManager;
+import org.ehcache.config.builders.CacheConfigurationBuilder;
+import org.ehcache.config.builders.CacheManagerBuilder;
+import org.ehcache.config.builders.ExpiryPolicyBuilder;
+import org.ehcache.config.builders.ResourcePoolsBuilder;
 
 // unused
 public class ItemCache {
     private static Logger logger = Logger.getLogger("transformer");
 
-    static Cache cache = null;    
+    private static final CacheManager CACHE_MANAGER = CacheManagerBuilder.newCacheManagerBuilder().build(true);
+
+    static Cache<String, String> cache = null;
     
     static {
         try {
-            CacheManager manager = CacheManager.create();
-            cache = new Cache("item", 1000, false, false, 0, 60);
-            manager.addCache(cache);
+            Cache<String, String> oldCache = CACHE_MANAGER.getCache("item", String.class, String.class);
+            if (oldCache != null) {
+                CACHE_MANAGER.removeCache("item");
+            }
+
+            cache = CACHE_MANAGER.createCache(
+                    "item",
+                    CacheConfigurationBuilder.newCacheConfigurationBuilder(
+                                    String.class,
+                                    String.class,
+                                    ResourcePoolsBuilder.heap(1000))
+                            .withExpiry(ExpiryPolicyBuilder.timeToIdleExpiration(Duration.ofSeconds(60))));
         } catch(Exception e) {
             logger.error(e.getMessage(), e);
         }
@@ -29,19 +44,15 @@ public class ItemCache {
     
     public static String get(String key) {
         try {
-            Element element = cache.get(key);            
-            if (element != null) {
-                return (String)element.getObjectValue();
-            }
-            return null;
-        } catch(CacheException e) {
+            return cache.get(key);
+        } catch(Exception e) {
             logger.error(e.getMessage(), e);
             return null;
-        }    	
+        }
     }
     
     public static void put(String key, String value) {
-    	cache.put(new Element(key, value));
+    	cache.put(key, value);
     }
 }    
 

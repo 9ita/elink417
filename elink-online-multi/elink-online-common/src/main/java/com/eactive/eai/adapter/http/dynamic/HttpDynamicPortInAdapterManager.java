@@ -12,11 +12,14 @@ import com.eactive.eai.common.util.Logger;
 import io.undertow.Handlers;
 import io.undertow.Undertow;
 import io.undertow.UndertowOptions;
+import io.undertow.server.HttpHandler;
+import io.undertow.server.HttpServerExchange;
 import io.undertow.server.handlers.*;
 import io.undertow.servlet.Servlets;
 import io.undertow.servlet.api.DeploymentInfo;
 import io.undertow.servlet.api.DeploymentManager;
 import io.undertow.servlet.api.ServletInfo;
+import io.undertow.util.StatusCodes;
 import org.apache.commons.lang3.StringUtils;
 
 import javax.net.ssl.SSLContext;
@@ -373,7 +376,29 @@ public class HttpDynamicPortInAdapterManager implements Lifecycle {
 					}
 
 					RequestLimit requestLimit = new RequestLimit(max_connection, max_queue);
-					requestLimit.setFailureHandler(ResponseCodeHandler.HANDLE_500);
+//					requestLimit.setFailureHandler(ResponseCodeHandler.HANDLE_500);
+					//기능개성 한도 초과시 error 로 로깅 남김 short11 2025.09.09
+					requestLimit.setFailureHandler(new HttpHandler() {
+						@Override
+						public void handleRequest(HttpServerExchange exchange) throws Exception {
+							// 클라이언트 IP
+							String clientIp = exchange.getSourceAddress().getAddress().getHostAddress();
+							// 요청 경로
+							String path = exchange.getRequestPath();
+							// HTTP 메서드
+							String method = exchange.getRequestMethod().toString();
+							// 헤더 전체
+							String headers = exchange.getRequestHeaders().toString();
+
+							// (옵션) 요청 본문 읽기 - 비동기 방식 필요
+							exchange.getRequestReceiver().receiveFullString((ex, body) -> {
+								logger.error("Request rejected: ip={}, method={}, path={}, headers={}, body={}",
+										clientIp, method, path, headers, body);
+								ex.setStatusCode(StatusCodes.INTERNAL_SERVER_ERROR);
+								ex.getResponseSender().send("Too many requests - internal error (500)");
+							});
+						}
+					});
 
 					if (ipAddressAccessControlHandler != null) {
 						requestLimitHandler = Handlers.requestLimitingHandler(requestLimit,

@@ -59,7 +59,7 @@ public class UseDateControlController extends OnlBaseAnnotationController  {
 	 * @throws Exception
 	 */
 	@RequestMapping(value= "/onl/admin/useDate/useDateControlMan.json", params = "cmd=LIST")
-	private ModelAndView selectList(HttpServletRequest request,JsonPageVo pageVo ,String searchName) throws Exception {
+	private ModelAndView selectList(HttpServletRequest request,JsonPageVo pageVo ,@RequestParam(name = "searchName", required = false) String searchName) throws Exception {
 		
 		HashMap map = service.selectList(pageVo.getStartNum(), pageVo.getEndNum(), searchName);
 		
@@ -79,7 +79,7 @@ public class UseDateControlController extends OnlBaseAnnotationController  {
 
 	@RequestMapping(value= "/onl/admin/useDate/useDateControlMan.json",params = "cmd=DETAIL")
 	private ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String name) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "name", required = false) String name) throws Exception {
 		
 		HashMap map = service.selectDetail(name);
 
@@ -103,7 +103,7 @@ public class UseDateControlController extends OnlBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/onl/admin/useDate/useDateControlMan.json",params = "cmd=DELETE")
 	private String delete(HttpServletRequest request,
-			HttpServletResponse response, String name ) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "name", required = false) String name ) throws Exception {
 		HashMap paramMap = new HashMap();
 		paramMap.put("name", name);		
 		service.delete(paramMap);

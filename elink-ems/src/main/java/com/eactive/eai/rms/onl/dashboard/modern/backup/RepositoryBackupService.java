@@ -85,11 +85,11 @@ public class RepositoryBackupService implements ApplicationListener<ContextRefre
 
         try {
 
-            // 백업 디렉토리와 경로 생성
+            // 諛깆뾽 ?붾젆?좊━? 寃쎈줈 ?앹꽦
             String backupDirectory = monitoringContext.getProperty("repository.backup.path", "/log/elink/");
             final Path backupFilePath = Paths.get(backupDirectory, instType, instName, "repository", "backup.json");
 
-            // 파일이 존재하고 아직 읽지 않은 경우에 진행
+            // ?뚯씪??議댁옱?섍퀬 ?꾩쭅 ?쎌? ?딆? 寃쎌슦??吏꾪뻾
             synchronized (this) {
                 if (Files.exists(backupFilePath) && !readFlag) {
                     String json = new String(Files.readAllBytes(backupFilePath), StandardCharsets.UTF_8);
@@ -97,7 +97,7 @@ public class RepositoryBackupService implements ApplicationListener<ContextRefre
                         BackupContentVO backupContentVO = objectMapper.readValue(json, BackupContentVO.class);
                         LocalDateTime fileTime = LocalDateTime.parse(backupContentVO.getBackupTimestamp(), BACKUP_TIMESTAMP_FORMATTER);
 
-                        // 백업 파일의 날짜가 오늘보다 이전이면 삭제, 그렇지 않으면 복원 수행
+                        // 諛깆뾽 ?뚯씪???좎쭨媛 ?ㅻ뒛蹂대떎 ?댁쟾?대㈃ ??젣, 洹몃젃吏 ?딆쑝硫?蹂듭썝 ?섑뻾
                         if (fileTime.toLocalDate().isBefore(LocalDate.now())) {
                             synchronized (this) {
                                 Files.delete(backupFilePath);
@@ -112,7 +112,7 @@ public class RepositoryBackupService implements ApplicationListener<ContextRefre
                 }
             }
 
-            // 10분마다 BackupContentVO 생성해서 저장함
+            // 10遺꾨쭏??BackupContentVO ?앹꽦?댁꽌 ??ν븿
             scheduler.scheduleAtFixedRate(() -> {
 
                 if (!backupFlag)
@@ -154,7 +154,7 @@ public class RepositoryBackupService implements ApplicationListener<ContextRefre
         this.backupFlag = false;
     }
 
-    // 매일 0시에 실행
+    // 留ㅼ씪 0?쒖뿉 ?ㅽ뻾
     @Scheduled(cron = "0 0 0 * * ?")
     private void dailyCleanUp() {
         removeBackupFile();

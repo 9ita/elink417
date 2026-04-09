@@ -1,5 +1,7 @@
 package com.eactive.eai.common.session;
 
+import com.eactive.eai.common.property.PropertyLoginKeys;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -36,6 +38,11 @@ public class SessionStatusManager {
 				if (logger.isError()) {
 					logger.error("Insert Session DB ERROR. - " + sessionInfoVO.getUserId(), e);
 				}
+				String message = e.getMessage();
+				if( "ConnectionError".equals(message)
+						|| StringUtils.contains(message, "JDBCConnectionException")) {
+					EAIDBLogControl.setEnable(false);
+				}
 			}
 		} else {
 			if (logger.isError()) {
@@ -59,17 +66,23 @@ public class SessionStatusManager {
 
 		SessionVO login = SessionManager.getInstance().getHttpLogin(session.getUuid());
 		Status status = login == null ? SessionInfoVO.Status.inactive : SessionInfoVO.Status.active;
-		String userId = login == null ? session.getLoginUserId() : login.getLoginUserId();
-		SessionInfoVO sessionInfoVO = new SessionInfoVO(session.getLoginUserId());
+
+		String customUserId = null;
+		if (login != null){
+			customUserId = PropertyLoginKeys.getCustomUserId(login.getLoginUserId(),login.getUuid());
+		}else{
+			customUserId = PropertyLoginKeys.getCustomUserId(session.getLoginUserId(),session.getUuid());
+		}
+
+		SessionInfoVO sessionInfoVO = new SessionInfoVO(customUserId);
 		sessionInfoVO.setSessionId(session.getUuid());
-		sessionInfoVO.setUserId(userId);
 		sessionInfoVO.setSessionStatus(status);
 
 		/** upsert **/
 		manageStatus(sessionInfoVO);
 	}
 	public void manageWebSocketStatus(String userId, Status status) {
-		SessionInfoVO sessionInfoVO = new SessionInfoVO(userId);
+		SessionInfoVO sessionInfoVO = new SessionInfoVO(userId);//TODO userId customUserId 인지 확인 필요
 		sessionInfoVO.setWsocSessionStatus(status);
 
 		/** upsert **/

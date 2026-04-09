@@ -1,37 +1,36 @@
 package com.eactive.eai.rms.data.jpa;
 
-import java.io.File;
+import java.util.EnumSet;
 
-import org.hibernate.boot.Metadata;
 import org.hibernate.boot.MetadataSources;
 import org.hibernate.boot.registry.StandardServiceRegistry;
 import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
-import org.hibernate.tool.schema.internal.SchemaCreatorImpl;
-import org.hibernate.tool.schema.internal.exec.GenerationTargetToScript;
-import org.hibernate.tool.schema.internal.exec.ScriptTargetOutputToFile;
+import org.hibernate.tool.hbm2ddl.SchemaExport;
+import org.hibernate.tool.schema.TargetType;
 
 import com.eactive.eai.rms.data.entity.man.audit.AuditLogEntity;
+import com.eactive.kakao.rolling.CurrentCommitId;
+import com.eactive.kakao.rolling.RollingSuffix;
 
 public class SchemaGenerator {
 
 	public static void main(String[] args) {
-		// 2026.03.12 Hibernate 호환성: 제거된 SchemaExport 대신 Hibernate 6 schema tool API로 스크립트를 생성한다.
 		StandardServiceRegistry registry = new StandardServiceRegistryBuilder()
-				.applySetting("hibernate.dialect", org.hibernate.dialect.MySQLDialect.class.getName())
+//				.applySetting("hibernate.dialect", "org.hibernate.dialect.Oracle10gDialect")
+//				.applySetting("hibernate.dialect", "org.hibernate.dialect.PostgreSQL10Dialect")
+				.applySetting("hibernate.dialect", org.hibernate.dialect.MySQL5Dialect.class.getName())
 				.build();
 
-		try {
-			MetadataSources metadataSources = new MetadataSources(registry);
-			metadataSources.addAnnotatedClass(AuditLogEntity.class);
+		MetadataSources metadata = new MetadataSources(registry);
 
-			Metadata metadata = metadataSources.buildMetadata();
-			GenerationTargetToScript target = new GenerationTargetToScript(
-					new ScriptTargetOutputToFile(new File("build/create.sql"), "UTF-8"),
-					"UTF-8");
-			new SchemaCreatorImpl(registry).doCreation(metadata, false, target);
-		}
-		finally {
-			StandardServiceRegistryBuilder.destroy(registry);
-		}
+		// 엔티티 클래스 추가
+		metadata.addAnnotatedClass(AuditLogEntity.class);
+
+		SchemaExport export = new SchemaExport();
+		export.setFormat(true);
+		export.setOutputFile("build/create.sql");
+		export.createOnly(EnumSet.of(TargetType.SCRIPT), metadata.buildMetadata());
+
+		StandardServiceRegistryBuilder.destroy(registry);
 	}
 }

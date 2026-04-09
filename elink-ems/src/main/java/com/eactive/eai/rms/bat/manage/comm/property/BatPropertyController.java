@@ -48,7 +48,7 @@ public class BatPropertyController extends BatBaseAnnotationController  {
 	 */
 	@RequestMapping(value= "/bat/admin/common/comPropertyMan.json", params = "cmd=LIST")
 	public ModelAndView selectList(HttpServletRequest request,
-			JsonPageVo pageVo , @RequestParam HashMap<String,Object> paramMap, String searchSvrDstcd) throws Exception {
+			JsonPageVo pageVo , @RequestParam HashMap<String,Object> paramMap, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
@@ -74,7 +74,7 @@ public class BatPropertyController extends BatBaseAnnotationController  {
 
 	@RequestMapping(value= "/bat/admin/common/comPropertyMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response,String prptyGroupName, String searchSvrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam(name = "prptyGroupName", required = false) String prptyGroupName, @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		HashMap<String, Object> map = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			map = batService.selectDetail(prptyGroupName);
@@ -88,7 +88,7 @@ public class BatPropertyController extends BatBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bat/admin/common/comPropertyMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -106,7 +106,7 @@ public class BatPropertyController extends BatBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bat/admin/common/comPropertyMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map, String gridData , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map, @RequestParam(name = "gridData", required = false) String gridData , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
     	Gson gson = new Gson();
     	@SuppressWarnings("unchecked")
 		HashMap<String, Object>[] list = gson.fromJson(gridData, HashMap[].class);
@@ -124,7 +124,7 @@ public class BatPropertyController extends BatBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bat/admin/common/comPropertyMan.json",params = "cmd=DELETE")
 	public String delete(HttpServletRequest request,
-			HttpServletResponse response, String prptyGroupName , String searchSvrDstcd) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "prptyGroupName", required = false) String prptyGroupName , @RequestParam(name = "searchSvrDstcd", required = false) String searchSvrDstcd) throws Exception {
 		HashMap<String, Object> paramMap = new HashMap<String, Object>();
 		if(null!=searchSvrDstcd && "BAT".equals(searchSvrDstcd)){
 			paramMap.put("prptyGroupId", prptyGroupName);					

@@ -1,72 +1,47 @@
 
 package com.eactive.eai.adapter.http.client;
 
+import java.io.IOException;
 import java.io.UnsupportedEncodingException;
+import java.net.ConnectException;
+import java.net.SocketTimeoutException;
+import java.net.URISyntaxException;
 import java.nio.charset.Charset;
 import java.nio.charset.UnsupportedCharsetException;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Properties;
+import java.util.*;
 import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import javax.net.ssl.SSLContext;
-
-import org.apache.commons.lang3.StringUtils;
-import org.apache.commons.lang3.math.NumberUtils;
-import org.apache.hc.client5.http.classic.HttpClient;
-import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
-import org.apache.hc.client5.http.config.RequestConfig;
-import org.apache.hc.client5.http.impl.classic.CloseableHttpResponse;
-import org.apache.hc.client5.http.impl.classic.HttpClients;
-import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
-import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManagerBuilder;
-import org.apache.hc.client5.http.ssl.NoopHostnameVerifier;
-import org.apache.hc.client5.http.ssl.SSLConnectionSocketFactory;
-import org.apache.hc.client5.http.ssl.TrustAllStrategy;
-import org.apache.hc.core5.http.ContentType;
-import org.apache.hc.core5.http.Header;
-import org.apache.hc.core5.http.HttpHeaders;
-import org.apache.hc.core5.http.HttpHost;
-import org.apache.hc.core5.http.HttpVersion;
-import org.apache.hc.core5.http.io.entity.ByteArrayEntity;
-import org.apache.hc.core5.http.io.entity.EntityUtils;
-import org.apache.hc.core5.http.io.entity.StringEntity;
-import org.apache.hc.core5.ssl.SSLContextBuilder;
-import org.apache.hc.core5.ssl.SSLContexts;
-import org.apache.hc.core5.util.TimeValue;
-import org.json.simple.JSONObject;
-import org.slf4j.LoggerFactory;
-
-import com.eactive.eai.adapter.AdapterGroupVO;
-import com.eactive.eai.adapter.AdapterManager;
-import com.eactive.eai.adapter.http.client.filter.HttpClientAdapterFilterFactory;
-import com.eactive.eai.adapter.http.client.filter.HttpClientAdapterRequestFilter;
-import com.eactive.eai.adapter.http.client.filter.HttpClientAdapterResponseFilter;
-import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceKey;
-import com.eactive.eai.adapter.http.dynamic.HttpAdapterServiceSupport;
-import com.eactive.eai.common.exception.ExceptionUtil;
-import com.eactive.eai.common.logger.EAILogSender;
-import com.eactive.eai.common.message.EAIMessage;
+import com.eactive.eai.common.message.EAIMessageKeys;
 import com.eactive.eai.common.property.PropManager;
 import com.eactive.eai.common.testcall.TestCallManager;
-import com.eactive.eai.common.util.CommonLib;
-import com.eactive.eai.common.util.Logger;
-import com.eactive.eai.common.util.TranLogUtil;
-import com.eactive.eai.util.PropertiesUtil;
+import com.eactive.eai.message.service.InterfaceMapper;
 
 import ch.qos.logback.classic.Level;
 
+import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.hc.client5.http.HttpRequestRetryStrategy;
+import org.apache.hc.client5.http.classic.HttpClient;
+import org.apache.hc.client5.http.classic.methods.HttpUriRequestBase;
+import org.apache.hc.client5.http.config.RequestConfig;
+import org.apache.hc.client5.http.impl.classic.HttpClients;
+import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
+import org.apache.hc.core5.http.*;
+
+import com.eactive.eai.adapter.AdapterGroupVO;
+import com.eactive.eai.adapter.AdapterManager;
+import com.eactive.eai.common.TransactionContextKeys;
+import com.eactive.eai.common.util.HttpAdapterExtraLogUtil;
+import com.eactive.eai.common.util.Logger;
+import org.apache.hc.core5.http.protocol.BasicHttpContext;
+import org.apache.hc.core5.http.protocol.HttpContext;
+import org.apache.hc.core5.util.TimeValue;
+import org.slf4j.LoggerFactory;
+
 public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdapterService, HttpClientAdapterServiceKey {
 	protected static Logger logger = Logger.getLogger(Logger.LOGGER_ADAPTER);
-	public static final String PROP_HEADER_NAME_TRUST_ALL_YN = "httpclient.ssl.trustAllYn";
-	public static final String PROP_HEADER_NAME_HOSTNAME_VERIFY_YN = "httpclient.ssl.hostnameVerifyYn";
-	public static final String HTTP_STATUS = "HTTP_STATUS";
-	
 	protected HttpClient client;
 	protected HttpClientAdapterContext context;
 	PoolingHttpClientConnectionManager connectionManager;
@@ -83,6 +58,9 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 		// client 중 BODY,POST,GET,NexCore 방식만 적용
 		HashMap<String, String> adapterHeaders = new HashMap<>();
 		int changeTimeout = 0;
+
+		String encode = null;
+
 
 		changeUrl = context.getUrl();
 		String url2grp = tempProp.getProperty(URL);
@@ -105,6 +83,25 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 
 		String testCallYn = tempProp.getProperty(TESTCALL_YN, "N");
 		isTestCallYn = testCallYn.equals("Y")? true: false;
+
+		Properties inboundHeader = (Properties)tempProp.get(INBOUND_HEADER);
+		if (inboundHeader != null){
+			String [] keys = context.getInboundHeaderTransKeys().toUpperCase().split(",");
+			if (keys != null && keys.length >0 ) {
+				HashSet hKeys = new HashSet<>(Arrays.asList(keys));
+
+				Enumeration<?> headerNames = inboundHeader.propertyNames();
+				while (headerNames.hasMoreElements()) {
+					String key = (String) headerNames.nextElement();
+					if (hKeys.contains(key.toUpperCase())) {
+						String value = (String) inboundHeader.get(key);
+						adapterHeaders.put(key, value);
+					} else {
+						continue;
+					}
+				}
+			}
+		}
 
 		String adapterHeader = tempProp.getProperty(ADAPTER_HEADER, "");
 		if (StringUtils.isNotBlank(adapterHeader)) {
@@ -146,7 +143,6 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 		this.context = context;
 		init(context.getAdapterName(), context.getMaxTotalConnections(), context.getMaxConnectinoPerHost());
 	}
-	@SuppressWarnings("deprecation")
 	public synchronized void init(String adapterName, int maxTotalConnections, int maxHostConnections) {
 		if(connectionManager != null) {
 			if( (connectionManager.getMaxTotal() == maxTotalConnections)
@@ -180,130 +176,102 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 			+ ")"
 			);
 		}
-		
-		PoolingHttpClientConnectionManagerBuilder cmBuilder = PoolingHttpClientConnectionManagerBuilder.create();
-		if (StringUtils.startsWith(context.getUrl(), "https")) {
-			try {
-				String trustAllYn = PropManager.getInstance().getProperty(
-						HttpAdapterServiceSupport.PROP_GROUP_API_GATEWAY, PROP_HEADER_NAME_TRUST_ALL_YN, "Y");
-				String hostVerifyYn = PropManager.getInstance().getProperty(
-						HttpAdapterServiceSupport.PROP_GROUP_API_GATEWAY, PROP_HEADER_NAME_HOSTNAME_VERIFY_YN, "N");
-
-				SSLContext sslContext = null;
-				if (StringUtils.equalsIgnoreCase(trustAllYn, "N")) {
-					// 기본 시스템 인증서 신뢰
-					sslContext = SSLContexts.createSystemDefault();
-				} else {
-					sslContext = SSLContextBuilder.create().loadTrustMaterial(new TrustAllStrategy()).build();
-				}
-
-				SSLConnectionSocketFactory csf = new SSLConnectionSocketFactory(sslContext,
-//		                new String[]{TLS.V_1_3.id, TLS.V_1_2.id}, // 지원할 TLS 버전
-						null, null,
-						StringUtils.equalsIgnoreCase(hostVerifyYn, "Y") ? null : NoopHostnameVerifier.INSTANCE);
-
-				cmBuilder.setSSLSocketFactory(csf);
-			} catch (Exception e) {
-				logger.error(e.getMessage());
-				throw new RuntimeException(e);
-			}
-		}
-		
-		this.connectionManager = cmBuilder.build();
+		this.connectionManager = new PoolingHttpClientConnectionManager();
 		connectionManager.setMaxTotal(maxTotalConnections);
 		connectionManager.setDefaultMaxPerRoute(maxHostConnections);
 		
-//		HttpRequestInterceptor requestLogInterceptor = (request, entity, context) -> {
-//            try {
-//				String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
-//				String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
-//				String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
-//                String url = request.getUri().toString();
-//				String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
-//				String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
-//
-//				if (transactionPattern != null && sendRecvDivision != null){
-//					if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)){
-//						return;
-//					}else if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.SYNC_SVC).equals(transactionPattern) && "R".equals(sendRecvDivision)){
-//						//async-sync 의 응답 이란말은 svc 의 2번째
-//						return;
-//					}
-//				}
-//                HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, 200,
-//                		contextAdapterGroupName, contextAdapterName, request.getHeaders(), url, request.getMethod());
-//            } catch (URISyntaxException e) {
-//                throw new RuntimeException(e);
-//            }
-//        };
-//
-//		HttpResponseInterceptor responseLogInterceptor = (response, entity, context) -> {
-//			try{
-//				HttpRequest request = (HttpRequest)context.getAttribute("http.request");
-//				String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
-//				String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
-//				String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
-//				String url = request.getUri().toString();
-//				String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
-//				String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
-//				int serviceProcessNumber = 300;
-//				if (transactionPattern != null &&  sendRecvDivision != null){
-//					if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)){
-//						serviceProcessNumber = 200;
-//						if ("R".equals(sendRecvDivision)) { //응답
-//							serviceProcessNumber = 400;
-//						}
-//					}else if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.SYNC_SVC).equals(transactionPattern) && "R".equals(sendRecvDivision)){
-//						serviceProcessNumber = 400;
-//					}
-//				}
-//				HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, serviceProcessNumber,
-//						contextAdapterGroupName, contextAdapterName, response.getHeaders(), url, request.getMethod(), response.getCode());
-//
-//			} catch (URISyntaxException e) {
-//				throw new RuntimeException(e);
-//			}
-//		};
-//		HttpRequestRetryStrategy retryStrategy = new HttpRequestRetryStrategy() {
-//			@Override
-//			public boolean retryRequest(HttpRequest request, IOException exception, int execCount, HttpContext context) {
-//				try{
-//					if (exception instanceof SocketTimeoutException || exception instanceof ConnectException) {
-//						String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
-//						String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
-//						String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
-//						String url = request.getUri().toString();
-//						String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
-//						String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
-//						if (transactionPattern != null && sendRecvDivision != null ){
-//							int serviceProcessNumber = 300;
-//							if ((EAIMessageKeys.ASYNC_SVC + "-" + EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)
-//									&& "R".equals(sendRecvDivision)) {
-//								serviceProcessNumber = 900;
-//							}else if ((EAIMessageKeys.ASYNC_SVC + "-" + EAIMessageKeys.SYNC_SVC).equals(transactionPattern)
-//									&& "R".equals(sendRecvDivision)) {
-//								serviceProcessNumber = 900;
-//							}
-//							HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, serviceProcessNumber,
-//									contextAdapterGroupName, contextAdapterName, request.getHeaders(), url, request.getMethod(), 999);
-//						}
-//					}
-//				} catch (URISyntaxException e) {
-//					throw new RuntimeException(e);
-//				}
-//				return false;
-//			}
-//
-//			@Override
-//			public boolean retryRequest(HttpResponse response, int execCount, HttpContext context) {
-//				return false;
-//			}
-//
-//			@Override
-//			public TimeValue getRetryInterval(HttpResponse response, int execCount, HttpContext context) {
-//				return null;
-//			}
-//		};
+		
+		HttpRequestInterceptor requestLogInterceptor = (request, entity, context) -> {
+            try {
+				String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
+				String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
+				String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
+                String url = request.getUri().toString();
+				String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
+				String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
+
+				if (transactionPattern != null && sendRecvDivision != null){
+					if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)){
+						return;
+					}else if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.SYNC_SVC).equals(transactionPattern) && "R".equals(sendRecvDivision)){
+						//async-sync 의 응답 이란말은 svc 의 2번째
+						return;
+					}
+				}
+                HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, 200,
+                		contextAdapterGroupName, contextAdapterName, request.getHeaders(), url, request.getMethod());
+            } catch (URISyntaxException e) {
+                throw new RuntimeException(e);
+            }
+        };
+
+		HttpResponseInterceptor responseLogInterceptor = (response, entity, context) -> {
+			try{
+				HttpRequest request = (HttpRequest)context.getAttribute("http.request");
+				String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
+				String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
+				String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
+				String url = request.getUri().toString();
+				String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
+				String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
+				int serviceProcessNumber = 300;
+				if (transactionPattern != null &&  sendRecvDivision != null){
+					if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)){
+						serviceProcessNumber = 200;
+						if ("R".equals(sendRecvDivision)) { //응답
+							serviceProcessNumber = 400;
+						}
+					}else if ((EAIMessageKeys.ASYNC_SVC+"-"+EAIMessageKeys.SYNC_SVC).equals(transactionPattern) && "R".equals(sendRecvDivision)){
+						serviceProcessNumber = 400;
+					}
+				}
+				HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, serviceProcessNumber,
+						contextAdapterGroupName, contextAdapterName, request.getHeaders(), url, request.getMethod(), response.getCode());
+
+			} catch (URISyntaxException e) {
+				throw new RuntimeException(e);
+			}
+		};
+		HttpRequestRetryStrategy retryStrategy = new HttpRequestRetryStrategy() {
+			@Override
+			public boolean retryRequest(HttpRequest request, IOException exception, int execCount, HttpContext context) {
+				try{
+					if (exception instanceof SocketTimeoutException || exception instanceof ConnectException) {
+						String uuid = (String) context.getAttribute(TransactionContextKeys.TRANSACTION_UUID);
+						String contextAdapterGroupName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
+						String contextAdapterName = (String) context.getAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME);
+						String url = request.getUri().toString();
+						String transactionPattern = (String) context.getAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN);
+						String sendRecvDivision = (String) context.getAttribute(InterfaceMapper.SEND_RECV_DIVISION);
+						if (transactionPattern != null && sendRecvDivision != null ){
+							int serviceProcessNumber = 300;
+							if ((EAIMessageKeys.ASYNC_SVC + "-" + EAIMessageKeys.ASYNC_SVC).equals(transactionPattern)
+									&& "R".equals(sendRecvDivision)) {
+								serviceProcessNumber = 900;
+							}else if ((EAIMessageKeys.ASYNC_SVC + "-" + EAIMessageKeys.SYNC_SVC).equals(transactionPattern)
+									&& "R".equals(sendRecvDivision)) {
+								serviceProcessNumber = 900;
+							}
+							HttpAdapterExtraLogUtil.insertHttpAdapterExtraLog(uuid, serviceProcessNumber,
+									contextAdapterGroupName, contextAdapterName, request.getHeaders(), url, request.getMethod(), 999);
+						}
+					}
+				} catch (URISyntaxException e) {
+					throw new RuntimeException(e);
+				}
+				return false;
+			}
+
+			@Override
+			public boolean retryRequest(HttpResponse response, int execCount, HttpContext context) {
+				return false;
+			}
+
+			@Override
+			public TimeValue getRetryInterval(HttpResponse response, int execCount, HttpContext context) {
+				return null;
+			}
+		};
 
 		boolean isGW = Arrays.stream(System.getProperty("spring.profiles.active", "").split(","))
 				.map(String::trim)
@@ -318,12 +286,11 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 
 		}else{
 			this.client = HttpClients.custom()
-//					.addRequestInterceptorLast(requestLogInterceptor)
-//					.addResponseInterceptorFirst(responseLogInterceptor)
+					.addRequestInterceptorLast(requestLogInterceptor)
+					.addResponseInterceptorFirst(responseLogInterceptor)
 					.setConnectionManager(connectionManager)
-//					.setRetryStrategy(retryStrategy)
+					.setRetryStrategy(retryStrategy)
 					.evictExpiredConnections()
-					.evictIdleConnections(TimeValue.ofSeconds(60)) // 1분
 					.build();
 		}
 	}
@@ -401,10 +368,11 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 		return responseMessage;
 	}
 
-	public void configureHttpClient(RequestConfig.Builder requestConfigBuilder, HttpClient5TempPropVO tempPropVo, HttpUriRequestBase method) throws Exception {
+	public void configureHttpClient(RequestConfig.Builder requestConfigBuilder, HttpClient5TempPropVO tempPropVo, HttpUriRequestBase method) {
 
 		if (tempPropVo.isTestCallYn()){
 			Properties testCallProp  = PropManager.getInstance().getProperties(TestCallManager.PROP_GROUP);
+			String responseType      = testCallProp.getProperty(TestCallManager.RESPONSE_TYPE, "SYNC");
 			String tempConnectionTimeout = testCallProp.getProperty(TestCallManager.CONNECTION_TIMEOUT, "3000");
 			String tempHttpTimeout       = testCallProp.getProperty(TestCallManager.HTTP_TIME_OUT, "5000");
 			long connectionTimeout = 3 * 1000;
@@ -420,14 +388,10 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 
 			}
 			requestConfigBuilder.setConnectTimeout(connectionTimeout, TimeUnit.MILLISECONDS);
-			// TODO 
-			requestConfigBuilder.setConnectionRequestTimeout(connectionTimeout, TimeUnit.MILLISECONDS);
 			requestConfigBuilder.setResponseTimeout(httpTimeout, TimeUnit.MILLISECONDS);
 		}else{
 			if (context.getConnectionTimeout() != 0) {
 				requestConfigBuilder.setConnectTimeout(context.getConnectionTimeout(), TimeUnit.MILLISECONDS);
-				// TODO 
-				requestConfigBuilder.setConnectionRequestTimeout(context.getConnectionTimeout(), TimeUnit.MILLISECONDS);
 			}
 			//INTERFACE_TIME_OUT 때문에 주의 필요
 			if (tempPropVo.getChangeTimeout() > -1) {
@@ -455,303 +419,28 @@ public abstract class HttpClient5AdapterServiceSupport implements HttpClientAdap
 				method.addHeader("Connection", "close");
 			}
 		}
-		
-		requestConfigBuilder.setRedirectsEnabled(false);
-		
-		if (context.isForwardProxyUse() && StringUtils.isNotBlank(context.getForwardProxyUrl())) {
-			java.net.URL proxyUrl = new java.net.URL(context.getForwardProxyUrl());
-			String protocol = proxyUrl.getProtocol();
-			String host = proxyUrl.getHost();
-			int port = proxyUrl.getPort();
 
-			requestConfigBuilder.setProxy(new HttpHost(protocol, host, port));
-		}
-		
 		RequestConfig requestConfig = requestConfigBuilder.build();
 
 		method.setConfig(requestConfig);
 	}
 
 	public abstract Object execute(Properties prop, Object message, Properties tempProp) throws Exception;
-	
-	@SuppressWarnings("unchecked")
-	public HttpClient5ResponseVO executeHttpClient5(HttpClient mclient, HttpUriRequestBase method, Object bodyObj,
-			ContentType contentType, Properties tempProp, boolean logNewBody) throws Exception {
-		// request filter(beforeLogging=true)
-		bodyObj = doRequestFilters(method, bodyObj, tempProp, true);
 
-		// 200 logging
-		EAIMessage reqEaiMsg = (EAIMessage) tempProp.get("EAI_MESSAGE_FOR_LOGGING");
-		if (reqEaiMsg != null) {
-			try {
-				Properties reqLoggingProp = new Properties();
-				if (TranLogUtil.requiredLogging(reqEaiMsg)) {
-					PropertiesUtil.copyPropertyIfPresent(tempProp, reqLoggingProp,
-							HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME);
-
-					// body
-					if (TranLogUtil.requiredBodyLogging()) {
-						Header contentTypeHeader = method.getFirstHeader(HttpHeaders.CONTENT_TYPE);
-						if (TranLogUtil.isFileRequest(contentTypeHeader)) {
-							reqLoggingProp.setProperty("LOGGING_HTTP_BODY", "Skip Binary Datas..");
-							reqLoggingProp.setProperty(HttpHeaders.CONTENT_TYPE, contentTypeHeader.getValue());
-						} else {
-							if (logNewBody) {
-								try {
-									if (bodyObj instanceof byte[]) {
-										reqLoggingProp.setProperty("LOGGING_HTTP_BODY",
-												new String((byte[]) bodyObj, context.getMessageEncode()));
-									} else if (bodyObj instanceof String) {
-										reqLoggingProp.setProperty("LOGGING_HTTP_BODY", (String) bodyObj);
-									} else {
-										if (method.getEntity() != null) {
-											reqLoggingProp.setProperty("LOGGING_HTTP_BODY", EntityUtils
-													.toString(method.getEntity(), context.getMessageEncode()));
-										} else {
-											reqLoggingProp.setProperty("LOGGING_HTTP_BODY", "");
-										}
-									}
-								} catch (Exception e) {
-									logger.error("Read request body error: " + e.getMessage());
-								}
-							}
-						}
-					} else {
-						reqLoggingProp.setProperty("LOGGING_HTTP_BODY", "");
-					}
-
-					// http meta
-					try {
-						JSONObject httpInfo = new JSONObject();
-						httpInfo.put("Method", method.getMethod());
-						httpInfo.put("Url", method.getUri().toString());
-
-						JSONObject headerInfo = new JSONObject();
-						Header[] headers = method.getHeaders();
-						if (headers != null && headers.length > 0) {
-							Map<String, List<String>> headerMap = new HashMap<>();
-							for (Header header : headers) {
-								headerMap.computeIfAbsent(header.getName(), k -> new ArrayList<>())
-										.add(header.getValue());
-							}
-							headerMap.forEach((key, valueList) -> headerInfo.put(key, valueList));
-						}
-
-						httpInfo.put("Headers", headerInfo);
-
-						reqLoggingProp.setProperty("LOGGING_HTTP_META", httpInfo.toJSONString());
-					} catch (Exception e) {
-						logger.error("Read request http-meta error: " + e.getMessage());
-					}
-				}
-
-				// send log
-				EAILogSender.send(reqEaiMsg, reqLoggingProp);
-			} catch (Exception e) {
-				String[] msgArgs = new String[1];
-				msgArgs[0] = reqEaiMsg.getEAISvcCd();
-				String rspErrorCode = "RECEAIOHP021";
-				String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
-				if (logger.isWarn()) {
-					logger.warn(rspErrorMsg);
-				}
-			}
+	public HttpContext createHttpContext(String uuid, String transactionPattern, String sendRecvDivision){
+		HttpContext httpcontext = new BasicHttpContext();
+		httpcontext.setAttribute(TransactionContextKeys.TRANSACTION_UUID, uuid);
+		httpcontext.setAttribute(HttpClientAdapterServiceKey.ADAPTER_GROUP_NAME, context.getAdapterGroupName());
+		httpcontext.setAttribute(HttpClientAdapterServiceKey.ADAPTER_NAME, context.getAdapterName());
+		if (transactionPattern != null) {
+			httpcontext.setAttribute(HttpClientAdapterServiceKey.TRANSACTION_SVC_PATTERN, transactionPattern);
 		}
-		
-		// request filter(beforeLogging=false)
-		bodyObj = doRequestFilters(method, bodyObj, tempProp, false);
-
-		if (bodyObj != null) {
-			if (contentType == null) {
-				Header contentTypeHeader = method.getFirstHeader(HttpHeaders.CONTENT_TYPE);
-				if (contentTypeHeader != null) {
-					contentType = ContentType.parse(contentTypeHeader.getValue());
-				} else {
-					contentType = ContentType.create("application/json", context.getMessageEncode());
-				}
-			}
-			if (bodyObj instanceof byte[]) {
-				ByteArrayEntity entity = new ByteArrayEntity((byte[]) bodyObj, contentType);
-				method.setEntity(entity);
-			} else if (bodyObj instanceof String) {
-				StringEntity entity = new StringEntity((String) bodyObj, contentType);
-				method.setEntity(entity);
-			}
+		if (sendRecvDivision != null) {
+			httpcontext.setAttribute(InterfaceMapper.SEND_RECV_DIVISION, sendRecvDivision);
 		}
-		HttpClient5ResponseVO responseVo = new HttpClient5ResponseVO();
-		boolean isSuccess = false;
-		try (CloseableHttpResponse response = (CloseableHttpResponse) mclient.execute(method)) {
-			if (response != null) {
-				responseVo.setHeaders(response.getHeaders());
-				responseVo.setMessageBytes(EntityUtils.toByteArray(response.getEntity()));
-				responseVo.setStatus(response.getCode());
-
-				Header contentTypeHeader = response.getFirstHeader(HttpHeaders.CONTENT_TYPE);
-				if (contentTypeHeader != null) {
-					responseVo.setContentType(contentTypeHeader.getValue());
-				}
-				Header contentDispositionHeader = response.getFirstHeader(HttpHeaders.CONTENT_DISPOSITION);
-				if (contentDispositionHeader != null) {
-					responseVo.setContentDisposition(contentDispositionHeader.getValue());
-				}
-
-				if (logger.isDebug()) {
-					logger.debug("[received status]" + responseVo.getStatus());
-				}
-				if (logger.isTrace()) {
-					logger.debug("HttpClient5AdapterServiceSupport] RECV (" + context.getAdapterGroupName() + ") = ["
-							+ new String(responseVo.getMessageBytes(), context.getMessageEncode()) + "]"
-							+ CommonLib.getDumpMessage(responseVo.getMessageBytes()));
-				}
-				
-				// http status code 전달
-				Map<String, Object> outPropMap = new HashMap<String, Object>();
-				outPropMap.put(HTTP_STATUS, String.valueOf(response.getCode()));
-				tempProp.put(HttpAdapterServiceKey.OUTBOUND_PROPERTY_MAP, outPropMap);
-				
-				// 성공이 아니면 responseFilter와 성공 로깅을 하지않는다.
-//				if (!(response.getCode() == 200 || (response.getCode() > 200 && response.getCode() < 300)
-//						|| response.getCode() == 302 || response.getCode() == 307)) {
-//					if (logger.isDebug()) {
-//						logger.debug("skip ResponseFilter and Success Logging");
-//					}
-//					return responseVo;
-//				}
-				if (response.getCode() == 200 || (response.getCode() > 200 && response.getCode() < 300)
-						|| response.getCode() == 302 || response.getCode() == 307) {
-					isSuccess = true;
-				}
-			}
-		}
-		
-		// response filter(beforeLogging=true)
-		if (isSuccess) {
-			doResponseFilters(responseVo, tempProp, true);
-		}
-
-		// 300 logging
-		if (reqEaiMsg != null) {
-			try {
-				if (TranLogUtil.requiredLogging(reqEaiMsg.getSvcLogLvl(), reqEaiMsg.getLogPssSno() + 100,
-						reqEaiMsg.getSvcTsmtUsgTp())) {
-					// body
-					if (TranLogUtil.requiredBodyLogging()) {
-						if (TranLogUtil.isFileResponse(responseVo.getContentType(),
-								responseVo.getContentDisposition())) {
-							tempProp.setProperty("LOGGING_HTTP_BODY", "Skip Binary Datas..");
-							tempProp.setProperty(HttpHeaders.CONTENT_TYPE, responseVo.getContentType());
-						} else {
-							if (logNewBody) {
-								try {
-									if (responseVo.getMessageBytes() != null) {
-										tempProp.setProperty("LOGGING_HTTP_BODY",
-												new String(responseVo.getMessageBytes(), context.getMessageEncode()));
-									} else {
-										tempProp.setProperty("LOGGING_HTTP_BODY", "");
-									}
-								} catch (Exception e) {
-									logger.error("Read response body error: " + e.getMessage());
-								}
-							}
-						}
-					} else {
-						tempProp.setProperty("LOGGING_HTTP_BODY", "");
-					}
-
-					// http meta
-					try {
-						JSONObject httpInfo = new JSONObject();
-						httpInfo.put("Method", method.getMethod());
-
-						httpInfo.put("Url", method.getUri().toString());
-						httpInfo.put("Status", String.valueOf(responseVo.getStatus()));
-
-						JSONObject headerInfo = new JSONObject();
-						Header[] headers = responseVo.getHeaders();
-						if (headers != null && headers.length > 0) {
-							Map<String, List<String>> headerMap = new HashMap<>();
-							for (Header header : headers) {
-								headerMap.computeIfAbsent(header.getName(), k -> new ArrayList<>())
-										.add(header.getValue());
-							}
-							headerMap.forEach((key, valueList) -> headerInfo.put(key, valueList));
-						}
-
-						httpInfo.put("Headers", headerInfo);
-
-						tempProp.setProperty("LOGGING_HTTP_META", httpInfo.toJSONString());
-					} catch (Exception e) {
-						logger.error("Read response http-meta error: " + e.getMessage());
-					}
-				}
-			} catch (Exception e) {
-				String[] msgArgs = new String[1];
-				msgArgs[0] = reqEaiMsg.getEAISvcCd();
-				String rspErrorCode = "RECEAIOHP021";
-				String rspErrorMsg = ExceptionUtil.make(e, rspErrorCode, msgArgs);
-				if (logger.isWarn()) {
-					logger.warn(rspErrorMsg);
-				}
-			}
-		}
-
-		// response filter(beforeLogging=false)
-		if (isSuccess) {
-			doResponseFilters(responseVo, tempProp, false);
-		}
-
-		return responseVo;
+		return httpcontext;
 	}
 	
-	private Object doRequestFilters(HttpUriRequestBase method, Object bodyObj, Properties tempProp,
-			boolean beforeLogging) throws Exception {
-		if (StringUtils.isBlank(context.getAdapterRequestFilters())) {
-			return bodyObj;
-		}
-
-		String[] requestFilters = StringUtils.split(context.getAdapterRequestFilters(), ",");
-		for (String filterName : requestFilters) {
-			if (StringUtils.isBlank(filterName)) {
-				continue;
-			}
-
-			HttpClientAdapterRequestFilter requestFilter = HttpClientAdapterFilterFactory
-					.createRequestFilter(filterName.trim());
-			if (requestFilter != null) {
-				if (requestFilter.beforeRequestLogging() == beforeLogging) {
-					bodyObj = requestFilter.doRequestFilter(this.context, method, bodyObj, tempProp);
-				}
-			} else {
-				throw new Exception("Failed get Filter Class: " + filterName);
-			}
-		}
-		return bodyObj;
-	}
-	
-	private void doResponseFilters(HttpClient5ResponseVO responseVo, Properties tempProp, boolean beforeLogging)
-			throws Exception {
-		if (StringUtils.isBlank(context.getAdapterResponseFilters())) {
-			return;
-		}
-
-		String[] responseFilters = StringUtils.split(context.getAdapterResponseFilters(), ",");
-		for (String filterName : responseFilters) {
-			if (StringUtils.isBlank(filterName)) {
-				continue;
-			}
-
-			HttpClientAdapterResponseFilter responseFilter = HttpClientAdapterFilterFactory
-					.createResponseFilter(filterName.trim());
-			if (responseFilter != null) {
-				if (responseFilter.beforeResponseLogging() == beforeLogging) {
-					responseFilter.doResponseFilter(this.context, responseVo, tempProp);
-				}
-			} else {
-				throw new Exception("Failed get Filter Class: " + filterName);
-			}
-		}
-	}
-
 	/**
 	 * httpclient.wire 로그 수준을 설정한다.
 	 */

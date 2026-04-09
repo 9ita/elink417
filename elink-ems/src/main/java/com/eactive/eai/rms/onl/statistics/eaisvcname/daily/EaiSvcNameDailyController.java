@@ -49,8 +49,8 @@ public class EaiSvcNameDailyController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/statistics/eaisvcname/eaiSvcNameDailyMan.excel", params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData,
-			String header, String headerTitle, String fileName) {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData,
+			@RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName) {
 
 		HashMap<String, Object> resultMap = new HashMap<>();
 

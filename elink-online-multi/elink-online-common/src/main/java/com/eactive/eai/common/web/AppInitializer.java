@@ -1,4 +1,4 @@
-package com.eactive.eai.common.web; 
+package com.eactive.eai.common.web;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
@@ -9,7 +9,7 @@ import java.rmi.RemoteException;
 
 import javax.sql.DataSource;
 
-//import com.eactive.eai.common.logger.async.AsyncHttpLoggingPoolManager;
+import com.eactive.eai.common.logger.async.AsyncHttpLoggingPoolManager;
 import org.apache.commons.lang3.BooleanUtils;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
@@ -36,7 +36,7 @@ import com.eactive.eai.common.util.ServiceLocatorException;
 import com.eactive.eai.env.ConfigKeys;
 import com.eactive.eai.env.ElinkConfig;
 
-/** 
+/**
  * eLink FrameWork이 초기화(Deploy)될 때 실행되어야 할 작업을 정의
  */
 @SuppressWarnings("deprecation")
@@ -48,7 +48,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 
 	@Autowired
 	private LifecycleManager lifecycleManager;
-	
+
 	@Autowired
 	private EAIServerManager eaiServerManager;
 
@@ -70,15 +70,15 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 	private String systemMode = "D"; // eLink System Mode : [P/T/D/S
 
 	private String eaiServerExtractor = "";
-	
+
 	private String jndiName = "";
-	
+
 	private int shutdownWaitSecs = 60;
 	private int shutdownWaitIntervalMs = 500;
-	
+
 	private static final String SHUTDOWN_WAIT_SECS = "shutdown.wait.secs";
 	private static final String SHUTDOWN_WAIT_INTERVALMS = "shutdown.wait.intervalms";
-	
+
 	public String getJndiName() {
 		return jndiName;
 	}
@@ -106,7 +106,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 	public String getScalable() {
 		return scalable;
 	}
-	
+
 	public String getSystemType() {
 		return systemType;
 	}
@@ -161,8 +161,8 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 	public void setEaiServerExtractor(String eaiServerExtractor) {
 		this.eaiServerExtractor = eaiServerExtractor;
 	}
-	
-    public int getShutdownWaitSecs() {
+
+	public int getShutdownWaitSecs() {
 		return shutdownWaitSecs;
 	}
 
@@ -188,31 +188,31 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		rmiServiceExporter.setAlwaysCreateRegistry(true);
 		rmiServiceExporter.afterPropertiesSet();
 	}
-    
-    private void stopRmiServer() {
-    	if(rmiServiceExporter != null) {
-    		try {
+
+	private void stopRmiServer() {
+		if (rmiServiceExporter != null) {
+			try {
 				rmiServiceExporter.destroy();
 			} catch (RemoteException e) {
 				e.printStackTrace();
 			}
-    	}
-    }
-    	
-    /** 
-     * eLink FrameWork의 웹어플리케이션이 될 때 초기화 작업을 수행 
-     **/
+		}
+	}
+
+	/**
+	 * eLink FrameWork의 웹어플리케이션이 될 때 초기화 작업을 수행
+	 **/
 	private void init() {
 		ElinkStateManager.getInstance().setWaitMaxMs(shutdownWaitSecs * 1000);
 		ElinkStateManager.getInstance().setSleepIntervalMs(shutdownWaitIntervalMs);
 		ElinkStateManager.getInstance().starting();
-		
+
 		if (StringUtils.isBlank(System.getProperty(com.eactive.eai.common.server.Keys.EAI_SYSTEM_TYPE))) {
 			if (StringUtils.isNotBlank(systemType)) {
 				System.setProperty(com.eactive.eai.common.server.Keys.EAI_SYSTEM_TYPE, systemType);
 			}
 		}
-		
+
 		if (StringUtils.isBlank(System.getProperty("scalable"))) {
 			if (StringUtils.isNotBlank(scalable)) {
 				System.setProperty("scalable", scalable);
@@ -224,7 +224,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 				System.setProperty("router.url", routerUrl);
 			}
 		}
-		
+
 		if (StringUtils.isBlank(System.getProperty("eai.server.extractor"))) {
 			if (StringUtils.isNotBlank(eaiServerExtractor)) {
 				System.setProperty("eai.server.extractor", eaiServerExtractor);
@@ -255,8 +255,8 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		}
 		/**
 		 * OpenJDK 11 이상 사용 시 -Dfile.encoding 프로퍼티로 ms949, euc-kr
-		 * Charset.defaultCharset()의 값이 지정되지 않는 지정할 수 없는 버그가 존재한다
-		 * 해당 버그를 Charset을 초기화 하여 우회하는 방법으로 처리한다.
+		 * Charset.defaultCharset()의 값이 지정되지 않는 지정할 수 없는 버그가 존재한다 해당 버그를 Charset을 초기화 하여
+		 * 우회하는 방법으로 처리한다.
 		 */
 		Field charset = null;
 		try {
@@ -285,10 +285,10 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		// set Spring dataSource to ServiceLoactor
 		try {
 			String datasourceName = System.getProperty(Keys.JDBC_NAME_KEY);
-			if(StringUtils.isEmpty(datasourceName)) {
+			if (StringUtils.isEmpty(datasourceName)) {
 				System.setProperty(Keys.JDBC_NAME_KEY, this.jndiName);
 			}
-			
+
 			ServiceLocator sl = ServiceLocator.getInstance();
 			sl.putDataSource(Keys.EAI_DATASOURCE, dataSource);
 			System.out.println("\n@@ " + Keys.EAI_DATASOURCE + " = " + dataSource);
@@ -298,7 +298,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 
 		System.out.println("\n@@ eLink Framework(JSON_TUNE) =====================================================");
 		System.out.println("@ eLink System Config Initializing -----------------------");
-		
+
 		try {
 			if (StringUtils.isBlank(this.tableOwner)) {
 				System.out.println("==========================================================================");
@@ -328,13 +328,11 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 			System.out.println("#  Rule JDBC Name : " + com.eactive.eai.common.dao.Keys.EAI_DATASOURCE);
 			System.out.println("#  eLink System Mode  : " + this.systemMode);
 			System.out.println("#  eLink System Mode : [P(Product)/T(Test)/D(Develop)/S(Staging)]");
-			System.out.println(
-					String.format("#  %s : %s", ConfigKeys.USE_INTERNAL_TOPIC, ElinkConfig.isUseCacheTopic()));
+			System.out
+					.println(String.format("#  %s : %s", ConfigKeys.USE_INTERNAL_TOPIC, ElinkConfig.isUseCacheTopic()));
 			System.out.println("==========================================================================");
-			System.out.println(
-					String.format("#  %s : %s", SHUTDOWN_WAIT_SECS, shutdownWaitSecs) );
-			System.out.println(
-					String.format("#  %s : %s", SHUTDOWN_WAIT_INTERVALMS, shutdownWaitIntervalMs) );
+			System.out.println(String.format("#  %s : %s", SHUTDOWN_WAIT_SECS, shutdownWaitSecs));
+			System.out.println(String.format("#  %s : %s", SHUTDOWN_WAIT_INTERVALMS, shutdownWaitIntervalMs));
 		} catch (Exception e) {
 			throw new RuntimeException("eLink System Configuration Error - " + e.toString());
 		}
@@ -352,10 +350,10 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		}
 
 		Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
-        
-        /**
-         * 서버정보 입력
-         */
+
+		/**
+		 * 서버정보 입력
+		 */
 		if (this.isScalable) {
 			try {
 				EAIServerVO vo = new EAIServerVO();
@@ -371,7 +369,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 				System.out.println(vo.toString());
 				System.out.println("----------------------------");
 
-				//addServer 에서 존재여부 체크해서 updateg함
+				// addServer 에서 존재여부 체크해서 updateg함
 				eaiServerManager.addServer(vo);
 				logger.info("Success Insert Server Info!!!!");
 				System.out.println("Success Insert Server Info!!!!");
@@ -436,13 +434,13 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 			} catch (LifecycleException e) {
 				logger.error("START AsyncLoggingPoolManager failed.", e);
 			}
-//			try {
-//				logger.warn("START AsyncHttpLoggingPoolManager");
-//				AsyncHttpLoggingPoolManager.getInstance().start();
-//				logger.warn("SUCCESS AsyncHttpLoggingPoolManager");
-//			} catch (LifecycleException e) {
-//				logger.error("START AsyncHttpLoggingPoolManager failed.", e);
-//			}
+			try {
+				logger.warn("START AsyncHttpLoggingPoolManager");
+				AsyncHttpLoggingPoolManager.getInstance().start();
+				logger.warn("SUCCESS AsyncHttpLoggingPoolManager");
+			} catch (LifecycleException e) {
+				logger.error("START AsyncHttpLoggingPoolManager failed.", e);
+			}
 		}
 
 		try {
@@ -450,27 +448,27 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		} catch (LifecycleException e) {
 			throw new RuntimeException(ExceptionUtil.getErrorCode(e, "RECEAICWB002"));
 		}
-		
+
 		ElinkStateManager.getInstance().started();
 	}
-    
-    /** 
-     * eLink FrameWork의 웹어플리케이션이 Undeploy될 때 초기화된 Manager들을 중지시킴
-     **/
+
+	/**
+	 * eLink FrameWork의 웹어플리케이션이 Undeploy될 때 초기화된 Manager들을 중지시킴
+	 **/
 	public void destroy() {
 		Logger logger = Logger.getLogger(Logger.LOGGER_DEFAULT);
 		if (logger.isWarn())
 			logger.warn("@ eLink Application Check current transactions.");
-		
+
 		// Check current transaction & wait specific seconds until finish
 		ElinkStateManager.getInstance().stop();
-		
+
 		if (logger.isWarn())
 			logger.warn("@ eLink Application destroying.");
 
 		logger.warn("stopRmiServer");
 		stopRmiServer();
-		
+
 		// MonitoringContextFactory 중지
 		try {
 			Class clazz = Class.forName("com.eactive.eai.rms.client.context.MonitoringContextFactory");
@@ -484,15 +482,15 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 		} catch (Throwable e) {
 			logger.error("EMSCLIENT AGENT CANNOT STOP - " + e.toString(), e);
 		}
-		
-        /**
-         * 서버정보 삭제
-         */
+
+		/**
+		 * 서버정보 삭제
+		 */
 		if (this.isScalable) {
 			String instanceName = System.getProperty(com.eactive.eai.common.server.Keys.SERVER_KEY);
 			logger.info("Starting, Delete Server Info: " + instanceName);
 			System.out.println("Starting, Delete Server Info: " + instanceName);
-			
+
 			if (StringUtils.isNotBlank(instanceName)) {
 				try {
 					eaiServerManager.removeServer(instanceName);
@@ -505,8 +503,8 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 				}
 			}
 		}
-		
-		try {			
+
+		try {
 			lifecycleManager.stop();
 		} catch (LifecycleException e) {
 			throw new RuntimeException(ExceptionUtil.getErrorCode(e, "RECEAICWB002"));
@@ -533,7 +531,7 @@ public class AppInitializer implements InitializingBean, DisposableBean {
 				logger.error("STOP AsyncLoggingPoolManager failed.", e);
 			}
 		}
-		
+
 		logger.warn("STOP Logger");
 		Logger.stop();
 		System.out.println("\n\n");

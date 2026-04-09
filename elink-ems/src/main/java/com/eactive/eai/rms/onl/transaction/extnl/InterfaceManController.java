@@ -67,7 +67,7 @@ public class InterfaceManController extends BaseController {
 	}
 
 	@RequestMapping(value= "/onl/transaction/extnl/interfaceMan.json",params = "cmd=DETAIL")
-	private ResponseEntity<InterfaceUI> selectDetail(String eaiSvcName) {
+	private ResponseEntity<InterfaceUI> selectDetail(@RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 		InterfaceUI interfaceUI = interfaceManService.selectDetail(eaiSvcName);
 		return ResponseEntity.ok(interfaceUI);
 	}
@@ -128,7 +128,7 @@ public class InterfaceManController extends BaseController {
 	}
 
 	@RequestMapping(value = "/onl/transaction/extnl/interfaceMan.json", params = "cmd=LIST_ADAPTER_COMBO")
-	public ResponseEntity<Map<String, Object>> selectAdapterCombo(String adptrCd, String adptrIoDstcd) {
+	public ResponseEntity<Map<String, Object>> selectAdapterCombo(@RequestParam(name = "adptrCd", required = false) String adptrCd, @RequestParam(name = "adptrIoDstcd", required = false) String adptrIoDstcd) {
 		List<AdapterGroupUI> resultList = interfaceManService.selectAdapterCombo(adptrIoDstcd);
 		Map<String, Object> resultMap = new HashMap<>();
 		resultMap.put("adapter", resultList);
@@ -238,7 +238,7 @@ public class InterfaceManController extends BaseController {
 	}
 
 	@PostMapping(value = "/onl/transaction/extnl/interfaceMan.json", params = "cmd=LIST_POP")
-	public ResponseEntity<GridResponse<InterfaceUI>> selectPopList(@SortDefault("eaisvcname") Pageable pageable, String eaiSvcName) {
+	public ResponseEntity<GridResponse<InterfaceUI>> selectPopList(@SortDefault("eaisvcname") Pageable pageable, @RequestParam(name = "eaiSvcName", required = false) String eaiSvcName) {
 
 		String serviceType = DataSourceContextHolder.getDataSourceType().getName();
 		Page<InterfaceUI> page = interfaceManService.selectPopList(pageable, eaiSvcName, serviceType);
@@ -247,7 +247,7 @@ public class InterfaceManController extends BaseController {
 
 	@PostMapping(value = "/onl/transaction/extnl/interfaceMan.json", params = "cmd=IFID_POP")
 	//public ResponseEntity<GridResponse<InterfaceUI>> selectInterfaceIDList(@SortDefault("eaisvcname") Pageable pageable, String ifId) {
-	public ResponseEntity<GridResponse<InterfaceUI>> selectInterfaceIDList(Pageable pageable, String ifId) {
+	public ResponseEntity<GridResponse<InterfaceUI>> selectInterfaceIDList(Pageable pageable, @RequestParam(name = "ifId", required = false) String ifId) {
 
 		String serviceType = DataSourceContextHolder.getDataSourceType().getName();
 		Page<InterfaceUI> page = interfaceManService.selectInterfaceIDList(pageable, ifId, serviceType);

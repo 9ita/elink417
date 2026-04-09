@@ -1,17 +1,26 @@
 package com.eactive.eai.rms.data.config;
 
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Properties;
+import java.util.function.Predicate;
 
 import jakarta.persistence.EntityManagerFactory;
 import javax.sql.DataSource;
 
-import org.hibernate.cfg.MultiTenancySettings;
+import com.eactive.eai.common.util.ApplicationContextProvider;
+import org.hibernate.cache.jcache.ConfigSettings;
+import javax.cache.CacheManager;
+import org.hibernate.cfg.AvailableSettings;
 import org.hibernate.context.spi.CurrentTenantIdentifierResolver;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan.Filter;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
+import org.springframework.core.env.Environment;
 import org.springframework.data.jpa.repository.config.EnableJpaAuditing;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.orm.jpa.JpaTransactionManager;
@@ -25,50 +34,109 @@ import com.eactive.eai.data.jpa.BaseRepositoryImpl;
 import com.eactive.eai.rms.data.EMSDataSource;
 import com.eactive.kakao.rolling.TableSuffixResolver;
 
+/**
+ *
+ @formatter:off
+ @startuml
+ set namespaceSeparator none
+ package com.eactive.eai.rms.common.datasource as dataSourcePackage {
+ class RoutingDataSourceTenantIdentifierResolver [[java:com.eactive.eai.rms.common.datasource.RoutingDataSourceTenantIdentifierResolver]] {
+ +resolveCurrentTenantIdentifier(): String
+ +validateExistingCurrentSessions(): boolean
+ }
+
+ class RoutingDataSource {
+ -currentTenantIdentifierResolver : CurrentTenantIdentifierResolver
+ #determineCurrentLookupKey(): Object
+ }
+
+ RoutingDataSource -[hidden]- RoutingDataSourceTenantIdentifierResolver
+ }
+
+ package org.hibernate. as hibernatePackage {
+ package context.spi {
+ interface CurrentTenantIdentifierResolver {
+ }
+ }
+ package engine.jdbc.connections.spi {
+ interface MultiTenantConnectionProvider {
+ }
+ }
+ }
+
+ package com.eactive.eai.rms.data.config as configPackage {
+
+ class MultitenantConfiguration [[java:com.eactive.eai.rms.data.config.MultitenantConfiguration]] {
+ +entityManagerFactory(dataSource: DataSource, hibernateProperties: Properties): LocalContainerEntityManagerFactoryBean
+ +transactionManager(dataSource: DataSource, entityManagerFactory: EntityManagerFactory): TransactionManager
+ +tableSuffixResolver(): TableSuffixResolver
+ }
+ class ConfigurableMultiTenantConnectionProvider {
+ }
+ MultitenantConfiguration --> ConfigurableMultiTenantConnectionProvider : configurableMultiTenantConnectionProvider()
+ class RoutingDataSourceTenantIdentifierResolver {
+ }
+ MultitenantConfiguration --> CurrentTenantIdentifierResolver : tenantIdentifierResolver()
+ class ConfigurableMultiTenantConnectionProvider [[java:com.eactive.eai.rms.data.config.ConfigurableMultiTenantConnectionProvider]] {
+ -dataSource: DataSource
+ +getAnyConnection(): Connection
+ +releaseAnyConnection(connection: Connection): void
+ +getConnection(tenantIdentifier: String): Connection
+ +changeSchema(connection: Connection, tenantIdentifier: String): Connection
+ +releaseConnection(tenantIdentifier: String, connection: Connection): void
+ +supportsAggressiveRelease(): boolean
+ +isUnwrappableAs(aClass: Class): boolean
+ +unwrap(aClass: Class<T>): T
+ }
+ MultiTenantConnectionProvider <|.. ConfigurableMultiTenantConnectionProvider
+ }
+
+ RoutingDataSource ..> CurrentTenantIdentifierResolver
+ RoutingDataSourceTenantIdentifierResolver ..|> CurrentTenantIdentifierResolver
+
+ @enduml
+ @formatter:on
+ *
+ */
 @Configuration
 @EnableScheduling
 @EnableTransactionManagement
 @EnableJpaAuditing(auditorAwareRef = "EMSAuditorAware")
-@EnableJpaRepositories(
-		entityManagerFactoryRef = "entityManagerFactory",
-		transactionManagerRef = "transactionManager",
-		basePackages = { "com.eactive.eai" },
-		repositoryBaseClass = BaseRepositoryImpl.class,
-		excludeFilters = { @Filter(classes = EMSDataSource.class) })
+@EnableJpaRepositories(entityManagerFactoryRef = "entityManagerFactory", transactionManagerRef = "transactionManager", basePackages = {
+		"com.eactive.eai", }, repositoryBaseClass = BaseRepositoryImpl.class, excludeFilters = {
+				@Filter(classes = EMSDataSource.class),
+//				@Filter(type = FilterType.ASSIGNABLE_TYPE, classes = { DataLoaderRepository.class })
+})
 public class MultitenantConfiguration {
 
 	@Bean("entityManagerFactory")
 	@Primary
-	public LocalContainerEntityManagerFactoryBean entityManagerFactory(
-			// 2026.03.13 Spring 호환성: 다수 DataSource 후보 중 멀티테넌시 JPA는 라우팅용 dataSource 빈을 명시적으로 사용한다.
-			@Qualifier("dataSource") DataSource dataSource,
+	public LocalContainerEntityManagerFactoryBean entityManagerFactory(@Qualifier("dataSource") DataSource dataSource,
 			@Qualifier("hibernateProperties") Properties hibernateProperties,
 			CurrentTenantIdentifierResolver currentTenantIdentifierResolver,
-			ConfigurableMultiTenantConnectionProvider configurableMultiTenantConnectionProvider) {
+			@Qualifier("jCacheManager") CacheManager cacheManager) {
 
-		// 2026.03.12 Hibernate 호환성: EntityManagerFactory 구성은 유지하되 Hibernate 6 멀티테넌시 키로 바꾼다.
 		LocalContainerEntityManagerFactoryBean bean = new LocalContainerEntityManagerFactoryBean();
 		bean.setDataSource(dataSource);
 		bean.setPackagesToScan("com.eactive.eai.data", "com.eactive.eai.rms.data");
 		bean.setJpaVendorAdapter(new HibernateJpaVendorAdapter());
-		// 2026.03.13 Hibernate 호환성: 기동 안정성을 위해 Hibernate 2차 캐시 없이 멀티테넌시 설정만 유지한다.
 		bean.setJpaProperties(hibernateProperties);
-		bean.getJpaPropertyMap().put(
-				MultiTenancySettings.MULTI_TENANT_CONNECTION_PROVIDER,
-				configurableMultiTenantConnectionProvider);
-		bean.getJpaPropertyMap().put(
-				MultiTenancySettings.MULTI_TENANT_IDENTIFIER_RESOLVER,
-				currentTenantIdentifierResolver);
+
+		Map<String, Object> settings = new HashMap<>();
+		settings.put(AvailableSettings.MULTI_TENANT_CONNECTION_PROVIDER,
+				configurableMultiTenantConnectionProvider(dataSource));
+		settings.put(AvailableSettings.MULTI_TENANT_IDENTIFIER_RESOLVER, currentTenantIdentifierResolver);
+		bean.setJpaPropertyMap(settings);
+
+		bean.getJpaPropertyMap().put(ConfigSettings.CACHE_MANAGER, cacheManager);
+
 		return bean;
 	}
 
 	@Bean("transactionManager")
 	@Primary
-	public TransactionManager transactionManager(
-			// 2026.03.13 Spring 호환성: transactionManager도 동일한 라우팅 dataSource를 사용하도록 qualifier를 고정한다.
-			@Qualifier("dataSource") DataSource dataSource,
+	public TransactionManager transactionManager(@Qualifier("dataSource") DataSource dataSource,
 			EntityManagerFactory entityManagerFactory) {
-		// 2026.03.12 Jakarta 마이그레이션: javax.persistence 대신 jakarta.persistence EntityManagerFactory를 사용한다.
 		JpaTransactionManager jpaTransactionManager = new JpaTransactionManager();
 		jpaTransactionManager.setDataSource(dataSource);
 		jpaTransactionManager.setEntityManagerFactory(entityManagerFactory);
@@ -77,7 +145,6 @@ public class MultitenantConfiguration {
 
 	@Bean
 	public ConfigurableMultiTenantConnectionProvider configurableMultiTenantConnectionProvider(
-			// 2026.03.13 Spring 호환성: 멀티테넌트 커넥션 프로바이더도 라우팅 dataSource만 주입받도록 명시한다.
 			@Qualifier("dataSource") DataSource dataSource) {
 		return new ConfigurableMultiTenantConnectionProvider(dataSource);
 	}
@@ -86,4 +153,5 @@ public class MultitenantConfiguration {
 	public TableSuffixResolver tableSuffixResolver() {
 		return () -> "";
 	}
+
 }

@@ -82,7 +82,7 @@ public class MenuController extends BaseAnnotationController {
 	}
 
 	@PostMapping(value = "/common/acl/menu/menuMan.json", params = "cmd=DELETE")
-	public ResponseEntity<Void> delete(String menuId) {
+	public ResponseEntity<Void> delete(@RequestParam(name = "menuId", required = false) String menuId) {
 		menuManService.delete(menuId);
 		return ResponseEntity.ok().build();
 	}

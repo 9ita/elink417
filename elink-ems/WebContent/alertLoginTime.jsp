@@ -1,6 +1,6 @@
 <%@page import="com.eactive.eai.rms.common.login.SessionManager"%>
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%
 	//마지막 로그인일시
 	String LastLoginYms = "";

@@ -1,7 +1,7 @@
 <%@page import="com.eactive.eai.rms.onl.transaction.tracking.DbTrackingService"%>
 <%@ page language="java" contentType="text/html; charset=utf-8"%>
 <%@ page import="java.io.*"%>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core"%>
+<%@ taglib prefix="c" uri="jakarta.tags.core"%>
 <%@ include file="/jsp/common/include/localemessage.jsp" %>
 <%@ page import="com.eactive.eai.rms.common.login.SessionManager"%>
 <%

@@ -64,7 +64,6 @@ public class OAuth2Manager implements Lifecycle {
 	private void initAllClients() throws DAOException {
 		clientDetailsStore = clientDAO.loadClientDetails();
 
-		// api_key 기능 추가
 		if (clientDetailsStore != null) {
 			for (Entry<String, ClientVO> entry : clientDetailsStore.entrySet()) {
 				loadApiKey(entry.getValue());
@@ -99,20 +98,18 @@ public class OAuth2Manager implements Lifecycle {
 
 	@Override
 	public void start() throws LifecycleException {
-		if (started)
+		if (started) {
 			throw new LifecycleException("RECEAIAAC015");
+		}
 
-		// Notify our interested LifecycleListeners
 		lifecycle.fireLifecycleEvent(STARTING_EVENT, this);
 
 		try {
-			// client 초기화
 			clientDetailsStore.clear();
 			clientIdApikeyMap.clear();
 			apikeyClientIdMap.clear();
 			initAllClients();
 
-			// api-scope 초기화
 			apiScopeMap.clear();
 			initAllApiScopeRelations();
 		} catch (Exception e) {
@@ -120,16 +117,15 @@ public class OAuth2Manager implements Lifecycle {
 		}
 
 		started = true;
-		// Notify our interested LifecycleListeners
 		lifecycle.fireLifecycleEvent(STARTED_EVENT, this);
 	}
 
 	@Override
 	public void stop() throws LifecycleException {
-		if (!started)
+		if (!started) {
 			throw new LifecycleException("RECEAIAAC020");
+		}
 
-		// Notify our interested LifecycleListeners
 		lifecycle.fireLifecycleEvent(STOPING_EVENT, this);
 
 		clientDetailsStore = null;
@@ -138,7 +134,6 @@ public class OAuth2Manager implements Lifecycle {
 		apikeyClientIdMap = null;
 
 		started = false;
-		// Notify our interested LifecycleListeners
 		lifecycle.fireLifecycleEvent(STOPPED_EVENT, this);
 	}
 
@@ -148,7 +143,6 @@ public class OAuth2Manager implements Lifecycle {
 	}
 
 	public synchronized void reloadClient(String keyName) throws Exception {
-		// 1. Memory에서 제거
 		clientDetailsStore.remove(keyName);
 		String apiKey = clientIdApikeyMap.get(keyName);
 		if (StringUtils.isNotBlank(apiKey)) {
@@ -156,10 +150,8 @@ public class OAuth2Manager implements Lifecycle {
 			clientIdApikeyMap.remove(keyName);
 		}
 
-		// 2. DB에서 select
 		ClientVO client = clientDAO.getClientById(keyName);
 		if (client != null) {
-			// 3. DB에 있으면 Memory에 적재
 			clientDetailsStore.put(keyName, client);
 			loadApiKey(client);
 		}

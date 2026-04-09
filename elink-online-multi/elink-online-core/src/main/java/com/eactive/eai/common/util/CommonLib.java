@@ -4,6 +4,7 @@
  */
 package com.eactive.eai.common.util;
 
+import java.io.UnsupportedEncodingException;
 import java.text.DecimalFormat;
 
 import com.eactive.eai.common.errorcode.ErrorCodeHandler;
@@ -265,8 +266,29 @@ public class CommonLib {
         }
         
         return dump.toString();
-    }	
-	
+    }
+    public static String getDumpMessage( Object obj , String encode) {
+        byte[] message = null;
+        if(obj instanceof byte[]) {
+            message = (byte[])obj;
+        }
+        else if(obj instanceof String) {
+            try {
+                message = ((String) obj).getBytes(encode);
+            }catch (UnsupportedEncodingException u ){
+                message = ((String) obj).getBytes();
+            }
+        }
+        String[] dumpMsg = makeDumpFormat( message );
+        StringBuffer   dump = new StringBuffer();
+        dump.append("\n");
+        for(int i=0; i < dumpMsg.length; i++) {
+            dump.append( dumpMsg[i] ).append("\n");
+        }
+
+        return dump.toString();
+    }
+
     public static String getMessage(String msgCode, String[] params) {
         StringBuffer strBuff = new StringBuffer();
         strBuff.append("[").append(msgCode).append("] ").append( ErrorCodeHandler.getMessage( msgCode, params ) );

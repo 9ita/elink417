@@ -1,17 +1,16 @@
 package com.eactive.eai.common.session;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Properties;
-import java.util.concurrent.Callable;
-import java.util.concurrent.TimeUnit;
-
-import javax.cache.Cache;
-import javax.cache.expiry.Duration;
-import javax.cache.expiry.ExpiryPolicy;
-import javax.cache.expiry.ModifiedExpiryPolicy;
-import javax.cache.expiry.TouchedExpiryPolicy;
-
+import com.eactive.eai.common.logger.EAIDBLogControl;
+import com.eactive.eai.common.message.EAIMessage;
+import com.eactive.eai.common.property.PropManager;
+import com.eactive.eai.common.server.EAIServerManager;
+import com.eactive.eai.common.sessioninfo.TerminalInfoDAO;
+import com.eactive.eai.common.sessioninfo.TerminalInfoVO;
+import com.eactive.eai.common.util.ApplicationContextProvider;
+import com.eactive.eai.common.worker.Future;
+import com.eactive.eai.common.worker.ResponseMap;
+import com.eactive.eai.util.HealthCheckManager;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
 import org.apache.ignite.Ignition;
 import org.apache.ignite.cache.CacheAtomicityMode;
@@ -26,17 +25,16 @@ import org.apache.ignite.client.ClientException;
 import org.apache.ignite.client.IgniteClient;
 import org.apache.ignite.configuration.ClientConfiguration;
 
-import com.eactive.eai.common.logger.EAIDBLogControl;
-import com.eactive.eai.common.message.EAIMessage;
-import com.eactive.eai.common.property.PropManager;
-import com.eactive.eai.common.server.EAIServerManager;
-import com.eactive.eai.common.sessioninfo.TerminalInfoDAO;
-import com.eactive.eai.common.sessioninfo.TerminalInfoVO;
-import com.eactive.eai.common.util.ApplicationContextProvider;
-import com.eactive.eai.common.worker.Future;
-import com.eactive.eai.common.worker.ResponseMap;
-import com.eactive.eai.util.HealthCheckManager;
-import com.openbanking.eai.common.token.AccessTokenVO;
+import javax.cache.Cache;
+import javax.cache.expiry.Duration;
+import javax.cache.expiry.ExpiryPolicy;
+import javax.cache.expiry.ModifiedExpiryPolicy;
+import javax.cache.expiry.TouchedExpiryPolicy;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Properties;
+import java.util.concurrent.Callable;
+import java.util.concurrent.TimeUnit;
 
 /** 2025. 03. 19. seonuk-bang
  * Ignite Server Cluster 를 외부에 구성하고 Online 을 ThinClient 로 접속하게 하는 옵션 <br>
@@ -91,8 +89,6 @@ public class SessionManagerForIgniteClient extends SessionManager {
     private ClientCache<String, TerminalVO> cacheTerminal = null;
     // HTTP Login 후 WebSocket Connection 일정 시간동안 없을시 Expired되며 자동 로그아웃 발생
     private ClientCache<String, SessionVO> cacheWebSocketTimeout = null;
-    // Outbound 기관 토큰 캐시
- 	private static ClientCache<String, AccessTokenVO> cacheOutboundToken = null;
 
     private IgniteClient igniteClient;
 
@@ -152,7 +148,6 @@ public class SessionManagerForIgniteClient extends SessionManager {
         this.cacheSocket = igniteClient.getOrCreateCache(initCache(ADAPTER_CAHCE_NAME, 0, rebalanceDelayTime, false));
         this.cacheTopic = igniteClient.getOrCreateCache(initCache(TOPIC_CAHCE_NAME, topicTimeout, rebalanceDelayTime, false));
         this.cacheStore = igniteClient.getOrCreateCache(initCache(STORE_CAHCE_NAME, cacheStoreDurationSecs, rebalanceDelayTime, false));
-        this.cacheOutboundToken = igniteClient.getOrCreateCache(initCache(OUTBOUND_TOKEN_CAHCE_NAME, 0, rebalanceDelayTime, false));
 
         // for MCI
         this.cacheLogin = igniteClient.getOrCreateCache(initCache(LOGIN_CAHCE_NAME, sessionTimeout, rebalanceDelayTime, false));
@@ -427,6 +422,11 @@ public class SessionManagerForIgniteClient extends SessionManager {
                 dao.upsertTerminalInfo(terminalInfoVO);
             } catch (Exception e) {
                 logger.error(" insert Terminal DB ERROR. - " + e.getMessage(), e);
+                String message = e.getMessage();
+                if( "ConnectionError".equals(message)
+                        || StringUtils.contains(message, "JDBCConnectionException")) {
+                    EAIDBLogControl.setEnable(false);
+                }
             }
         } else if (terminalInfoVO != null) {
             logger.error("DB 장애로 업데이트 미수행 - " + value.toString());
@@ -450,6 +450,11 @@ public class SessionManagerForIgniteClient extends SessionManager {
                 dao.upsertTerminalInfo(terminalInfoVO);
             } catch (Exception e) {
                 logger.error(" insert Terminal DB ERROR. - " + key, e);
+                String message = e.getMessage();
+                if( "ConnectionError".equals(message)
+                        || StringUtils.contains(message, "JDBCConnectionException")) {
+                    EAIDBLogControl.setEnable(false);
+                }
             }
         } else {
             logger.error(" DB 장애로 인해 업데이트 미수행 - " + key);
@@ -580,20 +585,4 @@ public class SessionManagerForIgniteClient extends SessionManager {
         }
     }
 
-	@Override
-	public AccessTokenVO getOutboundToken(String key) {
-		return errorHandleProxy(() -> cacheOutboundToken.get(key));
-	}
-
-	@Override
-	public void putOutboundToken(String key, AccessTokenVO value) {
-		logger.info("Put cacheOutboundToken - " + key + ", AccessTokenVO - " + value.toString());
-		errorHandleProxy(() -> cacheOutboundToken.put(key, value));
-	}
-
-	@Override
-	public void removeOutboundToken(String key) {
-		logger.info("Remove cacheOutboundToken - " + key);
-		errorHandleProxy(() -> cacheOutboundToken.remove(key));
-	}
 }

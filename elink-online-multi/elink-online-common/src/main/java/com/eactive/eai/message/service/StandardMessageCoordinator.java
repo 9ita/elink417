@@ -2,6 +2,8 @@ package com.eactive.eai.message.service;
 
 import java.util.Properties;
 
+import com.eactive.eai.common.logger.EAILogSupport;
+import com.eactive.eai.common.logger.MsgType;
 import com.eactive.eai.common.message.EAIMessage;
 import com.eactive.eai.inbound.processor.ProcessVO;
 import com.eactive.eai.message.StandardMessage;
@@ -99,9 +101,11 @@ public interface StandardMessageCoordinator {
 	public String coordinateB2BServiceResponse(EAIMessage eaiMessage, String extBizCode,String instCd);
 
 	public void coordinateTranStart1(EAIMessage eaiMessage);
-	public void coordinateTranEnd1(StandardMessage standardMessage, Properties prop);
+	public void coordinateTranEnd1(EAIMessage eaiMessage);
 	public void coordinateTranStart2(EAIMessage eaiMessage);
 	public void coordinateTranEnd2(EAIMessage eaiMessage);
 
 	public void coordinateFlowControlSetGuid(EAIMessage reqEaiMessage,EAIMessage resEaiMessage, String outboundAdapterMsgPtrnCd );
+
+	public MsgType checkStandardLoggingType(String svcTsmtUsgTp, String psvItfTp, MsgType src, MsgType tgt, int logPssSno);
 }

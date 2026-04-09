@@ -84,7 +84,7 @@ public class LayoutExcelController extends BaseAnnotationController  {
 	}
     
     @RequestMapping(value= "/onl/admin/rule/layoutExcelMan.do")
-    private ModelAndView doView(HttpServletRequest request, String names) throws Exception {
+    private ModelAndView doView(HttpServletRequest request, @RequestParam(name = "names", required = false) String names) throws Exception {
     	ModelAndView mav = new ModelAndView();
     	logger.info("LayoutExcelController - doView [ExcelNames: "+ names +"]");
     	String path = request.getServletPath();
@@ -367,7 +367,7 @@ public class LayoutExcelController extends BaseAnnotationController  {
 	}
 	
 	@RequestMapping(value="/onl/admin/rule/layoutExcelMan.json", params="cmd=TRANSACTION_EXCEL_IMPORT")
-	public ModelAndView excelImport(HttpServletRequest request, String names, String saveType, String eaisevrDstcd) throws Exception {
+	public ModelAndView excelImport(HttpServletRequest request, @RequestParam(name = "names", required = false) String names, @RequestParam(name = "saveType", required = false) String saveType, @RequestParam(name = "eaisevrDstcd", required = false) String eaisevrDstcd) throws Exception {
 		HashMap<String, Object> resultMap = new HashMap<String, Object>();
 		String propPath 	= monitoringContext.getStringProperty(MonitoringContext.SOFTCAMP_PROP);
 		String keyFilePath	= monitoringContext.getStringProperty(MonitoringContext.SOFTCAMP_KEY);

@@ -63,7 +63,7 @@ public class GwEAIFileLogger
             dataStr = (String) data;
         }
         // 암호화
-        Charset hexaCharset = Charset.forName("euc-kr");
+        Charset hexaCharset = Charset.forName(vo.getEncode());
         DBLogCrypto crypto = DBLogCryptoFactory.createCrypto();
 
         if ("Y".equalsIgnoreCase(EncryptionManager.getInstance().getEncryptYN())) {

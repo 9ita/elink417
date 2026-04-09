@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.ModelAndView;
 
 import com.eactive.eai.agent.command.Command;
@@ -55,8 +56,8 @@ public class LoaderBAPController implements InterceptorSkipController {
 	 * @throws Exception
 	 */
 	@RequestMapping(params = { "cmd=fileinfo", "control=upload" })
-	public ModelAndView fileInfoLoad(HttpServletRequest request, HttpServletResponse response, String method,
-			String serviceType, String bzwkDstcd, String fileName) throws Exception {
+	public ModelAndView fileInfoLoad(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "method", required = false) String method,
+			@RequestParam(name = "serviceType", required = false) String serviceType, @RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName) throws Exception {
 		long sTotalTime = System.currentTimeMillis();
 		boolean isJSONResult = false;
 		if (request.getRequestURI().endsWith("json")) {
@@ -195,8 +196,8 @@ public class LoaderBAPController implements InterceptorSkipController {
 	 * @throws Exception
 	 */
 	@RequestMapping(params = { "cmd=fileinfo", "control=download" })
-	public ModelAndView fileInfoDownLoad(HttpServletRequest request, HttpServletResponse response, String serviceType,
-			String bzwkDstcd, String fileName) throws Exception {
+	public ModelAndView fileInfoDownLoad(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "serviceType", required = false) String serviceType,
+			@RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName) throws Exception {
 		String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
 		String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + "fileinfo"
 				+ File.separator;
@@ -264,8 +265,8 @@ public class LoaderBAPController implements InterceptorSkipController {
 	 * @throws Exception
 	 */
 	@RequestMapping(params = { "cmd=admin", "control=upload" })
-	public ModelAndView adminLoad(HttpServletRequest request, HttpServletResponse response, String serviceType,
-			String bzwkDstcd, String fileName) throws Exception {
+	public ModelAndView adminLoad(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "serviceType", required = false) String serviceType,
+			@RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName) throws Exception {
 
 		String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_UPLOAD_PATH);
 		String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.ADMIN
@@ -326,8 +327,8 @@ public class LoaderBAPController implements InterceptorSkipController {
 	 * @throws Exception
 	 */
 	@RequestMapping(params = { "cmd=admin", "control=download" })
-	public ModelAndView adminDownLoad(HttpServletRequest request, HttpServletResponse response, String serviceType,
-			String bzwkDstcd, String fileName) throws Exception {
+	public ModelAndView adminDownLoad(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "serviceType", required = false) String serviceType,
+			@RequestParam(name = "bzwkDstcd", required = false) String bzwkDstcd, @RequestParam(name = "fileName", required = false) String fileName) throws Exception {
 
 		String iomapPath = monitoringContext.getStringProperty(MonitoringContext.IOMAP_DOWNLOAD_PATH);
 		String path = iomapPath + serviceType + File.separator + bzwkDstcd + File.separator + FileWriteUtil.ADMIN

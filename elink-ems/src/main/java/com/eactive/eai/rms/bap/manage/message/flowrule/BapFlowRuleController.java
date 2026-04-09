@@ -64,7 +64,7 @@ public class BapFlowRuleController extends BapBaseAnnotationController  {
 
 	@RequestMapping(value= "/bap/admin/message/flowRuleMan.json",params = "cmd=DETAIL")
 	public ModelAndView selectDetail(HttpServletRequest request,
-			HttpServletResponse response, String key) throws Exception {
+			HttpServletResponse response, @RequestParam(name = "key", required = false) String key) throws Exception {
 
 		HashMap<String, Object> map = service.selectDetail(key);
 		ModelAndView modelAndView = new ModelAndView("jsonView", map);	
@@ -73,7 +73,7 @@ public class BapFlowRuleController extends BapBaseAnnotationController  {
 	}
 	@RequestMapping(value= "/bap/admin/message/flowRuleMan.json",params = "cmd=INSERT")
 	public String insert(HttpServletRequest request,
-			HttpServletResponse response,@RequestParam HashMap<String,Object> map,String gridData ) throws Exception {
+			HttpServletResponse response,@RequestParam HashMap<String,Object> map,@RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 
 		String userid = com.eactive.eai.rms.common.login.SessionManager.getUserId(request);
 		map.put("userid", userid );
@@ -90,7 +90,7 @@ public class BapFlowRuleController extends BapBaseAnnotationController  {
 	}	
 	@RequestMapping(value= "/bap/admin/message/flowRuleMan.json",params = "cmd=UPDATE")
 	public String update(HttpServletRequest request,
-			HttpServletResponse response, @RequestParam HashMap<String, Object> map, String gridData ) throws Exception {
+			HttpServletResponse response, @RequestParam HashMap<String, Object> map, @RequestParam(name = "gridData", required = false) String gridData ) throws Exception {
 		
 		String userid = com.eactive.eai.rms.common.login.SessionManager.getUserId(request);
 		map.put("userid", userid );
@@ -141,7 +141,7 @@ public class BapFlowRuleController extends BapBaseAnnotationController  {
 	
 	@SuppressWarnings("unchecked")
 	@RequestMapping(value= "/bap/admin/message/flowRuleMan.excel",params = "cmd=LIST_GRID_TO_EXCEL")
-	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, String gridData, String header, String headerTitle, String fileName, String merge) throws Exception {
+	public ModelAndView listGridToExcel(HttpServletRequest request, HttpServletResponse response, @RequestParam(name = "gridData", required = false) String gridData, @RequestParam(name = "header", required = false) String header, @RequestParam(name = "headerTitle", required = false) String headerTitle, @RequestParam(name = "fileName", required = false) String fileName, @RequestParam(name = "merge", required = false) String merge) throws Exception {
 		HashMap<String,Object> resultMap = new HashMap<String,Object>();
 
     	Gson gson = new Gson();
