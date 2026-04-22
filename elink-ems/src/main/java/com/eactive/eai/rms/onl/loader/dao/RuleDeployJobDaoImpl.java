@@ -3,7 +3,7 @@ package com.eactive.eai.rms.onl.loader.dao;
 import java.util.HashMap;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Repository;
 
 import com.eactive.eai.rms.common.base.SqlMapClientForMonitoringTemplateDao;

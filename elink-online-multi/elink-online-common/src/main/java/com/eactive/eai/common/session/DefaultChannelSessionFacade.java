@@ -9,7 +9,7 @@ import com.eactive.eai.common.sessioninfo.SessionHistoryVO;
 import com.eactive.eai.common.sessioninfo.SessionInfoVO;
 import com.eactive.eai.common.util.DatetimeUtil;
 import com.eactive.eai.common.util.Logger;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.java_websocket.WebSocket;
 import org.json.simple.JSONObject;
 

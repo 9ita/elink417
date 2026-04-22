@@ -6,7 +6,7 @@ import com.eactive.eai.data.entity.onl.stdmessage.StandardMessageInfo;
 import com.eactive.eai.data.mapper.BaseMapperConfig;
 import com.eactive.eai.rms.onl.transaction.apim.ApiInterfaceService;
 import com.eactive.eai.rms.onl.transaction.simpleinterface.ui.SimpleInterfaceUI;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mapstruct.*;
 
 import java.util.List;

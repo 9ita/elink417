@@ -10,7 +10,6 @@ group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
 def springVersion = "6.2.15"
-def springWebVersion = "6.2.16"
 def quartzVersion = "2.5.2"
 def undertowVersion = "2.3.20.Final"
 def queryDslVersion = "6.12"
@@ -75,10 +74,10 @@ compileTestJava {
 
 dependencies {
 	compileOnly "org.projectlombok:lombok:1.18.28"
-	compileOnly "org.mapstruct:mapstruct:1.5.5.Final"
+	compileOnly "org.mapstruct:mapstruct:1.6.3"
 
-	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
-	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
+	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.6.3"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
 
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 	api project(':elink-online-transformer')
@@ -95,8 +94,8 @@ dependencies {
 
 	api 'org.apache.activemq:activemq-spring:6.2.0'
 	api "commons-net:commons-net:3.11.1"
-	api "commons-lang:commons-lang:2.6"
-
+	api 'org.apache.commons:commons-lang3:3.12.0'
+	
 	api 'backport-util-concurrent:backport-util-concurrent:3.0'
 
 	api 'com.zaxxer:HikariCP:3.4.5'
@@ -112,7 +111,7 @@ dependencies {
 	}
 	api 'org.apache.commons:commons-fileupload2-jakarta-servlet5:2.0.0-M4'
 
-	api ("org.snmp4j:snmp4j:1.9.1f") {
+	api ("org.snmp4j:snmp4j:1.10.1") {			// 1.9.1f -> 1.10.1, 2026/04/17
 		exclude group: 'log4j'
 	}
 	api group: 'com.lmax', name: 'disruptor', version: '3.4.4'
@@ -143,7 +142,7 @@ dependencies {
 	api "org.quartz-scheduler:quartz:${quartzVersion}"
 
 	api group: 'commons-cli', name: 'commons-cli', version: '1.1'
-	api "org.springframework:spring-web:${springWebVersion}"
+	api "org.springframework:spring-web:${springVersion}"
 	api "org.springframework:spring-jms:${springVersion}"
 
 	api 'org.springframework.security:spring-security-config:6.5.7'
@@ -156,23 +155,23 @@ dependencies {
 	api 'org.yaml:snakeyaml:1.30'
 	implementation 'org.codehaus.groovy:groovy:3.0.18'
 
-	api 'org.slf4j:jul-to-slf4j:1.7.35'
-	api 'org.slf4j:jcl-over-slf4j:1.7.35'
-	api 'org.slf4j:log4j-over-slf4j:1.7.35'
-	api 'org.slf4j:slf4j-api:1.7.35'
+	api 'org.slf4j:jcl-over-slf4j:2.0.17'			// 1.7.35 -> 2.0.17, 2026/04/17
+	api 'org.slf4j:jul-to-slf4j:2.0.17'				// 1.7.35 -> 2.0.17, 2026/04/17
+	api 'org.slf4j:log4j-over-slf4j:2.0.17'			// 1.7.35 -> 2.0.17, 2026/04/17
+	api 'org.slf4j:slf4j-api:2.0.17'				// 1.7.35 -> 2.0.17, 2026/04/17
 
-	api 'org.apache.httpcomponents.client5:httpclient5:5.4.4'
+	api 'org.apache.httpcomponents.client5:httpclient5:5.5.1'
 
-	compileOnly group: 'jakarta.servlet', name: 'jakarta.servlet-api', version: '5.0.0'
+	compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
 	compileOnly group: 'jakarta.servlet.jsp', name: 'jakarta.servlet.jsp-api', version: '3.0.0'
-	compileOnly 'jakarta.persistence:jakarta.persistence-api:3.0.0'
+	compileOnly 'jakarta.persistence:jakarta.persistence-api:3.1.0'
 	compileOnly 'jakarta.annotation:jakarta.annotation-api:3.0.0'
-	compileOnly 'jakarta.jms:jakarta.jms-api:3.0.0'
+	compileOnly 'jakarta.jms:jakarta.jms-api:3.1.0'
 	compileOnly 'jakarta.transaction:jakarta.transaction-api:2.0.1'
 	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
 	compileOnly 'javax.resource:javax.resource-api:1.7'
 
-	compileOnly group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
+	compileOnly 'com.fasterxml.jackson.core:jackson-databind:2.18.5'				// 2.13.1 -> 2.18.5, 2026/04/17
 
 	testRuntimeOnly 'com.h2database:h2:2.2.220'
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'

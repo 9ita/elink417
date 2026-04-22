@@ -1,6 +1,6 @@
 package com.eactive.eai.agent.encryption;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Component;
 
 import com.eactive.eai.common.exception.ExceptionUtil;

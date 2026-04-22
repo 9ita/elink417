@@ -41,7 +41,7 @@ public class RestAdapterMethodUrlRequestAction extends RequestActionSupport {
                 String apiPath = prop.getProperty(HttpAdapterServiceKey.API_PATH);
 
                 // /getUserInfo.svc
-                String apiUri = org.apache.commons.lang.StringUtils.removeStart(inboundUri, apiPath);
+                String apiUri = org.apache.commons.lang3.StringUtils.removeStart(inboundUri, apiPath);
                 // _TST_IN_RST_SyS|POST:getUserInfo.svc
                 String apiKey = adptGrpName + ":" + requestMethod + "|" + StringUtils.removeStart(apiUri, "/");
 

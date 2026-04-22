@@ -9,7 +9,7 @@ import com.eactive.eai.rms.common.combo.IbatisComboService;
 import com.eactive.eai.rms.common.login.SessionManager;
 import com.eactive.eai.rms.common.util.CamelCaseUtil;
 import com.eactive.eai.rms.common.vo.JsonPageVo;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.stereotype.Controller;

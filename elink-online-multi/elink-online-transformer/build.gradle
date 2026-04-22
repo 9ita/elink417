@@ -74,10 +74,10 @@ tasks.named('processResources') {
 
 dependencies {
 	compileOnly "org.projectlombok:lombok:1.18.28"
-	compileOnly "org.mapstruct:mapstruct:1.5.5.Final"
+	compileOnly "org.mapstruct:mapstruct:1.6.3"
 
-	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.5.5.Final"
-	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.0.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
+	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.6.3"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
 
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
@@ -95,10 +95,10 @@ dependencies {
 	api 'org.ehcache:ehcache:3.10.8:jakarta'	// 로컬캐시에 대한 ehcache3 직접 사용, 2026/04/01
 	api 'javax.cache:cache-api:1.1.1'			// ehcache3 + jcache, 2026/04/01
 
-	api group: 'org.apache.commons', name: 'commons-pool2', version: '2.11.1'
+	api 'org.apache.commons:commons-pool2:2.12.1'
 	api 'commons-codec:commons-codec:1.15'
 
-	compileOnly group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
+	compileOnly 'com.fasterxml.jackson.core:jackson-databind:2.18.5'				// 2.13.1 -> 2.18.5, 2026/04/17
 
 	//	compileOnly group: 'xalan', name: 'xalan', version: '2.6.0'
 	api 'net.sf.j8583:j8583:1.18.0'
@@ -114,7 +114,7 @@ dependencies {
 	testImplementation fileTree(dir: '../libs', include: ['*.jar'])
 	testImplementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
 	testImplementation 'junit:junit:4.4'
-	testImplementation 'org.postgresql:postgresql:42.6.0'
+	testImplementation 'org.postgresql:postgresql:42.7.10'
 	testImplementation 'com.zaxxer:HikariCP:3.4.5'
 }
 

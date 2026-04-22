@@ -23,8 +23,8 @@
 //import org.apache.commons.httpclient.methods.PostMethod;
 //import org.apache.commons.httpclient.methods.PutMethod;
 //import org.apache.commons.httpclient.protocol.Protocol;
-//import org.apache.commons.lang.StringUtils;
-//import org.apache.commons.lang.time.StopWatch;
+//import org.apache.commons.lang3.StringUtils;
+//import org.apache.commons.lang3.time.StopWatch;
 //import org.dom4j.Document;
 //import org.dom4j.Element;
 //import org.dom4j.io.SAXReader;
