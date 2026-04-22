@@ -31,7 +31,7 @@ tasks.withType(JavaCompile) {
 }
 
 dependencies {
-	implementation project(':elink-online-common')
+	implementation project(':elink-online-multi:elink-online-common')
 
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
 

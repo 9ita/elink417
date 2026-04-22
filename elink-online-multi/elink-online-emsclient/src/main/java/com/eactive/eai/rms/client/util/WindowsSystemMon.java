@@ -11,7 +11,6 @@ public class WindowsSystemMon {
 	private static double getBeanMonitoringValue(OperatingSystemMXBean oBean, String methodName) {
 		double doubleValue = 0;
 		for (Method method : oBean.getClass().getDeclaredMethods()) {
-			method.setAccessible(true);
 			if (method.getName().startsWith(methodName) && Modifier.isPublic(method.getModifiers())) {
 				Object value;
 				try {

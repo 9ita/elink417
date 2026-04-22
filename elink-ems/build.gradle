@@ -100,10 +100,10 @@ dependencies {
 
 
 	/* Internal modules */
-	implementation project(':elink-online-core')
-	implementation project(':elink-online-transformer')
-	implementation project(':elink-online-common')
-	implementation project(':elink-online-emsclient')
+	implementation project(':elink-online-multi:elink-online-core')
+	implementation project(':elink-online-multi:elink-online-transformer')
+	implementation project(':elink-online-multi:elink-online-common')
+	implementation project(':elink-online-multi:elink-online-emsclient')
 
 
 	/* Local / Legacy */

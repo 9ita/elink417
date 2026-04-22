@@ -12,6 +12,7 @@ version '4.5.1-SNAPSHOT'
 def springVersion = "6.2.15"
 def queryDslVersion = "6.12"
 def hibernateVersion = "6.6.42.Final"
+def logbackVersion = "1.4.14"
 
 def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
@@ -79,7 +80,7 @@ dependencies {
 
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
-	api project(':elink-online-core-jpa')
+	api project(':elink-online-multi:elink-online-core-jpa')
 
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
 
@@ -93,9 +94,12 @@ dependencies {
 	api group: 'commons-beanutils', name: 'commons-beanutils', version: '1.11.0'
 	api "com.rabbitmq:amqp-client:5.18.0"
 
-	api 'ch.qos.logback:logback-classic:1.2.13'
-	api 'ch.qos.logback:logback-core:1.2.13'
-	api 'io.sentry:sentry-logback:1.7.30'
+	api "ch.qos.logback:logback-classic:${logbackVersion}"
+	api "ch.qos.logback:logback-core:${logbackVersion}"
+	api ('io.sentry:sentry-logback:1.7.30') {
+		exclude group: 'org.slf4j'
+		exclude group: 'ch.qos.logback'
+	}
 	api 'co.elastic.logging:logback-ecs-encoder:1.5.0'
 
 	api 'jakarta.interceptor:jakarta.interceptor-api:2.1.0'

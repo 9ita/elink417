@@ -13,6 +13,7 @@ version '4.5'
 def springVersion = "6.2.15"
 def springWebVersion = "6.2.16"
 def queryDslVersion = "6.12"
+def slf4jVersion = "2.0.17"
 def forcedSpringModules = [
 	'spring-aop',
 	'spring-aspects',
@@ -110,10 +111,10 @@ dependencies {
 
 	implementation "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
-	implementation project(':elink-online-core')
-	implementation project(':elink-online-transformer')
-	implementation project(':elink-online-common')
-	implementation project(':elink-online-emsclient')
+	implementation project(':elink-online-multi:elink-online-core')
+	implementation project(':elink-online-multi:elink-online-transformer')
+	implementation project(':elink-online-multi:elink-online-common')
+	implementation project(':elink-online-multi:elink-online-emsclient')
 
 	implementation fileTree(dir: 'libs', include: ['*.jar'])
 
@@ -146,10 +147,10 @@ dependencies {
 	compileOnly 'jakarta.transaction:jakarta.transaction-api:2.0.1'
 	compileOnly 'jakarta.resource:jakarta.resource-api:2.0.0'
 
-	implementation 'org.slf4j:jul-to-slf4j:1.7.35'
-	implementation 'org.slf4j:jcl-over-slf4j:1.7.35'
-	implementation 'org.slf4j:log4j-over-slf4j:1.7.35'
-	implementation 'org.slf4j:slf4j-api:1.7.35'
+	implementation "org.slf4j:jul-to-slf4j:${slf4jVersion}"
+	implementation "org.slf4j:jcl-over-slf4j:${slf4jVersion}"
+	implementation "org.slf4j:log4j-over-slf4j:${slf4jVersion}"
+	implementation "org.slf4j:slf4j-api:${slf4jVersion}"
 	implementation 'co.elastic.logging:logback-ecs-encoder:1.5.0'
 
 	implementation 'net.sf.j8583:j8583:1.18.0'
@@ -219,10 +220,10 @@ tasks.named('eclipse').configure {
 
 war {
 	archiveFileName = 'elink-online-4.5.war'
-	dependsOn ':elink-online-core-jpa:jar'
+	dependsOn ':elink-online-multi:elink-online-core-jpa:jar'
 	classpath = classpath.filter { !it.name.contains('elink-online-core-jpa') }
 	from({
-		zipTree(project(':elink-online-core-jpa').tasks.named('jar').get().archiveFile.get().asFile)
+		zipTree(project(':elink-online-multi:elink-online-core-jpa').tasks.named('jar').get().archiveFile.get().asFile)
 	}) {
 		into 'WEB-INF/classes'
 		exclude 'META-INF/**'

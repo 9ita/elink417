@@ -1,6 +1,5 @@
 package com.eactive.eai.common.web; 
 
-import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.net.InetAddress;
@@ -252,14 +251,9 @@ public class GWAppInitializer implements InitializingBean, DisposableBean {
 		 * Charset.defaultCharset()의 값이 지정되지 않는 지정할 수 없는 버그가 존재한다
 		 * 해당 버그를 Charset을 초기화 하여 우회하는 방법으로 처리한다.
 		 */
-		Field charset = null;
-		try {
-			charset = Charset.class.getDeclaredField("defaultCharset");
-			charset.setAccessible(true);
-			charset.set(null, null);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
+		// On Java 17+, reflective access to Charset.defaultCharset is blocked by modules.
+		// Touch the default charset once instead of resetting JDK internals.
+		Charset.defaultCharset();
 
 		String serverName = System.getProperty(com.eactive.eai.common.server.Keys.SERVER_KEY);
 		if (serverName == null) {
