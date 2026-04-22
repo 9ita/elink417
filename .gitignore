@@ -1,0 +1,18 @@
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!reference-spring-integration/source-from-github/main/**
+!reference-spring-integration/source-from-github/test/**
+
+### IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+# web-ui react-flow build output
+eLink-ems/ems-ui/react-flow/dist/
+eLink-ems/ems-ui/src/main/resources/static/flow-canvas/
+eLink-ems/ems-ui/react-flow/node_modules/
+/.gradle-local/
