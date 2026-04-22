@@ -79,7 +79,7 @@ dependencies {
 
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
-	api project(':elink-online-core-jpa')
+	api project(':elink-online-multi:elink-online-core-jpa')
 
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
 

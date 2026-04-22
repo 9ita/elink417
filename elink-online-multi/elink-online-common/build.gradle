@@ -80,7 +80,7 @@ dependencies {
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
 
 	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
-	api project(':elink-online-transformer')
+	api project(':elink-online-multi:elink-online-transformer')
 
 	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
 	compileOnly fileTree(dir: '../libs', include: ['*.jar'])

@@ -110,10 +110,10 @@ dependencies {
 
 	implementation "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
 
-	implementation project(':elink-online-core')
-	implementation project(':elink-online-transformer')
-	implementation project(':elink-online-common')
-	implementation project(':elink-online-emsclient')
+	implementation project(':elink-online-multi:elink-online-core')
+	implementation project(':elink-online-multi:elink-online-transformer')
+	implementation project(':elink-online-multi:elink-online-common')
+	implementation project(':elink-online-multi:elink-online-emsclient')
 
 	implementation fileTree(dir: 'libs', include: ['*.jar'])
 
