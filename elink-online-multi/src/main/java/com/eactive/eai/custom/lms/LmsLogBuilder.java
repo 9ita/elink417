@@ -20,7 +20,7 @@
 //import com.eactive.eai.common.util.Logger;
 //import com.eactive.eai.common.util.StringUtil;
 //import com.eactive.eai.message.StandardMessage;
-//import org.apache.commons.lang.StringUtils;
+//import org.apache.commons.lang3.StringUtils;
 //
 ///**
 // * 1. 기능 : 카카오 뱅크 통합로깅 Logger

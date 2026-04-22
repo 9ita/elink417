@@ -108,6 +108,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 	// table options
 	OID lowerBoundIndex, upperBoundIndex;
 	private static Logger logger = SocketLoggerManager.getInstance().getLogger();
+
 	public SnmpRequest(String[] args) {
 		// Set the default counter listener to return proper USM and MP error
 		// counters.
@@ -231,28 +232,24 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 
 	private void checkOptions() {
 		if ((operation == WALK) && ((pduType != PDU.GETBULK) && (pduType != PDU.GETNEXT))) {
-			throw new IllegalArgumentException("Walk operation is not supported for PDU type: "
-					+ PDU.getTypeString(pduType));
-		} else if ((operation == WALK) && (vbs.size() != 1)) {
 			throw new IllegalArgumentException(
-					"There must be exactly one OID supplied for walk operations");
+					"Walk operation is not supported for PDU type: " + PDU.getTypeString(pduType));
+		} else if ((operation == WALK) && (vbs.size() != 1)) {
+			throw new IllegalArgumentException("There must be exactly one OID supplied for walk operations");
 		}
 		if ((pduType == PDU.V1TRAP) && (version != SnmpConstants.version1)) {
-			throw new IllegalArgumentException(
-					"V1TRAP PDU type is only available for SNMP version 1");
+			throw new IllegalArgumentException("V1TRAP PDU type is only available for SNMP version 1");
 		}
 	}
 
 	private void checkTrapVariables(Vector vbs) {
 		if ((pduType == PDU.INFORM) || (pduType == PDU.TRAP)) {
-			if ((vbs.size() == 0)
-					|| ((vbs.size() > 1) && (!((VariableBinding) vbs.get(0)).getOid().equals(
-							SnmpConstants.sysUpTime)))) {
+			if ((vbs.size() == 0) || ((vbs.size() > 1)
+					&& (!((VariableBinding) vbs.get(0)).getOid().equals(SnmpConstants.sysUpTime)))) {
 				vbs.add(0, new VariableBinding(SnmpConstants.sysUpTime, sysUpTime));
 			}
-			if ((vbs.size() == 1)
-					|| ((vbs.size() > 2) && (!((VariableBinding) vbs.get(1)).getOid().equals(
-							SnmpConstants.snmpTrapOID)))) {
+			if ((vbs.size() == 1) || ((vbs.size() > 2)
+					&& (!((VariableBinding) vbs.get(1)).getOid().equals(SnmpConstants.snmpTrapOID)))) {
 				vbs.add(1, new VariableBinding(SnmpConstants.snmpTrapOID, trapOID));
 			}
 		}
@@ -266,8 +263,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 			transport = new DefaultUdpTransportMapping((UdpAddress) address);
 		}
 		ThreadPool threadPool = ThreadPool.create("DispatcherPool", numDispatcherThreads);
-		MessageDispatcher mtDispatcher = new MultiThreadedMessageDispatcher(threadPool,
-				new MessageDispatcherImpl());
+		MessageDispatcher mtDispatcher = new MultiThreadedMessageDispatcher(threadPool, new MessageDispatcherImpl());
 
 		// add message processing models
 		mtDispatcher.addMessageProcessingModel(new MPv1());
@@ -305,10 +301,8 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 	}
 
 	private void addUsmUser(Snmp snmp) {
-		snmp.getUSM().addUser(
-				securityName,
-				new UsmUser(securityName, authProtocol, authPassphrase, privProtocol,
-						privPassphrase));
+		snmp.getUSM().addUser(securityName,
+				new UsmUser(securityName, authProtocol, authPassphrase, privProtocol, privPassphrase));
 	}
 
 	private Snmp createSnmpSession() throws IOException {
@@ -388,8 +382,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 			responseEvent = snmp.send(request, target);
 			if (responseEvent != null) {
 				response = responseEvent.getResponse();
-				logger.info("Received response after "
-						+ (System.currentTimeMillis() - startTime) + " millis");
+				logger.info("Received response after " + (System.currentTimeMillis() - startTime) + " millis");
 			}
 		}
 		snmp.close();
@@ -404,6 +397,12 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 		final long startTime = System.currentTimeMillis();
 		TreeUtils treeUtils = new TreeUtils(snmp, new DefaultPDUFactory());
 		TreeListener treeListener = new TreeListener() {
+			private volatile boolean finished;
+
+			public boolean isFinished() {
+				return finished;
+			}
+
 			public boolean next(TreeEvent e) {
 				counts.requests++;
 				if (e.getVariableBindings() != null) {
@@ -420,13 +419,13 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 			}
 
 			public void finished(TreeEvent e) {
+				finished = true;
 				if ((e.getVariableBindings() != null) && (e.getVariableBindings().length > 0)) {
 					next(e);
 				}
 				logger.info("Total requests sent:    " + counts.requests);
 				logger.info("Total objects received: " + counts.objects);
-				logger.info("Total walk time:        "
-						+ (System.currentTimeMillis() - startTime) + " milliseconds");
+				logger.info("Total walk time:        " + (System.currentTimeMillis() - startTime) + " milliseconds");
 				if (e.isError()) {
 					logger.error("The following error occurred during walk:");
 					logger.error(e.getErrorMessage());
@@ -469,8 +468,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				long last = Long.parseLong(st.nextToken());
 				long first = vbLower.getOid().lastUnsigned();
 				for (long k = first + 1; k <= last; k++) {
-					OID nextOID = new OID(vbLower.getOid().getValue(), 0,
-							vbLower.getOid().size() - 1);
+					OID nextOID = new OID(vbLower.getOid().getValue(), 0, vbLower.getOid().size() - 1);
 					nextOID.appendUnsigned(k);
 					VariableBinding next = new VariableBinding(nextOID);
 					v.add(next);
@@ -578,8 +576,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				engineBootCount = Math.max(Integer.parseInt(nextOption(args, i++)), 0);
 			} else if (args[i].equals("-d")) {
 				String debugOption = nextOption(args, i++);
-				LogFactory.getLogFactory().getRootLogger().setLogLevel(
-						LogLevel.toLevel(debugOption));
+				LogFactory.getLogFactory().getRootLogger().setLogLevel(LogLevel.toLevel(debugOption));
 			} else if (args[i].equals("-l")) {
 				localEngineID = createOctetString(nextOption(args, i++));
 			} else if (args[i].equals("-e")) {
@@ -626,15 +623,13 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				operation = SNAPSHOT_CREATION;
 				snapshotFile = new File(nextOption(args, i++));
 				if (!snapshotFile.canWrite() && snapshotFile.exists()) {
-					throw new IllegalArgumentException("Snapshot file '" + snapshotFile
-							+ "' cannot be written");
+					throw new IllegalArgumentException("Snapshot file '" + snapshotFile + "' cannot be written");
 				}
 			} else if (args[i].equals("-Ods")) {
 				operation = SNAPSHOT_DUMP;
 				snapshotFile = new File(nextOption(args, i++));
 				if (!snapshotFile.canRead()) {
-					throw new IllegalArgumentException("Snapshot file '" + snapshotFile
-							+ "' cannot be read");
+					throw new IllegalArgumentException("Snapshot file '" + snapshotFile + "' cannot be read");
 				}
 			} else if (args[i].equals("-Ol")) {
 				operation = LISTEN;
@@ -693,22 +688,19 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 	}
 
 	protected static void printVersion() {
-		logger.info("SNMP4J Command Line Tool v1.9 Copyright " + (char) 0xA9
-				+ " 2004-2008, Frank Fock and Jochen Katz");
+		logger.info(
+				"SNMP4J Command Line Tool v1.9 Copyright " + (char) 0xA9 + " 2004-2008, Frank Fock and Jochen Katz");
 		logger.info("http://www.snmp4j.org");
 		logger.info("SNMP4J is licensed under the Apache License 2.0:");
 		logger.info("http://www.apache.org/licenses/LICENSE-2.0.txt");
-		
+
 	}
 
 	/**
 	 * printUsage
 	 */
 	protected static void printUsage() {
-		String[] usage = new String[] {
-				"",
-				"Usage: SNMP4J [options] [transport:]address [OID[={type}value] ...]",
-				"",
+		String[] usage = new String[] { "", "Usage: SNMP4J [options] [transport:]address [OID[={type}value] ...]", "",
 				"  -a  authProtocol      Sets the authentication protocol used to",
 				"                        authenticate SNMPv3 messages. Valid values are",
 				"                        MD5 and SHA.",
@@ -804,55 +796,40 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				"                        SNMPv3 messages. Valid values are DES, AES (AES128),",
 				"                        AES192, AES256, and 3DES(DESEDE).",
 				"  -X  privacyPassphrase Sets the privacy pass phrase for encrypted",
-				"                        SNMPv3 messages (same as -P).",
-				"",
+				"                        SNMPv3 messages (same as -P).", "",
 				"The address of the target SNMP engine is parsed according to the",
-				"specified <transport> selector (default selector is udp):",
-				"",
-				"  udp | tcp             hostname[/port]",
-				"                        ipv4Address[/port]",
-				"                        ipv6Address[/port]",
-				"",
+				"specified <transport> selector (default selector is udp):", "",
+				"  udp | tcp             hostname[/port]", "                        ipv4Address[/port]",
+				"                        ipv6Address[/port]", "",
 				"The OIDs have to be specified in numerical form, for example:",
 				"  1.3.6.1.2.1.1.5.0  (which will return the sysName.0 instance with a GET)",
 				"To request multiple instances, add additional OIDs with a space as",
 				"separator. For the last sub-identifier of a plain OID (without an assigned",
 				"value) a range can be specified, for example '1.3.6.1.2.1.2.2.1-10' will",
-				"has the same effect as enumerating all OIDs from '1.3.6.1.2.1.2.2.1' to",
-				"'1.3.6.1.2.1.2.2.10'.",
+				"has the same effect as enumerating all OIDs from '1.3.6.1.2.1.2.2.1' to", "'1.3.6.1.2.1.2.2.10'.",
 				"For SET and INFORM request, you can specify a value for each OID by",
 				"using the following form: OID={type}value where <type> is one of",
-				"the following single characters enclosed by '{' and '}':",
-				"  i                     Integer32",
-				"  u                     UnsingedInteger32, Gauge32",
-				"  s                     OCTET STRING",
+				"the following single characters enclosed by '{' and '}':", "  i                     Integer32",
+				"  u                     UnsingedInteger32, Gauge32", "  s                     OCTET STRING",
 				"  x                     OCTET STRING specified as hex string where",
 				"                        bytes separated by colons (':').",
 				"  d                     OCTET STRING specified as decimal string",
-				"                        where bytes are separated by dots ('.').",
-				"  n                     Null",
-				"  o                     OBJECT IDENTIFIER",
-				"  t                     TimeTicks",
+				"                        where bytes are separated by dots ('.').", "  n                     Null",
+				"  o                     OBJECT IDENTIFIER", "  t                     TimeTicks",
 				"  a                     IpAddress",
 				"  b                     OCTET STRING specified as binary string where",
-				"                        bytes are separated by spaces.",
-				"",
+				"                        bytes are separated by spaces.", "",
 				"An example for a complete SNMPv2c SET request to set sysName:",
-				" SNMP4J -c private -v 2c -p SET udp:localhost/161 \"1.3.6.1.2.1.1.5.0={s}SNMP4J\"",
-				"",
+				" SNMP4J -c private -v 2c -p SET udp:localhost/161 \"1.3.6.1.2.1.1.5.0={s}SNMP4J\"", "",
 				"To walk the whole MIB tree with GETBULK and using SNMPv3 MD5 authentication:",
-				" SNMP4J -a MD5 -A MD5UserAuthPassword -u MD5User -p GETBULK -Ow 127.0.0.1/161",
-				"",
+				" SNMP4J -a MD5 -A MD5UserAuthPassword -u MD5User -p GETBULK -Ow 127.0.0.1/161", "",
 				"Listen for unauthenticated SNMPv3 INFORMs and TRAPs and all v1/v2c TRAPs:",
-				" SNMP4J -u aSecurityName -Ol 0.0.0.0/162",
-				"",
-				"Send an unauthenticated SNMPv3 notification (trap):",
+				" SNMP4J -u aSecurityName -Ol 0.0.0.0/162", "", "Send an unauthenticated SNMPv3 notification (trap):",
 				" SNMP4J -p TRAP -v 3 -u aSecurityName 127.0.0.1/162 \"1.3.6.1.2.1.1.3.0={t}0\" \\",
 				"  \"1.3.6.1.6.3.1.1.4.1.0={o}1.3.6.1.6.3.1.1.5.1\" \\",
 				"  \"1.3.6.1.2.1.1.1.0={s}System XYZ, Version N.M\"",
 				"Retrieve rows of the columnar objects ifDescr to ifInOctets and ifOutOctets:",
-				" SNMP4J -c public -v 2c -Ot localhost 1.3.6.1.2.1.2.2.1.2-10\\",
-				"  1.3.6.1.2.1.2.2.1.16", "" };
+				" SNMP4J -c public -v 2c -Ot localhost 1.3.6.1.2.1.2.2.1.2-10\\", "  1.3.6.1.2.1.2.2.1.16", "" };
 
 		for (int i = 0; i < usage.length; i++) {
 			logger.info(usage[i]);
@@ -914,9 +891,9 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				StatusInformation statusInformation = new StatusInformation();
 				StateReference ref = e.getStateReference();
 				try {
-					e.getMessageDispatcher().returnResponsePdu(e.getMessageProcessingModel(),
-							e.getSecurityModel(), e.getSecurityName(), e.getSecurityLevel(),
-							command, e.getMaxSizeResponsePDU(), ref, statusInformation);
+					e.getMessageDispatcher().returnResponsePdu(e.getMessageProcessingModel(), e.getSecurityModel(),
+							e.getSecurityName(), e.getSecurityLevel(), command, e.getMaxSizeResponsePDU(), ref,
+							statusInformation);
 				} catch (MessageException ex) {
 					logger.error("Error while sending response: " + ex.toString());
 					LogFactory.getLogger(SnmpRequest.class).error(ex);
@@ -974,19 +951,16 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 				listener = new CVSTableListener(System.currentTimeMillis());
 			}
 			if (useDenseTableOperation) {
-				tableUtils.getDenseTable(target, columns, listener, counter, lowerBoundIndex,
-						upperBoundIndex);
+				tableUtils.getDenseTable(target, columns, listener, counter, lowerBoundIndex, upperBoundIndex);
 			} else {
-				tableUtils.getTable(target, columns, listener, counter, lowerBoundIndex,
-						upperBoundIndex);
+				tableUtils.getTable(target, columns, listener, counter, lowerBoundIndex, upperBoundIndex);
 			}
 			try {
 				counter.wait(timeout);
 			} catch (InterruptedException ex) {
 			}
 		}
-		logger.info("Table received in " + (System.currentTimeMillis() - startTime)
-				+ " milliseconds.");
+		logger.info("Table received in " + (System.currentTimeMillis() - startTime) + " milliseconds.");
 		snmp.close();
 	}
 
@@ -996,6 +970,12 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 
 		public CVSTableListener(long time) {
 			this.requestTime = time;
+		}
+
+		private volatile boolean finished;
+
+		public boolean isFinished() {
+			return finished;
 		}
 
 		public boolean next(TableEvent event) {
@@ -1039,18 +1019,25 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 		}
 
 		public void finished(TableEvent event) {
+			finished = true;
 			synchronized (event.getUserObject()) {
 				event.getUserObject().notify();
 			}
 		}
-
 	}
 
 	class TextTableListener implements TableListener {
 
+		private volatile boolean finished;
+
+		public boolean isFinished() {
+			return finished;
+		}
+
 		public void finished(TableEvent event) {
-			logger.info("Table walk completed with status " + event.getStatus()
-					+ ". Received " + event.getUserObject() + " rows.");
+			finished = true;
+			logger.info("Table walk completed with status " + event.getStatus() + ". Received " + event.getUserObject()
+					+ " rows.");
 			synchronized (event.getUserObject()) {
 				event.getUserObject().notify();
 			}
@@ -1067,7 +1054,7 @@ public class SnmpRequest implements CommandResponder, PDUFactory {
 
 	}
 
-	//	   public static void main(String args[]) throws Exception {
+	// public static void main(String args[]) throws Exception {
 //	   test(String args[]);
 //}
 

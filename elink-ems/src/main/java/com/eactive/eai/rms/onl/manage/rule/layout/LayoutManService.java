@@ -17,9 +17,9 @@ import java.util.stream.StreamSupport;
 
 import com.eactive.eai.rms.common.util.PoiUtils;
 import com.eactive.eai.rms.onl.manage.rule.layout.ui.*;
-import org.apache.commons.lang.WordUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.commons.lang3.text.WordUtils;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.ss.util.CellRangeAddress;

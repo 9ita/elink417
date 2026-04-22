@@ -1,20 +1,16 @@
 package com.eactive.eai.rms.onl.transaction.apim.mapping;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import com.eactive.eai.data.entity.onl.stdmessage.StandardMessageItem;
-import com.eactive.eai.data.entity.onl.stdmessage.StandardMessageItemId;
-import com.eactive.eai.rms.onl.manage.serviceinfo.stdmessage.StdMessageItemUI;
 import com.eactive.eai.rms.onl.manage.serviceinfo.stdmessage.StdMessageItemUIMapper;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.InheritConfiguration;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
-import org.mapstruct.Named;
 
 import com.eactive.eai.data.entity.onl.message.EAIMessageEntity;
 import com.eactive.eai.data.entity.onl.message.ServiceMessageEntity;

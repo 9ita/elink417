@@ -3,9 +3,9 @@ package com.eactive.eai.rms.onl.manage.rule.layout.mapper;
 import java.util.HashMap;
 import java.util.List;
 
-import org.apache.commons.lang.WordUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.math.NumberUtils;
+import org.apache.commons.lang3.text.WordUtils;
 import org.mapstruct.AfterMapping;
 import org.mapstruct.InheritInverseConfiguration;
 import org.mapstruct.Mapper;

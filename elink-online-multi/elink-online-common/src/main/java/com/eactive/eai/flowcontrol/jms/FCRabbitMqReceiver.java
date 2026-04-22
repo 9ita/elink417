@@ -3,7 +3,7 @@ package com.eactive.eai.flowcontrol.jms;
 import java.util.HashMap;
 import java.util.Properties;
 
-import org.apache.commons.lang.SerializationUtils;
+import org.apache.commons.lang3.SerializationUtils;
 
 import com.eactive.eai.common.exception.ExceptionUtil;
 import com.eactive.eai.common.logger.EAILogSender;

@@ -11,7 +11,7 @@ group 'com.eactive'
 version '4.5.1'
 
 def springVersion = "6.2.15"						// 5.3.27 -> 6.2.15, 2026/03/23
-def quartzVersion = "2.5.1"							// 2.3.2 -> 2.5.1, 2026/03/23
+def quartzVersion = "2.5.2"							// 2.3.2 -> 2.5.2, 2026/03/23
 def queryDslVersion = "6.12"						// 5.0.0 -> 6.12, 2026/03/23
 def hibernateVersion = "6.6.42.Final"				// 5.6.15.Final -> 6.6.42.Final, 2026/03/23
 
@@ -22,7 +22,6 @@ def generatedJavaDir = "$buildDir/generated/java"
 def generatedTestJavaDir = "$buildDir/generated-test/java"
 
 repositories {
-	// mavenLocal()
 	maven { url "${nexusUrl}/repository/maven-public/" }
 }
 
@@ -96,7 +95,7 @@ dependencies {
 	compileOnly "org.projectlombok:lombok:1.18.28", "org.mapstruct:mapstruct:1.6.3"
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.6.3"
 	// com.querydsl 5.0.0 -> io.github.openfeign.querydsl 6.12, persistence-api 2.2.3 -> 3.1.0, annotation-api 1.3.5 -> 2.1.1, 2026/03/23
-	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:2.1.1"
+	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:3.0.0"
 
 
 	/* Internal modules */
@@ -133,7 +132,7 @@ dependencies {
 
 
 	/* Jakarta APIs */
-	implementation 'jakarta.annotation:jakarta.annotation-api:2.1.1'
+	implementation 'jakarta.annotation:jakarta.annotation-api:3.0.0'				// 2.1.1 -> 3.0.0, 2026/04/17
 	compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'							// javax -> jakarta, 4.0.1 -> 6.0.0, 2026/03/23
 	implementation 'jakarta.transaction:jakarta.transaction-api:2.0.1'
 	implementation 'jakarta.validation:jakarta.validation-api:3.0.2'
@@ -175,7 +174,7 @@ dependencies {
 		exclude group: 'jaxen', module: 'jaxen'
 	}
 	implementation "org.jdom:jdom:1.1"
-	implementation 'com.sun.xml.messaging.saaj:saaj-impl:3.0.4'						// 1.3.28 -> 3.0.4, 2026/03/23
+	implementation 'com.sun.xml.messaging.saaj:saaj-impl:3.0.4'					// 1.3.28 -> 3.0.4, 2026/03/23
 
 
 	/* Logging */
@@ -207,15 +206,14 @@ dependencies {
 	implementation 'org.apache.httpcomponents.client5:httpclient5:5.5.1'
 
 	/* Messaging */
-	// activemq 추후 6 이상 사용 권장, 2026/03/23
-	implementation "org.apache.activemq:activemq-broker:5.14.5"
-	implementation "org.apache.activemq:activemq-client:5.14.5"
-	implementation ("org.apache.activemq:activemq-console:5.14.5"){
+	implementation "org.apache.activemq:activemq-broker:6.2.0"			// 5.14.5 -> 6.2.0, 2026/04/16
+	implementation "org.apache.activemq:activemq-client:6.2.0"			// 5.14.5 -> 6.2.0, 2026/04/16
+	implementation ("org.apache.activemq:activemq-console:6.2.0"){		// 5.14.5 -> 6.2.0, 2026/04/16
 		exclude group: 'com.fasterxml.jackson.core'
 	}
-	implementation "org.apache.activemq:activemq-spring:5.14.5"
+	implementation "org.apache.activemq:activemq-spring:6.2.0"			// 5.14.5 -> 6.2.0, 2026/04/16
 	implementation 'jakarta.jms:jakarta.jms-api:3.1.0'					// javax -> jakarta, 2.0 -> 3.1.0, 2026/03/23
-	implementation "com.rabbitmq:amqp-client:3.6.6"
+	implementation "com.rabbitmq:amqp-client:5.18.0"						// 3.6.6 -> 5.18.0, 2026/04/17
 
 
 	/* Integration / Protocol */
@@ -229,13 +227,12 @@ dependencies {
 
 	/* Utility / Mapping / Scripting */
 	implementation "commons-primitives:commons-primitives:1.0"
-	implementation "commons-lang:commons-lang:2.6"
 	implementation 'org.apache.commons:commons-lang3:3.12.0'
 	implementation "commons-httpclient:commons-httpclient:3.1"
 	implementation "commons-cli:commons-cli:1.1"
-	implementation "commons-pool:commons-pool:1.6"
-	implementation 'commons-io:commons-io:2.6'
-	implementation "commons-beanutils:commons-beanutils:1.6.1"
+	implementation 'org.apache.commons:commons-pool2:2.12.1'		// 1.6 -> 2.12.1, 2026/04/16
+	implementation 'commons-io:commons-io:2.11.0'					// 2.6 -> 2.11.0, 2026/04/16
+	implementation "commons-beanutils:commons-beanutils:1.11.0"		// 1.6.1 -> 1.11.0, 2026/04/16
 	implementation 'org.modelmapper:modelmapper:2.4.5'
 	implementation 'org.codehaus.groovy:groovy:3.0.18'
 
@@ -245,11 +242,11 @@ dependencies {
 	//	testRuntimeOnly 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.12.7'
 	testImplementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'						// javax -> jakarta, 4.0.1 -> 6.0.0, 2026/03/23
 	testRuntimeOnly 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.18.5'	// 2.13.1 -> 2.18.5, 2026/03/23
-	testRuntimeOnly 'com.h2database:h2:2.1.214'
+	testRuntimeOnly 'com.h2database:h2:2.2.220'											// 2.1.214 -> 2.2.220, 2026/04/16
 	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
 	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
-	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.0'
+	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.2'
 }
 
 test {

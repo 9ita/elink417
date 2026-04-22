@@ -1,7 +1,7 @@
 package com.eactive.eai.rms.client.service;
 
 import com.eactive.eai.rms.client.context.RmsProperties;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.beans.factory.FactoryBean;
 import org.springframework.beans.factory.InitializingBean;
 import org.springframework.beans.factory.annotation.Value;

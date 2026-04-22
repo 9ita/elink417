@@ -3,7 +3,7 @@ package com.eactive.eai.adapter.interceptor;
 import com.eactive.eai.adapter.http.client.HttpClientAdapterServiceKey;
 import com.eactive.eai.common.TransactionContextKeys;
 import com.eactive.eai.common.util.HttpAdapterExtraLogUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.servlet.HandlerInterceptor;
 
 import jakarta.servlet.http.HttpServletRequest;

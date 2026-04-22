@@ -30,7 +30,7 @@ import com.eactive.eai.transformer.transform.loader.TransformLoader;
 import com.eactive.eai.transformer.util.Logger;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.querydsl.core.Tuple;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.json.simple.JSONObject;
 import org.springframework.beans.factory.annotation.Autowired;

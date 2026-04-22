@@ -2,7 +2,7 @@ package com.eactive.eai.common.routing.pool;
 
 import java.util.Properties;
 
-import org.apache.commons.lang.time.StopWatch;
+import org.apache.commons.lang3.time.StopWatch;
 
 import com.eactive.eai.common.message.EAIMessage;
 import com.eactive.eai.common.routing.RemoteProxyClient;

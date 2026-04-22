@@ -7,7 +7,7 @@ import com.eactive.eai.adapter.http.dynamic.HttpLoggerManager;
 import com.eactive.eai.adapter.listener.AdapterException;
 import com.eactive.eai.adapter.listener.AdapterListenerSupport;
 import com.eactive.eai.common.util.Logger;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 
 public class HttpClientAdapterListener extends AdapterListenerSupport {
 	final static Logger logger2 = HttpLoggerManager.getInstance().getLogger();

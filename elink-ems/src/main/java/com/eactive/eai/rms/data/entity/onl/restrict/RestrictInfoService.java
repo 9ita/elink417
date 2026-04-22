@@ -3,7 +3,7 @@ package com.eactive.eai.rms.data.entity.onl.restrict;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.stereotype.Service;
 
 import com.eactive.eai.data.entity.onl.adapter.QAdapterGroup;
