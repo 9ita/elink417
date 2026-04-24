@@ -363,20 +363,28 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                 run_jeusadmin_command() {
                   JEUS_COMMAND="$1"
                   JEUSADMIN_OUTPUT_FILE="$(mktemp)"
+                  LOCAL_JEUS_CMD_FILE="$(mktemp)"
+                  REMOTE_JEUS_CMD_FILE="/tmp/jeus_cmd_${BUILD_NUMBER}_$$.cmd"
+
+                  printf '%s\n' "${JEUS_COMMAND}" 'exit' > "${LOCAL_JEUS_CMD_FILE}"
 
                   set +e
+                  sshpass -p "${SSH_PASS}" scp \
+                    -o StrictHostKeyChecking=no \
+                    "${LOCAL_JEUS_CMD_FILE}" \
+                    "${SSH_USER}@${SERVER_IP}:${REMOTE_JEUS_CMD_FILE}" >/dev/null 2>&1
+
+                  if [ $? -ne 0 ]; then
+                    rm -f "${LOCAL_JEUS_CMD_FILE}"
+                    echo "Failed to upload JEUS command file."
+                    exit 1
+                  fi
+
                   sshpass -p "${SSH_PASS}" ssh \
                     -o StrictHostKeyChecking=no \
                     "${SSH_USER}@${SERVER_IP}" \
                     "
                       set -e
-                      REMOTE_JEUS_CMD_FILE=\\$(mktemp /tmp/jeusadmin_cmd.XXXXXX)
-
-                      cleanup_remote() {
-                        rm -f \"\\${REMOTE_JEUS_CMD_FILE}\"
-                      }
-
-                      trap cleanup_remote EXIT
 
                       if command -v jeusadmin >/dev/null 2>&1; then
                         JEUSADMIN_PATH=\\$(command -v jeusadmin)
@@ -391,15 +399,17 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
 
                       echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
 
-                      printf '%s\n' \"${JEUS_COMMAND}\" 'exit' > \"\\${REMOTE_JEUS_CMD_FILE}\"
-
                       \"\\${JEUSADMIN_PATH}\" \
                         -u '${JEUS_ADMIN_USER}' \
                         -p '${JEUS_ADMIN_PASSWORD}' \
-                        < \"\\${REMOTE_JEUS_CMD_FILE}\"
+                        < '${REMOTE_JEUS_CMD_FILE}'
+
+                      rm -f '${REMOTE_JEUS_CMD_FILE}'
                     " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
                   JEUSADMIN_STATUS=$?
                   set -e
+
+                  rm -f "${LOCAL_JEUS_CMD_FILE}"
 
                   cat "${JEUSADMIN_OUTPUT_FILE}"
 
