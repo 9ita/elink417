@@ -6,57 +6,23 @@ pipeline {
     }
 
     environment {
-        /*
-         * Jenkins 자체는 Java 21로 구동되어도,
-         * Gradle WAR 빌드는 Java 17로 강제 수행한다.
-         */
         JDK17_HOME = '/usr/lib/jvm/java-17-openjdk-17.0.18.0.8-1.el8.x86_64'
 
-        /*
-         * JEUS 서버
-         */
         SERVER_IP = '192.168.10.117'
 
-        /*
-         * Jenkins Credentials
-         *
-         * jeus-117-ssh:
-         *   - Linux SSH 접속용
-         *   - username: jeus
-         *
-         * jeus-admin:
-         *   - JEUS 콘솔 접속용
-         *   - username: administrator
-         */
         SSH_CREDENTIAL_ID = 'jeus-117-ssh'
         JEUS_ADMIN_CREDENTIAL_ID = 'jeus-admin'
 
-        /*
-         * Git 프로젝트 모듈 디렉터리
-         */
         EMS_MODULE_DIR = 'elink-ems'
         ONLINE_MODULE_DIR = 'elink-online-multi'
 
-        /*
-         * JEUS Application ID
-         *
-         * WebAdmin > Applications > Deployed Applications 화면의
-         * Application ID와 정확히 같아야 한다.
-         */
-        EMS_APP_IDS = 'ems-dev'
-        ONLINE_APP_IDS = 'online-dev'
-        /*ONLINE_APP_IDS = 'online-dev,online-dev2'*/
+        EMS_SERVER_NAME = 'ElinkDevServer'
+        ONLINE_SERVER_NAME = 'OnlineDevServer'
 
-        /*
-         * 서버에서 실제 구동 WAR 경로
-         */
         EMS_REMOTE_WAR = '/home/jeus/elink/ems/elink-ems-4.17.war'
         ONLINE_REMOTE_WAR = '/home/jeus/elink/online/elink-online-4.17.war'
 
-        /*
-         * JEUS redeploy graceful timeout seconds
-         */
-        REDEPLOY_TIMEOUT_SECONDS = '60'
+        SERVER_WAIT_TIMEOUT_SECONDS = '600'
     }
 
     stages {
@@ -87,13 +53,13 @@ pipeline {
                     echo "===================================="
 
                     if [ ! -x "${JDK17_HOME}/bin/java" ]; then
-                      echo "Java 17 java 실행 파일이 없습니다: ${JDK17_HOME}/bin/java"
+                      echo "Java 17 java executable is missing: ${JDK17_HOME}/bin/java"
                       exit 1
                     fi
 
                     if [ ! -x "${JDK17_HOME}/bin/javac" ]; then
-                      echo "Java 17 javac 실행 파일이 없습니다: ${JDK17_HOME}/bin/javac"
-                      echo "java-17-openjdk-devel 설치 여부를 확인하세요."
+                      echo "Java 17 javac executable is missing: ${JDK17_HOME}/bin/javac"
+                      echo "Check whether java-17-openjdk-devel is installed."
                       exit 1
                     fi
 
@@ -142,7 +108,6 @@ pipeline {
 
                     def deployEms = false
                     def deployOnline = false
-
                     def files = changedFiles ? changedFiles.split("\\n") : []
 
                     for (String file : files) {
@@ -154,10 +119,6 @@ pipeline {
                             deployOnline = true
                         }
 
-                        /*
-                         * 루트 Gradle 설정 또는 공통 모듈 변경 시 전체 배포.
-                         * 실제 공통 모듈명이 있으면 여기에 추가한다.
-                         */
                         if (
                             file == "build.gradle" ||
                             file == "settings.gradle" ||
@@ -173,9 +134,6 @@ pipeline {
                         }
                     }
 
-                    /*
-                     * 최초 빌드 또는 변경 파일 계산 실패 시 안전하게 전체 배포.
-                     */
                     if (!changedFiles) {
                         deployEms = true
                         deployOnline = true
@@ -221,7 +179,7 @@ pipeline {
             }
         }
 
-        stage('Redeploy EMS by JEUS Console') {
+        stage('Restart EMS Server by JEUS Console') {
             when {
                 expression {
                     return env.DEPLOY_EMS == 'true'
@@ -232,8 +190,8 @@ pipeline {
                 script {
                     def warSource = findBuiltWar(env.EMS_MODULE_DIR)
 
-                    redeployByJeusAdmin(
-                        env.EMS_APP_IDS,
+                    restartJeusServerWithWar(
+                        env.EMS_SERVER_NAME,
                         warSource,
                         env.EMS_REMOTE_WAR
                     )
@@ -241,7 +199,7 @@ pipeline {
             }
         }
 
-        stage('Redeploy Online by JEUS Console') {
+        stage('Restart Online Server by JEUS Console') {
             when {
                 expression {
                     return env.DEPLOY_ONLINE == 'true'
@@ -252,8 +210,8 @@ pipeline {
                 script {
                     def warSource = findBuiltWar(env.ONLINE_MODULE_DIR)
 
-                    redeployByJeusAdmin(
-                        env.ONLINE_APP_IDS,
+                    restartJeusServerWithWar(
+                        env.ONLINE_SERVER_NAME,
                         warSource,
                         env.ONLINE_REMOTE_WAR
                     )
@@ -269,7 +227,7 @@ pipeline {
             }
 
             steps {
-                echo 'elink-ems / elink-online-multi 관련 변경이 없어 빌드 및 재배포를 생략합니다.'
+                echo 'No deployable changes were detected in elink-ems or elink-online-multi.'
             }
         }
     }
@@ -356,7 +314,7 @@ def findBuiltWar(String moduleDir) {
     ).trim()
 
     if (!warSource) {
-        error "WAR 파일을 찾을 수 없습니다: ${moduleDir}/build/libs/*.war"
+        error "WAR file was not found: ${moduleDir}/build/libs/*.war"
     }
 
     echo "Selected WAR for ${moduleDir}: ${warSource}"
@@ -364,28 +322,10 @@ def findBuiltWar(String moduleDir) {
     return warSource
 }
 
-def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
-    def appIds = appIdsCsv
-        .split(',')
-        .collect { it.trim() }
-        .findAll { it }
-
-    if (appIds.isEmpty()) {
-        error "JEUS Application ID가 비어 있습니다."
-    }
-
+def restartJeusServerWithWar(String serverName, String warSource, String remoteWar) {
     def remoteDir = remoteWar.substring(0, remoteWar.lastIndexOf('/'))
     def remoteFile = remoteWar.substring(remoteWar.lastIndexOf('/') + 1)
     def remoteTempWar = "/tmp/${remoteFile}.${env.BUILD_NUMBER}"
-    def safeAppName = appIds.join('_').replaceAll('[^A-Za-z0-9_-]', '_')
-    def jeusCmdFile = "jeus_redeploy_${safeAppName}_${env.BUILD_NUMBER}.cmd"
-    def remoteJeusCmdFile = "/tmp/${jeusCmdFile}"
-
-    def commandText = appIds.collect { appId ->
-        "redeploy ${appId}"
-    }.join("\n") + "\nexit\n"
-
-    writeFile file: jeusCmdFile, text: commandText
 
     withCredentials([
         usernamePassword(
@@ -400,22 +340,20 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
         )
     ]) {
         withEnv([
-            "APP_IDS=${appIds.join(',')}",
+            "JEUS_SERVER_NAME=${serverName}",
             "WAR_SOURCE=${warSource}",
             "REMOTE_WAR=${remoteWar}",
             "REMOTE_DIR=${remoteDir}",
             "REMOTE_FILE=${remoteFile}",
-            "REMOTE_TEMP_WAR=${remoteTempWar}",
-            "JEUS_CMD_FILE=${jeusCmdFile}",
-            "REMOTE_JEUS_CMD_FILE=${remoteJeusCmdFile}"
+            "REMOTE_TEMP_WAR=${remoteTempWar}"
         ]) {
             sh '''
                 set -e
 
                 JEUSADMIN_OUTPUT_FILE=""
+                JEUSADMIN_STATUS=0
 
                 cleanup() {
-                  rm -f "${JEUS_CMD_FILE}"
                   if [ -n "${JEUSADMIN_OUTPUT_FILE}" ]; then
                     rm -f "${JEUSADMIN_OUTPUT_FILE}"
                   fi
@@ -423,22 +361,138 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
 
                 trap cleanup EXIT
 
+                run_jeusadmin_command() {
+                  JEUS_COMMAND="$1"
+                  JEUSADMIN_OUTPUT_FILE="$(mktemp)"
+
+                  set +e
+                  sshpass -p "${SSH_PASS}" ssh \
+                    -o StrictHostKeyChecking=no \
+                    "${SSH_USER}@${SERVER_IP}" \
+                    "
+                      set -e
+
+                      if command -v jeusadmin >/dev/null 2>&1; then
+                        JEUSADMIN_PATH=\\$(command -v jeusadmin)
+                      else
+                        JEUSADMIN_PATH=\\$(find /home/jeus /opt /sw /app -type f -path '*/bin/jeusadmin' 2>/dev/null | head -n 1)
+                      fi
+
+                      if [ -z \"\\${JEUSADMIN_PATH}\" ]; then
+                        echo 'jeusadmin executable was not found.'
+                        exit 1
+                      fi
+
+                      echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
+
+                      \"\\${JEUSADMIN_PATH}\" \
+                        -u '${JEUS_ADMIN_USER}' \
+                        -p '${JEUS_ADMIN_PASSWORD}' \
+                        \"${JEUS_COMMAND}\"
+                    " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
+                  JEUSADMIN_STATUS=$?
+                  set -e
+
+                  cat "${JEUSADMIN_OUTPUT_FILE}"
+
+                  if [ "${JEUSADMIN_STATUS}" -ne 0 ]; then
+                    echo "jeusadmin command failed with exit code ${JEUSADMIN_STATUS}."
+                    exit "${JEUSADMIN_STATUS}"
+                  fi
+
+                  if grep -Fq 'failed. :' "${JEUSADMIN_OUTPUT_FILE}"; then
+                    echo "JEUS command reported failure."
+                    exit 1
+                  fi
+
+                  if grep -Fq 'An exception has occured:' "${JEUSADMIN_OUTPUT_FILE}"; then
+                    echo "JEUS command reported an exception."
+                    exit 1
+                  fi
+
+                  if grep -Fq 'WaitTimeoutException' "${JEUSADMIN_OUTPUT_FILE}"; then
+                    echo "JEUS command timed out."
+                    exit 1
+                  fi
+
+                  rm -f "${JEUSADMIN_OUTPUT_FILE}"
+                  JEUSADMIN_OUTPUT_FILE=""
+                }
+
+                wait_for_server_state() {
+                  EXPECTED_PATTERN="$1"
+                  START_TIME=$(date +%s)
+
+                  while true; do
+                    JEUSADMIN_OUTPUT_FILE="$(mktemp)"
+
+                    set +e
+                    sshpass -p "${SSH_PASS}" ssh \
+                      -o StrictHostKeyChecking=no \
+                      "${SSH_USER}@${SERVER_IP}" \
+                      "
+                        set -e
+
+                        if command -v jeusadmin >/dev/null 2>&1; then
+                          JEUSADMIN_PATH=\\$(command -v jeusadmin)
+                        else
+                          JEUSADMIN_PATH=\\$(find /home/jeus /opt /sw /app -type f -path '*/bin/jeusadmin' 2>/dev/null | head -n 1)
+                        fi
+
+                        if [ -z \"\\${JEUSADMIN_PATH}\" ]; then
+                          echo 'jeusadmin executable was not found.'
+                          exit 1
+                        fi
+
+                        echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
+
+                        \"\\${JEUSADMIN_PATH}\" \
+                          -u '${JEUS_ADMIN_USER}' \
+                          -p '${JEUS_ADMIN_PASSWORD}' \
+                          "server-info -server ${JEUS_SERVER_NAME} -state"
+                      " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
+                    JEUSADMIN_STATUS=$?
+                    set -e
+
+                    cat "${JEUSADMIN_OUTPUT_FILE}"
+
+                    if [ "${JEUSADMIN_STATUS}" -eq 0 ] && grep -Eq "${EXPECTED_PATTERN}" "${JEUSADMIN_OUTPUT_FILE}"; then
+                      rm -f "${JEUSADMIN_OUTPUT_FILE}"
+                      JEUSADMIN_OUTPUT_FILE=""
+                      return 0
+                    fi
+
+                    rm -f "${JEUSADMIN_OUTPUT_FILE}"
+                    JEUSADMIN_OUTPUT_FILE=""
+
+                    CURRENT_TIME=$(date +%s)
+                    if [ $((CURRENT_TIME - START_TIME)) -ge "${SERVER_WAIT_TIMEOUT_SECONDS}" ]; then
+                      echo "Timed out waiting for server ${JEUS_SERVER_NAME} state: ${EXPECTED_PATTERN}"
+                      return 1
+                    fi
+
+                    sleep 5
+                  done
+                }
+
                 echo "===================================="
-                echo "JEUS console redeploy"
-                echo "Application IDs: ${APP_IDS}"
+                echo "JEUS server restart"
+                echo "Server Name: ${JEUS_SERVER_NAME}"
                 echo "Local WAR: ${WAR_SOURCE}"
                 echo "Remote WAR: ${REMOTE_WAR}"
                 echo "===================================="
 
                 if [ ! -f "${WAR_SOURCE}" ]; then
-                  echo "WAR 파일이 없습니다: ${WAR_SOURCE}"
+                  echo "WAR file is missing: ${WAR_SOURCE}"
                   exit 1
                 fi
 
                 echo "===================================="
-                echo "JEUS command file"
+                echo "Stop server"
                 echo "===================================="
-                cat "${JEUS_CMD_FILE}"
+
+                run_jeusadmin_command "stop-server ${JEUS_SERVER_NAME} -f"
+                wait_for_server_state "SHUTDOWN|STANDBY"
 
                 echo "===================================="
                 echo "Backup existing WAR on remote server"
@@ -455,9 +509,9 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
                     if [ -f '${REMOTE_WAR}' ]; then
                       BACKUP_FILE='${REMOTE_DIR}/backup/${REMOTE_FILE}.'\\$(date +%Y%m%d%H%M%S)
                       cp -p '${REMOTE_WAR}' \\${BACKUP_FILE}
-                      echo \"기존 WAR 백업 완료: \\${BACKUP_FILE}\"
+                      echo \"Existing WAR backup completed: \\${BACKUP_FILE}\"
                     else
-                      echo '기존 WAR 파일이 없어 백업을 생략합니다: ${REMOTE_WAR}'
+                      echo 'Skipping backup because the current WAR does not exist: ${REMOTE_WAR}'
                     fi
                   "
 
@@ -482,61 +536,11 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
                   "
 
                 echo "===================================="
-                echo "Upload JEUS command file"
+                echo "Start server"
                 echo "===================================="
 
-                sshpass -p "${SSH_PASS}" scp \
-                  -o StrictHostKeyChecking=no \
-                  "${JEUS_CMD_FILE}" \
-                  "${SSH_USER}@${SERVER_IP}:${REMOTE_JEUS_CMD_FILE}"
-
-                echo "===================================="
-                echo "Run jeusadmin console"
-                echo "===================================="
-
-                JEUSADMIN_OUTPUT_FILE="$(mktemp)"
-                set +e
-                sshpass -p "${SSH_PASS}" ssh \
-                  -o StrictHostKeyChecking=no \
-                  "${SSH_USER}@${SERVER_IP}" \
-                  "
-                    set -e
-
-                    if command -v jeusadmin >/dev/null 2>&1; then
-                      JEUSADMIN_PATH=\\$(command -v jeusadmin)
-                    else
-                      JEUSADMIN_PATH=\\$(find /home/jeus /opt /sw /app -type f -path '*/bin/jeusadmin' 2>/dev/null | head -n 1)
-                    fi
-
-                    if [ -z \"\\${JEUSADMIN_PATH}\" ]; then
-                      echo 'jeusadmin 실행 파일을 찾을 수 없습니다.'
-                      echo '확인 명령: find /home/jeus /opt /sw /app -type f -path \"*/bin/jeusadmin\" 2>/dev/null'
-                      exit 1
-                    fi
-
-                    echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
-
-                    \"\\${JEUSADMIN_PATH}\" \
-                      -u '${JEUS_ADMIN_USER}' \
-                      -p '${JEUS_ADMIN_PASSWORD}' \
-                      < '${REMOTE_JEUS_CMD_FILE}'
-
-                    rm -f '${REMOTE_JEUS_CMD_FILE}'
-                  " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
-                JEUSADMIN_STATUS=$?
-                set -e
-
-                cat "${JEUSADMIN_OUTPUT_FILE}"
-
-                if [ "${JEUSADMIN_STATUS}" -ne 0 ]; then
-                  echo "jeusadmin command failed with exit code ${JEUSADMIN_STATUS}."
-                  exit "${JEUSADMIN_STATUS}"
-                fi
-
-                if grep -Fq 'failed. :' "${JEUSADMIN_OUTPUT_FILE}"; then
-                  echo "JEUS redeploy reported failure."
-                  exit 1
-                fi
+                run_jeusadmin_command "start-server ${JEUS_SERVER_NAME} -f"
+                wait_for_server_state "RUNNING|ALIVE"
             '''
         }
     }
