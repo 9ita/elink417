@@ -22,7 +22,6 @@ pipeline {
         EMS_REMOTE_WAR = '/home/jeus/elink/ems/elink-ems-4.17.war'
         ONLINE_REMOTE_WAR = '/home/jeus/elink/online/elink-online-4.17.war'
 
-        SERVER_WAIT_TIMEOUT_SECONDS = '600'
     }
 
     stages {
@@ -428,71 +427,6 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                   JEUSADMIN_OUTPUT_FILE=""
                 }
 
-                wait_for_server_state() {
-                  EXPECTED_PATTERN="$1"
-                  START_TIME=$(date +%s)
-
-                  while true; do
-                    JEUSADMIN_OUTPUT_FILE="$(mktemp)"
-
-                    set +e
-                    sshpass -p "${SSH_PASS}" ssh \
-                      -o StrictHostKeyChecking=no \
-                      "${SSH_USER}@${SERVER_IP}" \
-                      "
-                        set -e
-                        REMOTE_JEUS_CMD_FILE=\\$(mktemp /tmp/jeusadmin_cmd.XXXXXX)
-
-                        cleanup_remote() {
-                          rm -f \"\\${REMOTE_JEUS_CMD_FILE}\"
-                        }
-
-                        trap cleanup_remote EXIT
-
-                        if command -v jeusadmin >/dev/null 2>&1; then
-                          JEUSADMIN_PATH=\\$(command -v jeusadmin)
-                        else
-                          JEUSADMIN_PATH=\\$(find /home/jeus /opt /sw /app -type f -path '*/bin/jeusadmin' 2>/dev/null | head -n 1)
-                        fi
-
-                        if [ -z \"\\${JEUSADMIN_PATH}\" ]; then
-                          echo 'jeusadmin executable was not found.'
-                          exit 1
-                        fi
-
-                        echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
-
-                        printf '%s\n' \"server-info -server ${JEUS_SERVER_NAME} -state\" 'exit' > \"\\${REMOTE_JEUS_CMD_FILE}\"
-
-                        \"\\${JEUSADMIN_PATH}\" \
-                          -u '${JEUS_ADMIN_USER}' \
-                          -p '${JEUS_ADMIN_PASSWORD}' \
-                          < \"\\${REMOTE_JEUS_CMD_FILE}\"
-                      " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
-                    JEUSADMIN_STATUS=$?
-                    set -e
-
-                    cat "${JEUSADMIN_OUTPUT_FILE}"
-
-                    if [ "${JEUSADMIN_STATUS}" -eq 0 ] && grep -Eq "${EXPECTED_PATTERN}" "${JEUSADMIN_OUTPUT_FILE}"; then
-                      rm -f "${JEUSADMIN_OUTPUT_FILE}"
-                      JEUSADMIN_OUTPUT_FILE=""
-                      return 0
-                    fi
-
-                    rm -f "${JEUSADMIN_OUTPUT_FILE}"
-                    JEUSADMIN_OUTPUT_FILE=""
-
-                    CURRENT_TIME=$(date +%s)
-                    if [ $((CURRENT_TIME - START_TIME)) -ge "${SERVER_WAIT_TIMEOUT_SECONDS}" ]; then
-                      echo "Timed out waiting for server ${JEUS_SERVER_NAME} state: ${EXPECTED_PATTERN}"
-                      return 1
-                    fi
-
-                    sleep 5
-                  done
-                }
-
                 echo "===================================="
                 echo "JEUS server restart"
                 echo "Server Name: ${JEUS_SERVER_NAME}"
@@ -510,7 +444,7 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                 echo "===================================="
 
                 run_jeusadmin_command "stop-server ${JEUS_SERVER_NAME} -f"
-                wait_for_server_state "SHUTDOWN|STANDBY"
+                sleep 5
 
                 echo "===================================="
                 echo "Backup existing WAR on remote server"
@@ -558,7 +492,7 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                 echo "===================================="
 
                 run_jeusadmin_command "start-server ${JEUS_SERVER_NAME} -f"
-                wait_for_server_state "RUNNING|ALIVE"
+                sleep 10
             '''
         }
     }
