@@ -301,9 +301,15 @@ def buildGradleWarWithJava17(String moduleDir) {
             java -version
             javac -version
 
-            if [ -x ./gradlew ]; then
+            if [ -f ./gradlew ]; then
+              sed -i 's/\r$//' ./gradlew
+              chmod +x ./gradlew
               GRADLE_BIN="./gradlew"
             else
+              if ! command -v gradle >/dev/null 2>&1; then
+                echo "gradlew is missing and gradle is not installed on the Jenkins agent."
+                exit 1
+              fi
               GRADLE_BIN="gradle"
             fi
 
