@@ -44,7 +44,8 @@ pipeline {
          * Application ID와 정확히 같아야 한다.
          */
         EMS_APP_IDS = 'ems-dev'
-        ONLINE_APP_IDS = 'online-dev,online-dev2'
+        ONLINE_APP_IDS = 'online-dev'
+        /*ONLINE_APP_IDS = 'online-dev,online-dev2'*/
 
         /*
          * 서버에서 실제 구동 WAR 경로
@@ -381,7 +382,7 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
     def remoteJeusCmdFile = "/tmp/${jeusCmdFile}"
 
     def commandText = appIds.collect { appId ->
-        "redeploy-application ${appId} -path ${remoteWar} -to ${env.REDEPLOY_TIMEOUT_SECONDS}"
+        "redeploy ${appId}"
     }.join("\n") + "\nexit\n"
 
     writeFile file: jeusCmdFile, text: commandText
@@ -410,6 +411,17 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
         ]) {
             sh '''
                 set -e
+
+                JEUSADMIN_OUTPUT_FILE=""
+
+                cleanup() {
+                  rm -f "${JEUS_CMD_FILE}"
+                  if [ -n "${JEUSADMIN_OUTPUT_FILE}" ]; then
+                    rm -f "${JEUSADMIN_OUTPUT_FILE}"
+                  fi
+                }
+
+                trap cleanup EXIT
 
                 echo "===================================="
                 echo "JEUS console redeploy"
@@ -482,6 +494,8 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
                 echo "Run jeusadmin console"
                 echo "===================================="
 
+                JEUSADMIN_OUTPUT_FILE="$(mktemp)"
+                set +e
                 sshpass -p "${SSH_PASS}" ssh \
                   -o StrictHostKeyChecking=no \
                   "${SSH_USER}@${SERVER_IP}" \
@@ -508,9 +522,21 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
                       < '${REMOTE_JEUS_CMD_FILE}'
 
                     rm -f '${REMOTE_JEUS_CMD_FILE}'
-                  "
+                  " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
+                JEUSADMIN_STATUS=$?
+                set -e
 
-                rm -f "${JEUS_CMD_FILE}"
+                cat "${JEUSADMIN_OUTPUT_FILE}"
+
+                if [ "${JEUSADMIN_STATUS}" -ne 0 ]; then
+                  echo "jeusadmin command failed with exit code ${JEUSADMIN_STATUS}."
+                  exit "${JEUSADMIN_STATUS}"
+                fi
+
+                if grep -Eq 'redeploy application .* failed\.' "${JEUSADMIN_OUTPUT_FILE}"; then
+                  echo "JEUS redeploy reported failure."
+                  exit 1
+                fi
             '''
         }
     }
