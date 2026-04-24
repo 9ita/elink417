@@ -533,7 +533,7 @@ def redeployByJeusAdmin(String appIdsCsv, String warSource, String remoteWar) {
                   exit "${JEUSADMIN_STATUS}"
                 fi
 
-                if grep -Eq 'redeploy application .* failed\.' "${JEUSADMIN_OUTPUT_FILE}"; then
+                if grep -Fq 'failed. :' "${JEUSADMIN_OUTPUT_FILE}"; then
                   echo "JEUS redeploy reported failure."
                   exit 1
                 fi
