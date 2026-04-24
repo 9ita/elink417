@@ -35,7 +35,7 @@
     <Resource name="jndi/DMCI_IIAAPP_N" auth="Container" type="javax.sql.DataSource"
               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
               username="mci" password="mciadmin" driverClassName="org.postgresql.Driver"
-              url="jdbc:postgresql://localhost:5433/mci"/>
+              url="jdbc:postgresql://192.168.10.117:5433/mci"/>
     <!-- MCU -->
     <!--   <Resource name="jndi/DMCU_IIAAPP_N" auth="Container" type="javax.sql.DataSource" -->
     <!--                maxTotal="10" maxIdle="10" maxWaitMillis="10000" -->
@@ -46,10 +46,10 @@
               maxTotal="10" initialSize="10" maxIdle="10" maxActive="10" maxWaitMillis="10000"
               poolPreparedStatements="true" validationQuery="SELECT 1" validationInterval="600000"
               username="eai" password="eaiadmin" driverClassName="org.postgresql.Driver"
-              url="jdbc:postgresql://localhost:5433/eai"/>
+              url="jdbc:postgresql://192.168.10.117:5433/eai"/>
     <!-- FEP -->
     <Resource name="jndi/DFEP_IIBAPP_N" auth="Container" type="javax.sql.DataSource"
               maxTotal="10" maxIdle="10" maxWaitMillis="10000"
               username="fep" password="fepadmin" driverClassName="org.postgresql.Driver"
-              url="jdbc:postgresql://localhost:5433/fep"/>
+              url="jdbc:postgresql://192.168.10.117:5433/fep"/>
 </Context>
