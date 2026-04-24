@@ -80,19 +80,19 @@
     p:category="ONL"
     
     />    
-  <bean
-    id="OPA"
-    class="com.eactive.eai.rms.common.datasource.DataSourceType"
-    p:name="OPA"
-    p:text="OPA"
-    p:schema="OPA"
-    p:dynamic="true"    
-    p:online="true"    
-    p:jndiName="/comp/env/jndi/DOPA_IIFAPP_N" 
-    p:render="ONL,COM"
-    p:category="ONL"
-    
-    />
+<!--  <bean-->
+<!--    id="OPA"-->
+<!--    class="com.eactive.eai.rms.common.datasource.DataSourceType"-->
+<!--    p:name="OPA"-->
+<!--    p:text="OPA"-->
+<!--    p:schema="OPA"-->
+<!--    p:dynamic="true"    -->
+<!--    p:online="true"    -->
+<!--    p:jndiName="/comp/env/jndi/DOPA_IIFAPP_N" -->
+<!--    p:render="ONL,COM"-->
+<!--    p:category="ONL"-->
+<!--    -->
+<!--    />-->
 
   <!-- <bean
     id="BAT"

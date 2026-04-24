@@ -219,10 +219,10 @@ tasks.named('eclipse').configure {
 
 war {
 	archiveFileName = 'elink-online-4.5.war'
-	dependsOn ':elink-online-core-jpa:jar'
-	classpath = classpath.filter { !it.name.contains('elink-online-core-jpa') }
+	dependsOn ':elink-online-multi:elink-online-core-jpa:jar'
+	classpath = classpath.filter { !it.name.contains(':elink-online-multi:elink-online-core-jpa') }
 	from({
-		zipTree(project(':elink-online-core-jpa').tasks.named('jar').get().archiveFile.get().asFile)
+		zipTree(project(':elink-online-multi:elink-online-core-jpa').tasks.named('jar').get().archiveFile.get().asFile)
 	}) {
 		into 'WEB-INF/classes'
 		exclude 'META-INF/**'
