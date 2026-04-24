@@ -21,7 +21,7 @@
         
      }
   %>
-     <p>POD[<%=System.getProperty(Keys.SERVER_KEY)%>] IP[<%=request.getLocalAddr()%>] Hostname[<%=java.net.InetAddress.getLocalHost().getHostName()%>] <%=display != null ? display : "" %>
+     <p>INSTANCE[<%=System.getProperty(Keys.SERVER_KEY)%>] IP[<%=request.getLocalAddr()%>] Hostname[<%=java.net.InetAddress.getLocalHost().getHostName()%>] <%=display != null ? display : "" %>
      </p>
     <p>
     <a href="./mgr/errorcode.jsp" target="_blank">오류메시지 관리</a><br>

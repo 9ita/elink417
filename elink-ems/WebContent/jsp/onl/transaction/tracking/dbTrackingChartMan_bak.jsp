@@ -1739,7 +1739,7 @@ $(document).ready(function() {
 					<img src="<c:url value="/img/btn_new.png"/>" alt="" id="btn_new" level="W" />
 					<img src="<c:url value="/img/btn_search.png"/>" alt="" id="btn_search" level="R" />	
 				</div>
-				<div class="title">거래흐름 Diagram</div>
+				<div class="title">거래흐름도</div>
 				
 				<table class="search_condition" cellspacing=0>
 					<tbody>
