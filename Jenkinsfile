@@ -286,43 +286,50 @@ pipeline {
 
 def buildGradleWarWithJava17(String moduleDir) {
     withEnv([
+        "MODULE_DIR=${moduleDir}",
         "JAVA_HOME=${env.JDK17_HOME}",
         "PATH=${env.JDK17_HOME}/bin:${env.PATH}",
         "GRADLE_OPTS=-Dorg.gradle.java.home=${env.JDK17_HOME}"
     ]) {
-        sh """
+        sh '''
             set -e
 
             echo "===================================="
-            echo "Build module with Java 17: ${moduleDir}"
+            echo "Build module with Java 17: ${MODULE_DIR}"
             echo "===================================="
-            echo "JAVA_HOME=\\${JAVA_HOME}"
+            echo "JAVA_HOME=${JAVA_HOME}"
             java -version
             javac -version
 
-            if [ -x ./gradlew ]; then
+            if [ -f ./gradlew ]; then
+              sed -i 's/\r$//' ./gradlew
+              chmod +x ./gradlew
               GRADLE_BIN="./gradlew"
             else
+              if ! command -v gradle >/dev/null 2>&1; then
+                echo "gradlew is missing and gradle is not installed on the Jenkins agent."
+                exit 1
+              fi
               GRADLE_BIN="gradle"
             fi
 
-            \\${GRADLE_BIN} --version
+            "${GRADLE_BIN}" --version
 
             echo "===================================="
-            echo "Gradle build start: ${moduleDir}"
+            echo "Gradle build start: ${MODULE_DIR}"
             echo "===================================="
 
-            if \\${GRADLE_BIN} projects --quiet | grep -q ":${moduleDir}"; then
-              \\${GRADLE_BIN} --no-daemon ":${moduleDir}:clean" ":${moduleDir}:build" -x test
+            if "${GRADLE_BIN}" projects --quiet | grep -q ":${MODULE_DIR}"; then
+              "${GRADLE_BIN}" --no-daemon ":${MODULE_DIR}:clean" ":${MODULE_DIR}:build" -x test
             else
-              \\${GRADLE_BIN} --no-daemon -p "${moduleDir}" clean build -x test
+              "${GRADLE_BIN}" --no-daemon -p "${MODULE_DIR}" clean build -x test
             fi
 
             echo "===================================="
-            echo "WAR files: ${moduleDir}"
+            echo "WAR files: ${MODULE_DIR}"
             echo "===================================="
-            find "${moduleDir}/build/libs" -type f -name "*.war" -print
-        """
+            find "${MODULE_DIR}/build/libs" -type f -name "*.war" -print
+        '''
     }
 }
 
