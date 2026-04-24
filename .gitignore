@@ -17,4 +17,4 @@ eLink-ems/ems-ui/src/main/resources/static/flow-canvas/
 eLink-ems/ems-ui/react-flow/node_modules/
 /.gradle-local/
 
-**/context.xml
+#**/context.xml
