@@ -371,6 +371,13 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                     "${SSH_USER}@${SERVER_IP}" \
                     "
                       set -e
+                      REMOTE_JEUS_CMD_FILE=\\$(mktemp /tmp/jeusadmin_cmd.XXXXXX)
+
+                      cleanup_remote() {
+                        rm -f \"\\${REMOTE_JEUS_CMD_FILE}\"
+                      }
+
+                      trap cleanup_remote EXIT
 
                       if command -v jeusadmin >/dev/null 2>&1; then
                         JEUSADMIN_PATH=\\$(command -v jeusadmin)
@@ -385,10 +392,12 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
 
                       echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
 
+                      printf '%s\n' \"${JEUS_COMMAND}\" 'exit' > \"\\${REMOTE_JEUS_CMD_FILE}\"
+
                       \"\\${JEUSADMIN_PATH}\" \
                         -u '${JEUS_ADMIN_USER}' \
                         -p '${JEUS_ADMIN_PASSWORD}' \
-                        \"${JEUS_COMMAND}\"
+                        < \"\\${REMOTE_JEUS_CMD_FILE}\"
                     " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
                   JEUSADMIN_STATUS=$?
                   set -e
@@ -432,6 +441,13 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
                       "${SSH_USER}@${SERVER_IP}" \
                       "
                         set -e
+                        REMOTE_JEUS_CMD_FILE=\\$(mktemp /tmp/jeusadmin_cmd.XXXXXX)
+
+                        cleanup_remote() {
+                          rm -f \"\\${REMOTE_JEUS_CMD_FILE}\"
+                        }
+
+                        trap cleanup_remote EXIT
 
                         if command -v jeusadmin >/dev/null 2>&1; then
                           JEUSADMIN_PATH=\\$(command -v jeusadmin)
@@ -446,10 +462,12 @@ def restartJeusServerWithWar(String serverName, String warSource, String remoteW
 
                         echo \"jeusadmin path: \\${JEUSADMIN_PATH}\"
 
+                        printf '%s\n' \"server-info -server ${JEUS_SERVER_NAME} -state\" 'exit' > \"\\${REMOTE_JEUS_CMD_FILE}\"
+
                         \"\\${JEUSADMIN_PATH}\" \
                           -u '${JEUS_ADMIN_USER}' \
                           -p '${JEUS_ADMIN_PASSWORD}' \
-                          "server-info -server ${JEUS_SERVER_NAME} -state"
+                          < \"\\${REMOTE_JEUS_CMD_FILE}\"
                       " > "${JEUSADMIN_OUTPUT_FILE}" 2>&1
                     JEUSADMIN_STATUS=$?
                     set -e
