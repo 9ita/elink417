@@ -64,6 +64,8 @@ public abstract class SessionManager implements Lifecycle {
 	public static final String SESSION_MANAGER_CACHETYPE_IGNITE = "IGNITE";
 	public static final String SESSION_MANAGER_CACHETYPE_IGNITE_CLIENT = "IGNITE_CLIENT";
 	public static final String SESSION_MANAGER_CACHETYPE_EHCACHE = "EHCACHE";
+	public static final String SESSION_MANAGER_CACHETYPE_HAZELCAST = "HAZELCAST";
+
 	
 	public static final String SESSION_MANAGER_EXPIRE_INTERVAL = "expireInterval";
 	public static final String SESSION_MANAGER_MULTI_GROUP_IP = "multi_group_ip";
@@ -118,6 +120,8 @@ public abstract class SessionManager implements Lifecycle {
 				instance = new SessionManagerForEhcache();
 			} else if (SESSION_MANAGER_CACHETYPE_IGNITE_CLIENT.equalsIgnoreCase(type)) {
 				instance = new SessionManagerForIgniteClient();
+			} else if (SESSION_MANAGER_CACHETYPE_HAZELCAST.equalsIgnoreCase(type)) {
+				instance = new SessionManagerForHazelcast();
 			} else {
 				instance = new SessionManagerForIgnite();
 			}
