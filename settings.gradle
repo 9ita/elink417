@@ -15,6 +15,7 @@ include 'elink-online-multi:elink-online-transformer'
 include 'elink-online-multi:elink-online-common'
 include 'elink-online-multi:elink-online-core'
 include 'elink-online-multi:elink-online-core-jpa'
+include 'elink-tcp-mock'
 
 project(':elink-ems').projectDir = file('elink-ems')
 project(':elink-online-multi').projectDir = file('elink-online-multi')
@@ -23,3 +24,4 @@ project(':elink-online-multi:elink-online-transformer').projectDir = file('elink
 project(':elink-online-multi:elink-online-common').projectDir = file('elink-online-multi/elink-online-common')
 project(':elink-online-multi:elink-online-core').projectDir = file('elink-online-multi/elink-online-core')
 project(':elink-online-multi:elink-online-core-jpa').projectDir = file('elink-online-multi/elink-online-core-jpa')
+project(':elink-tcp-mock').projectDir = file('elink-tcp-mock')

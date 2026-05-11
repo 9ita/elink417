@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>eLink TCP Mock</title>
+    <style>
+        :root {
+            --bg: #f2efe8;
+            --panel: rgba(255, 255, 255, 0.78);
+            --line: rgba(31, 41, 55, 0.12);
+            --ink: #18212f;
+            --muted: #586174;
+            --accent: #006d77;
+            --accent-soft: #dff3f2;
+            --warn: #a64720;
+            --ok: #1f7a4c;
+            --shadow: 0 20px 50px rgba(24, 33, 47, 0.08);
+            --radius: 24px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Aptos", "Trebuchet MS", "Segoe UI", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(0, 109, 119, 0.14), transparent 32%),
+                radial-gradient(circle at top right, rgba(174, 82, 29, 0.12), transparent 28%),
+                linear-gradient(180deg, #f8f5ef 0%, var(--bg) 100%);
+            min-height: 100vh;
+        }
+
+        .page {
+            width: min(1440px, calc(100% - 32px));
+            margin: 24px auto 40px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(255,255,255,0.88), rgba(255,255,255,0.62));
+            border: 1px solid rgba(255,255,255,0.65);
+            box-shadow: var(--shadow);
+            border-radius: 32px;
+            padding: 28px 32px;
+            backdrop-filter: blur(18px);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            font-size: 12px;
+        }
+
+        h1 {
+            margin: 18px 0 10px;
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: clamp(34px, 6vw, 56px);
+            line-height: 1;
+            letter-spacing: -0.04em;
+        }
+
+        .hero p {
+            margin: 0;
+            max-width: 920px;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+        }
+
+        .hero-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-top: 24px;
+        }
+
+        .meta-card, .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        .meta-card {
+            padding: 18px 20px;
+        }
+
+        .meta-card strong {
+            display: block;
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .meta-card span {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .layout {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .column {
+            display: grid;
+            gap: 18px;
+        }
+
+        .panel {
+            padding: 20px 22px;
+        }
+
+        .panel h2 {
+            margin: 0 0 6px;
+            font-size: 22px;
+            letter-spacing: -0.03em;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+
+        .panel-header p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 999px;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid var(--line);
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--warn);
+        }
+
+        .status-dot.ok {
+            background: var(--ok);
+        }
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 14px;
+        }
+
+        .listener-card {
+            padding: 16px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.72);
+            border: 1px solid var(--line);
+        }
+
+        .listener-card h3 {
+            margin: 0 0 8px;
+            font-size: 18px;
+        }
+
+        .listener-card .port {
+            color: var(--accent);
+            font-weight: 800;
+            font-size: 24px;
+        }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        .stat {
+            padding: 10px 12px;
+            border-radius: 16px;
+            background: rgba(0,0,0,0.03);
+        }
+
+        .stat label {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+            margin-bottom: 4px;
+            text-transform: uppercase;
+        }
+
+        .stat strong {
+            font-size: 18px;
+        }
+
+        .mono {
+            font-family: Consolas, "Courier New", monospace;
+        }
+
+        .preview {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px dashed var(--line);
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+
+        form {
+            display: grid;
+            gap: 12px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        label.field {
+            display: grid;
+            gap: 6px;
+            font-size: 13px;
+            color: var(--muted);
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input, textarea, button {
+            font: inherit;
+        }
+
+        input, textarea {
+            width: 100%;
+            border: 1px solid rgba(24,33,47,0.14);
+            border-radius: 16px;
+            padding: 12px 14px;
+            background: rgba(255,255,255,0.9);
+            color: var(--ink);
+        }
+
+        textarea {
+            min-height: 138px;
+            resize: vertical;
+        }
+
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 13px 20px;
+            background: linear-gradient(135deg, #0b7c84, #004f58);
+            color: white;
+            font-weight: 800;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            justify-self: start;
+        }
+
+        .result-box {
+            margin-top: 8px;
+            padding: 14px 16px;
+            border-radius: 18px;
+            background: rgba(0,109,119,0.06);
+            border: 1px solid rgba(0,109,119,0.18);
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-break: break-word;
+            color: var(--ink);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 12px 10px;
+            border-bottom: 1px solid rgba(24,33,47,0.08);
+            vertical-align: top;
+            font-size: 13px;
+        }
+
+        th {
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            font-size: 11px;
+        }
+
+        .table-wrap {
+            overflow: auto;
+        }
+
+        .small {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        @media (max-width: 1100px) {
+            .layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .page {
+                width: min(100% - 20px, 1440px);
+            }
+            .hero {
+                padding: 22px 20px;
+            }
+            .panel {
+                padding: 18px;
+            }
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <section class="hero">
+        <div class="eyebrow">Spring Boot 3.5 TCP Mock Console</div>
+        <h1>eLink TCP Mock Service</h1>
+        <p>
+            4개의 fixed-length-header inbound listener와 2개의 outbound sender, 그리고 별도 async callback listener를 한 화면에서 관리합니다.
+            표준전문용 하드코딩 포인트는 코드 내부에 분리되어 있고, callback target IP/PORT는 properties로 제어됩니다.
+        </p>
+        <div class="hero-meta">
+            <div class="meta-card">
+                <strong>Fixed Header</strong>
+                <span th:text="${properties.header.length + ' digits'}">4 digits</span>
+            </div>
+            <div class="meta-card">
+                <strong>Callback Target</strong>
+                <span th:text="${properties.callback.targetHost + ':' + properties.callback.targetPort}">127.0.0.1:42001</span>
+            </div>
+            <div class="meta-card">
+                <strong>Async Callback Listener</strong>
+                <span th:text="${properties.outbound.asyncCallbackListenerPort}">41005</span>
+            </div>
+            <div class="meta-card">
+                <strong>Payload Charset</strong>
+                <span th:text="${properties.payload.charset}">UTF-8</span>
+            </div>
+        </div>
+    </section>
+
+    <div class="layout">
+        <div class="column">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Inbound Listeners</h2>
+                        <p>SYNC / ASYNC, 표준전문 / 비표준전문 포트 상태와 마지막 전문 흐름입니다.</p>
+                    </div>
+                    <div class="chip">
+                        <span class="status-dot" id="runtime-dot"></span>
+                        <span id="runtime-status">starting</span>
+                    </div>
+                </div>
+                <div class="cards" id="listener-cards"></div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Outbound Senders</h2>
+                        <p>SYNC는 same-session 응답을 즉시 받고, ASYNC는 ACK를 받은 뒤 별도 callback listener로 후속 응답을 수신합니다.</p>
+                    </div>
+                </div>
+
+                <div class="form-grid">
+                    <div>
+                        <h3>Outbound SYNC</h3>
+                        <form id="sync-form">
+                            <div class="form-grid">
+                                <label class="field">Host
+                                    <input name="host" value="127.0.0.1" required>
+                                </label>
+                                <label class="field">Port
+                                    <input name="port" type="number" min="1" max="65535" value="41001" required>
+                                </label>
+                            </div>
+                            <label class="field">Timeout Millis
+                                <input name="timeoutMillis" type="number" min="100" value="5000">
+                            </label>
+                            <label class="field">Payload
+                                <textarea name="payload" class="mono" required>HELLO-SYNC</textarea>
+                            </label>
+                            <button type="submit">Send SYNC</button>
+                        </form>
+                        <div class="result-box mono" id="sync-result">SYNC result will appear here.</div>
+                    </div>
+
+                    <div>
+                        <h3>Outbound ASYNC</h3>
+                        <form id="async-form">
+                            <div class="form-grid">
+                                <label class="field">Host
+                                    <input name="host" value="127.0.0.1" required>
+                                </label>
+                                <label class="field">Port
+                                    <input name="port" type="number" min="1" max="65535" value="41003" required>
+                                </label>
+                            </div>
+                            <div class="form-grid">
+                                <label class="field">ACK Timeout Millis
+                                    <input name="timeoutMillis" type="number" min="100" value="5000">
+                                </label>
+                                <label class="field">Correlation Id
+                                    <input name="correlationId" placeholder="blank => UUID generated">
+                                </label>
+                            </div>
+                            <label class="field">Payload
+                                <textarea name="payload" class="mono" required>HELLO-ASYNC|[[CORRELATION_ID]]</textarea>
+                            </label>
+                            <button type="submit">Send ASYNC</button>
+                        </form>
+                        <div class="result-box mono" id="async-result">ASYNC ACK result will appear here.</div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Recent Traffic</h2>
+                        <p>수신, 응답, ACK, callback 송수신 전문이 시간 역순으로 정리됩니다.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Channel</th>
+                            <th>Event</th>
+                            <th>Remote</th>
+                            <th>Correlation</th>
+                            <th>Payload</th>
+                        </tr>
+                        </thead>
+                        <tbody id="traffic-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+
+        <div class="column">
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Session Monitor</h2>
+                        <p>현재 살아있는 TCP 세션과 마지막 activity 입니다.</p>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Channel</th>
+                            <th>Session</th>
+                            <th>Remote</th>
+                            <th>Opened</th>
+                            <th>Last Seen</th>
+                        </tr>
+                        </thead>
+                        <tbody id="session-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Async Exchange Tracker</h2>
+                        <p>Outbound ASYNC 요청별 ACK / callback 도착 상태입니다.</p>
+                    </div>
+                    <div class="chip mono">
+                        Listener :
+                        <span th:text="${properties.outbound.asyncCallbackListenerPort}">41005</span>
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Created</th>
+                            <th>Correlation</th>
+                            <th>Status</th>
+                            <th>Target</th>
+                            <th>ACK</th>
+                            <th>Callback</th>
+                        </tr>
+                        </thead>
+                        <tbody id="async-rows"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="panel">
+                <div class="panel-header">
+                    <div>
+                        <h2>Runtime Notes</h2>
+                        <p>고정 구성값과 표준전문 구현 포인트를 빠르게 확인합니다.</p>
+                    </div>
+                </div>
+                <div class="small">
+                    <p>표준전문 하드코딩 포인트: <span class="mono">StandardMessageCustomizer</span></p>
+                    <p>Callback target: <span class="mono" th:text="${properties.callback.targetHost + ':' + properties.callback.targetPort}">127.0.0.1:42001</span></p>
+                    <p>Listener ports: <span class="mono"
+                                             th:text="${properties.inbound.syncStandardPort + ', ' + properties.inbound.syncCustomPort + ', ' + properties.inbound.asyncStandardPort + ', ' + properties.inbound.asyncCustomPort + ', callback=' + properties.outbound.asyncCallbackListenerPort}">41001</span></p>
+                    <p>ASYNC inbound는 same-session ACK 후 worker callback을 송신합니다.</p>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+
+<script>
+    const runtimeDot = document.getElementById('runtime-dot');
+    const runtimeStatus = document.getElementById('runtime-status');
+    const listenerCards = document.getElementById('listener-cards');
+    const trafficRows = document.getElementById('traffic-rows');
+    const sessionRows = document.getElementById('session-rows');
+    const asyncRows = document.getElementById('async-rows');
+    const syncResult = document.getElementById('sync-result');
+    const asyncResult = document.getElementById('async-result');
+
+    async function loadRuntime() {
+        const response = await fetch('/api/runtime');
+        const data = await response.json();
+        renderRuntime(data);
+    }
+
+    function renderRuntime(data) {
+        runtimeDot.classList.toggle('ok', Boolean(data.started));
+        runtimeStatus.textContent = data.started ? 'running' : 'stopped';
+
+        listenerCards.innerHTML = data.channels.map(channel => `
+            <article class="listener-card">
+                <h3>${channel.displayName}</h3>
+                <div class="port mono">${channel.port ?? 'dynamic'}</div>
+                <div class="stat-grid">
+                    <div class="stat"><label>Sessions</label><strong>${channel.activeSessions}</strong></div>
+                    <div class="stat"><label>Requests</label><strong>${channel.requestCount}</strong></div>
+                    <div class="stat"><label>Responses</label><strong>${channel.responseCount}</strong></div>
+                    <div class="stat"><label>Callbacks</label><strong>${channel.callbackCount}</strong></div>
+                </div>
+                <div class="preview">
+                    <div><strong>Last Request</strong> <span class="mono">${escapeHtml(channel.lastRequestPreview ?? '-')}</span></div>
+                    <div><strong>Last Response</strong> <span class="mono">${escapeHtml(channel.lastResponsePreview ?? '-')}</span></div>
+                    <div><strong>Last Note</strong> ${escapeHtml(channel.lastNote ?? '-')}</div>
+                </div>
+            </article>
+        `).join('');
+
+        sessionRows.innerHTML = data.sessions.length === 0
+            ? '<tr><td colspan="5" class="small">No active session.</td></tr>'
+            : data.sessions.map(session => `
+                <tr>
+                    <td>${escapeHtml(session.channelKey)}</td>
+                    <td class="mono">${escapeHtml(session.sessionId)}</td>
+                    <td class="mono">${escapeHtml(session.remoteAddress ?? '-')}</td>
+                    <td>${formatDate(session.openedAt)}</td>
+                    <td>${formatDate(session.lastSeenAt)}</td>
+                </tr>
+            `).join('');
+
+        asyncRows.innerHTML = data.asyncExchanges.length === 0
+            ? '<tr><td colspan="6" class="small">No async exchange yet.</td></tr>'
+            : data.asyncExchanges.map(item => `
+                <tr>
+                    <td>${formatDate(item.createdAt)}</td>
+                    <td class="mono">${escapeHtml(item.correlationId)}</td>
+                    <td>${escapeHtml(item.status)}</td>
+                    <td class="mono">${escapeHtml(item.targetHost)}:${item.targetPort}</td>
+                    <td class="mono">${escapeHtml(item.ackPayload ?? '-')}</td>
+                    <td class="mono">${escapeHtml(item.callbackPayload ?? '-')}</td>
+                </tr>
+            `).join('');
+
+        trafficRows.innerHTML = data.logs.length === 0
+            ? '<tr><td colspan="6" class="small">No traffic logged.</td></tr>'
+            : data.logs.map(log => `
+                <tr>
+                    <td>${formatDate(log.createdAt)}</td>
+                    <td>${escapeHtml(log.channelKey)}</td>
+                    <td>${escapeHtml(log.eventType)}</td>
+                    <td class="mono">${escapeHtml(log.remoteAddress ?? '-')}</td>
+                    <td class="mono">${escapeHtml(log.correlationId ?? '-')}</td>
+                    <td>
+                        <div class="mono">${escapeHtml(log.payloadText ?? '-')}</div>
+                        <div class="small mono">${escapeHtml(log.note ?? '')}</div>
+                    </td>
+                </tr>
+            `).join('');
+    }
+
+    document.getElementById('sync-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = jsonFromForm(event.target);
+        try {
+            const response = await fetch('/api/outbound/sync', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || 'SYNC send failed');
+            }
+            syncResult.textContent = [
+                `sessionId: ${result.sessionId}`,
+                `remote: ${result.remoteAddress}`,
+                `request: ${result.requestPayload}`,
+                `response: ${result.responsePayload}`,
+                `responseHex: ${result.responseHex}`
+            ].join('\n');
+            await loadRuntime();
+        } catch (error) {
+            syncResult.textContent = error.message;
+        }
+    });
+
+    document.getElementById('async-form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const payload = jsonFromForm(event.target);
+        try {
+            const response = await fetch('/api/outbound/async', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(payload)
+            });
+            const result = await response.json();
+            if (!response.ok) {
+                throw new Error(result.message || 'ASYNC send failed');
+            }
+            asyncResult.textContent = [
+                `sessionId: ${result.sessionId}`,
+                `correlationId: ${result.correlationId}`,
+                `remote: ${result.remoteAddress}`,
+                `request: ${result.requestPayload}`,
+                `ack: ${result.ackPayload}`,
+                `callbackListenerPort: ${result.callbackListenerPort}`
+            ].join('\n');
+            await loadRuntime();
+        } catch (error) {
+            asyncResult.textContent = error.message;
+        }
+    });
+
+    function jsonFromForm(form) {
+        const formData = new FormData(form);
+        return Object.fromEntries([...formData.entries()].map(([key, value]) => {
+            if (key === 'port' || key === 'timeoutMillis') {
+                return [key, value === '' ? null : Number(value)];
+            }
+            return [key, value];
+        }));
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return '-';
+        }
+        return new Date(value).toLocaleString('ko-KR');
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll('&', '&amp;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;')
+            .replaceAll('"', '&quot;')
+            .replaceAll("'", '&#39;');
+    }
+
+    loadRuntime();
+    setInterval(loadRuntime, 3000);
+</script>
+</body>
+</html>

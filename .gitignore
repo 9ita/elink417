@@ -1,4 +1,5 @@
 .gradle
+/.gradle-user-home/
 build/
 !gradle/wrapper/gradle-wrapper.jar
 !reference-spring-integration/source-from-github/main/**
@@ -16,5 +17,7 @@ eLink-ems/ems-ui/react-flow/dist/
 eLink-ems/ems-ui/src/main/resources/static/flow-canvas/
 eLink-ems/ems-ui/react-flow/node_modules/
 /.gradle-local/
+elink-tcp-mock/data/
+elink-tcp-mock/elink-tcp-mock/data/
 
 #**/context.xml
