@@ -79,12 +79,11 @@ dependencies {
 	annotationProcessor "org.projectlombok:lombok:1.18.28", "org.projectlombok:lombok-mapstruct-binding:0.2.0", "org.mapstruct:mapstruct-processor:1.6.3"
 	annotationProcessor "io.github.openfeign.querydsl:querydsl-apt:${queryDslVersion}:jakarta@jar", "jakarta.persistence:jakarta.persistence-api:3.1.0", "jakarta.annotation:jakarta.annotation-api:3.0.0", "io.github.openfeign.querydsl:querydsl-codegen-utils:${queryDslVersion}", "io.github.openfeign.querydsl:querydsl-codegen:${queryDslVersion}"
 
-	api "io.github.openfeign.querydsl:querydsl-jpa:${queryDslVersion}"
-
 	api project(':elink-online-multi:elink-online-core')
 
-	compileOnly fileTree(dir: 'libs', include: ['*.jar'])
-	compileOnly fileTree(dir: '../libs', include: ['*.jar'])
+	compileOnly fileTree(dir: 'libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
+	compileOnly fileTree(dir: '../libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
+	compileOnlyApi files('libs/jep-4.j18-md-1.0.jar')
 
 	api 'commons-collections:commons-collections:3.2.2'
 	api ('org.dom4j:dom4j:2.1.4'){
@@ -93,7 +92,6 @@ dependencies {
 	api 'org.apache.poi:poi:3.17'
 
 	api 'org.ehcache:ehcache:3.10.8:jakarta'	// 로컬캐시에 대한 ehcache3 직접 사용, 2026/04/01
-	api 'javax.cache:cache-api:1.1.1'			// ehcache3 + jcache, 2026/04/01
 
 	api 'org.apache.commons:commons-pool2:2.12.1'
 	api 'commons-codec:commons-codec:1.15'
@@ -110,8 +108,9 @@ dependencies {
 	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.2'
 	testImplementation 'org.junit.platform:junit-platform-launcher:1.8.2'
 
-	testImplementation fileTree(dir: 'libs', include: ['*.jar'])
-	testImplementation fileTree(dir: '../libs', include: ['*.jar'])
+	testImplementation fileTree(dir: 'libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
+	testImplementation fileTree(dir: '../libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
+	testImplementation files('libs/jep-4.j18-md-1.0.jar')
 	testImplementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
 	testImplementation 'junit:junit:4.4'
 	testImplementation 'org.postgresql:postgresql:42.7.10'
