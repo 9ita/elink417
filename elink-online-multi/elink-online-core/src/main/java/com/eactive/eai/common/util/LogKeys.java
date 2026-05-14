@@ -81,6 +81,6 @@ public interface LogKeys
     public static final String DISCRIMINATOR = "discriminator";
 
     public static final String IGNITE ="org.apache.ignite";
-
+    public static final String HAZELCAST ="com.hazelcast";
 
 } 
