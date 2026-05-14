@@ -60,7 +60,7 @@ public class K8sUtil {
           
           logger.info("getServerInfoByK8sApi Codes [ namespace: " + namespace + ", serviceName:" + serviceName + " ]");
           
-          V1Endpoints endpoints = new CoreV1Api().readNamespacedEndpoints(serviceName, namespace, null);
+          V1Endpoints endpoints = new CoreV1Api().readNamespacedEndpoints(serviceName, namespace).execute();
           
           for (V1EndpointSubset subset : endpoints.getSubsets()) {
              for (V1EndpointAddress address : subset.getAddresses()) {
@@ -97,19 +97,9 @@ public class K8sUtil {
       }
 
       try {
-         V1PodList list = api.listNamespacedPod(
-                 namespace,
-                 null,
-                 null,
-                 null,
-                 null,
-                 labelSelector.toString(),
-                 null,
-                 null,
-                 null,
-                 null,
-                 null
-         );
+         V1PodList list = api.listNamespacedPod(namespace)
+                 .labelSelector(labelSelector.toString())
+                 .execute();
 
          List<String> podIPs = new ArrayList<>();
          for (V1Pod pod : list.getItems()) {

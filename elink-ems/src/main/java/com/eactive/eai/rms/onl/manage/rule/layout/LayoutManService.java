@@ -644,7 +644,7 @@ public class LayoutManService extends OnlBaseService {
 		if (workbook instanceof XSSFWorkbook) {
 			XSSFCellStyle xssfHeaderStyle = (XSSFCellStyle) headerStyle;
 			// 연두색 파스텔 톤으로 배경색 설정
-			xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(204, 255, 204)));
+			xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(204, 255, 204), null));
 			xssfHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 		} else if (workbook instanceof HSSFWorkbook) {
 			// HSSFWorkbook의 경우 IndexedColors를 사용 (가장 가까운 색상 선택)

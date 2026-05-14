@@ -176,7 +176,7 @@ public class K8sServerInfoUpdateService {
         ApiClient client = ClientBuilder.cluster().build();
         Configuration.setDefaultApiClient(client);
 
-        V1Endpoints endpoints = new CoreV1Api().readNamespacedEndpoints(serviceName, namespace, null);
+        V1Endpoints endpoints = new CoreV1Api().readNamespacedEndpoints(serviceName, namespace).execute();
 
         List<Map<String, String>> paramMapList = new ArrayList<>();
 

@@ -132,19 +132,9 @@ public class KubernetesLabelIpFinder extends TcpDiscoveryIpFinderAdapter {
             Configuration.setDefaultApiClient(client);
 
             CoreV1Api api = new CoreV1Api();
-            V1PodList list = api.listNamespacedPod(
-                    namespace,
-                    null,
-                    null,
-                    null,
-                    null,
-                    labelSelector.toString(),
-                    null,
-                    null,
-                    null,
-                    null,
-                    null
-            );
+            V1PodList list = api.listNamespacedPod(namespace)
+                    .labelSelector(labelSelector.toString())
+                    .execute();
 
             for (V1Pod pod : list.getItems()) {
                 String ip = pod.getStatus().getPodIP();

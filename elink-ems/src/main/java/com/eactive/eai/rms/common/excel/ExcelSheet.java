@@ -6,6 +6,7 @@ import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.xssf.usermodel.XSSFCell;
 import org.apache.poi.xssf.usermodel.XSSFRow;
 import org.apache.poi.xssf.usermodel.XSSFSheet;
@@ -80,7 +81,7 @@ public class ExcelSheet implements Sheet {
         try {
 			switch (cell.getCellType()) {
 			
-			case HSSFCell.CELL_TYPE_NUMERIC :
+			case NUMERIC :
 				return "" + ((int) cell.getNumericCellValue());
 			default :
 		        if (cell.getStringCellValue() == null) { 	
@@ -109,7 +110,7 @@ public class ExcelSheet implements Sheet {
         try {
 			switch (cell.getCellType()) {
 			
-			case HSSFCell.CELL_TYPE_NUMERIC :
+			case NUMERIC :
 				return "" + ((int) cell.getNumericCellValue());
 			default :
 		        if (cell.getStringCellValue() == null) { 	
@@ -130,7 +131,7 @@ public class ExcelSheet implements Sheet {
     			//return 0;
     		}
     		switch (cell.getCellType()) {
-    		case HSSFCell.CELL_TYPE_NUMERIC :
+    		case NUMERIC :
     			return (int) cell.getNumericCellValue();
     		default :
     			return Integer.parseInt(cell.getStringCellValue().trim());
@@ -147,7 +148,7 @@ public class ExcelSheet implements Sheet {
     			//return 0;
     		}
     		switch (cell.getCellType()) {
-    		case XSSFCell.CELL_TYPE_NUMERIC :
+    		case NUMERIC :
     			return (int) cell.getNumericCellValue();
     		default :
     			return Integer.parseInt(cell.getStringCellValue().trim());
@@ -202,22 +203,22 @@ public class ExcelSheet implements Sheet {
         	return null;
 
         switch (cell.getCellType()) {
-            case HSSFCell.CELL_TYPE_BLANK:
+            case BLANK:
                 return "";
     
-            case HSSFCell.CELL_TYPE_BOOLEAN:
+            case BOOLEAN:
                 return Boolean.toString(cell.getBooleanCellValue());
     
-            case HSSFCell.CELL_TYPE_ERROR:
+            case ERROR:
                 return Byte.toString(cell.getErrorCellValue());
     
-            case HSSFCell.CELL_TYPE_FORMULA:
+            case FORMULA:
                 return cell.getCellFormula();
     
-            case HSSFCell.CELL_TYPE_NUMERIC:
+            case NUMERIC:
                 return Double.toString(cell.getNumericCellValue());
     
-            case HSSFCell.CELL_TYPE_STRING:
+            case STRING:
                 return cell.getStringCellValue();
         }
 
@@ -232,22 +233,22 @@ public class ExcelSheet implements Sheet {
         	return null;
 
         switch (cell.getCellType()) {
-            case XSSFCell.CELL_TYPE_BLANK:
+            case BLANK:
                 return "";
     
-            case XSSFCell.CELL_TYPE_BOOLEAN:
+            case BOOLEAN:
                 return Boolean.toString(cell.getBooleanCellValue());
     
-            case XSSFCell.CELL_TYPE_ERROR:
+            case ERROR:
                 return Byte.toString(cell.getErrorCellValue());
     
-            case XSSFCell.CELL_TYPE_FORMULA:
+            case FORMULA:
                 return cell.getCellFormula();
     
-            case XSSFCell.CELL_TYPE_NUMERIC:
+            case NUMERIC:
                 return Double.toString(cell.getNumericCellValue());
     
-            case XSSFCell.CELL_TYPE_STRING:
+            case STRING:
                 return cell.getStringCellValue();
         }
 

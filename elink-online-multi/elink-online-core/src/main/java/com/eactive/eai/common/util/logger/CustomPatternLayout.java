@@ -2,6 +2,7 @@ package com.eactive.eai.common.util.logger;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.Supplier;
 
 import ch.qos.logback.classic.pattern.CallerDataConverter;
 import ch.qos.logback.classic.pattern.ClassOfCallerConverter;
@@ -26,6 +27,7 @@ import ch.qos.logback.classic.pattern.ThrowableProxyConverter;
 import ch.qos.logback.classic.pattern.color.HighlightingCompositeConverter;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.CoreConstants;
+import ch.qos.logback.core.pattern.DynamicConverter;
 import ch.qos.logback.core.pattern.PatternLayoutBase;
 import ch.qos.logback.core.pattern.color.BlackCompositeConverter;
 import ch.qos.logback.core.pattern.color.BlueCompositeConverter;
@@ -47,10 +49,11 @@ import ch.qos.logback.core.pattern.parser.Parser;
 
 public class CustomPatternLayout extends PatternLayoutBase<ILoggingEvent> {
 	public static final Map<String, String> defaultConverterMap = new HashMap<String,String>();
+	public static final Map<String, Supplier<DynamicConverter>> defaultConverterSupplierMap = new HashMap<>();
 	public static final String HEADER_PREFIX = "#logback.classic pattern: ";
 
 	static {
-		defaultConverterMap.putAll(Parser.DEFAULT_COMPOSITE_CONVERTER_MAP);
+		defaultConverterSupplierMap.putAll(Parser.DEFAULT_COMPOSITE_CONVERTER_MAP);
 		defaultConverterMap.put("d", DateConverter.class.getName());
 		defaultConverterMap.put("date", DateConverter.class.getName());
 		defaultConverterMap.put("r", RelativeTimeConverter.class.getName());
@@ -110,6 +113,17 @@ public class CustomPatternLayout extends PatternLayoutBase<ILoggingEvent> {
 		defaultConverterMap.put("boldWhite", BoldWhiteCompositeConverter.class.getName());
 		defaultConverterMap.put("highlight", HighlightingCompositeConverter.class.getName());
 		defaultConverterMap.put("lsn", LocalSequenceNumberConverter.class.getName());
+		defaultConverterMap.forEach((key, className) ->
+			defaultConverterSupplierMap.put(key, () -> createConverter(className))
+		);
+	}
+
+	private static DynamicConverter createConverter(String className) {
+		try {
+			return (DynamicConverter) Class.forName(className).getDeclaredConstructor().newInstance();
+		} catch (ReflectiveOperationException e) {
+			throw new IllegalStateException("Cannot create logback converter: " + className, e);
+		}
 	}
 
 	public CustomPatternLayout() {
@@ -118,6 +132,10 @@ public class CustomPatternLayout extends PatternLayoutBase<ILoggingEvent> {
 
 	public Map<String, String> getDefaultConverterMap() {
 		return defaultConverterMap;
+	}
+
+	protected Map<String, Supplier<DynamicConverter>> getDefaultConverterSupplierMap() {
+		return defaultConverterSupplierMap;
 	}
 
 	public String doLayout(ILoggingEvent event) {

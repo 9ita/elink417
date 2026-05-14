@@ -89,32 +89,32 @@ dependencies {
 	api ('org.dom4j:dom4j:2.1.4'){
 		exclude group: 'jaxen', module: 'jaxen'
 	}
-	api 'org.apache.poi:poi:3.17'
+	api 'org.apache.poi:poi:5.5.1'
 
 	api 'org.ehcache:ehcache:3.10.8:jakarta'	// 로컬캐시에 대한 ehcache3 직접 사용, 2026/04/01
 
-	api 'org.apache.commons:commons-pool2:2.12.1'
-	api 'commons-codec:commons-codec:1.15'
+	api 'org.apache.commons:commons-pool2:2.13.1'
+	api 'commons-codec:commons-codec:1.22.0'
 
-	compileOnly 'com.fasterxml.jackson.core:jackson-databind:2.18.5'				// 2.13.1 -> 2.18.5, 2026/04/17
+	compileOnly 'com.fasterxml.jackson.core:jackson-databind:2.21.3'				// 2.13.1 -> 2.21.3, 2026/05/13
 
 	//	compileOnly group: 'xalan', name: 'xalan', version: '2.6.0'
 	api 'net.sf.j8583:j8583:1.18.0'
 
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-	testRuntimeOnly 'com.h2database:h2:2.2.220'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
-	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.2'
-	testImplementation 'org.junit.platform:junit-platform-launcher:1.8.2'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
+	testRuntimeOnly 'com.h2database:h2:2.4.240'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.5.14'
+	testImplementation 'org.junit.platform:junit-platform-suite-api:1.14.4'
+	testImplementation 'org.junit.platform:junit-platform-launcher:1.14.4'
 
 	testImplementation fileTree(dir: 'libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
 	testImplementation fileTree(dir: '../libs', include: ['*.jar'], exclude: ['jep-4.j18-md-1.0.jar'])
 	testImplementation files('libs/jep-4.j18-md-1.0.jar')
-	testImplementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.13.1'
-	testImplementation 'junit:junit:4.4'
+	testImplementation group: 'com.fasterxml.jackson.dataformat', name: 'jackson-dataformat-xml', version: '2.21.3'
+	testImplementation 'junit:junit:4.13.2'
 	testImplementation 'org.postgresql:postgresql:42.7.10'
-	testImplementation 'com.zaxxer:HikariCP:3.4.5'
+	testImplementation 'com.zaxxer:HikariCP:5.1.0'
 }
 
 test {

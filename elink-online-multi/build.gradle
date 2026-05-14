@@ -10,8 +10,8 @@ plugins {
 group 'com.eactvie'
 version '4.5'
 
-def springVersion = "6.2.15"
-def springWebVersion = "6.2.16"
+def springVersion = "6.2.18"
+def springWebVersion = "6.2.18"
 def queryDslVersion = "6.12"
 def forcedSpringModules = [
 	'spring-aop',
@@ -151,13 +151,13 @@ dependencies {
 	implementation 'net.sf.j8583:j8583:1.18.0'
 	implementation 'org.ehcache:ehcache:3.10.8:jakarta'					// Ehcache 3 사용, 2026/03/26
 
-	runtimeOnly 'com.h2database:h2:2.2.220'
+	runtimeOnly 'com.h2database:h2:2.4.240'
 
-	testRuntimeOnly 'com.h2database:h2:2.2.220'
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
-	testImplementation 'junit:junit:4.4'
+	testRuntimeOnly 'com.h2database:h2:2.4.240'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.5.14'
+	testImplementation 'junit:junit:4.13.2'
 }
 
 project.webAppDirName = 'WebContent'

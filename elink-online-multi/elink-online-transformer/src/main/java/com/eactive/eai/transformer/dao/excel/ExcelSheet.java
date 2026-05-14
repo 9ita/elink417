@@ -6,6 +6,7 @@ import org.apache.poi.hssf.usermodel.HSSFCell;
 import org.apache.poi.hssf.usermodel.HSSFRow;
 import org.apache.poi.hssf.usermodel.HSSFSheet;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
+import org.apache.poi.ss.usermodel.CellType;
 
 import com.eactive.eai.common.util.Logger;
 
@@ -44,7 +45,7 @@ public class ExcelSheet implements Sheet {
         }
         
         try {
-			if(cell.getCellType() == HSSFCell.CELL_TYPE_NUMERIC) {
+			if(cell.getCellType() == CellType.NUMERIC) {
 				return "" + ((int) cell.getNumericCellValue());
 			} else {
 		        if (cell.getStringCellValue() == null) { 	
@@ -64,7 +65,7 @@ public class ExcelSheet implements Sheet {
     		if (cell==null) {
     			throw new Exception("getCellInt(" + row + "," + column + ") operation failed - cell value is null");
     		}
-    		if(cell.getCellType() == HSSFCell.CELL_TYPE_NUMERIC) {
+    		if(cell.getCellType() == CellType.NUMERIC) {
     			return (int) cell.getNumericCellValue();
     		} else {
     			return Integer.parseInt(cell.getStringCellValue().trim());
@@ -104,22 +105,22 @@ public class ExcelSheet implements Sheet {
         	return null;
 
         switch (cell.getCellType()) {
-            case HSSFCell.CELL_TYPE_BLANK:
+            case BLANK:
                 return "";
     
-            case HSSFCell.CELL_TYPE_BOOLEAN:
+            case BOOLEAN:
                 return Boolean.toString(cell.getBooleanCellValue());
     
-            case HSSFCell.CELL_TYPE_ERROR:
+            case ERROR:
                 return Byte.toString(cell.getErrorCellValue());
     
-            case HSSFCell.CELL_TYPE_FORMULA:
+            case FORMULA:
                 return cell.getCellFormula();
     
-            case HSSFCell.CELL_TYPE_NUMERIC:
+            case NUMERIC:
                 return Double.toString(cell.getNumericCellValue());
     
-            case HSSFCell.CELL_TYPE_STRING:
+            case STRING:
                 return cell.getStringCellValue();
             default :
             	return null;

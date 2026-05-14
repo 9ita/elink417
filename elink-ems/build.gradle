@@ -10,7 +10,7 @@ plugins {
 group 'com.eactive'
 version '4.5.1'
 
-def springVersion = "6.2.15"						// 5.3.27 -> 6.2.15, 2026/03/23
+def springVersion = "6.2.18"						// 5.3.27 -> 6.2.18, 2026/05/13
 def quartzVersion = "2.5.2"							// 2.3.2 -> 2.5.2, 2026/03/23
 def queryDslVersion = "6.12"						// 5.0.0 -> 6.12, 2026/03/23
 def hibernateVersion = "6.6.42.Final"				// 5.6.15.Final -> 6.6.42.Final, 2026/03/23
@@ -146,12 +146,12 @@ dependencies {
 
 	/* DB / Infra */
 	implementation 'org.postgresql:postgresql:42.7.10'				// 42.2.23 -> 42.7.10, 2026/03/23
-	implementation ('software.amazon.awssdk:s3:2.20.142') {
+	implementation ('software.amazon.awssdk:s3:2.44.4') {
 		exclude group: 'org.slf4j', module: 'slf4j-api'
 		exclude group: 'org.slf4j', module: 'logback-classic'
 	}
 
-	implementation ('io.kubernetes:client-java:18.0.1') {
+	implementation ('io.kubernetes:client-java:26.0.0') {
 		exclude group: 'org.slf4j', module: 'slf4j-api'
 		exclude group: 'org.slf4j', module: 'logback-classic'
 	}
@@ -165,10 +165,10 @@ dependencies {
 
 
 	/* Serializtion / XML / JSON */
-	implementation 'com.fasterxml.jackson.core:jackson-databind:2.18.5'				// 2.13.1 -> 2.18.5, 2026/03/23
-	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.13.1'
+	implementation 'com.fasterxml.jackson.core:jackson-databind:2.21.3'				// 2.13.1 -> 2.21.3, 2026/05/13
+	implementation 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.21.3'
 	implementation "com.googlecode.json-simple:json-simple:1.1.1"
-	implementation "com.google.code.gson:gson:2.3.1"
+	implementation "com.google.code.gson:gson:2.14.0"
 	//	implementation "dom4j:dom4j:1.6.1"
 	implementation ('org.dom4j:dom4j:2.1.4'){
 		exclude group: 'jaxen', module: 'jaxen'
@@ -182,15 +182,15 @@ dependencies {
 	implementation 'org.slf4j:log4j-over-slf4j:2.0.17'		// 1.7.35 -> 2.0.17, 2026/03/23
 	implementation 'org.slf4j:slf4j-api:2.0.17'				// 1.7.35 -> 2.0.17, 2026/03/23
 
-	implementation 'ch.qos.logback:logback-classic:1.4.14'	// 1.2.10 -> 1.4.14, 2026/03/23
-	implementation 'ch.qos.logback:logback-core:1.4.14'		// 1.2.10 -> 1.4.14, 2026/03/23
+	implementation 'ch.qos.logback:logback-classic:1.5.32'	// 1.2.10 -> 1.5.32, 2026/05/13
+	implementation 'ch.qos.logback:logback-core:1.5.32'		// 1.2.10 -> 1.5.32, 2026/05/13
 	//	implementation 'ch.qos.logback:logback-access:1.5.18
 
 
 	/* File / Excel */
-	implementation 'org.apache.poi:poi:3.17'		// poi 추후 5버전대로 올려야함(약간의 코드 수정 필요), 2026/03/23
-	implementation 'org.apache.poi:poi-ooxml:3.17'	// poi 추후 5버전대로 올려야함(약간의 코드 수정 필요), 2026/03/23
-	implementation 'org.apache.commons:commons-compress:1.26.0'
+	implementation 'org.apache.poi:poi:5.5.1'
+	implementation 'org.apache.poi:poi-ooxml:5.5.1'
+	implementation 'org.apache.commons:commons-compress:1.28.0'
 
 
 	/* AOP / weaving */
@@ -198,37 +198,37 @@ dependencies {
 
 
 	/* HTTP Client */
-	implementation 'org.apache.httpcomponents:httpclient:4.5.13'
-	implementation 'org.apache.httpcomponents:httpcore:4.4.15'
-	implementation 'org.apache.httpcomponents:httpmime:4.5.13'
+	implementation 'org.apache.httpcomponents:httpclient:4.5.14'
+	implementation 'org.apache.httpcomponents:httpcore:4.4.16'
+	implementation 'org.apache.httpcomponents:httpmime:4.5.14'
 	implementation 'org.apache.httpcomponents.client5:httpclient5:5.5.1'
 
 	/* Integration / Protocol */
 	implementation 'net.sf.j8583:j8583:1.18.0'
-	implementation "io.netty:netty-all:4.1.0.Final"
+	implementation "io.netty:netty-all:4.1.133.Final"
 	compileOnly "org.apache.mina:mina-core:1.1.6"
-	implementation 'com.jcraft:jsch:0.1.51'
+	implementation 'com.github.mwiede:jsch:2.28.2'
 
 
 	/* Utility / Mapping / Scripting */
 	implementation "commons-primitives:commons-primitives:1.0"
-	implementation 'org.apache.commons:commons-lang3:3.12.0'
+	implementation 'org.apache.commons:commons-lang3:3.20.0'
 	implementation "commons-httpclient:commons-httpclient:3.1"
-	implementation 'commons-io:commons-io:2.11.0'					// 2.6 -> 2.11.0, 2026/04/16
+	implementation 'commons-io:commons-io:2.22.0'					// 2.6 -> 2.22.0, 2026/05/13
 	implementation 'org.modelmapper:modelmapper:2.4.5'
-	implementation 'org.codehaus.groovy:groovy:3.0.18'
+	implementation 'org.codehaus.groovy:groovy:3.0.25'
 
 
 	/* Test */	
 	//	testRuntimeOnly 'com.fasterxml.jackson.core:jackson-databind:2.12.7'
 	//	testRuntimeOnly 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.12.7'
 	testImplementation 'jakarta.servlet:jakarta.servlet-api:6.0.0'						// javax -> jakarta, 4.0.1 -> 6.0.0, 2026/03/23
-	testRuntimeOnly 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.18.5'	// 2.13.1 -> 2.18.5, 2026/03/23
-	testRuntimeOnly 'com.h2database:h2:2.2.220'											// 2.1.214 -> 2.2.220, 2026/04/16
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
-	testImplementation 'org.junit.platform:junit-platform-suite-api:1.8.2'
+	testRuntimeOnly 'com.fasterxml.jackson.dataformat:jackson-dataformat-xml:2.21.3'	// 2.13.1 -> 2.21.3, 2026/05/13
+	testRuntimeOnly 'com.h2database:h2:2.4.240'											// 2.1.214 -> 2.4.240, 2026/05/13
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.5.14'
+	testImplementation 'org.junit.platform:junit-platform-suite-api:1.14.4'
 }
 
 test {

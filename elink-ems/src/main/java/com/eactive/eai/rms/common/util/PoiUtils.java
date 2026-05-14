@@ -12,7 +12,7 @@ public class PoiUtils {
         // 사용자 정의 색상 설정 (파스텔 톤 청녹색)
         if (workbook instanceof XSSFWorkbook) {
             XSSFCellStyle xssfHeaderStyle = (XSSFCellStyle) cellStyle;
-            xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(204, 236, 255)));
+            xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(204, 236, 255), null));
             xssfHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         } else {
             // HSSF 사용 시 IndexedColors로 대체
@@ -53,7 +53,7 @@ public class PoiUtils {
         // 사용자 정의 색상 설정 (파스텔 톤 청녹색)
         if (workbook instanceof XSSFWorkbook) {
             XSSFCellStyle xssfHeaderStyle = (XSSFCellStyle) cellStyle;
-            xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(255, 235, 156)));
+            xssfHeaderStyle.setFillForegroundColor(new XSSFColor(new java.awt.Color(255, 235, 156), null));
             xssfHeaderStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND);
         } else {
             // HSSF 사용 시 IndexedColors로 대체
@@ -91,7 +91,7 @@ public class PoiUtils {
             return 0;
         }
 
-        CellType cellType = cell.getCellTypeEnum();
+        CellType cellType = cell.getCellType();
         switch (cellType) {
             case NUMERIC:
                 return (int)cell.getNumericCellValue();

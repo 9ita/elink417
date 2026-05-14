@@ -9,7 +9,7 @@ plugins {
 group 'com.eactive'
 version '4.5.1-SNAPSHOT'
 
-def springVersion = "6.2.15"
+def springVersion = "6.2.18"
 def queryDslVersion = "6.12"
 def hibernateVersion = "6.6.42.Final"
 
@@ -83,21 +83,21 @@ dependencies {
 
 	api "org.springframework:spring-context-support:${springVersion}"
 
-	api group: 'org.apache.commons', name: 'commons-lang3', version: '3.12.0'
-	api group: 'commons-io', name: 'commons-io', version: '2.11.0'
+	api group: 'org.apache.commons', name: 'commons-lang3', version: '3.20.0'
+	api group: 'commons-io', name: 'commons-io', version: '2.22.0'
 	api group: 'commons-beanutils', name: 'commons-beanutils', version: '1.11.0'
 
-	api 'ch.qos.logback:logback-classic:1.4.14'
-	api 'ch.qos.logback:logback-core:1.4.14'
+	api 'ch.qos.logback:logback-classic:1.5.32'
+	api 'ch.qos.logback:logback-core:1.5.32'
 	api 'io.sentry:sentry-logback:1.7.30'
 	api 'co.elastic.logging:logback-ecs-encoder:1.5.0'
 
 	compileOnly group: 'com.ibm.db2', name: 'jcc', version: '11.5.7.0'
 
-	testRuntimeOnly 'com.h2database:h2:2.2.220'
-	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.8.1'
-	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.8.1'
-	testImplementation 'org.springframework.boot:spring-boot-starter-test:2.6.15'
+	testRuntimeOnly 'com.h2database:h2:2.4.240'
+	testImplementation 'org.junit.jupiter:junit-jupiter-api:5.14.4'
+	testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.14.4'
+	testImplementation 'org.springframework.boot:spring-boot-starter-test:3.5.14'
 }
 
 test {
